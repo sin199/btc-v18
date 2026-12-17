@@ -1,0 +1,38 @@
+<div id="confirmBody" hidden>
+ <section class="panel technical">
+  <div class="line confirmHead"><h2>本机自动验证</h2><span class="meta">近 90 天</span></div>
+  <div class="pairStats"><div>同期可比信号<b id="observeAll">—</b></div><div>V17 通过<b id="observeKept">—</b></div></div>
+  <p class="meta" id="observeNote">等待最新成交</p>
+  <details><summary>这组数据怎么算？</summary>
+   <p>网页在前台时，复核收盘后 90 秒内首次取得的有效永续成交价作为起点。只记录收盘及取价时都未越失效线的样本。到期价使用原触发后第 30 分钟的 5 分钟收盘。持平计入分母，失效另行提示。</p>
+   <p>左侧统计所有可比记录，右侧统计其中通过方向复核的部分。两个方向判断使用同一起点，不与 V15 触发价混算。只存本机浏览器，清除网站数据会丢失。长时间关闭造成的到期缺价单列。</p>
+  </details>
+  <details><summary>判断依据与失效条件</summary>
+   <div id="confirmEvidence" class="facts"></div>
+   <p>V17 等 V15 触发后的第一根 5 分钟线收盘，读入小时趋势、回调深度、影线、成交量、成交均价以及合约与标记价、指数价的偏离。币安还计入最近三根永续的主动量差，OKX 使用单独训练的模型。</p>
+   <p>方向模型复核原方向，未通过就观望。风险模型判断剩余时间触及原失效线的风险，风险提示不改变方向。越线以 5 分钟收盘为准。两套模型分别训练，均不使用未收盘数据。Kronos 与 V16 只作对照。</p>
+  </details>
+ </section>
+ <section class="panel technical">
+  <details open><summary>近 6 小时复核<span class="meta" id="confirmTotal">—</span></summary>
+   <div id="confirmRows"></div>
+   <p class="meta">按 V15 触发时间归组。此处是收盘回放，使用复核收盘价，不计入本机即时记录。</p>
+  </details>
+ </section>
+ <section class="panel technical research">
+  <div class="line"><h2>V17 历史验证</h2><span class="meta">研究版 · 未替换 V15</span></div>
+  <p class="meta">2026-09-17 至 12-15 · UTC 交易日</p>
+  <div class="line histHead"><span>币安 · 剩余 25 分钟</span><b>方向正确率</b></div>
+  <div class="fact"><span>复核时未失效</span><b>530 / 974　54.41%</b></div>
+  <div class="fact"><span>V17 方向通过</span><b>450 / 831　54.15%</b></div>
+  <p>未发现稳定的方向提升。在币安，风险偏高组 199 次中有 61 次触线（30.65%），其余为 90 / 775（11.61%）。偏高组有 118 次到期方向仍正确。因此风险单独标注，不自动反手。</p>
+  <details><summary>OKX 对照与回放口径</summary>
+   <div class="fact"><span>OKX 未失效</span><b>426 / 761　55.98%</b></div>
+   <div class="fact"><span>V17 方向通过</span><b>379 / 669　56.65%</b></div>
+   <p>OKX 风险偏高组 51 / 167 触线，其余为 65 / 594。原信号等 5 分钟，已触线的先排除。两组都从复核收盘价算至原到期，不使用等待期间的价格变化。每组单独计算，历史频率不能当作下一次的概率。</p>
+   <p>两平台使用近一年归档，先分段生成历史信号，再训练复核模型。最后 90 天行情曾用于研究，结果属于历史复核。假设进出各扣 0.10% 成本，两个市场方向通过组的单次平均净变动都为负。</p>
+  </details>
+  <a class="download" href="/BTC-V17-Study.xlsx" download>下载 V17 逐笔研究表</a>
+ </section>
+ <a class="parallel" href="/v17/muse">发送给 Muse · OKX 静默验证 <b>›</b></a>
+</div>

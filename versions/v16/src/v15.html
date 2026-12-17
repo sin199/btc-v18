@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>币安 BTCUSDT · V15 盘中与 V16 趋势</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a1018"><meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,"><style>/*THEME*/</style></head>
+<body><main>
+<header><div class="row pair"><span class="coin">₿</span><strong>BTCUSDT</strong><span class="version">V15 + V16</span></div>
+<div class="row"><span id="connection" class="muted">连接中</span><button class="icon" id="refresh" aria-label="重新获取行情" title="刷新行情"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v5h-5M4 19v-5h5M5 8a8 8 0 0 1 14.5 1M19 16a8 8 0 0 1-14.5-1"/></svg></button></div></header>
+<div class="notice" id="warning" role="status" hidden></div>
+<div class="switcher" aria-label="切换查看信号">
+<button id="tabIntra" type="button" data-picked="true" aria-pressed="true"><span>盘中 V15</span><b id="briefIntra" class="muted">核对中</b></button>
+<button id="tabTrend" type="button" data-picked="false" aria-pressed="false"><span>趋势 V16</span><b id="briefTrend" class="muted">核对中</b></button>
+</div>
+<div id="agreement" class="meta" role="status">等待两套数据核验</div>
+<div class="cards">
+<section class="panel market"><div class="line"><h2>币安 U 本位永续 · 最新成交</h2><span class="delta" id="delta">—</span></div>
+<div class="big"><strong id="quote">—</strong> <span>USDT</span></div>
+<div id="last" class="meta">等待核对成交时间</div>
+<div class="chart" id="chart" hidden><svg id="plot" viewBox="0 0 350 113" preserveAspectRatio="none" aria-label="最近的永续合约价格曲线" role="img"></svg></div>
+<div class="line" id="rangeControls" hidden><div class="row period" id="ranges"><button data-h="1">1时</button><button data-h="4" class="on">4时</button><button data-h="12">12时</button></div><span id="rangeLabel" class="meta">收盘价与最新成交</span></div>
+</section>
+<section class="panel signal" id="signal" data-tone="idle">
+<div class="line"><h2>V15 盘中信号 · 模拟</h2><span id="badge">等待数据</span></div>
+<div class="call" aria-live="polite"><strong id="direction">核对中</strong><div id="reason">读取已收盘的行情</div></div>
+<div class="facts" id="plan"></div>
+<div class="line match"><span>Kronos 对照</span><b id="paired" class="muted">等待主信号</b></div>
+<div class="meta" id="sweep" hidden></div>
+<div class="line next"><span id="review">5 分钟收盘确认</span><span id="countdown">—</span></div>
+<a href="#daily" id="dailyLink">每日统计</a>
+</section>
+<!--TREND_CARD-->
+</div>
+<!--TREND_BODY-->
+<div id="intradayBody">
+<div class="readings" aria-label="盘中核验">
+<div><span>1 小时趋势</span><strong id="metricTrend">—</strong></div><div><span>同时段量比</span><strong id="metricVol">—</strong></div><div><span>主动量差比</span><strong id="metricOfi">—</strong></div>
+</div>
+<div class="line pairing"><span id="kNote">Kronos 在本机计算，首次运行约 115 MB。</span><button type="button" id="toggleK">暂停对照</button></div>
+<section class="panel daily" id="daily" aria-labelledby="dayHeading">
+<div class="line"><h2 id="dayHeading">V15 每日统计</h2>
+<select id="dayDate" disabled aria-label="选择近七天的日期"><option>今天</option></select></div>
+<div class="line" id="dayFeedback" role="status"><span id="dayStatus">等待收盘数据…</span><button id="dayRetry" hidden>重试</button></div>
+<div id="dayBody" hidden>
+<div class="line meta dayInfo"><span id="dayCount"></span><span id="dayLost"></span></div>
+<div class="scoreboard" aria-live="polite">
+<div>对<strong class="up" id="dayCorrect">—</strong></div>
+<div>错<strong class="down" id="dayWrong">—</strong></div>
+<div>待到期<strong id="dayWaiting" class="watch">—</strong></div>
+<div>正确率<strong id="dayRate">—</strong></div>
+</div>
+<div id="daySplit"></div>
+<div class="line alerts"><strong id="dayRadar"></strong><span id="dayHit"></span></div>
+<div class="dailyK"><div class="line"><strong>Kronos 对照</strong><button type="button" id="dayCompute">复算当日</button></div>
+<div id="dayPair"></div><div id="dayPaired" class="meta"></div></div>
+<div class="line filters"><label><input id="dayLocal" type="checkbox">只看本机记录</label><span id="dayUntil"></span></div>
+<details id="dayLog"><summary id="dayExpand">逐条核对</summary><div id="dayRows" class="records"></div></details>
+<p class="fine"><span id="dayMode"></span>只统计币安合约，不含 Muse 的推送。方向正确率只反映已到期记录，不等于交易胜率。</p>
+</div>
+<details id="dayRule"><summary>怎么算对错？</summary><p>按北京时间 00:00 切日，跨午夜仍算在触发当天。多看涨、空看跌，比较 币安 U 本位永续触发收盘价和 30 分钟后的收盘价。正确率为对的次数除以已到期次数。持平单列，计入分母。失效单独标记，仍按原到期价复核。</p><p>启动预警单独统计。预警后 5 至 30 分钟内首次出现同向小时异动，且自预警价再同向走至少 0.20% 才达标。到期前尚未达标的归入待定。衰减、反转提醒和观望不当作新的方向。</p></details>
+</section>
+<section class="panel secondary">
+<nav><button data-tab="history" class="selected">信号记录</button><button data-tab="evidence">判断依据</button><button data-tab="about">使用说明</button></nav>
+<div id="history"><div class="line intro"><span>近 6 小时回放</span><span id="total">—</span></div><div id="records" class="records"></div></div>
+<div id="evidence" hidden><div class="facts" id="details"></div><p>用已收盘的 1 小时线判断趋势。每 5 分钟检查方向、延迟后的变动幅度和逆势条件，最近 30 分钟内有候选时不重复触发。方向分数是模型内部值，不能解读为概率。</p><p>量比采用此前 20 天同一 5 分钟的平均成交量。主动量差比按该根合约主动买卖量之差除以两者之和计算。盘口深度和价差为采样快照，页面连续积累 12 个按时样本后显示相对中位数。两者仅供核验，数据缺失不改变方向。</p></div>
+<div id="about" hidden><h3>如何看信号</h3><p>“多”或“空”表示该方向已经通过模型条件，有效期从触发收盘起算 30 分钟。首次触及失效线的 5 分钟收盘会结束观察。价格在盘中越线不提前判定。</p><p>曲线由永续合约 5 分钟收盘价和最新成交构成。指数、标记价用来计算偏离。波动参考按模型的历史波动率计算，未承诺价格范围。</p><h3>预警和确认分开看</h3><p>启动预警关注未来 5–30 分钟内的异动。1 小时涨跌达到 1%，此前 12 根没有同侧达标，且从预警开始同向再走至少 0.20%，才算达标。它不会自动变成多空信号。</p><p>动能衰减需要连续两根收盘落在信号锚定均价的不利一侧，逆向距离达标并继续走弱。若同时反向突破前根极值，又有放量或反向启动风险，则升级为反转预警。原方向以失效线和到期时间为准。</p>
+<h3>V15 双模型如何配合</h3><p>主信号决定多、空或观望。收到方向信号后，Kronos Small 读取截至触发时币安最新 144 根已收盘的 5 分钟 K 线，模拟 16 条未来路径，用 30 分钟后的平均收盘价独立判断方向。前后两组各 8 条，方向不同会标出采样不稳。分歧不撤销主信号，也不反手。</p>
+<p>首次对照将从 Hugging Face 加载约 115 MB 的官方模型并校验，浏览器允许时会缓存。可暂停对照。辅助模型未就绪时只显示主信号。复算当日只用于历史核对，不触发提醒。</p>
+<h3>使用哪个价格？</h3><p>这页直接从币安读取 BTCUSDT U 本位永续最新成交。指数价和标记价仅作为模型输入。当前主模型参数来自原 OKX 研究，迁移到币安后的表现需要单独验证。没有套用原交易所的历史统计。</p>
+<p>Muse 安装包仍连接 OKX，两个市场的价格、成交量和信号可能不同。仅供模拟，不连接账户或下单。</p></div>
+</section>
+</div>
+<footer><span>北京时间 · 仅供模拟观察</span><a class="download" href="/v15">Muse V15 · OKX</a></footer>
+</main><script>'use strict';
+/*CODE*/</script></body></html>

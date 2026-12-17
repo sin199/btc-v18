@@ -1,3 +1,11 @@
+# BTC 历史分支 · V15 / V16 / V17.1
+
+**[进入历史版本目录，查看源码、研究报告和离线复算步骤](versions/README.md)**
+
+本分支为 `history/v15-v17`。旧版本集中在 [versions](versions) 下。以下为分支创建时的 V18 说明。最新 V18 请查阅 [main](https://github.com/sin199/btc-v18/tree/main)。
+
+---
+
 # BTC V18 · 永续合约信号研究
 
 面向团队的第十五轮实验（R15）。支持币安 BTCUSDT U 本位、OKX BTC-USDT-SWAP。浏览器读取交易所公开行情，展示多、空、观望、等待或暂停。没有账户、交易密钥、下单或 Muse 定时推送功能。

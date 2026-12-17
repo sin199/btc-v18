@@ -1,0 +1,9 @@
+{
+  "name": "btc-archive-v16",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../build.mjs v16",
+    "dev": "node ../build.mjs v16 && node scripts/dev.mjs --port 8016"
+  }
+}

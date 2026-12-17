@@ -1,0 +1,18 @@
+import {paperPage,observer} from './v17-muse.mjs';
+import {binance,kronosWorker} from './binance.mjs';
+import { readFileSync as read,writeFileSync as write } from 'node:fs';
+import {createHash} from 'node:crypto';
+const load=p=>read('src/'+p,'utf8');
+const muse=load('muse.txt');
+if(createHash('sha256').update(muse).digest('hex')!=='776e1878d672ca2a5574a36a0f57564f48784d9fe773459d81fa938e8824153f')throw Error('Muse source changed');
+const v15=read('src/muse-v15.txt');
+const hash=createHash('sha256').update(v15).digest('hex');
+if(v15.length!==134410||hash!=='6effcc279a1028e7bc60deff214bef7f149e56473d4f10bc320d36f28ebf5900')throw Error('V15 source changed');
+const transfer=load('transfer.html').replace('__HASH__',hash).replace('__BYTES__',v15.toString('base64'));
+const cut=(x,y)=>muse.slice(muse.indexOf(x),muse.indexOf(y));
+const paths=load('history-path.js')+cut('const PATHS=','function readOKX');
+const engine=cut('const KEY=','function readOKX')+cut('function parseTime','const dataDir=');
+const html=load('ui.html').replace('/*THEME*/',()=>load('style.css')).replace('/*CODE*/',()=>engine+load('history-path.js')+load('daily.js')+load('display.js'));
+const review=read('src/trend-review.xlsx').toString('base64');
+const pack='const paperPage='+JSON.stringify(paperPage)+';\nconst observer='+JSON.stringify(observer)+';\nconst observerReport='+JSON.stringify(read('src/v17-study.xlsx').toString('base64'))+';\n';
+write('worker/index.js',pack+'const signals='+JSON.stringify(binance)+';\nconst kronosWorker='+JSON.stringify(kronosWorker)+';\nconst html='+JSON.stringify(html)+';\nconst muse='+JSON.stringify(muse)+';\n'+'const transfer='+JSON.stringify(transfer)+';\nconst v15='+JSON.stringify(v15.toString('utf8'))+';\n'+paths+'\nconst trendReview='+JSON.stringify(review)+';\n'+load('service.js'));

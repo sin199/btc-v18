@@ -1,0 +1,20 @@
+[hidden]{display:none!important}
+.panel.signal{background:linear-gradient(145deg,#203047,#121c29 70%)}
+#connection{font-size:.84rem}.match,.pairing,.dailyK{color:#b9c6d7;font-size:.9rem}
+.match{border-top:1px solid var(--edge);padding:10px 0 3px}
+.match b{font-weight:570}#sweep{color:var(--amber)}
+.pairing{margin:6px 3px -4px;font-size:.825rem;line-height:1.5}
+.pairing button,.dailyK button{flex-shrink:0;min-width:68px;color:var(--amber);text-align:right}
+.dailyK{border-bottom:1px solid var(--edge);padding-bottom:10px}
+.dailyK button:disabled{color:var(--dim)}#dayPaired{margin-top:4px}
+#dayPair{display:flex;flex-wrap:wrap;font-size:.87rem;color:#d5e2f3}
+#dayRows .fact b,#records .fact b{max-width:65%}
+#warning{font-size:.88rem}
+@media(max-width:760px){
+ .panel.market{padding-block:13px}.big strong{font-size:2.05rem}.chart{height:68px;margin-top:5px}
+ .call{padding-block:0}.call strong{font-size:2.9rem}#reason{margin-top:4px}
+ .signal{gap:7px}.pairing{margin-top:8px}.next{padding-top:9px}
+ .version{font-size:.815rem;padding-inline:6px}
+}
+@media(max-width:390px){#connection{font-size:.76rem}.pair{font-size:1.02rem}.market h2{font-size:.91rem}header,.row{gap:6px}}
+@media(max-width:345px){.pair .coin{display:none}.market .line{flex-wrap:wrap}}

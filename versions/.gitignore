@@ -1,0 +1,9 @@
+*/dist/
+*/worker/
+v16/study/study.json
+v17/study/bn.json
+v17/study/okx.json
+v17/study/*-replay.csv
+v17/study/fit/
+**/.btc-*/
+**/.v17-paper/

@@ -1,0 +1,42 @@
+[hidden]{display:none!important}
+.panel.signal{background:linear-gradient(145deg,#203047,#121c29 70%)}
+#connection{font-size:.84rem}.match,.pairing,.dailyK{color:#b9c6d7;font-size:.9rem}
+.match{border-top:1px solid var(--edge);padding:10px 0 3px}
+.match b{font-weight:570}#sweep{color:var(--amber)}
+.pairing{margin:6px 3px -4px;font-size:.825rem;line-height:1.5}
+.pairing button,.dailyK button{flex-shrink:0;min-width:68px;color:var(--amber);text-align:right}
+.dailyK{border-bottom:1px solid var(--edge);padding-bottom:10px}
+.dailyK button:disabled{color:var(--dim)}#dayPaired{margin-top:4px}
+#dayPair{display:flex;flex-wrap:wrap;font-size:.87rem;color:#d5e2f3}
+#dayRows .fact b,#records .fact b{max-width:65%}
+#warning{font-size:.88rem}
+@media(max-width:760px){
+ .panel.market{padding-block:13px}.big strong{font-size:2.05rem}.chart{height:68px;margin-top:5px}
+ .call{padding-block:0}.call strong{font-size:2.9rem}#reason{margin-top:4px}
+ .signal{gap:7px}.pairing{margin-top:8px}.next{padding-top:9px}
+ .version{font-size:.815rem;padding-inline:6px}
+}
+@media(max-width:390px){#connection{font-size:.76rem}.pair{font-size:1.02rem}.market h2{font-size:.91rem}header,.row{gap:6px}}
+@media(max-width:345px){.pair .coin{display:none}.market .line{flex-wrap:wrap}}
+.switcher{display:grid;grid-template-columns:1fr 1fr;background:#111a26;border:1px solid #2c394a;border-radius:16px;padding:4px;gap:4px}
+.switcher button{display:flex;align-items:center;justify-content:space-between;gap:3px;border:1px solid transparent;border-radius:12px;padding:10px 14px;color:#b5c3d4;font-size:.92rem;min-height:48px}
+.switcher button[data-picked=true]{background:#253447;color:var(--ink);border-color:#3f5168}
+.switcher b{font-size:1.03rem;font-weight:650}
+#agreement{text-align:center;padding:7px 0 10px;font-size:.845rem}
+#trendPhase{color:var(--tone);background:#0e1722;font-size:.86rem;border-radius:7px;padding:4px 8px;font-weight:580}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0d1621;border-radius:13px;padding-block:12px;text-align:center;color:var(--dim);font-size:.84rem}
+.trio div+div{border-left:1px solid #283647}.trio b{display:block;font-size:1.13rem;color:var(--ink);margin-top:2px;font-weight:620}
+.trio .up{color:var(--up)}.trio .down{color:var(--down)}.trio .watch,#trendRisk,.gapLabel{color:var(--amber)}
+.trendCard{gap:11px}.trendCard .call{min-height:95px}.trendCard .call div{margin-top:5px;font-size:.96rem}
+.gapLabel{text-align:right;font-size:.8rem;margin-top:-2px}#trendNext{color:#d7e5f4;font-weight:500}
+.technical{margin-top:14px;padding-block:5px}
+.technical summary{display:flex;justify-content:space-between;min-height:48px;font-size:.97rem;font-weight:580}
+.technical details+details{border-top:1px solid var(--edge)}
+.technical p{font-size:.9rem}.technical .meta{font-size:.85rem}
+.technical .fact{align-items:start;flex-wrap:wrap;gap:0 12px}
+.technical .fact b{margin-left:auto}
+.technical.research{padding-top:17px}.research .trio{margin:11px 0}
+.trendLog article{padding:10px 0;border-top:1px solid var(--edge);font-size:.88rem}
+.trendLog .meta{font-size:.82rem;margin-top:3px}
+@media(max-width:440px){.switcher button{padding:7px 9px;font-size:.86rem}.switcher b{font-size:.96rem}.technical .fact{font-size:.88rem}.trendCard .fact{flex-wrap:wrap;gap:1px 6px}.trendCard .fact b{margin-left:auto}}
+@media(max-width:355px){.switcher button{padding-inline:5px;font-size:.8rem}.switcher b{font-size:.86rem}.trio b{font-size:1rem}.trio{font-size:.8rem}}

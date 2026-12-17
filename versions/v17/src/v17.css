@@ -1,0 +1,24 @@
+.switcher{grid-template-columns:repeat(3,minmax(0,1fr))}
+.switcher button{flex-direction:column;gap:3px;justify-content:center;text-align:center;padding:7px 4px;font-size:.83rem}
+.switcher b{font-size:1.05rem;line-height:1.35}
+.switcher button[data-picked=true]{border-color:#687994;background:#24364b}
+#confirmBadge{font-size:.85rem;color:var(--tone);padding:4px 9px;background:#0c1624;border-radius:7px}
+.confirm .call{gap:6px}.confirm .call strong{font-size:3.1rem}
+.confirm .call div{font-size:.95rem;color:#dae4f3}
+.steps,.pairStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0d1621;color:#acbed4;font-size:.8rem;text-align:center;padding:10px 1px;border-radius:12px}
+.steps b,.pairStats b{display:block;color:var(--ink);font-size:1rem;margin-top:4px;font-weight:610}
+.steps div+div,.pairStats div+div{border-left:1px solid #304158}
+.pairStats{grid-template-columns:repeat(2,minmax(0,1fr));font-size:.85rem}
+.pairStats b{font-size:.95rem}
+.confirmHead{padding:9px 0 12px}.riskNote{color:var(--amber);background:#392f20;padding:9px 12px;border-radius:9px;font-size:.89rem}
+#confirmFoot,#confirmNext{font-size:.83rem}#confirmNext{white-space:nowrap}
+#confirmTotal{margin-left:auto}
+#confirmBody .technical:first-child{padding-top:10px}
+.observation{font-size:.92rem;line-height:1.7;padding:10px 0;border-top:1px solid #2a3748}
+.observation b{font-weight:540}
+#confirmBody .histHead{margin-top:14px;color:#ccd8e5;font-size:.87rem}
+#confirmBody .fact b{font-size:.9rem}
+.parallel{margin:14px 0 0;display:flex;justify-content:space-between;align-items:center;background:#1b2a3e;color:var(--amber);font-size:.94rem;border:1px solid #38485d;min-height:50px;padding:0 16px;border-radius:13px;text-decoration:none}
+.parallel b{font-size:1.6rem;line-height:1}
+@media(max-width:420px){#connection{font-size:.76rem}.pair{font-size:1.03rem}.switcher{gap:3px}.switcher button{font-size:.8rem}.version{font-size:.74rem}.pairStats b{font-size:.85rem}}
+@media(max-width:365px){.pair .coin{display:none}header,.row{gap:4px}.pairStats b{font-size:.8rem}.version{padding:3px 4px}.steps b{font-size:.89rem}}
