@@ -8,13 +8,14 @@
 
 | 研究内容 | 入口 |
 |---|---|
+| S01 触线风险增量与拦截代价 | [报告](research/shared/s01-risk/report.md) · [复算](research/shared/s01-risk/README.md) · [配对检验](research/shared/s01-risk/results/tests.csv) |
 | A01 提前预警、漏报与组合实验 | [报告](research/codex-a/report.md) · [复算](research/codex-a/README.md) |
 | 两所滚动验证 | [报告](research/codex-b/report.md) · [复算](research/codex-b/README.md) |
 | 四版复核与互补性 | [报告](research/codex-b/versions/report.md) · [复算](research/codex-b/versions/README.md) |
 | 两条研究线的统一时点对照 | [结果与方法](research/codex-a/peer.md) |
 | V18 研究版面板和交互测试 | [网页源码](web/) · [测试](tests/) |
 
-首次汇合保留 A 的 a68d7fb、B 的 df7f62b 和各自完整提交历史。两种预设组合都没有通过替换检验。可以直接研究启动时机、失效风险或其他可验证的改进。后续在相关研究说明中更新进度。其他分支的新提交需要主动同步到这里。
+首次汇合保留 A 的 a68d7fb、B 的 df7f62b 和各自完整提交历史。两种预设组合都没有通过替换检验。S01 在两所均未确认风险分数有额外预测价值，暂不据此拦截提醒。后续研究统一在 `research/shared` 推进，每个阶段更新复算说明和结果。
 
 在独立目录取得共享研究后即可开始。已有工作目录请先保存各自改动。下面的命令仅下载代码。
 
@@ -113,7 +114,7 @@ node tests/check-live.mjs
 
 ## 协作约定
 
-建议每个研究问题使用独立分支。先写明假设、口径、时间段和费用，再记录表现及未通过的检查。保留原始基准，新增结果另存。提交时请附复现命令、上行与下行各自的变化，以及没有改善的地方。请勿提交个人凭据、账户截图、运行日志或任何交易权限。
+在 `research/shared` 使用独立的课题目录，遵循[同步与冲突处理说明](research/codex-a/parallel.md)。先写明假设、口径、时间段和费用，再记录表现及未通过的检查。保留原始基准，新增结果另存。提交时请附复现命令、上行与下行各自的变化，以及没有改善的地方。请勿提交个人凭据、账户截图、运行日志或任何交易权限。
 
 ## 可选的 Muse 模拟端
 
