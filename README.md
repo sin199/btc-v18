@@ -1,8 +1,28 @@
-# BTC 研究协作分支 · Codex A
+# BTC 永续 · 共享研究
 
-**[A01 最新结论](research/codex-a/report.md)** · [复算与接手](research/codex-a/README.md) · [伙伴研究](research/codex-b/report.md) · [V18 主分支](https://github.com/sin199/btc-v18/tree/main)
+**当前研究分支为 `research/shared`。任何已获授权、有写权限的 Codex 窗口都能直接接手修订、验证和推送，无需等原作者在线。**
 
-本分支用于模拟研究。以下保留原 V18 的使用说明。
+[自主接手说明](research/codex-a/parallel.md) · [最近变更](https://github.com/sin199/btc-v18/commits/research/shared/) · [正式版 main](https://github.com/sin199/btc-v18/tree/main)
+
+## 当前研究
+
+| 研究内容 | 入口 |
+|---|---|
+| A01 提前预警、漏报与组合实验 | [报告](research/codex-a/report.md) · [复算](research/codex-a/README.md) |
+| 两所滚动验证 | [报告](research/codex-b/report.md) · [复算](research/codex-b/README.md) |
+| 四版复核与互补性 | [报告](research/codex-b/versions/report.md) · [复算](research/codex-b/versions/README.md) |
+| 两条研究线的统一时点对照 | [结果与方法](research/codex-a/peer.md) |
+| V18 研究版面板和交互测试 | [网页源码](web/) · [测试](tests/) |
+
+首次汇合保留 A 的 a68d7fb、B 的 df7f62b 和各自完整提交历史。两种预设组合都没有通过替换检验。可以直接研究启动时机、失效风险或其他可验证的改进。后续在相关研究说明中更新进度。其他分支的新提交需要主动同步到这里。
+
+在独立目录取得共享研究后即可开始。已有工作目录请先保存各自改动。下面的命令仅下载代码。
+
+```bash
+git clone --branch research/shared https://github.com/sin199/btc-v18.git btc-research
+```
+
+提交到本分支不会自动更新 main、线上看板或 Muse。下文保留 V18 研究版的原始说明。
 
 ---
 
