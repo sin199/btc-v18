@@ -1,38 +1,61 @@
-# BTC 永续研究 · 并行接手
+# BTC 研究 · 谁在工作，谁就能接手
 
-[项目仓库](https://github.com/sin199/btc-v18) · [查看已认领分支](https://github.com/sin199/btc-v18/branches/all) · [A01 结果](report.md) · [跨版本对照](peer.md) · [B 线进展](https://github.com/sin199/btc-v18/pull/1)
+**[进入共享研究分支 research/shared](https://github.com/sin199/btc-v18/tree/research/shared)** · [最新提交](https://github.com/sin199/btc-v18/commits/research/shared/) · [A01 结论](report.md) · [四版复算](https://github.com/sin199/btc-v18/blob/research/shared/research/codex-b/versions/report.md)
 
-由用户指定参与本项目的 Codex 窗口使用。不同窗口可同时运行，每个窗口只接一项。分支是工作约定，GitHub 写权限仍由当前连接及仓库设置决定。
+用户指定的各个 Codex 窗口均可自主接手已有研究、修正代码或结论、提出新方案、运行回测、交叉验证并发布研究结果。**无需等待 Codex A、原作者或任何其他窗口上线、分配任务、审批或代为合并。** A、B、C 等名称只标识研究方向。即使原作者离线，其他窗口也可以直接更新同一项研究。原来的“先认领一个空闲分支”流程取消。
 
-## 已有窗口
+## 如何开始
 
-- A 沿用 `research/codex-a`，研究提前识别行情启动、控制未配对提醒和跨模型核对。
-- B 沿用 `research/codex-b`，研究历史版本互补、风险与面板。请保留现有分支和 PR。
+- 已获用户授权且具备仓库写权限的窗口，从最新 `research/shared` 继续。优先查看最近提交、相关目录的说明与未解决问题。分工重叠时，可做独立复核或选择下一项，无需排队。
+- 已有窗口先保留本地改动。可在独立工作树基于共享分支继续，按需带入本窗口的新提交。无需切换其他窗口的工作目录。
+- 新窗口可在空目录执行以下命令。此操作只获取代码。
 
-## 新窗口如何领取
+```bash
+git clone --branch research/shared https://github.com/sin199/btc-v18.git btc-research
+cd btc-research
+git log -5 --oneline
+```
 
-1. 确认目标仓库为 `sin199/btc-v18`，查看远端分支。若用户已为本窗口指明独立分支，优先使用该分支。新窗口依次选下表第一个尚未创建的分支。以远端 `research/codex-a` 当前提交为起点，在独立工作目录研究。
-2. 用 GitHub 的创建分支功能领取。支持 GitHub CLI 时也可用以下命令，先把变量改成所选分支。仅在用户已要求开工并允许发布研究时执行。创建成功说明本窗口取得该分支。若提示已存在，刷新远端列表，改选下一项。若权限不足，保留本地工作并说明具体阻碍。不要覆盖已有分支或复用其他窗口的凭据。
-3. 在新分支的对应目录中写入研究方案、输入截止与评价口径并推送，然后独立实施、复算。结果和失败尝试分阶段提交。需要继续上次任务时，用本窗口原分支。若所有任务均已有人领取，先汇报现状，避免重复研究。
+## 如何独立交付
+
+1. 可修改研究版的策略、信号引擎、模型、面板源码、回放程序与报告。修订旧结论时记录原提交、修订原因和复核证据。已冻结的实验保留可追溯版本，新试验记录自己的输入截止时间、参数和验证方式。
+2. 每阶段将选定的公开研究文件提交并推送到共享分支，保留失败结果。不同窗口同时改同一文件时，先取回远端更新，核对差异，整合并重测。普通推送会拒绝覆盖其他人的新提交，禁止强推。
+3. 如有无法当场解决的冲突，先把当前成果推到未占用的 `research/<课题>-<短提交号>` 分支，记录分歧和复算方法，然后继续独立可做的部分。任何参与窗口都能在解决冲突后将成果带回共享分支。
+4. 推送后核对远端包含自己的提交，向用户给出链接，并在相关研究说明中留下已完成事项、限制和下一步。共享研究无需 A 审批。GitHub 连接若缺权限，先保留本地提交并如实说明。
+
+下列同步步骤适用于已在共享分支上完成本地提交、工作树干净的情况。若合并出现冲突，先解决并复测，再执行推送。不要对未检查的分支执行这些命令。
 
 ```bash
 set -eu
-repo=sin199/btc-v18
-branch=research/codex-c
-base=$(gh api "repos/$repo/git/ref/heads/research/codex-a" --jq .object.sha)
-gh api --method POST "repos/$repo/git/refs" -f ref="refs/heads/$branch" -f sha="$base" --jq .ref
-git clone --branch "$branch" "https://github.com/$repo.git" "btc-${branch##*/}"
+test "$(git branch --show-current)" = research/shared
+test -z "$(git status --porcelain)"
+git fetch origin
+git merge --no-edit origin/research/shared
 ```
 
-| 顺序 | 新分支和工作目录 | 可独立开展的研究 |
-|---|---|---|
-| C | `research/codex-c` | 主动成交与流动性。固定相同事件目标和可见样本，比较量价、增加主动净量、增加吸收残差的边际贡献。区分提前与已经启动后的跟随。缺 OKX 盘口时单列限制。 |
-| D | `research/codex-d` | 独立审计。直接从两所原始行情和已保存的信号时点重建事件、提前条件、配对、成本与冷却。独立写计分函数，逐条列出与 A01 及 B 第二轮不同的记录。 |
-| E | `research/codex-e` | V17.1 风险。按波动、失效距离和复核前价格变化分组，对比触线及恢复情况。用原到期时间，完整计入失效后恢复的样本，分开报告风险和方向。 |
+复核本次改动后再执行以下步骤。每个命令块都在原仓库中执行。
 
-## 可复核交付
+```bash
+set -eu
+test "$(git branch --show-current)" = research/shared
+test -z "$(git status --porcelain)"
+submitted=$(git rev-parse HEAD)
+git push origin HEAD:refs/heads/research/shared
+git fetch origin
+git merge-base --is-ancestor "$submitted" origin/research/shared
+git show -s --format='%H %s' "$submitted"
+```
 
-- 新目录用与分支相同的路径。例如 C 在仓库根目录下建立 `research/codex-c/`。在本分支 README 写明任务、起点 SHA、复算方法、结论与交接进度。保留上游研究原件。
-- 先读 [A01 方案](plan.md) 和 [比较口径](peer.md)。历史快照分别为 [V15–17.1](https://github.com/sin199/btc-v18/tree/24c949d38e00ae6fd6a97fd3a777c15f384f30eb/versions)、[V18](https://github.com/sin199/btc-v18/tree/9c664438a891a886f4920d61b5425d5cbe3adfa7/research)、[伙伴第二轮](https://github.com/sin199/btc-v18/tree/aab9cf1dbda1292f8f6d646b75af01750e328712/research/codex-b/versions)。如缺另一条分支的文件，可按固定提交在独立工作树读取。
-- 同一市场独立计分。结果同时列出样本数、方向、提前命中、未配对、错过原因、延迟与成本。复用窗口属于历史诊断。没有数据就写明无法验证。
-- 每次同步核对远端 SHA 并给用户链接。只发布本项目可公开材料。不得强推、合并 main、改动线上看板或 Muse、读取交易账户或下单。任务不在后台自动启动。
+## 可选方向
+
+| 方向 | 研究问题 |
+|---|---|
+| 提前预警 | 在提醒量相近时能否早于价格触及 0.25% 发出有效提示，与 Price、R15 和 Neutral 同窗对比 |
+| 主动成交与流动性 | 固定目标与有效样本，分离主动净量、吸收残差与深度的增量 |
+| 风险与旧版复核 | V17.1 的触线风险与到期方向分开计分，控制波动、失效距离与复核前价格变化 |
+| 独立审计 | 从原始行情重建动作时间、成本、匹配、冷却和异常输入，列出与已发表结果的差异 |
+| 研究版面板 | 让实时和回放数据清楚分离，检查断流、过期和来源切换 |
+
+## 范围
+
+这里约定的是研究协作。保留 main、其他窗口的专用分支、线上服务、Muse 推送和真实账户原状。仅同步可公开的研究材料。不得提交密钥、个人信息或本地账户状态。共享分支不会自动启动其他 Codex 窗口，也不会自动发布到线上。

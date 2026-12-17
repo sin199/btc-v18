@@ -8,11 +8,11 @@ A01 已完成。主候选在两所都没有通过。保留 V18 作为历史对�
 
 ## 从哪里接手
 
-[新窗口并行领取任务与复算说明](parallel.md)
+**[直接接手研究](https://github.com/sin199/btc-v18/tree/research/shared)** · [自主修改与同步规则](parallel.md)
 
 - `research/codex-a` 为本线的滚动研究分支。每轮先同步方案，随后提交可复算代码、全部成功与失败结果、复核记录和下一步。每次同步均核对远程提交。仅发布本项目可公开研究资料，保留 main、其他伙伴分支和在线任务。
 - A01 从 [Codex B 的 82c54b8](https://github.com/sin199/btc-v18/commit/82c54b8) 分出，包含其 [代码和报告](../codex-b)。上轮 [PR #1 交叉复核](prior) 也已随本分支存档。预先登记在 [d7554b4](https://github.com/sin199/btc-v18/commit/d7554b4)，首次输出在 [18ccf72](https://github.com/sin199/btc-v18/commit/18ccf72)。V18 基准为 9c66443。
-- 伙伴从本分支新建自己的研究分支，保留 A01 原件。只做离线研究，未配置 GitHub 后台运行或自动推送服务。查看最新进展可用 `git fetch origin research/codex-a`。
+- 各窗口均可在 `research/shared` 自主修订研究成果并推送，保留旧版可追溯记录。无需等待原作者。查看共享进度可用 `git fetch origin research/shared`。
 
 ## 独立复算
 
