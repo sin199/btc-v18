@@ -20,13 +20,24 @@ python3 -m http.server 8080 --directory web --bind 127.0.0.1
 - 每根 5 分钟收盘后重算，触发后本浏览器按市场与模型跳过 6 根。未打开期间不计算、不补发。设备本地记录无法跨端去重。
 - 内置参数的适用期为 2026-12-16 至 2027-01-14 的 UTC 开盘日。到期暂停，更新需要新近已核验数据和重训。单独重跑仓库内的固定数据不会延长有效期。
 
+## 在面板核对提醒和漏报
+
+实时区和历史区共用交易所，模型分别选择。实时走势展示已收盘的五分钟价格和成交量，鼠标移动、触摸拖动或键盘左右键可查看单根数据。区间涨跌用第一根开盘价和最后一根收盘价计算。收到 OKX 逐笔成交编号缺口时立即清空旧分数，等待连续核验。
+
+- 在**历史复盘**选择量价版或完整模型。币安完整版可独立查看历史。按多空筛选后，方向正确率按提醒收盘到 60 分钟后核对。异动捕捉率和漏报率按所选方向的事件计，误报率按未匹配提醒占比计。
+- 在**提醒明细**筛选方向错误、异动误报或提前命中。展开查看延迟入场价、到期价和五分钟收盘路径。在**漏报分析**按原因筛选未配对事件，完整版还提供全部可行提醒时点的门槛、冷却和数据缺口诊断。
+- 默认使用 [四版本研究](research/codex-b/versions/report.md) 的 5 分钟延迟、单边 5 bp 手续费和 2 bp 滑点。选择 5 分钟、10 + 0 bp 可还原下方原版口径。改变延迟与成本仅重算净变化，终点保持 60 分钟，提前事件匹配仍使用固定的 5 分钟条件。面板均不计资金费。
+- **模型对比**按同一交易所、方向、延迟和费用比较历史方案。V16 完整模型仅有币安结果，趋势周期另见研究报告。未通过验证的组合不用于实时信号。面板不发通知、不下单。
+
 ## 从哪里开始读代码
 
 | 目录 | 内容 |
 | --- | --- |
 | [web/engine.mjs](web/engine.mjs) | 实时特征、2,048 条对称路径的方向加权、双向门槛及冷却 |
 | [web/market.mjs](web/market.mjs) | 两所公开行情、跨周期校验和逐笔成交汇总 |
-| [web/app.mjs](web/app.mjs) | 手机看板、交易所切换、断流暂停及历史复盘 |
+| [web/app.mjs](web/app.mjs) · [chart.mjs](web/chart.mjs) | 手机看板、行情与成交量图、交易所切换及断流暂停 |
+| [web/history.mjs](web/history.mjs) · [review.mjs](web/review.mjs) | 历史复盘、配对核对与费用情景重算 |
+| [tools/panel.py](tools/panel.py) | 用原始行情、事件归档和四版研究表生成历史复盘补充数据 |
 | [research](research/README.md) | Python 训练、C++ 路径计算、原始研究输入、冻结对照、滚动检验和结果 |
 | [tools/export.py](tools/export.py) | 从相同研究输入导出当前部署参数、历史提醒与跨语言测试样本 |
 | [tests](tests/) | 行情异常检查、Python 与 JavaScript 对照和 OKX 成交回放 |
@@ -39,7 +50,12 @@ python3 -m http.server 8080 --directory web --bind 127.0.0.1
 node tests/guards.mjs
 node tests/test.mjs
 node tests/tape.mjs
+node tests/review.mjs
 ```
+
+运行 `python tools/panel.py --check` 可核对 `web/review.json`。使用 Python 标准库，读取两所原始行情和固定研究结果。若重新导出 `archive.json`，请同时执行 `python tools/panel.py` 并一起发布整个 `web/` 目录。复盘数据缺失或核验失败时不显示统计，刷新按钮可以重试。
+
+选用 Playwright 和 Chromium 的环境还可运行 `python tests/panel.py`。此测试在本机拦截所有请求，使用时间平移后的归档行情测试交互、断流和多种屏宽，仅用于界面校验。安装了系统 Chromium 时自动使用它。
 
 完整研究包按 Linux、Python 3.12 和 g++（C++17）验证。安装依赖后可离线复算。为保持数据散列一致，仓库保留原始文件字节。用独立工作副本复算，生成的 CSV 写入 research 根目录，参考输出保存在 research/ref。
 
