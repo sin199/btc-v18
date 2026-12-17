@@ -65,6 +65,8 @@ def measure(b,grid,name,universe,cash):
                          i=chosen,minutes_before=(first-chosen)*5 if chosen is not None else None,
                          reason=reason,possible=len(early_slots),usable=len(valid_slots)))
     events = pd.DataFrame(rows,columns=['e','d','first','hit','early','i','minutes_before','reason','possible','usable'])
+    # All-miss days otherwise infer object columns for the missing match coordinates.
+    events = events.astype({'i':'float64','minutes_before':'float64'})
     out['hit'] = out.i.isin(matched.keys())
     out['early'] = out.i.isin([j for j,v in matched.items() if v[1]])
     out['event'] = out.i.map({j:v[0] for j,v in matched.items()}).astype('Int64')
