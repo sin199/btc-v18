@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1016"><title>BTCUSDT · V18 信号研究</title>
+<link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div class="logo"><i>₿</i> BTCUSDT <b>V18</b></div><span>永续合约 · 模拟</span></header>
+<nav aria-label="交易所"><div class="switch"><button id="bn">币安</button><button id="okx">OKX</button></div><button id="refresh"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M21 4v6h-6M3 20v-6h6M20 10A8.4 8.4 0 0 0 5 7M4 14a8.4 8.4 0 0 0 15 3"/></svg> 刷新</button></nav>
+<div class="grid">
+<section class="price"><div class="row"><span id="pair">BTCUSDT 永续</span><strong id="state" class="gold">校验中</strong></div>
+<div class="number"><span id="quote">—</span> <small>USDT</small></div>
+<div id="time" class="note">等待交易所时间</div>
+<div class="plot"><svg id="chart" role="img" aria-label="历史收盘价曲线" viewBox="0 0 350 126" preserveAspectRatio="none"></svg><div id="empty">等待已收盘行情</div></div>
+<div class="row"><div class="period" id="period"><button data-n="12">1时</button><button data-n="48" class="on">4时</button><button data-n="144">12时</button><button data-n="288">24时</button></div><span id="change"></span></div>
+<div class="range"><div>区间最低<strong id="low">—</strong></div><div>区间最高<strong id="high">—</strong></div></div>
+</section>
+<section class="signal"><div class="row"><h2>盘中模拟信号</h2><span>5 分钟收盘</span></div>
+<div id="modes" class="switch"><button id="price">量价版</button><button id="full">完整模型</button></div>
+<div id="modeText" class="note"></div>
+<div aria-live="polite"><div id="call" class="gold">校验中</div><div id="why">等待行情</div></div>
+<div id="scores"><label>多分 <meter id="lm" max="1"></meter><em id="long">—</em></label>
+<label>空分 <meter id="sm" max="1"></meter><em id="short">—</em></label>
+<div class="row note"><span id="cut">触发门槛 —</span><span>分数仅作排序</span></div></div>
+<div class="row note timing"><span id="close">收盘 —</span><span id="next">复核 —</span></div>
+</section></div>
+<div class="caution"><b>研究提示</b>　第十五轮主模型 10 项检验均未通过。仅供模拟，不连接账户，不下单。</div>
+<div class="tabs"><button data-tab="history" class="on">历史复盘</button><button data-tab="evidence">模型检验</button><button data-tab="rules">运行说明</button></div>
+<section id="history"><div class="row"><h2 id="historyName">历史信号</h2><select id="filter" aria-label="按方向筛选"><option value="0">全部方向</option><option value="1">只看多</option><option value="-1">只看空</option></select></div>
+<p class="note">2026-09-17 至 12-15 · UTC 开盘日<br>下表为历史收盘价。展开可查看 1 小时后的复核。</p>
+<div id="rows"></div><button class="wide" id="more">查看更多</button></section>
+<section id="evidence" hidden><h2>末段 90 天 · 历史检验</h2><div id="bench"></div>
+<p>方向用提醒时与一小时后的收盘价核对。提前命中另要求提前 10 至 60 分钟、足够空间及同向异动，每场最多计一次。</p>
+<p>每条净均值按等 5 分钟后的开盘价计算，终点仍为原第 60 分钟，进出各扣 0.10%。未计资金费、额外滑点或杠杆。窗口可能重叠，不可加总为账户收益。</p>
+<p>历史数据已反复研究，两所行情高度相关。历史正确率不能代表本次信号概率。</p>
+<div class="row"><a href="report.pdf">手机报告 PDF</a><a href="records.xlsx">原始核对表 XLSX</a></div></section>
+<section id="rules" hidden><h2>V18 · 第十五轮</h2>
+<p>量价版依据本所永续成交、指数、标记价格和已收盘的 1 小时、4 小时走势计算。每次评估 1,024 条历史路径及镜像，模型给路径加权。多空高分达到校准门槛才提示，平分或未达标时观望。没有每日配额。</p>
+<p>完整模型在 OKX 增加主动成交与大单特征，需保持页面前台，连续核验 12 根 5 分钟逐笔成交。断流、成交不符时重新积累。币安完整模型依赖历史深度快照，本页只提供币安量价版与完整模型历史检验。</p>
+<p>模型按各所独立训练，适用于 2026-12-16 至 2027-01-14 的 UTC 开盘日，到期暂停。校准期为前 30 天。触发后当前浏览器同一市场及模型跳过 6 根。关页期间不监控，不补发，换设备不会同步。</p>
+<p>交易所由你手动选择。当前行情、时点和模型均须通过检查。网络受限时请查看历史复盘。手机页面不发送 Muse 消息。</p></section>
+<footer>BTCUSDT　/　V18 · R15　　时间显示为北京时间</footer></main>
+<script type="module" src="app.mjs"></script></body></html>

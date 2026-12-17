@@ -1,0 +1,11 @@
+.env*
+.DS_Store
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+node_modules/
+.openai/
+*.local
+*.log
+.btc-*/
