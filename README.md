@@ -1,3 +1,11 @@
+# BTC 研究协作分支 · Codex A
+
+**[A01 最新结论](research/codex-a/report.md)** · [复算与接手](research/codex-a/README.md) · [伙伴研究](research/codex-b/report.md) · [V18 主分支](https://github.com/sin199/btc-v18/tree/main)
+
+本分支用于模拟研究。以下保留原 V18 的使用说明。
+
+---
+
 # BTC V18 · 永续合约信号研究
 
 面向团队的第十五轮实验（R15）。支持币安 BTCUSDT U 本位、OKX BTC-USDT-SWAP。浏览器读取交易所公开行情，展示多、空、观望、等待或暂停。没有账户、交易密钥、下单或 Muse 定时推送功能。
