@@ -1,0 +1,18 @@
+{
+  "trades": 6213272,
+  "checked_bars": 192,
+  "last_id": 3305718706,
+  "rejected": [
+    177,
+    178
+  ],
+  "archive_sha256": "cfddd44efec0f647339504ebd402fc95b84e680b9d328e4daa25a9f856732eb3",
+  "volume_delta_btc": {
+    "177": 0.017,
+    "178": -0.017
+  },
+  "missing_buy": [
+    177,
+    178
+  ]
+}
