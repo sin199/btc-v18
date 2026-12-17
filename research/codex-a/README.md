@@ -13,3 +13,13 @@
 - [上轮交叉复核与四份对照表](prior) 已归档。
 - [三个模块](modules.py) 与 [合并及冷却](combine.py) 已核对两所各 25,884 个有效时点，V18 量价基线为币安 539 条、OKX 569 条。伙伴事件模型为币安 169 条、OKX 321 条。
 - [历史信号输入](legacy.csv) 由 [提取程序](legacy.py) 生成。列 i 对应 5 分钟线开盘行号，实际提示使用该线收盘。V16 仅记录状态变化。V17 已按复核完成时间后移一根。
+
+## 第一轮输出
+
+主候选 A 两所均未通过。先读 [判定表](results/gates.csv)、[汇总](results/summary.csv) 和 [被过滤的原始命中](results/baseline_hits.csv)。[实验代码](study.py) 只写新目录。用 Python 3.12 在仓库根目录复算。逐条独立复核正在进行。
+
+```bash
+python -m pip install -r research/requirements.txt
+python research/codex-a/study.py --output a01-new
+diff -rq research/codex-a/results a01-new
+```
