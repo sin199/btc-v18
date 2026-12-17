@@ -8,6 +8,7 @@
 
 | 研究内容 | 入口 |
 |---|---|
+| A02 启动前十分钟预警 · 未达替换条件 | [报告](research/shared/a02-timing/report.md) · [复算](research/shared/a02-timing/README.md) · [检验](research/shared/a02-timing/results/paired.csv) |
 | S01 触线风险增量与拦截代价 | [报告](research/shared/s01-risk/report.md) · [复算](research/shared/s01-risk/README.md) · [配对检验](research/shared/s01-risk/results/tests.csv) |
 | A01 提前预警、漏报与组合实验 | [报告](research/codex-a/report.md) · [复算](research/codex-a/README.md) |
 | 两所滚动验证 | [报告](research/codex-b/report.md) · [复算](research/codex-b/README.md) |
