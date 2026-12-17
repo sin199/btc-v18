@@ -1,0 +1,3 @@
+market,early_delta,lo,hi,valid,timing_ok,coverage_ok,volume_ok,count_ok,rate_ok,alert_gate,net_positive,direction_gate
+bn,-0.01171875,-0.0446930213017214,0.027150090805553036,10000,False,True,True,True,True,False,False,False
+okx,-0.011583011583011582,-0.04362431360585723,0.022222222222222223,10000,False,True,True,True,True,False,False,False

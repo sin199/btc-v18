@@ -1,0 +1,13 @@
+market,baseline,metric,both,added,lost,neither,gain10_shared_hits,loss10_shared_hits,same_time_shared_hits
+bn,Price,early,27,16,9,204,3,3,25
+bn,Price,hit,42,25,10,179,3,3,25
+bn,R15,early,29,14,9,204,4,3,25
+bn,R15,hit,44,23,10,179,4,3,25
+bn,Neutral,early,33,10,13,200,6,3,30
+bn,Neutral,hit,50,17,14,175,6,3,30
+okx,Price,early,31,9,10,209,6,3,27
+okx,Price,hit,44,20,13,182,6,3,27
+okx,R15,early,31,9,8,211,6,3,23
+okx,R15,hit,43,21,12,183,6,3,23
+okx,Neutral,early,32,8,11,208,8,4,27
+okx,Neutral,hit,47,17,16,179,8,4,27
