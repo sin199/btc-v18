@@ -1,0 +1,17 @@
+venue,period,method,old,new,added,direct,retimed_clean,displaced,early_gained,early_lost,false_delta
+bn,main,Union,569,697,156,137,19,28,3,2,123
+bn,main,Agree,569,669,121,109,12,21,2,2,98
+bn,prior,Union,638,820,314,215,99,132,6,1,172
+bn,prior,Agree,638,777,252,168,84,113,6,1,131
+bn,tail,Union,0,6,6,6,0,0,0,0,6
+bn,tail,Agree,0,6,6,6,0,0,0,0,6
+bn,extra,Union,0,0,0,0,0,0,0,0,0
+bn,extra,Agree,0,0,0,0,0,0,0,0,0
+okx,main,Union,558,695,183,149,34,46,3,3,134
+okx,main,Agree,558,672,147,123,24,33,1,2,113
+okx,prior,Union,639,804,284,182,102,119,5,0,153
+okx,prior,Agree,639,776,250,151,99,113,5,0,126
+okx,tail,Union,0,7,7,7,0,0,1,0,6
+okx,tail,Agree,0,7,7,7,0,0,1,0,6
+okx,extra,Union,0,0,0,0,0,0,0,0,0
+okx,extra,Agree,0,0,0,0,0,0,0,0,0
