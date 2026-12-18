@@ -1,0 +1,13 @@
+venue,phase,method,added_alerts,displaced_alerts,displaced_hits,new_below,new_below_hits,new_below_early,new_hits,lost_hits,added_early,lost_early,net_unmatched
+bn,main,Rising,379,218,24,263,20,13,13,11,10,8,159
+bn,main,LowerCut,345,233,21,206,10,7,7,10,7,10,115
+bn,earlier,Rising,313,156,4,230,10,7,12,0,9,1,145
+bn,earlier,LowerCut,430,311,13,195,9,6,17,5,8,6,107
+bn,extra,Rising,3,0,0,3,1,0,1,0,0,0,2
+bn,extra,LowerCut,2,0,0,2,1,0,1,0,0,0,1
+okx,main,Rising,434,265,28,296,25,15,16,11,10,6,164
+okx,main,LowerCut,383,254,24,239,16,9,12,9,8,8,126
+okx,earlier,Rising,313,159,4,234,10,8,11,1,9,2,144
+okx,earlier,LowerCut,350,233,9,188,12,8,16,3,10,3,104
+okx,extra,Rising,3,0,0,3,1,0,1,0,0,0,2
+okx,extra,LowerCut,2,0,0,2,1,0,1,0,0,0,1

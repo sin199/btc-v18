@@ -1,0 +1,7 @@
+venue,delay_s,events,early,sent_any_side,eligible_original_side,eligible_any_side,all_ready_any_side,no_window,missing,below_or_tie,opposite_only,cooldown,used
+bn,0,256,36,41,63,71,203,52,1,132,8,27,0
+bn,15,256,23,28,43,51,167,88,1,116,8,20,0
+bn,89,256,23,28,43,51,167,88,1,116,8,20,0
+okx,0,259,41,47,67,75,206,53,0,131,8,26,0
+okx,15,259,27,33,44,53,168,91,0,115,9,17,0
+okx,89,259,27,33,44,53,168,91,0,115,9,17,0

@@ -1,0 +1,15 @@
+study,venue,field,improvement,alert_field,alerts,economics_field,economics,lo,hi
+W01,bn,timing,False,passed,False,net_positive,False,-0.1131223783730224,0
+W01,okx,timing,False,passed,False,net_positive,False,-0.1045204663786418,0
+W02,bn,ranking,False,alerts,False,direction_net,False,-0.01089344188001745,0.017918914385399901
+W02,okx,ranking,False,alerts,False,direction_net,False,-0.018643438608225659,0.020159140066004569
+W03,bn,improvement,True,alerts,False,positive,False,0.024249213278973846,0.10875725308964666
+W03,okx,improvement,True,alerts,False,positive,False,0.020481609605235641,0.10592892342742155
+W04,bn,significant,False,passed,False,positive,False,-0.017850765996162345,0.014688285736464987
+W04,okx,significant,False,passed,False,positive,False,-0.0064819972196478309,0.015420021690357154
+W05,bn,gain,False,NA,NA,historical_pass,False,-5.8017650053156302,2.1984062202249604
+W05,okx,gain,False,NA,NA,historical_pass,False,-4.3446351696777539,4.4626766747675592
+W06,bn,increment,False,alert_constraints,False,trading_history,False,-10.37024290915658,1.8995850020262623
+W06,okx,increment,False,alert_constraints,False,trading_history,False,-8.3855955061952123,1.2630194566263486
+A06,bn,increment,False,NA,NA,historical_gate,False,-0.006413197208197736,0.00726308161216029
+A06,okx,increment,False,NA,NA,historical_gate,False,-0.012850548900677126,-0.0006011759469489909

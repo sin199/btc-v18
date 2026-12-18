@@ -1,0 +1,7 @@
+phase,kind,bn,okx,same_side_within_10min
+main,extra_early,10,10,6
+main,lost_early,8,6,5
+earlier,extra_early,9,9,8
+earlier,lost_early,1,2,1
+extra,extra_early,0,0,0
+extra,lost_early,0,0,0
