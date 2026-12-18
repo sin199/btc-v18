@@ -1,0 +1,9 @@
+signal,prices,group,sent,net_bp
+bn,bn,first_only,43,1.7571184174650591
+bn,bn,same,31,5.570857294871621
+bn,okx,first_only,43,1.679092978501576
+bn,okx,same,31,5.656576632489893
+okx,bn,same,31,5.570857294871621
+okx,bn,second_only,46,-6.005760256058131
+okx,okx,same,31,5.656576632489893
+okx,okx,second_only,46,-5.979701574020154
