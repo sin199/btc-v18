@@ -1,0 +1,6 @@
+15c86d22a847dcd9eb1ff247dc6f99caec607d90d779b15a917fd78f0dfd517e  ../w09-diagnosis/results/calls.csv.gz
+e1fb32e79626d373c828d28168d42ef584c35796b0e380887a6cf97d436d038b  ../w09-diagnosis/results/folds.csv
+4d73dffd32b5320b15b07189d7688dfcbe6c6e1890ac440190ac9b8cdd27b5a1  ../w09-diagnosis/results/summary.csv
+e8258fd0fe527e1081ac7f491fcda56ac4659f9b60e9c89934ba6f2452ebb78f  ../w09-diagnosis/grid.py
+6ac935f4ad1590364367a8162d5d121504fc5d5f89796dbd91a9b95319569f72  ../w09-diagnosis/audit09.py
+fc751bdaa202c39bcff2aca54fe581aad1c0be69e58387a6a4d1c0845a002c67  ../w09-diagnosis/tail.csv
