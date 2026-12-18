@@ -12,6 +12,7 @@
 | V19 候选 W03 · 异动预测误差下降，自动过滤未达标 | [报告](research/shared/w03-abstain/report.md) · [复算](research/shared/w03-abstain/README.md) · [拦截代价](research/shared/w03-abstain/results/gate.csv) |
 | V19 候选 W02 · 相似行情下的主动成交、持仓与盘口检验未通过 | [报告](research/shared/w02-liquidity/report.md) · [复算](research/shared/w02-liquidity/README.md) · [数据核验](research/shared/w02-liquidity/sources.md) |
 | V19 候选 W01 · 启动时机、主动成交和方向检验未通过 | [报告](research/shared/v19-window/report.md) · [复算](research/shared/v19-window/README.md) · [漏报与误报](research/shared/v19-window/audit/reasons.csv) |
+| A05 · 多空保本报价、追价与错失机会，未通过 | [报告](research/shared/a05-entry/report.md) · [Excel 试算](research/shared/a05-entry/BTC-A05.xlsx) · [复算](research/shared/a05-entry/README.md) |
 | A04 · 异动高分、方向与成本分开核对，校准未通过 | [报告](research/shared/a04-calibration/report.md) · [复算](research/shared/a04-calibration/README.md) · [分组与延迟](research/shared/a04-calibration/results/groups.csv) |
 | A03 · 突破与反转判断，提前预警分的局限 | [报告](research/shared/a03-liquidity/report.md) · [复算](research/shared/a03-liquidity/README.md) · [原信号评分核对](research/shared/a03-liquidity/attribution/report.csv) |
 | A02 启动前十分钟预警 · 未达替换条件 | [报告](research/shared/a02-timing/report.md) · [复算](research/shared/a02-timing/README.md) · [检验](research/shared/a02-timing/results/paired.csv) |
