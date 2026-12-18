@@ -10,6 +10,7 @@
 |---|---|
 | W11 · 两年复核，波动概率小幅改善，方向与提前提醒未通过 | [研究报告](research/shared/w11-expansion/report.md) · [逐事件 Excel](research/shared/w11-expansion/BTC-W11.xlsx) · [复算](research/shared/w11-expansion/README.md) |
 | W10 · 启动前末次窗口、跨所与持仓对照，未通过替换检验 | [研究报告](research/shared/w10-launch/report.md) · [逐事件 Excel](research/shared/w10-launch/BTC-W10.xlsx) · [复算](research/shared/w10-launch/README.md) |
+| V21 第三轮 · 五方向联合验证，确认成本抵消多数过滤收益，未过开仓检验 | [研究报告](research/shared/v21-team/report.md) · [9,406 笔对照](research/shared/v21-team/review.csv) · [纸面复核](research/shared/v21-team/snapshot.md) · [复算](research/shared/v21-team/README.md) |
 | V21 第二轮 · V16 原持仓周期跨年验证，较早四年 133 笔未过净收益检验 | [研究报告](research/shared/v21-trend/report.md) · [160 笔中文对照](research/shared/v21-trend/review.csv) · [复算](research/shared/v21-trend/README.md) |
 | V21 · V15、V16、V17.1 与 Clean 入场及移动止盈止损，尾部减亏、费后均值为负 | [研究报告](research/shared/v21-execution/report.md) · [逐笔离线复盘](research/shared/v21-execution/review.html) · [复算](research/shared/v21-execution/README.md) |
 | W09 · 修复量价回放误排，V20 最近邻及滚动门槛未通过 | [研究报告](research/shared/w09-diagnosis/report.md) · [Excel 复核](research/shared/w09-diagnosis/BTC-W09.xlsx) · [复算](research/shared/w09-diagnosis/README.md) |
