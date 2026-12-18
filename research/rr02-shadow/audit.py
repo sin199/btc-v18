@@ -60,14 +60,27 @@ def check_packet(packet, venue, name, close, offset, snapshot_ms):
     require(close + offset <= start <= finish <= snapshot_ms, "request or snapshot timing")
     elapsed = packet["elapsed_us"]
     require(elapsed >= 0 and abs(elapsed / 1_000 - (finish - start)) <= 5, "wall / monotonic drift")
+    skew = final = None
     if "raw" in packet:
         raw = packet["raw"].encode()
         require(packet["http"] == 200 and packet["curl_exit"] == 0, "unexpected success body")
         require(sha256(raw).hexdigest() == packet["sha256"] and len(raw) == packet["size"],
                 "public body integrity")
+        body = json.loads(raw)
+        if venue == "bn" or body.get("code") == "0":
+            if name == "clock":
+                server = int(body["serverTime"] if venue == "bn" else body["data"][0]["ts"])
+                skew = server - (start + finish) / 2
+            else:
+                rows = body if venue == "bn" else body["data"]
+                matches = [r for r in rows if int(r[0]) == close - STEP]
+                if len(matches) == 1:
+                    candle = matches[0]
+                    final = int(candle[6]) == close - 1 if venue == "bn" else str(candle[-1]) == "1"
     return dict(close_utc=utc(close), venue=venue, offset_ms=offset, endpoint=name,
                 http=packet["http"], curl_exit=packet["curl_exit"], sent_lag_ms=start - close,
                 receive_lag_ms=finish - close, elapsed_us=elapsed, bytes=packet["size"],
+                clock_skew_ms=skew, target_close_field_ok=final,
                 body_retained="raw" in packet, sha256=packet["sha256"])
 
 
