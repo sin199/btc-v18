@@ -1,0 +1,11 @@
+ef57e742b924c2949e284b42f0ea8e6c2ef301ffd5a743ebebe827061c5cf42a  inputs/candles.npz
+1b4a298adc7a45038533c477bb0240674bfc036e8f8655fc4d7acde8a8797f96  inputs/funding.csv
+50f96296b4950d3f9fca6edc316ff1aa965a0d91851038919bdedf5a8e5aa1f0  inputs/issues.csv
+eab2f416be782bffa4126c6c6c56cbac478a4dc647f54f7c076332ca5235b940  inputs/sources.csv
+b6459caaea1f3a2dd162b1b13cc083129e080229901d9a81e201bd9b0fa3ee5f  ../../binance.bin
+4fafa2014cc9af3b0ac24f054f9b2525cfc635863292fbf76f92a3765d739ee3  ../../codex-b/data/bn-funding.csv
+c2bc514ac048e3d1a0150a37a3068f836748d4437f801ed823b1c01f99d58214  ../../codex-b/versions/results/trend.csv
+0f77d3c796d47b513efe298aa43cca1dc4e8f29a1f730b9fb475f2600dd30a51  ../../codex-b/versions/last-funding.csv
+7725de32547a03c940b8e78974b3761fe2fb586ddfbaede445dcaf992ce9c72b  ../v21-execution/rules21.py
+0b9cd73fb4eb80d71726777cd34c5a6132e6ca82be8e538dd4aa663ccb4bb13e  ../w11-expansion/inputs/earlier.csv.gz
+6f6b89d6bcf84c1a77213a8ecc9441cd23052788d78469bb64c1bacfcf68cdf4  ../w11-expansion/inputs/changes.csv
