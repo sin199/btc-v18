@@ -84,9 +84,11 @@ def first_touch(block, side, stop, cap, favorable):
     raise AssertionError('Minute path does not reproduce the five-minute touch')
 
 
-def simulate(bars, tape, i, start, side, distance, rule, favorable=False):
+def simulate(bars, tape, i, start, side, distance, rule, favorable=False, *, horizon=12):
     """Return one ledger row and all changes to the stop, in ticks and bar indices."""
-    end = i + 12
+    end = i + horizon
+    if not i < start <= end:
+        raise ValueError('Entry must be after the signal and before expiry')
     price = bars[start][0]
     stop, cap = levels(price, side, distance, rule)
     floor = breakeven(price, side)
