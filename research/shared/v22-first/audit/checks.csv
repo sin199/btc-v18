@@ -1,0 +1,3 @@
+venue,times,verified_labels,folds,max_gradient,cutoffs
+bn,105120,735840,20,5.3571319e-08,5
+okx,105120,735840,20,3.9185769e-08,5
