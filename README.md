@@ -8,6 +8,7 @@
 
 | 研究内容 | 入口 |
 |---|---|
+| PD-01 · 前日极值穿越后按收盘位置选方向，双所两年未通过 | [报告及复算](research/shared/pd01-response/README.md) · [逐次对照](research/shared/pd01-response/results/ledger.csv) · [12 项检验](research/shared/pd01-response/results/tests.csv) |
 | W11 · 两年复核，波动概率小幅改善，方向与提前提醒未通过 | [研究报告](research/shared/w11-expansion/report.md) · [逐事件 Excel](research/shared/w11-expansion/BTC-W11.xlsx) · [复算](research/shared/w11-expansion/README.md) |
 | W10 · 启动前末次窗口、跨所与持仓对照，未通过替换检验 | [研究报告](research/shared/w10-launch/report.md) · [逐事件 Excel](research/shared/w10-launch/BTC-W10.xlsx) · [复算](research/shared/w10-launch/README.md) |
 | V21 第三轮 · 五方向联合验证，确认成本抵消多数过滤收益，未过开仓检验 | [研究报告](research/shared/v21-team/report.md) · [9,406 笔对照](research/shared/v21-team/review.csv) · [纸面复核](research/shared/v21-team/snapshot.md) · [复算](research/shared/v21-team/README.md) |
