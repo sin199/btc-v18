@@ -61,12 +61,12 @@ def calibrate(indices, side, scores, budget):
     return cuts[best],count(best)
 
 
-def process(venue, bars, folds, banks, scores, temp):
+def process(venue, bars, folds, banks, scores, temp, segments=(275,305,335)):
     close = bars[:,4]
     r = np.log(close/lag(close))
     sigma = np.sqrt(.5*(roll(r*r,12)+roll(r*r,D)))
     logs, rows = [], []
-    for seg in (275,305,335):
+    for seg in segments:
         fold = folds.loc[(venue,seg)]
         ids = banks[(banks.k==venue)&(banks.seg==seg)].i.to_numpy()
         part = scores[(scores.k==venue)&(scores.seg==seg)].sort_values("i")
