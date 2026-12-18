@@ -8,6 +8,7 @@
 
 | 研究内容 | 入口 |
 |---|---|
+| V19 启动预警 · W08 独立私有模拟版，保留 V18，双所净值未通过 | [发布和复算](research/shared/v19-live/README.md) · [校准参数](research/shared/v19-live/models.json) · [历史检验](research/shared/w08-onset/results/Onset/tests.csv) |
 | W08 前置检查 · 量价版推送延迟与分方向冷却 | [结论及使用](research/shared/price-delivery/README.md) · [候选比较脚本](research/shared/price-delivery/compare.py) · [同口径检验](research/shared/price-delivery/w07/tests.csv) |
 | V19 候选 W07 · 近阈值提前发信，误报增加 | [报告及复算](research/shared/w07-rising/README.md) · [逐事件变动](research/shared/w07-rising/results/event_changes.csv) |
 | V19 上线评估 · 暂缓替换 V18 | [决定与依据](research/shared/v19-release/README.md) · [逐项核对](research/shared/v19-release/results/criteria.csv) · [成本与命中](research/shared/v19-release/results/comparison.csv) |
