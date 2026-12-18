@@ -59,7 +59,7 @@ def breakouts(table,k,phase,b,grid,cash,gap,x):
         a03 = pd.read_csv(A03/'results/breaks.csv')
         a03 = a03[(a03.market==k)&(a03.policy=='delayed')]
         np.testing.assert_array_equal(out[['j','side','held']].to_numpy(),a03[['j','side','held']].to_numpy())
-        np.testing.assert_allclose(old.net(entry,end,s),a03.net,atol=1e-8)
+        np.testing.assert_allclose(old.net(entry,end,s),a03.net_bp,atol=1e-8)
     for name,action in policies.items():
         meta = dict(venue=k,phase=phase,policy=name)
         active = action!=0
