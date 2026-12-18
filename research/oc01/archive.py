@@ -68,4 +68,3 @@ if __name__ == "__main__":
     for field in ("rr", "live", "dest"):
         parser.add_argument(field, type=Path)
     pack(**vars(parser.parse_args()))
-

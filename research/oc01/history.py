@@ -161,4 +161,3 @@ if __name__ == "__main__":
     else:
         quality = read_archive(args.path)[1]
         print({**quality, "invalid": len(quality["invalid"])})
-

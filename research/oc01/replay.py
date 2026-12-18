@@ -94,4 +94,3 @@ if __name__ == "__main__":
     hours = int(sys.argv[2])
     grid, decisions, receipts, problems = load_forward(Path(sys.argv[1]), hours)
     print(f"checked {hours} hours, {len(grid)} inputs, {len(decisions)} decisions, {len(problems)} gaps")
-
