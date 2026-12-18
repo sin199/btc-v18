@@ -1,0 +1,12 @@
+{
+  "kind": "RR-02-shadow",
+  "ready_venue_slots": 3,
+  "expected_venue_slots": 6,
+  "timely_status_receipts": 18,
+  "expected_status_receipts": 18,
+  "recovered_writes": 6,
+  "recovered_ready": 4,
+  "file_gate": "PASS",
+  "market_gate": "FAIL",
+  "end_to_end": "FAIL"
+}

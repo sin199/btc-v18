@@ -1,0 +1,403 @@
+{
+  "after_first.log.json": [
+    {
+      "end_ms": 1797584701410,
+      "exit": 61,
+      "files": {
+        "bn.json": "79d850581f5cd87d62a3832299e1b78361e31320a3fdec227c01f909db3cb4c1"
+      },
+      "staged": 0,
+      "start_ms": 1797584701294
+    },
+    {
+      "end_ms": 1797584701479,
+      "exit": 0,
+      "files": {
+        "bn.json": "79d850581f5cd87d62a3832299e1b78361e31320a3fdec227c01f909db3cb4c1",
+        "okx.json": "f9791a5bc1a6f3b93f4ac31a94895731469eed0838f0c4ecbdff586a45952f68"
+      },
+      "staged": 0,
+      "start_ms": 1797584701410
+    },
+    {
+      "end_ms": 1797584701564,
+      "exit": 0,
+      "files": {
+        "bn.json": "79d850581f5cd87d62a3832299e1b78361e31320a3fdec227c01f909db3cb4c1",
+        "okx.json": "f9791a5bc1a6f3b93f4ac31a94895731469eed0838f0c4ecbdff586a45952f68"
+      },
+      "staged": 0,
+      "start_ms": 1797584701479
+    }
+  ],
+  "after_first/bn.json": {
+    "asof_ms": 1797584701407,
+    "close_ms": 1797584700000,
+    "input": {
+      "attempts": [
+        "1c4deb4c36e3736880392ac538554f23c157f9054ed77b3d9f16ed3f69d23ab6"
+      ],
+      "bar": null,
+      "status": "missing"
+    },
+    "kind": "RR-02-shadow",
+    "recorded_ms": 1797584701407,
+    "venue": "bn"
+  },
+  "after_first/bn.proof": {
+    "completed_ms": 1797584701409,
+    "sha256": "79d850581f5cd87d62a3832299e1b78361e31320a3fdec227c01f909db3cb4c1"
+  },
+  "after_first/okx.json": {
+    "asof_ms": 1797584701467,
+    "close_ms": 1797584700000,
+    "input": {
+      "attempts": [
+        "48c56fed83e3f4324cc208401c97ea3d8b41f7f168b82dbb1bcfe50aa5d6f893"
+      ],
+      "bar": {
+        "available_ms": 1797584701291,
+        "buy": null,
+        "c": 44666.6,
+        "h": 44730.0,
+        "index": 44686.0,
+        "kind": "observed",
+        "l": 44625.0,
+        "mark": 44667.3,
+        "o": 44695.0,
+        "q": 9969124.59055,
+        "source_sha": "35002651133bb75f530a751d1dd80e871bc5466a60dc08a73b53e990d45edb0f",
+        "t": 1797584400000,
+        "v": 223.2011,
+        "venue": "okx"
+      },
+      "status": "ready"
+    },
+    "kind": "RR-02-shadow",
+    "recorded_ms": 1797584701467,
+    "venue": "okx"
+  },
+  "after_first/okx.proof": {
+    "completed_ms": 1797584701469,
+    "sha256": "f9791a5bc1a6f3b93f4ac31a94895731469eed0838f0c4ecbdff586a45952f68"
+  },
+  "before_second.log.json": [
+    {
+      "end_ms": 1797584701396,
+      "exit": 62,
+      "files": {
+        "bn.json": "3fe8a9fc1e0721871f2e9171a6b993e8c51486048b16f8f503ae3da02ead165d"
+      },
+      "staged": 1,
+      "start_ms": 1797584701295
+    },
+    {
+      "end_ms": 1797584701481,
+      "exit": 0,
+      "files": {
+        "bn.json": "3fe8a9fc1e0721871f2e9171a6b993e8c51486048b16f8f503ae3da02ead165d",
+        "okx.json": "527b508b2f805771c7e4fe28552b8be40e355e7c307dc51bce4c4f1f8c58eb77"
+      },
+      "staged": 1,
+      "start_ms": 1797584701396
+    },
+    {
+      "end_ms": 1797584701563,
+      "exit": 0,
+      "files": {
+        "bn.json": "3fe8a9fc1e0721871f2e9171a6b993e8c51486048b16f8f503ae3da02ead165d",
+        "okx.json": "527b508b2f805771c7e4fe28552b8be40e355e7c307dc51bce4c4f1f8c58eb77"
+      },
+      "staged": 1,
+      "start_ms": 1797584701481
+    }
+  ],
+  "before_second/.rr-01-ohw45cv3": {
+    "asof_ms": 1797584701391,
+    "close_ms": 1797584700000,
+    "input": {
+      "attempts": [
+        "48c56fed83e3f4324cc208401c97ea3d8b41f7f168b82dbb1bcfe50aa5d6f893"
+      ],
+      "bar": {
+        "available_ms": 1797584701291,
+        "buy": null,
+        "c": 44666.6,
+        "h": 44730.0,
+        "index": 44686.0,
+        "kind": "observed",
+        "l": 44625.0,
+        "mark": 44667.3,
+        "o": 44695.0,
+        "q": 9969124.59055,
+        "source_sha": "35002651133bb75f530a751d1dd80e871bc5466a60dc08a73b53e990d45edb0f",
+        "t": 1797584400000,
+        "v": 223.2011,
+        "venue": "okx"
+      },
+      "status": "ready"
+    },
+    "kind": "RR-02-shadow",
+    "recorded_ms": 1797584701394,
+    "venue": "okx"
+  },
+  "before_second/bn.json": {
+    "asof_ms": 1797584701391,
+    "close_ms": 1797584700000,
+    "input": {
+      "attempts": [
+        "1c4deb4c36e3736880392ac538554f23c157f9054ed77b3d9f16ed3f69d23ab6"
+      ],
+      "bar": null,
+      "status": "missing"
+    },
+    "kind": "RR-02-shadow",
+    "recorded_ms": 1797584701391,
+    "venue": "bn"
+  },
+  "before_second/bn.proof": {
+    "completed_ms": 1797584701394,
+    "sha256": "3fe8a9fc1e0721871f2e9171a6b993e8c51486048b16f8f503ae3da02ead165d"
+  },
+  "before_second/okx.json": {
+    "asof_ms": 1797584701465,
+    "close_ms": 1797584700000,
+    "input": {
+      "attempts": [
+        "48c56fed83e3f4324cc208401c97ea3d8b41f7f168b82dbb1bcfe50aa5d6f893"
+      ],
+      "bar": {
+        "available_ms": 1797584701291,
+        "buy": null,
+        "c": 44666.6,
+        "h": 44730.0,
+        "index": 44686.0,
+        "kind": "observed",
+        "l": 44625.0,
+        "mark": 44667.3,
+        "o": 44695.0,
+        "q": 9969124.59055,
+        "source_sha": "35002651133bb75f530a751d1dd80e871bc5466a60dc08a73b53e990d45edb0f",
+        "t": 1797584400000,
+        "v": 223.2011,
+        "venue": "okx"
+      },
+      "status": "ready"
+    },
+    "kind": "RR-02-shadow",
+    "recorded_ms": 1797584701465,
+    "venue": "okx"
+  },
+  "before_second/okx.proof": {
+    "completed_ms": 1797584701467,
+    "sha256": "527b508b2f805771c7e4fe28552b8be40e355e7c307dc51bce4c4f1f8c58eb77"
+  },
+  "bn-1000.json": {
+    "offset_ms": 1000,
+    "packets": {
+      "clock": {
+        "curl_exit": 0,
+        "elapsed_us": 190128,
+        "http": 451,
+        "received_ms": 1797584701193,
+        "sent_ms": 1797584701003,
+        "sha256": "79c1db471a4cdc1c8565b5dfc52e0ed2d29962738ee4d28597696fcd0920e348",
+        "size": 224,
+        "url": "https://fapi.binance.com/fapi/v1/time"
+      },
+      "index": {
+        "curl_exit": 0,
+        "elapsed_us": 188101,
+        "http": 451,
+        "received_ms": 1797584701193,
+        "sent_ms": 1797584701005,
+        "sha256": "79c1db471a4cdc1c8565b5dfc52e0ed2d29962738ee4d28597696fcd0920e348",
+        "size": 224,
+        "url": "https://fapi.binance.com/fapi/v1/indexPriceKlines?pair=BTCUSDT&interval=5m&startTime=1797584400000&endTime=1797584699999&limit=1"
+      },
+      "mark": {
+        "curl_exit": 0,
+        "elapsed_us": 187221,
+        "http": 451,
+        "received_ms": 1797584701193,
+        "sent_ms": 1797584701005,
+        "sha256": "79c1db471a4cdc1c8565b5dfc52e0ed2d29962738ee4d28597696fcd0920e348",
+        "size": 224,
+        "url": "https://fapi.binance.com/fapi/v1/markPriceKlines?symbol=BTCUSDT&interval=5m&startTime=1797584400000&endTime=1797584699999&limit=1"
+      },
+      "swap": {
+        "curl_exit": 0,
+        "elapsed_us": 189490,
+        "http": 451,
+        "received_ms": 1797584701194,
+        "sent_ms": 1797584701004,
+        "sha256": "79c1db471a4cdc1c8565b5dfc52e0ed2d29962738ee4d28597696fcd0920e348",
+        "size": 224,
+        "url": "https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1797584400000&endTime=1797584699999&limit=1"
+      }
+    },
+    "status": "clock:http451/curl0,swap:http451/curl0,index:http451/curl0,mark:http451/curl0"
+  },
+  "clean.log.json": [
+    {
+      "end_ms": 1797584701431,
+      "exit": 0,
+      "files": {
+        "bn.json": "224f11f0a8bc45ffc3b8595a000268d09389d6db56c75d8d36edfa612f2c0dcb",
+        "okx.json": "df5a3801a27608d772c55a395367d98195655d1549cc59fc28f72caffb8a4b99"
+      },
+      "staged": 0,
+      "start_ms": 1797584701294
+    },
+    {
+      "end_ms": 1797584701512,
+      "exit": 0,
+      "files": {
+        "bn.json": "224f11f0a8bc45ffc3b8595a000268d09389d6db56c75d8d36edfa612f2c0dcb",
+        "okx.json": "df5a3801a27608d772c55a395367d98195655d1549cc59fc28f72caffb8a4b99"
+      },
+      "staged": 0,
+      "start_ms": 1797584701431
+    }
+  ],
+  "clean/bn.json": {
+    "asof_ms": 1797584701409,
+    "close_ms": 1797584700000,
+    "input": {
+      "attempts": [
+        "1c4deb4c36e3736880392ac538554f23c157f9054ed77b3d9f16ed3f69d23ab6"
+      ],
+      "bar": null,
+      "status": "missing"
+    },
+    "kind": "RR-02-shadow",
+    "recorded_ms": 1797584701409,
+    "venue": "bn"
+  },
+  "clean/bn.proof": {
+    "completed_ms": 1797584701414,
+    "sha256": "224f11f0a8bc45ffc3b8595a000268d09389d6db56c75d8d36edfa612f2c0dcb"
+  },
+  "clean/okx.json": {
+    "asof_ms": 1797584701409,
+    "close_ms": 1797584700000,
+    "input": {
+      "attempts": [
+        "48c56fed83e3f4324cc208401c97ea3d8b41f7f168b82dbb1bcfe50aa5d6f893"
+      ],
+      "bar": {
+        "available_ms": 1797584701291,
+        "buy": null,
+        "c": 44666.6,
+        "h": 44730.0,
+        "index": 44686.0,
+        "kind": "observed",
+        "l": 44625.0,
+        "mark": 44667.3,
+        "o": 44695.0,
+        "q": 9969124.59055,
+        "source_sha": "35002651133bb75f530a751d1dd80e871bc5466a60dc08a73b53e990d45edb0f",
+        "t": 1797584400000,
+        "v": 223.2011,
+        "venue": "okx"
+      },
+      "status": "ready"
+    },
+    "kind": "RR-02-shadow",
+    "recorded_ms": 1797584701414,
+    "venue": "okx"
+  },
+  "clean/okx.proof": {
+    "completed_ms": 1797584701418,
+    "sha256": "df5a3801a27608d772c55a395367d98195655d1549cc59fc28f72caffb8a4b99"
+  },
+  "okx-1000.json": {
+    "offset_ms": 1000,
+    "packets": {
+      "clock": {
+        "curl_exit": 0,
+        "elapsed_us": 265613,
+        "http": 200,
+        "raw": "{\"code\":\"0\",\"data\":[{\"ts\":\"1797584701196\"}],\"msg\":\"\"}",
+        "received_ms": 1797584701272,
+        "sent_ms": 1797584701006,
+        "sha256": "417965263d35d8e7c0ce31755aeea64adabff5721b4c29b4bec636dc8caee05d",
+        "size": 53,
+        "url": "https://www.okx.com/api/v5/public/time"
+      },
+      "index": {
+        "curl_exit": 0,
+        "elapsed_us": 268193,
+        "http": 200,
+        "raw": "{\"code\":\"0\",\"data\":[[\"1797584400000\",\"44712\",\"44747.2\",\"44643.9\",\"44686\",\"1\"],[\"1797584100000\",\"44774\",\"44794.2\",\"44704\",\"44712\",\"1\"]],\"msg\":\"\"}",
+        "received_ms": 1797584701280,
+        "sent_ms": 1797584701012,
+        "sha256": "d41a966adc9121567617ed2072b612104daba4741856a8eed9490db3bf1c5ae2",
+        "size": 144,
+        "url": "https://www.okx.com/api/v5/market/index-candles?instId=BTC-USDT&bar=5m&after=1797584700000&limit=2"
+      },
+      "mark": {
+        "curl_exit": 0,
+        "elapsed_us": 273939,
+        "http": 200,
+        "raw": "{\"code\":\"0\",\"data\":[[\"1797584400000\",\"44694.6\",\"44726.8\",\"44624.3\",\"44667.3\",\"1\"],[\"1797584100000\",\"44756.5\",\"44774.8\",\"44685.2\",\"44694.6\",\"1\"]],\"msg\":\"\"}",
+        "received_ms": 1797584701290,
+        "sent_ms": 1797584701016,
+        "sha256": "cdd600186910ce9a5c862a4b6498d70e185b9e43f7a47ab7d93f5218c4fb35d2",
+        "size": 154,
+        "url": "https://www.okx.com/api/v5/market/mark-price-candles?instId=BTC-USDT-SWAP&bar=5m&after=1797584700000&limit=2"
+      },
+      "swap": {
+        "curl_exit": 0,
+        "elapsed_us": 284572,
+        "http": 200,
+        "raw": "{\"code\":\"0\",\"data\":[[\"1797584400000\",\"44695\",\"44730\",\"44625\",\"44666.6\",\"22320.11\",\"223.2011\",\"9969124.59055\",\"1\"],[\"1797584100000\",\"44758.8\",\"44779.3\",\"44678\",\"44695.1\",\"22277.91\",\"222.7791\",\"9963398.48218\",\"1\"]],\"msg\":\"\"}",
+        "received_ms": 1797584701291,
+        "sent_ms": 1797584701007,
+        "sha256": "99f1f281ed58525eac1560dde39b1fcaee11ed089bec29684ed95920b2b8024f",
+        "size": 222,
+        "url": "https://www.okx.com/api/v5/market/candles?instId=BTC-USDT-SWAP&bar=5m&after=1797584700000&limit=2"
+      }
+    },
+    "status": "ready"
+  },
+  "snapshot.json": {
+    "close_ms": 1797584700000,
+    "created_ms": 1797584701293,
+    "markets": {
+      "bn": {
+        "attempts": [
+          "1c4deb4c36e3736880392ac538554f23c157f9054ed77b3d9f16ed3f69d23ab6"
+        ],
+        "bar": null,
+        "status": "missing"
+      },
+      "okx": {
+        "attempts": [
+          "48c56fed83e3f4324cc208401c97ea3d8b41f7f168b82dbb1bcfe50aa5d6f893"
+        ],
+        "bar": {
+          "available_ms": 1797584701291,
+          "buy": null,
+          "c": 44666.6,
+          "h": 44730.0,
+          "index": 44686.0,
+          "kind": "observed",
+          "l": 44625.0,
+          "mark": 44667.3,
+          "o": 44695.0,
+          "q": 9969124.59055,
+          "source_sha": "35002651133bb75f530a751d1dd80e871bc5466a60dc08a73b53e990d45edb0f",
+          "t": 1797584400000,
+          "v": 223.2011,
+          "venue": "okx"
+        },
+        "status": "ready"
+      }
+    },
+    "order": [
+      "bn",
+      "okx"
+    ]
+  }
+}

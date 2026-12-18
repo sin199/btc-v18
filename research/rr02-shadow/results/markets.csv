@@ -1,0 +1,7 @@
+close_utc,venue,attempts,status,last_reason,arrival_ms,pair_arrival_ms
+2026-12-18T08:55:00+00:00,bn,1,missing,"clock:http451/curl0,swap:http451/curl0,index:http451/curl0,mark:http451/curl0",,
+2026-12-18T08:55:00+00:00,okx,2,ready,ready,8300,
+2026-12-18T09:00:00+00:00,bn,1,missing,"clock:http451/curl0,swap:http451/curl0,index:http451/curl0,mark:http451/curl0",,
+2026-12-18T09:00:00+00:00,okx,1,ready,ready,1398,
+2026-12-18T09:05:00+00:00,bn,1,missing,"clock:http451/curl0,swap:http451/curl0,index:http451/curl0,mark:http451/curl0",,
+2026-12-18T09:05:00+00:00,okx,1,ready,ready,1291,
