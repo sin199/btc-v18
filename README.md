@@ -12,6 +12,7 @@
 | PD-01 · 前日极值穿越后按收盘位置选方向，双所两年未通过 | [报告及复算](research/shared/pd01-response/README.md) · [逐次对照](research/shared/pd01-response/results/ledger.csv) · [12 项检验](research/shared/pd01-response/results/tests.csv) |
 | W11 · 两年复核，波动概率小幅改善，方向与提前提醒未通过 | [研究报告](research/shared/w11-expansion/report.md) · [逐事件 Excel](research/shared/w11-expansion/BTC-W11.xlsx) · [复算](research/shared/w11-expansion/README.md) |
 | W10 · 启动前末次窗口、跨所与持仓对照，未通过替换检验 | [研究报告](research/shared/w10-launch/report.md) · [逐事件 Excel](research/shared/w10-launch/BTC-W10.xlsx) · [复算](research/shared/w10-launch/README.md) |
+| V21 第四轮 · 提前入场与 2R 全仓跟踪，四段净均值均负 | [研究报告](research/shared/v21-early/report.md) · [1,967 笔对照](research/shared/v21-early/review.csv) · [两笔退出示例](research/shared/v21-early/examples.png) · [复算](research/shared/v21-early/README.md) |
 | V21 第三轮 · 五方向联合验证，确认成本抵消多数过滤收益，未过开仓检验 | [研究报告](research/shared/v21-team/report.md) · [9,406 笔对照](research/shared/v21-team/review.csv) · [纸面复核](research/shared/v21-team/snapshot.md) · [复算](research/shared/v21-team/README.md) |
 | V21 第二轮 · V16 原持仓周期跨年验证，较早四年 133 笔未过净收益检验 | [研究报告](research/shared/v21-trend/report.md) · [160 笔中文对照](research/shared/v21-trend/review.csv) · [复算](research/shared/v21-trend/README.md) |
 | V21 · V15、V16、V17.1 与 Clean 入场及移动止盈止损，尾部减亏、费后均值为负 | [研究报告](research/shared/v21-execution/report.md) · [逐笔离线复盘](research/shared/v21-execution/review.html) · [复算](research/shared/v21-execution/README.md) |
