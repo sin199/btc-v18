@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V21 · BTC 永续逐笔复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#192f3c;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:auto;padding:24px}header,.row,nav,.cost{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-.4px}b,h2{font-size:17px}
+small,label,.muted,p,footer{font-size:13px;color:#516878}
+.tag{color:#09665f;background:#def2ed;font-weight:bold;border-radius:6px;padding:4px 10px}
+section,article{background:white;border:1px solid #d9e2e7;border-radius:14px;margin-top:14px;padding:18px;min-width:0}
+select,button{font:inherit;border:1px solid #cdd9de;border-radius:8px;color:#1d3946;background:white;padding:8px;min-width:0;cursor:pointer}
+select{display:block;width:100%;margin-top:4px;font-size:16px}button:hover,button.on{color:#075d55;background:#e6f4f1;border-color:#80bfb9}button:disabled{opacity:.38;cursor:default}
+.controls,.grid,.levels{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+nav{margin:12px 0 0;flex-wrap:nowrap}#signal{flex:1;margin:0}nav button{padding:7px 14px;font-size:17px}
+.examples{justify-content:flex-start;margin-top:14px;font-size:13px;gap:6px}
+.grid{grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:14px}
+#avg{margin-top:12px;border-left:3px solid #ce914b;padding-left:10px}#value{font-size:23px}
+.pos{color:#007767}.neg{color:#ae422f}
+.levels{grid-template-columns:repeat(3,1fr);gap:8px;background:#f5f8fa;padding:12px;border-radius:10px;margin-top:12px}
+.levels b{display:block}svg{display:block;width:100%;margin:6px 0}
+.legend{font-size:12px;justify-content:flex-start;gap:12px}
+table{width:100%;border-collapse:collapse;margin:8px 0 0}td,th{text-align:right;border-bottom:1px solid #e6ebef;font-size:14px;padding:7px 1px}
+th{font-weight:400;color:#516878;font-size:12px}td:first-child,th:first-child{text-align:left}td button{padding:4px 8px;font-size:14px}
+#steps :is(td,th):nth-child(2){text-align:left;padding-left:10px}#detail{margin:10px 0}footer{margin:14px 4px}#desc{margin:8px 0}
+@media(max-width:840px){.grid{display:block}.controls{grid-template-columns:repeat(2,1fr)}main{max-width:680px}}
+@media(max-width:550px){main{padding:12px}h1{font-size:19px}article,section{padding:12px;margin-top:10px}.levels{padding:9px;gap:5px}.levels b{font-size:15px}select{padding:7px 4px}.controls{gap:7px}nav{gap:6px}nav button{padding:6px 11px}.examples button{padding:6px}.tag{padding:3px 6px}.examples{margin-top:10px}#value{font-size:19px}}
+</style>
+<main>
+<header><h1>V21 · BTC 永续逐笔复盘</h1><small class="tag">离线研究</small></header>
+<p>两所主段均未找到扣费后平均盈利的组合。示例用于核对规则，单笔结果不能代表总体。</p>
+<section>
+<div class="controls">
+<label>信号来源<select id="src"><option>V17.1</option><option>V15</option><option>V16</option><option>Clean</option></select></label>
+<label>交易所<select id="venue"><option value="bn">币安</option><option value="okx">OKX</option></select></label>
+<label>入场规则<select id="entry"><option value="Direct">直接入场</option><option value="Pullback">回撤确认</option><option value="Breakout">突破确认</option></select></label>
+<label>退出规则<select id="exit"></select></label>
+</div>
+<nav><button id="prev" aria-label="上一笔">‹</button><select id="signal" aria-label="历史信号"></select><button id="next" aria-label="下一笔">›</button></nav>
+<div class="row examples"><small>V17.1 示例</small><button data-i="79340">多单移损</button><button data-i="86787">空单锁盈</button><button data-i="96937">穿过保本线</button></div>
+<p id="avg"></p>
+</section>
+<div class="grid">
+<article>
+<div class="row"><h2 id="title"></h2><b id="value"></b></div>
+<p id="meta"></p>
+<div class="levels" id="prices"></div>
+<svg id="chart" role="img" aria-label="从信号至到期的五分钟行情与执行轨迹"></svg>
+<div class="row legend"><span style="color:#3562a4">━━ 入场</span><span style="color:#bc4b34">━━ 止损线</span><span style="color:#17745a">┄ 止盈</span><span style="color:#8d6414">┄ 确认价</span><span>● 退出</span></div>
+<p id="desc"></p>
+<h2>同一入场的退出对照</h2>
+<table><thead><tr><th>切换规则</th><th>退出价</th><th>原因</th><th>净基点</th></tr></thead><tbody id="other"></tbody></table>
+</article>
+<article>
+<h2>价格与时间</h2><p>UTC · 以 USDT 计价</p>
+<table><thead><tr><th>时刻</th><th>事件</th><th>价格</th></tr></thead><tbody id="steps"></tbody></table>
+<p id="detail"></p>
+<h2>读图说明</h2>
+<p>每根蜡烛代表完整的五分钟，包含退出后行情。点位按触发分钟的起点标注，“内”表示只能确认在该分钟内触线。开盘越过止损按开盘价，越过止盈仍按目标价。</p><br>
+<p>R 取近 14 根五分钟平均真实波幅的 1.5 倍与信号价 0.30% 中较大者。回撤或突破需要 15 分钟内收盘偏移 0.5R，确认再等 5 分钟入场。所有路径最晚在信号后 60 分钟退出。</p><br>
+<p>移动线用已完成五分钟线的有利极值更新，下根开盘生效，向有利方向单向移动。表中保本价只覆盖参考手续费和滑点，穿线可能亏损。</p>
+</article>
+</div>
+<footer>历史情景 · 每边手续费 5 基点，滑点 2 基点，未计资金费。1 基点等于 0.01%。全部原始机会允许重叠，分段统计放弃按零，成交均值排除放弃。V16 只有币安 7 条。Clean 提供较早段和主段，旧版只覆盖主段。无交易接口。</footer>
+</main>
+<script>
+'use strict';
+const books=/*LEDGER*/;
+const $=id=>document.getElementById(id);
+const names={Hold:'持有到期',Fixed:'固定比例',Stop:'初始止损',Box:'固定盈亏',Lock:'移至保本',Trail:'跟踪封顶',Runner:'移动锁盈'};
+const notes={Hold:'持有至信号后 60 分钟，无盘中止损止盈。',Fixed:'固定止损 0.25%，止盈 0.50%。',Stop:'初始止损 1R，无固定止盈。',Box:'初始止损 1R，止盈 2R。',Lock:'止损 1R，止盈 2R。浮盈达到 1R 后移至保本。',Trail:'止损 1R，止盈 2R。浮盈达到 1R 后至少保本，并沿有利极值跟踪 1R。',Runner:'初始止损 1R。浮盈达到 1R 后至少移至保本，跟踪距离 1R，达到 2R 后缩至 0.5R，无固定止盈。'};
+const reasons={initial:'初始止损',expiry:'到期',target:'固定止盈',breakeven:'保本线',trail:'跟踪线',profit:'锁盈线',skip:'未确认'};
+const fmt=p=>p==null?'—':(p/10).toFixed(1);
+const bp=n=>(n>0?'+':'')+n.toFixed(2);
+const color=n=>n>0?'pos':n<0?'neg':'';
+const stamp=t=>new Date(t).toISOString().slice(5,16).replace('T',' ');
+const entry=$('entry'),exit=$('exit'),signal=$('signal'),venue=$('venue'),src=$('src');
+for(const [key,label] of Object.entries(names))exit.add(new Option(label,key));
+let rows=[],plot=()=>{};
+function selectBook(id){
+  venue.options[1].disabled=src.value==='V16';
+  if(src.value==='V16')venue.value='bn';
+  rows=['prior','main'].flatMap(p=>books[[src.value,venue.value,p].join('/')]||[]);
+  signal.replaceChildren(...rows.map(([i,t,s])=>new Option('2026-'+stamp(t)+' UTC  ·  '+(s===1?'多':'空'),i)));
+  const idx=rows.findIndex(r=>r[0]===id);
+  signal.selectedIndex=idx<0?rows.findIndex(r=>r[0]>=275*288):idx;
+  show();
+}
+function show(){
+  const idx=signal.selectedIndex;
+  $('prev').disabled=idx===0;$('next').disabled=idx===rows.length-1;
+  const [i,t,s,c,r,candles,variants]=rows[idx];
+  const [trigger,start,x,be,trades]=variants[entry.value];
+  const outcome=trades?.[exit.value];
+  const [stop,cap,y,end,width,net,reason,gap,double,moves]=outcome||[null,null,null,null,0,null,'skip',0,0,[]];
+  const when=m=>stamp(t+m*60000).slice(-5);
+  const main=i>=275*288;
+  const period=rows.filter(a=>(a[0]>=275*288)===main);
+  const values=period.map(a=>a[6][entry.value][4]?.[exit.value][5]).filter(v=>v!=null);
+  const sum=values.reduce((a,b)=>a+b,0);
+  $('avg').textContent=(main?'主段 90 天':'较早段 180 天')+' · 当前组合成交 '+values.length+' / '+period.length+'，每笔 '+bp(sum/values.length)+' 基点，每条原信号 '+bp(sum/period.length)+' 基点。';
+  $('title').textContent=(s>0?'多单':'空单')+' · '+reasons[reason]+(gap?'（越线）':'');
+  $('value').textContent=trades?bp(net)+' 基点':'放弃入场';
+  $('value').className=color(net);
+  $('meta').textContent=stamp(t)+' UTC · 第 '+(idx+1)+' / '+rows.length+' 条 · i = '+i;
+  $('prices').innerHTML=[['信号价',c],['风险距离 R',r],['确认阈值',trigger],['入场价',x],['初始止损',stop],['固定止盈',cap],['保本参考',be],['最后止损',moves.at(-1)?.[2]??stop],['退出价',y]].map(([label,v])=>'<div><small>'+label+'</small><b>'+fmt(v)+'</b></div>').join('');
+  const dynamic=['Lock','Trail','Runner'].includes(exit.value);
+  const levels=trades&&dynamic?' 本单 1R 触发价 '+fmt(x+s*r)+'，2R 价 '+fmt(x+2*s*r)+'。':'';
+  $('desc').textContent=notes[exit.value]+levels;
+  const steps=[];
+  function add(m,label,p,w=0){steps.push('<tr><td>'+when(m)+(w?' 内':'')+'</td><td>'+label+'</td><td>'+fmt(p)+'</td></tr>')}
+  add(0,'信号收盘',c);
+  if(trigger!=null){
+    for(let k=0;k<3;k++){
+      const m=(k+1)*5,hit=m===start-5;
+      add(m,hit?'确认收盘':'等待确认',candles[k][3]);
+      if(hit)break;
+    }
+  }
+  if(trades){
+    add(start,'模拟入场',x);
+    if(stop!=null)add(start,'初始止损',stop);
+    if(cap!=null)add(start,'固定止盈',cap);
+    for(const [m,peak,line,why] of moves){
+      add(m,'已见'+(s===1?'最高':'最低'),peak);
+      add(m,reasons[why]+'生效',line);
+    }
+    add(end,(gap?'开盘越线':'')+'退出',y,width);
+    $('detail').textContent=(double?'同分钟双触，按止损优先。':'')+'与同一入场持有至到期相比，净差 '+bp(net-trades.Hold[5])+' 基点。';
+  }else $('detail').textContent='15 分钟内未出现满足条件的收盘价，本次放弃，所有退出方式均无成交。';
+  $('steps').innerHTML=steps.join('');
+  $('other').innerHTML=trades?Object.entries(trades).map(([key,v])=>'<tr><td><button data-key="'+key+'" class="'+(key===exit.value?'on':'')+'">'+names[key]+'</button></td><td>'+fmt(v[2])+'</td><td>'+reasons[v[6]]+'</td><td class="'+color(v[5])+'">'+bp(v[5])+'</td></tr>').join(''):'<tr><td colspan="4">无成交</td></tr>';
+  plot=()=>{
+    const el=$('chart'),w=el.clientWidth,h=236,right=w-62;
+    el.setAttribute('viewBox','0 0 '+w+' '+h);
+    const range=[...candles.flat(),c,trigger,stop,cap,...moves.map(a=>a[2])].filter(n=>n!=null);
+    const lo=Math.min(...range),hi=Math.max(...range);
+    const X=m=>10+(right-10)*m/60,Y=p=>h-32-(h-50)*(p-lo)/Math.max(1,hi-lo);
+    let out='';
+    function line(x,y,u,v,color,width=1,dash=''){
+      out+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+    }
+    function label(x,y,z,anchor='start'){
+      out+='<text font-size="11" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="#516878">'+z+'</text>';
+    }
+    for(let k=0;k<=4;k++){
+      const p=lo+(hi-lo)*k/4;
+      line(5,Y(p),right,Y(p),'#dce3e7');label(right+6,Y(p)+4,fmt(p));
+      label(X(k*15),h-6,k===0?'T':'+'+k*15,'middle');
+    }
+    candles.forEach(([o,high,low,close],k)=>{
+      const x=X(k*5+2.5),ink=close>=o?'#21867c':'#c26451';
+      line(x,Y(low),x,Y(high),ink,1.3);
+      line(x,Y(o),x,Y(close)+(o===close?1:0),ink,Math.min(18,(right-10)/22));
+    });
+    if(trigger!=null)line(X(0),Y(trigger),X(trades?start-5:15),Y(trigger),'#986813',2,'4 3');
+    if(trades){
+      line(X(start),Y(x),X(end),Y(x),'#3562a4',1.6);
+      if(cap!=null)line(X(start),Y(cap),X(end),Y(cap),'#17745a',1.6,'5 3');
+      let a=start,b=stop;
+      if(stop!=null){
+        for(const [m,,p] of moves){
+          line(X(a),Y(b),X(m),Y(b),'#bc4b34',2);
+          line(X(m),Y(b),X(m),Y(p),'#bc4b34',2);a=m;b=p;
+        }
+        line(X(a),Y(b),X(end),Y(b),'#bc4b34',2);
+      }
+      out+='<circle cx="'+X(start)+'" cy="'+Y(x)+'" r="4" fill="#3562a4" stroke="white"/><circle cx="'+X(end)+'" cy="'+Y(y)+'" r="5" fill="#192f3c" stroke="white"/>';
+    }
+    el.innerHTML=out;
+  };
+  plot();
+}
+function example(id){src.value='V17.1';venue.value=id===79340?'bn':'okx';entry.value='Direct';exit.value='Runner';selectBook(id)}
+for(const el of [src,venue])el.onchange=()=>selectBook();
+for(const el of [entry,exit,signal])el.onchange=show;
+for(const el of document.querySelectorAll('[data-i]'))el.onclick=()=>example(+el.dataset.i);
+$('other').onclick=e=>{if(e.target.dataset.key){exit.value=e.target.dataset.key;show()}};
+$('prev').onclick=()=>{signal.selectedIndex--;show()};
+$('next').onclick=()=>{signal.selectedIndex++;show()};
+window.addEventListener('resize',()=>plot());
+example(96937);
+</script>
+</html>
