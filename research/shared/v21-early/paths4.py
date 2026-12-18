@@ -22,14 +22,16 @@ def _full(r, scale, prices, volume):
     distance = max(-(-int(tr.sum())//7), -(-3*int(c[i])//1000))
     x = int(o[start])
     initial = x - side*distance
-    assert r.initial == initial/scale and r.distance == distance/scale
+    if r.status == "fill":
+        assert r.initial == initial/scale and r.distance == distance/scale
     active = np.full(end-start+1, initial, dtype=np.int64)
     valid = volume[start:end+1] > 0
     long = side == 1
     if r.model in RUN:
         target = x + side*2*distance
         be = _fee_floor(x, side)
-        assert r.target == target/scale and r.be == be/scale and r.ambiguous == False
+        if r.status == "fill":
+            assert r.target == target/scale and r.be == be/scale and r.ambiguous == False
         # For each opening use only earlier traded closes. Stop changes after the
         # first hit will be discarded, even if a later close makes a new high.
         closes = np.where(valid[:-1], c[start:end], x)
@@ -47,6 +49,9 @@ def _full(r, scale, prices, volume):
     j = start + last
     changed = np.flatnonzero(np.diff(active[:last+1])) + 1
     moves = [dict(j=int(start+k), stop=active[k]/scale) for k in changed]
+    if r.status == "missing":
+        assert r.reason == "untradable_expiry" and not len(hit) and not valid[-1]
+        return [], moves
     if len(hit):
         stop = active[last]
         gap = o[j] <= stop if long else o[j] >= stop
