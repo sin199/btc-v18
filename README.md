@@ -10,6 +10,7 @@
 |---|---|
 | PD-02 · 双所突破先后仅能区分 52 条，修正上限仍亏损 | [报告和复算](research/shared/pd02-order/README.md) · [统计检验](research/shared/pd02-order/results/tests.csv) · [分钟补查](research/shared/pd02-order/minutes.csv) |
 | PD-01 · 前日极值穿越后按收盘位置选方向，双所两年未通过 | [报告及复算](research/shared/pd01-response/README.md) · [逐次对照](research/shared/pd01-response/results/ledger.csv) · [12 项检验](research/shared/pd01-response/results/tests.csv) |
+| W12 · 纽约上午波动较集中，固定顺势规则扣费后为负 | [研究报告](research/shared/w12-nyopen/report.md) · [时段图](research/shared/w12-nyopen/hours.svg) · [逐笔 Excel](research/shared/w12-nyopen/BTC-W12.xlsx) · [复算](research/shared/w12-nyopen/README.md) |
 | W11 · 两年复核，波动概率小幅改善，方向与提前提醒未通过 | [研究报告](research/shared/w11-expansion/report.md) · [逐事件 Excel](research/shared/w11-expansion/BTC-W11.xlsx) · [复算](research/shared/w11-expansion/README.md) |
 | W10 · 启动前末次窗口、跨所与持仓对照，未通过替换检验 | [研究报告](research/shared/w10-launch/report.md) · [逐事件 Excel](research/shared/w10-launch/BTC-W10.xlsx) · [复算](research/shared/w10-launch/README.md) |
 | V21 第五轮 · 趋势与资金费筛选，币安和 Bybit 未通过方向检验 | [研究报告](research/shared/v21-funding/report.md) · [344 笔对照](research/shared/v21-funding/transfer/review.csv) · [收益集中度](research/shared/v21-funding/concentration.png) · [复算](research/shared/v21-funding/README.md) |
