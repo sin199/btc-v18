@@ -6,7 +6,25 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 PREV = HERE.parent/'pd05-split'
 sys.path.insert(0,str(PREV))
-from split import matrix,fit,targets,np,pd,D,tapes,SIGNS
+from split import matrix,targets,np,pd,D,tapes,SIGNS
+
+
+def fit(x,p):
+    """Same PD-05 penalized objective. Converge by gradient rather than change in loss."""
+    from scipy.special import expit
+    y = (p>0).astype(float)
+    assert 0<y.sum()<len(y)
+    w = .5*(p/p.sum()+(1-y)/(1-y).sum())
+    penalty = np.diag([0.]+[.1]*(x.shape[1]-1))
+    beta = np.zeros(x.shape[1])
+    for _ in range(50):
+        q = expit(x@beta)
+        grad = x.T@(w*(q-y))+penalty@beta
+        if max(abs(grad))<1e-12:
+            return beta
+        hess = (x.T*(w*q*(1-q)))@x+penalty
+        beta -= np.linalg.solve(hess,grad)
+    raise RuntimeError('PD-06 Newton solve failed')
 
 
 def check():
