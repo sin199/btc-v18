@@ -8,6 +8,7 @@
 
 | 研究内容 | 入口 |
 |---|---|
+| V19 上线评估 · 暂缓替换 V18 | [决定与依据](research/shared/v19-release/README.md) · [逐项核对](research/shared/v19-release/results/criteria.csv) · [成本与命中](research/shared/v19-release/results/comparison.csv) |
 | V19 候选 W06 · 原提醒时点限制异动捕捉，分状态与日更门槛未通过 | [报告](research/shared/w06-regimes/report.md) · [复算](research/shared/w06-regimes/README.md) · [逐事件复核](research/shared/w06-regimes/review.html) · [主动量修订](research/shared/w06-regimes/publication.md) |
 | V19 候选 W05 · 分钟吸收未改善净收益，补回 OKX 前 184 日逐笔聚合 | [报告](research/shared/w05-absorption/report.md) · [复算](research/shared/w05-absorption/README.md) · [离线复核页](research/shared/w05-absorption/review.html) |
 | V19 候选 W04 · 沉默期补发净增少量提前命中，误报率上升 | [报告](research/shared/w04-silence/report.md) · [复算](research/shared/w04-silence/README.md) · [误报明细](research/shared/w04-silence/audit/false.csv) |
