@@ -1,0 +1,13 @@
+url,sha256,rows,file
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1651363200000&endTime=1651449599999&limit=288,c4dbcb9aa44f84fa1a155e27912d7a15dfaa676618e6835ec00bd5c988bde2e3,288,1651363200000-5m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1651363200000&endTime=1651449599999&limit=1440,8ae4cb705e9db2ddd733662837d6c7363cb0075b154330f50016010f4626fd83,1440,1651363200000-1m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1653696000000&endTime=1653782399999&limit=288,0e9e14dae92b6dbcd03a4524505ad5dff29e373573647a1256b8ba3fdb1c3683,288,1653696000000-5m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1653696000000&endTime=1653782399999&limit=1440,36ed2b659fadd0a8c3c182a52d20c3ecab559e2bdc3d740b29130cfcc9a91f0f,1440,1653696000000-1m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1694476800000&endTime=1694563199999&limit=288,0c78f0066160ec1487854e8a1ba21de6bc8349c5c306451f041b3f9db307f3ab,288,1694476800000-5m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1694476800000&endTime=1694563199999&limit=1440,91e299474de86fa22bf4804059e6a5dd9f8e0a140916c5813e60a1fde03f25a5,1440,1694476800000-1m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1699574400000&endTime=1699660799999&limit=288,a8739e914211f9974dd4e904062ee90636f954660e0072a118e8e4ed905a07b9,288,1699574400000-5m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1699574400000&endTime=1699660799999&limit=1440,e939ab23bf3c870bc1bcdf278930ef059fbf8655cfa335430de8907b8c9d6eed,1440,1699574400000-1m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1730073600000&endTime=1730159999999&limit=288,3074a65bed22ac067d83293e733f8beb92012b5fc703f2f2ca511a1a7352f4f2,288,1730073600000-5m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1730073600000&endTime=1730159999999&limit=1440,8e94e0607d35a8f9375698d67c4faf5113d257dcc5da70b40679115ee54e969e,1440,1730073600000-1m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1756425600000&endTime=1756511999999&limit=288,4236958664dc7347f7285fc628b4600366f57cdf780da8059de2cc856f7719d8,288,1756425600000-5m.json.gz
+https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1756425600000&endTime=1756511999999&limit=1440,5c37f16dbbe31c92d71567da7e9b58fe3ebcf90e543756665c0a1007408e7829,1440,1756425600000-1m.json.gz
