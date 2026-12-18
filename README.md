@@ -10,6 +10,7 @@
 
 | 研究内容 | 入口 |
 |---|---|
+| W14 · 两种方向概率检验未通过，简版增加本机前瞻核验 | [复算报告](research/shared/w14-reliability/README.md) · [验证约定](research/shared/w14-reliability/forward.md) |
 | PD-02 · 双所突破先后仅能区分 52 条，修正上限仍亏损 | [报告和复算](research/shared/pd02-order/README.md) · [统计检验](research/shared/pd02-order/results/tests.csv) · [分钟补查](research/shared/pd02-order/minutes.csv) |
 | PD-01 · 前日极值穿越后按收盘位置选方向，双所两年未通过 | [报告及复算](research/shared/pd01-response/README.md) · [逐次对照](research/shared/pd01-response/results/ledger.csv) · [12 项检验](research/shared/pd01-response/results/tests.csv) |
 | W13 · 纽约上午主动量背离，方向正确率上升但费后未通过 | [研究报告](research/shared/w13-nyflow/report.md) · [主检验区间](research/shared/w13-nyflow/uncertainty.svg) · [逐笔 Excel](research/shared/w13-nyflow/BTC-W13.xlsx) · [复算](research/shared/w13-nyflow/README.md) |
