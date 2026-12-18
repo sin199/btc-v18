@@ -88,7 +88,7 @@ def build(out, full):
         require(template.count(tag) == 1, tag)
         template = template.replace(tag, content)
     (out/'index.html').write_text(template)
-    for name in ['live.mjs','view.mjs','forward.mjs','style.css']:
+    for name in ['live.mjs','view.mjs','forward.mjs','direction.mjs','paper.mjs','answers.mjs','style.css']:
         shutil.copyfile(HERE/name, out/name)
 
 

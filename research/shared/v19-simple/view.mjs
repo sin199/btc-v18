@@ -1,3 +1,5 @@
+import {notebook} from './paper.mjs'
+import {answers} from './answers.mjs'
 import {tracker,paintForward} from './forward.mjs'
 import {cooldown,feed,loadBank} from './live.mjs'
 
@@ -17,7 +19,7 @@ export function draw(doc,k,x,stats,temporary=false){
   for(const [id,n] of choices) el(id).classList.toggle('active',side===n)
   el('volatile').hidden=!temporary
   text('network',{ready:'行情已核验',error:'行情不可用',off:'已暂停',pending:'核验中'}[x.mode])
-  text('call',ready?'当前判断 · '+x.label:x.mode==='pending'?'正在核验':'暂停判断')
+  text('call',ready?'大行情预警 · '+x.label:x.mode==='pending'?'正在核验':'暂停判断')
   text('timer',ready?(side?'本次还剩 ':'下次判断 ')+clock(x.left):x.retry?x.retry+' 秒后重试':'')
   text('pair',venue+' · BTC/USDT 永续')
   text('price',ready?cash(x.trade.price):'—')
@@ -63,13 +65,20 @@ export function attach(doc,win){
   let active='okx',visible=false,nextClick=0,previous=''
   const log=tracker({storage,hash,models:JSON.parse(el('app').dataset.models),lock,
     visible:()=>visible&&!doc.hidden})
-  const source=feed({load:k=>loadBank(k,hash),book,lock,inspect:log.inspect})
+  const test=notebook({hash,storage,lock,models:JSON.parse(el('app').dataset.models),
+    visible:()=>visible&&!doc.hidden})
+  const answer=answers(doc,win,test)
+  const source=feed({load:k=>loadBank(k,hash),book,lock,inspect:(m,d,q,at,last,bank)=>{
+    log.inspect(m,d,q,at,last)
+    test.observe(m,d,q,at,bank)
+  }})
   let painted=''
   const paint=()=>{
     const mark=active+'.'+log.rev
     if(mark!==painted){paintForward(doc,log,active);painted=mark}
     const x=source.state(active)
     if(x.mode==='off'&&win.navigator?.onLine===false) x.why='网络已断开，联网后自动重新核验。'
+    answer.paint(active,x)
     const key=[active,x.mode,x.end,x.side,x.why,x.left,x.retry,x.trade?.t,x.trade?.price,book.temporary].join('|')
     if(key!==previous){
       draw(doc,active,x,evidence,book.temporary)
@@ -82,7 +91,8 @@ export function attach(doc,win){
     paint()
     source.refresh(active).then(paint)
     source.refresh(active==='bn'?'okx':'bn',false)
-    for(const k of Object.keys(venueNames))log.retry(k)
+    for(const k of Object.keys(venueNames)){log.retry(k);test.retry(k)}
+    if(source.state(active).mode==='ready')test.history(active)
   }
   function show(){
     visible=!doc.hidden&&win.navigator?.onLine!==false
@@ -115,7 +125,7 @@ export function attach(doc,win){
     link.click()
     win.setTimeout(()=>URL.revokeObjectURL(url),30000)
   }
-  win.addEventListener('storage',e=>{log.changed(e);paint()})
+  win.addEventListener('storage',e=>{log.changed(e);test.changed(e);paint()})
   doc.addEventListener('visibilitychange',show)
   win.addEventListener('pagehide',hide)
   win.addEventListener('pageshow',()=>{if(!visible)show()})

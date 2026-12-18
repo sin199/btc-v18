@@ -37,15 +37,50 @@
         <div id="hour"></div>
       </div>
     </div>
+    <div class="directionLine">
+      <div><span>一小时方向测验</span><strong id="lean" role="status">核验中</strong></div>
+      <div class="when"><b id="testTime"></b><span id="judgedAt">等待最新收盘</span></div>
+    </div>
     <div class="options" aria-hidden="true">
       <div id="long"><svg viewBox="0 0 30 24"><path d="M3 20L12 11L17 15L27 4"/></svg>看多</div>
       <div id="short"><svg viewBox="0 0 30 24"><path d="M3 4L12 13L17 9L27 20"/></svg>看空</div>
       <div id="wait"><svg viewBox="0 0 30 24"><path d="M9 5v14M21 5v14"/></svg>观望</div>
     </div>
     <div class="ticker"><b id="call" role="status">正在核验</b><span id="timer"></span></div>
+    <p id="gateNote"></p>
+  </section>
+  <section class="answers" aria-labelledby="testTitle">
+    <div class="between"><h2 id="testTitle">方向猜对了吗？</h2><span class="tag">模拟测验</span></div>
+    <div class="strip" role="group" aria-label="测验数据来源">
+      <button id="recentTab" aria-pressed="true">过去 24 小时回放</button>
+      <button id="localTab" aria-pressed="false">本机实测</button>
+    </div>
+    <p id="testSource" class="muted">核验成功后加载</p>
+    <div id="testStats" hidden>
+      <div class="stats">
+        <div><span>方向正确</span><b id="testRate"></b><small id="testRight"></small></div>
+        <div><span>扣费后赚钱</span><b id="testGain"></b><small id="testNet"></small></div>
+      </div>
+      <p id="paperMean"></p>
+      <p id="avoid"></p>
+    </div>
+    <p id="lastDone"></p>
+    <p id="paperWarning"></p>
+    <div class="testActions">
+      <button id="hoursOnly" aria-pressed="false">只看整点</button>
+      <button id="paperAgain" hidden>重试</button>
+      <button id="saveTests" disabled>导出测验</button>
+    </div>
+    <details id="answersList">
+      <summary>逐次查看预测和结果</summary>
+      <p>按北京时间排列。收盘 5 分钟后以开盘价起算，第 60 分钟收盘判定，持平算错。每次按 1 万 USDT 模拟，已扣双边手续费和滑点，未计资金费。</p>
+      <table><thead><tr><th>预测时间</th><th>偏向</th><th>起算 / 到期价</th><th>结果</th><th>净 USDT</th></tr></thead><tbody id="testRows"></tbody></table>
+      <div class="testActions"><button id="prevTests">上一页</button><span id="testPage"></span><button id="nextTests">下一页</button></div>
+    </details>
+    <p class="hint">每 5 分钟预测一次，持有区间会重叠。测验不触发交易，也不计入 V19 预警胜率。</p>
   </section>
   <section class="forward" aria-labelledby="proofTitle">
-    <div class="between"><h2 id="proofTitle">方向可信度</h2><span id="verdict" class="proofTag">等待核验</span></div>
+    <div class="between"><h2 id="proofTitle">V19 预警实测</h2><span id="verdict" class="proofTag">等待核验</span></div>
     <p id="observed" class="muted"></p>
     <p id="range">目前没有足够证据估计下一次的胜率。</p>
     <details id="myLive">
@@ -61,7 +96,7 @@
   </section>
   <div class="reading">
     <section class="reason">
-      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16h3l3-10 3 12 3-9 2 4h3M2 5v14a2 2 0 0 0 2 2h17"/></svg>判断理由</h2>
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16h3l3-10 3 12 3-9 2 4h3M2 5v14a2 2 0 0 0 2 2h17"/></svg>预警理由</h2>
       <p id="why">正在读取已收盘的行情。</p>
       <p id="context"></p>
       <p id="stamp"></p>
@@ -69,7 +104,7 @@
       <noscript>请启用 JavaScript。当前无法判断方向。</noscript>
     </section>
     <section class="history">
-      <div class="between"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-5M12 16V4M18 16V8"/></svg>历史表现</h2><span class="tag">90 天回放</span></div>
+      <div class="between"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-5M12 16V4M18 16V8"/></svg>预警历史表现</h2><span class="tag">90 天回放</span></div>
       <p id="scope"></p>
       <div class="stats">
         <div><span>方向正确</span><b id="right">—</b><small id="correctN"></small></div>
@@ -80,6 +115,8 @@
   </div>
   <details>
     <summary>怎么看这些数字？</summary>
+    <p>“方向测验”单独读取 V19 用于判断涨跌的部分。即使没有大行情预警，每次也会写下偏涨或偏跌，恰好持平则不计入。预警分和门槛的比值只表示离触发条件有多远。它不表示涨跌概率。两种判断的目标不同，有时可能出现分歧。</p>
+    <p>回放用最近 288 个已到期时点重算，不代表当时真的看到了信号。本机实测只记录在收盘后、起算前首次核验的方向；后台休眠不补造。实测仅留在此浏览器。导出测验和原看板的 CSV 分开使用。</p>
     <p>看多表示模型预计上涨，看空表示预计下跌。观望表示本轮没有新的方向提醒。5 分钟收盘后，只有前 90 秒可以提示新方向。发出提醒后的 6 根线不重复提醒。</p>
     <p>用本所已收盘的价格、成交量和不同周期的走势，与历史价格路径比较。近一小时涨跌用 13 个收盘价计算，仅用于解释背景，最新报价不改变本轮方向。</p>
     <p>本轮 1,127 条历史提醒中，用模型分数、趋势和波动估计胜率，在两个市场都未通过验证。页面不为单次提醒标注胜率。</p>

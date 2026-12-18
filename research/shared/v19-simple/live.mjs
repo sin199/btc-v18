@@ -129,7 +129,7 @@ export function feed({load,read=request,scan=snapshot,judge=decide,book,inspect=
         const q=judge(bank,settings,d,last)
         const at=now()+d.delta
         check(fresh(d,at),'报价过期')
-        inspect(settings,d,q,at,last)
+        inspect(settings,d,q,at,last,bank)
         if(q.side&&!q.cooldown&&at<d.end+WINDOW&&last!==d.end)book.save(key,d.end)
         s.data={...d,q,last}
         s.error=''
