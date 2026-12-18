@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1797379200000&endTime=1797427199999&limit=800",
+    "sha256": "db23faeb355565b339a89f4f7b4949b80b13e53cb258652bdb6526991569d63d"
+  },
+  {
+    "url": "https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1797427200000&endTime=1797475199999&limit=800",
+    "sha256": "96fbcaf8d27d49a575b741fe9cf6381605540da9c322079bf4aa7043c64878cc"
+  },
+  {
+    "url": "https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1797475200000&endTime=1797523199999&limit=800",
+    "sha256": "a415401c9de17b30b49ff58027b7c76f60006110400fbf78c9cf3890b0e89fec"
+  },
+  {
+    "url": "https://www.okx.com/cdn/okex/traderecords/trades/daily/20261216/BTC-USDT-SWAP-trades-2026-12-16.zip",
+    "sha256": "cfddd44efec0f647339504ebd402fc95b84e680b9d328e4daa25a9f856732eb3"
+  },
+  {
+    "url": "https://www.okx.com/cdn/okex/traderecords/trades/daily/20261217/BTC-USDT-SWAP-trades-2026-12-17.zip",
+    "sha256": "87753918c7911e49ede15bc7051a526a520b13e72c87c4ffa1811c5b8fd17147"
+  },
+  {
+    "url": "https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1797465600000&endTime=1797494399999&limit=96",
+    "sha256": "aab097b01b6282128f28a536aa1e0216fd5fb9fd34ce3d4a60ceb511f0d22499"
+  },
+  {
+    "url": "https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1797494400000&endTime=1797523199999&limit=96",
+    "sha256": "9d082dcd475590be7f8e57b54782c744e1c18b292e0262f7ab0f774c4f45fe09"
+  },
+  {
+    "url": "https://www.okx.com/api/v5/rubik/stat/taker-volume-contract?instId=BTC-USDT-SWAP&period=5m&begin=1797465300000&end=1797494399999&limit=100",
+    "sha256": "826234607f6da39ea285436e34bbd1b46f6698856264e51c80bf75b21d6c6b48"
+  },
+  {
+    "url": "https://www.okx.com/api/v5/rubik/stat/taker-volume-contract?instId=BTC-USDT-SWAP&period=5m&begin=1797494100000&end=1797523199999&limit=100",
+    "sha256": "206695b3741bc00cc22fa4120d182e8d7f5a2a25f2c596493d62c57f851cd993"
+  }
+]
