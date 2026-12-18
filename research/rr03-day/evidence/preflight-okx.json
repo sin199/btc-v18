@@ -1,0 +1,1 @@
+{"curl_exit":0,"elapsed_us":273764,"http":200,"raw":"{\"code\":\"0\",\"data\":[{\"ts\":\"1797588439592\"}],\"msg\":\"\"}","received_ms":1797588439672,"sent_ms":1797588439398,"sha256":"6b32cdede3aa3ccd0d3d06a02091a352f9ce4b0778bc24a639a88c9cd7f17b37","size":53,"url":"https://www.okx.com/api/v5/public/time"}
