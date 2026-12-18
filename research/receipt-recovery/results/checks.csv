@@ -1,0 +1,7 @@
+check,result
+competing_processes,PASS
+killed_before_publish,PASS
+publish_past_deadline,PASS
+clock_rollback,PASS
+wait_past_slot,PASS
+sealed_evaluation_and_cooldown,PASS
