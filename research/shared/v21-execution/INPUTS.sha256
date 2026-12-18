@@ -1,0 +1,17 @@
+ca9502582d481e619edb3d48e8ae45989777ef9f5fbd77ea9aba094d0b8319f5  bn-minutes.csv.gz
+cbdb7c8758291d19502fe020b0f27b3a1c682defe19d4ef1cdb0bb82e2da0858  sources.csv
+b6459caaea1f3a2dd162b1b13cc083129e080229901d9a81e201bd9b0fa3ee5f  ../../binance.bin
+5c453132c79422a9dd58ff3800177fc7affdaddfd93f758fbc6e97681c538e82  ../../okx.bin
+4ef3f1d801ddee809b764e34d6624a80f26b23d053d2efae2a79a8b64f706f5c  ../../minute.npz
+6abd819253fd2d5c85457aafa6b66f27b4aa8b85c7d47bc51e588a95aec1c7f8  ../../okx-minute.npz
+74ef3281d2a1ec9574e219eee2765475afa9e1cd92e5d6c5c2dbed49e8bc27ea  ../w05-absorption/history/minutes.csv.gz
+15c86d22a847dcd9eb1ff247dc6f99caec607d90d779b15a917fd78f0dfd517e  ../w09-diagnosis/results/calls.csv.gz
+1c410ce5b1e00ab20b1b3c3cc396f17c36b4b5c4fd96c4467b5a6363b236cac5  ../w10-launch/results/alerts.csv.gz
+d9b1c6f25378921cbe1bd0db571383d4d690e90d4a1fd355d235e183e3ae7e62  ../w10-launch/results/timing.csv
+d6e4baf83d05d75d688e502d10b14f3535f5c8bdc430fb5674141a1b1a3923c6  ../../codex-b/versions/results/alerts.csv.gz
+5986d843769377172fb56bd1194407b1b976035cc4587f5b0dc5c7cf51635c02  ../../codex-b/versions/results/decisions.csv.gz
+2e5a0c8b8afa870c55ef4c7f8ba0c079606c17b2b462c424bbff0ad4f3f2be6b  ../../codex-b/versions/measure.py
+0f77d3c796d47b513efe298aa43cca1dc4e8f29a1f730b9fb475f2600dd30a51  ../../codex-b/versions/last-funding.csv
+4fafa2014cc9af3b0ac24f054f9b2525cfc635863292fbf76f92a3765d739ee3  ../../codex-b/data/bn-funding.csv
+2faef09e87bb366c938172faae1097036421270bf8bf001ef318e2bbb7d53a22  ../../codex-b/data/okx-funding.csv
+f150a2927acabc623996af0dc28067abff7fd889b087b66e26590349c8fe568e  ../../common.py
