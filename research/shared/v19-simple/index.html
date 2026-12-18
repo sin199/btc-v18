@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f4f7f5">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://fapi.binance.com https://www.okx.com; base-uri 'none'; form-action 'none'">
+<title>BTC 永续 · 实时判断</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#0c343a"/><path d="M8 14v12m9-18v18m9-20v13" stroke="#b2f0cc" stroke-width="2"/><path d="M8 17v6m9-5v4m9-13v6" stroke="#b2f0cc" stroke-width="5"/><path d="M17 11v10" stroke="#ffc15f" stroke-width="5"/></svg>BTC 永续<span>V19 模拟</span></h1>
+  <a class="historyLink" href="brief.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.4 10a9 9 0 1 1 .8 7M12 7v5l4 2"/></svg>历史复盘</a>
+</header>
+<main id="app" data-hash="@@HASH@@" data-mode="pending" data-stats='@@HISTORY@@'>
+  <div class="toolbar">
+    <div id="venues" role="group" aria-label="选择交易所">
+      <button id="okx" aria-pressed="true">OKX</button>
+      <button id="bn" aria-pressed="false">币安</button>
+    </div>
+    <div class="tools"><span id="network">等待核验</span>
+      <button id="refresh" aria-label="重新核验行情" title="重新核验行情">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M3.6 9a8.7 8.7 0 0 1 15-3l2.4 4M20.4 15a8.7 8.7 0 0 1-15 3L3 14"/></svg>
+      </button>
+    </div>
+  </div>
+  <section class="signal" aria-label="当前判断">
+    <div class="top">
+      <div>
+        <div id="pair">OKX · BTC/USDT 永续</div>
+        <div class="price"><b id="price">—</b><span>USDT</span></div>
+      </div>
+      <div class="trend" id="trend" hidden>
+        <svg viewBox="0 0 200 46" aria-hidden="true"><path id="line"/></svg>
+        <div id="hour"></div>
+      </div>
+    </div>
+    <div class="options" aria-hidden="true">
+      <div id="long"><svg viewBox="0 0 30 24"><path d="M3 20L12 11L17 15L27 4"/></svg>看多</div>
+      <div id="short"><svg viewBox="0 0 30 24"><path d="M3 4L12 13L17 9L27 20"/></svg>看空</div>
+      <div id="wait"><svg viewBox="0 0 30 24"><path d="M9 5v14M21 5v14"/></svg>观望</div>
+    </div>
+    <div class="ticker"><b id="call" role="status">正在核验</b><span id="timer"></span></div>
+  </section>
+  <div class="reading">
+    <section class="reason">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16h3l3-10 3 12 3-9 2 4h3M2 5v14a2 2 0 0 0 2 2h17"/></svg>判断理由</h2>
+      <p id="why">正在读取已收盘的行情。</p>
+      <p id="context"></p>
+      <p id="stamp"></p>
+      <p id="volatile" hidden>本机存储不可用，刷新后会丢失冷却记录。</p>
+      <noscript>请启用 JavaScript。当前无法判断方向。</noscript>
+    </section>
+    <section class="history">
+      <div class="between"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-5M12 16V4M18 16V8"/></svg>历史可信度</h2><span class="tag">90 天回放</span></div>
+      <p id="scope"></p>
+      <div class="stats">
+        <div><span>方向正确</span><b id="right">—</b><small id="correctN"></small></div>
+        <div><span>扣费后赚钱</span><b id="profit">—</b><small id="winsN"></small></div>
+      </div>
+      <p id="notice">历史比例不能当作这次的胜率。</p>
+    </section>
+  </div>
+  <details>
+    <summary>怎么看这些数字？</summary>
+    <p>看多表示模型预计上涨，看空表示预计下跌。观望表示本轮没有新的方向提醒。5 分钟收盘后，只有前 90 秒可以提示新方向。发出提醒后的 6 根线不重复提醒。</p>
+    <p>用本所已收盘的价格、成交量和不同周期的走势，与历史价格路径比较。近一小时涨跌用 13 个收盘价计算，仅用于解释背景，最新报价不改变本轮方向。</p>
+    <p>历史可信度采用 2026 年 9 月 17 日至 12 月 15 日的 V19 修订回放。出现多空提醒时单看同一方向，其余时候展示本市场全部多空提醒。没有统计观望胜率。</p>
+    <p>模拟在提醒 5 分钟后进入，持有 55 分钟。每边手续费 0.05%、滑点 0.02%，未计资金费。模型在两个市场的全部提醒平均扣费后均亏损。</p>
+    <p>本页保持前台时检查两个市场，只在本机保存各自最近一次提醒的收盘时间。与完整看板的冷却和个人记录分开。后台不补发。模型适用至 2027 年 1 月 14 日（UTC 开盘日），过期自动暂停。</p>
+  </details>
+</main>
+<footer><span>北京时间 · 仅前台模拟 · 不下单</span>@@FULL@@</footer>
+<script type="module" src="./view.mjs"></script>
+</body></html>

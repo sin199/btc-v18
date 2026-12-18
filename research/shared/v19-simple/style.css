@@ -1,0 +1,76 @@
+:root{color-scheme:light;--ink:#0c343a;--teal:#006b5d;--dim:#53696b;--line:#d9e4e0;--mint:#b1efcc;--amber:#ffcf84;--coral:#ffb29c}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f5;color:var(--ink);font:1rem/1.58 system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+body>header,main,footer{width:min(100% - 2rem,55rem);margin:auto}
+header,footer,.toolbar,.top,.between,.ticker,.tools,.historyLink,h1,h2,.price,.options div{display:flex;align-items:center}
+header,footer,.toolbar,.between,.ticker,.top{justify-content:space-between}
+header{padding:1.8rem 0;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}h1{font-size:1.35rem;gap:.65rem}h1 svg{width:2.15rem}
+h1 span,.tag{font-weight:600;background:#e1eee7;color:#186859;border-radius:.5rem;padding:.22rem .6rem;font-size:.875rem}
+h2{font-size:1.15rem;gap:.55rem}h2 svg,.historyLink svg,#refresh svg,.options svg{width:1.3rem;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;fill:none}
+h2 svg{color:var(--teal);width:1.45rem}
+a{display:inline-flex;gap:.45rem;text-decoration:none;color:var(--teal);font-weight:620;font-size:.94rem;padding:.55rem 0}
+button,summary{cursor:pointer;font:inherit;color:inherit}button{border:0;font-size:.94rem;font-weight:650;background:none}
+a:hover,summary:hover{color:#033c37;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #c67119;outline-offset:3px}
+.toolbar{padding:1.25rem 0 1rem}
+#venues{display:flex;gap:.12rem;background:#e2ebe6;padding:.23rem;border-radius:.78rem}
+#venues button{border-radius:.57rem;min-width:5.7rem;padding:.52rem .85rem;color:#486264}
+#venues [aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 5px #13352d1c}
+.tools{gap:.7rem;color:var(--dim);font-size:.875rem}
+#refresh{border-radius:50%;width:2.67rem;height:2.67rem;background:white;border:1px solid var(--line);display:grid;place-items:center;color:var(--teal)}
+#refresh:hover{background:#e1eee7}#refresh:disabled{opacity:.56;cursor:default}
+#network:before{content:'';display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#809395;margin-right:.4rem;vertical-align:.08rem}
+[data-mode=ready] #network{color:var(--teal)}[data-mode=ready] #network:before{background:#168864}
+[data-mode=error] #network{color:#a44827}[data-mode=error] #network:before{background:#c4642c}
+.signal{background:linear-gradient(116deg,#0d3038,#104746);color:#fff;border-radius:1.55rem;padding:1.7rem 2rem 1.35rem;box-shadow:0 10px 22px #0e3c370c}
+#pair,.price span,.trend,.ticker span{color:#c6ded9;font-size:.94rem}
+.price{gap:.55rem;align-items:baseline}.price b{font-weight:690;font-size:2.55rem;line-height:1.27;letter-spacing:-.025em}
+.trend{width:35%;text-align:right}.trend svg{display:block;width:100%;height:3rem;margin-left:auto;max-width:13rem}
+#line{fill:none;stroke:currentColor;stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round}
+.trend.up{color:var(--mint)}.trend.down{color:var(--coral)}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;margin:1.5rem 0 1.15rem}
+.options div{justify-content:center;gap:.65rem;background:#ffffff0b;border:1px solid #ffffff26;padding:1.15rem .2rem;border-radius:1rem;font-weight:650;font-size:1.3rem;color:#c0d6d3}
+.options svg{width:1.7rem;stroke-width:2.9}
+.options .active{color:#102f32;font-weight:800;border-color:transparent}
+#long.active{background:var(--mint)}#short.active{background:var(--coral)}#wait.active{background:var(--amber)}
+.ticker{gap:.3rem;flex-wrap:wrap}.ticker b{font-weight:660;font-size:1.05rem;color:#e9f5f0}
+[data-mode=error] .ticker b{color:var(--amber)}
+.reading{display:grid;grid-template-columns:1fr 1.05fr;gap:1rem;margin-top:1rem}
+.reading section{background:white;border:1px solid var(--line);border-radius:1.2rem;padding:1.4rem 1.55rem}
+#why{margin:.85rem 0 .6rem;line-height:1.75;font-size:1.075rem;font-weight:570}
+#context{color:var(--dim)}#stamp,#notice,#volatile,#scope{color:var(--dim);font-size:.875rem;margin-top:.75rem}
+#volatile{color:#a44827}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin:.82rem 0}
+.stats div+div{border-left:1px solid var(--line);padding-left:1.6rem}
+.stats span,.stats small{display:block;color:var(--dim);font-size:.875rem}
+.stats b{display:block;font-size:1.85rem;line-height:1.4;font-weight:710;letter-spacing:-.02em}
+.stats small{font-size:.8125rem}
+#notice{border-top:1px solid var(--line);padding-top:.75rem}
+details{border-bottom:1px solid var(--line);margin-top:.55rem}
+summary{padding:1rem 0;color:var(--teal);font-weight:620;font-size:.95rem}
+details p{line-height:1.7;margin-bottom:1rem;color:var(--dim)}
+footer{font-size:.875rem;color:var(--dim);padding:.7rem 0 1.6rem}
+[hidden]{display:none!important}
+@media(max-width:715px){
+  body>header,main,footer{width:min(100% - 1.65rem,32rem)}
+  header{padding:.75rem 0}h1{font-size:1.08rem;gap:.38rem}h1 svg{width:1.8rem}h1 span,.tag{padding:.16rem .45rem;font-size:.8125rem}
+  h2{font-size:1.05rem;gap:.4rem}h2 svg{width:1.25rem}.historyLink{font-size:.875rem;gap:.3rem}.historyLink svg{width:1.1rem}
+  .toolbar{padding:.72rem 0}#venues button{min-width:4.45rem;padding:.47rem .58rem}.tools{gap:.45rem}
+  .signal{border-radius:1.2rem;padding:1.1rem 1rem .95rem}
+  .trend{width:38%}.trend svg{height:2.25rem}#hour,.price span{font-size:.8125rem}#pair,.ticker span{font-size:.875rem}
+  .price{gap:.35rem}.price b{font-size:clamp(1.44rem,6.8vw,2rem)}.ticker b{font-size:.94rem}
+  .options{gap:.4rem;margin:1.06rem 0 .88rem}.options div{font-size:1.06rem;padding:.9rem .1rem;gap:.35rem;border-radius:.72rem}
+  .options svg{width:1.22rem}
+  .reading{grid-template-columns:1fr;gap:.75rem;margin:.75rem 0 0}
+  .reading section{padding:.95rem 1.05rem;border-radius:1rem}
+  #why{margin:.52rem 0 .3rem;font-size:1rem;line-height:1.6}
+  #context,#stamp,#scope,#notice{margin-top:.4rem;font-size:.875rem}
+  .stats{margin:.5rem 0}.stats b{font-size:1.58rem}#notice{padding-top:.52rem}
+  details{margin:0}footer{padding:.4rem 0 .85rem}
+}
+@media(max-width:365px){
+  .price span,.historyLink svg,.options svg{display:none}.trend{width:42%}
+  .tools{gap:.25rem}#venues button{min-width:3.6rem}.reading section{padding:.9rem}
+  .ticker span,.ticker b{font-size:.8125rem}.stats div+div{padding-left:1rem}
+}
