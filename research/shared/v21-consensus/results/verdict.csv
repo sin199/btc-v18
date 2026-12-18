@@ -1,0 +1,2 @@
+intervals,valid,bn_enough,bn_priced,bn_stress,bn_delay,bn_trimmed,bn_early,by_enough,by_priced,by_stress,by_delay,by_trimmed,by_early,by_transfer,candidate
+False,True,True,True,False,True,False,True,True,True,False,True,False,True,True,False
