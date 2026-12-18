@@ -1,0 +1,3 @@
+# Separate capture environment. Do not change frozen requirements.txt.
+numpy==2.3.5
+websockets==16.0
