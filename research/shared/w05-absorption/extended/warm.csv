@@ -1,0 +1,17 @@
+method,n,changed
+Neutral,8628,0
+Price,8628,0
+Flow,8628,0
+Impact,8628,0
+Lag,8628,0
+Reverse,8628,0
+FadeFlow,8628,0
+FadeStall,8628,0
+PriceGate,8628,0
+FlowGate,8628,0
+ImpactGate,8628,0
+TimePrice,8628,0
+TimeFlow,8628,0
+TimeImpact,8628,0
+TimeNet,8628,0
+Wait,8628,0

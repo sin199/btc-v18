@@ -1,0 +1,17 @@
+venue,phase,method,events,early,no_window,missing,absent,opposite,used,cooldown,below_or_wait
+okx,older,Neutral,243,13,26,0,197,7,0,0,0
+okx,older,Price,243,10,26,0,197,10,0,0,0
+okx,older,Flow,243,11,26,0,197,9,0,0,0
+okx,older,Impact,243,9,26,0,197,11,0,0,0
+okx,older,Lag,243,7,26,0,197,13,0,0,0
+okx,older,Reverse,243,13,26,0,197,7,0,0,0
+okx,older,FadeFlow,243,12,26,0,197,8,0,0,0
+okx,older,FadeStall,243,8,26,0,197,12,0,0,0
+okx,older,PriceGate,243,0,26,0,214,3,0,0,0
+okx,older,FlowGate,243,1,26,0,214,2,0,0,0
+okx,older,ImpactGate,243,0,26,0,215,2,0,0,0
+okx,older,TimePrice,243,3,26,0,0,4,0,6,204
+okx,older,TimeFlow,243,4,26,0,0,7,0,3,203
+okx,older,TimeImpact,243,9,26,0,0,4,0,3,201
+okx,older,TimeNet,243,3,26,0,0,1,0,1,212
+okx,older,Wait,243,0,26,0,217,0,0,0,0
