@@ -1,6 +1,7 @@
 """Offline, read-only date and protocol guard for a DRAFT; never registers or runs models."""
 import argparse
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal, ROUND_CEILING
 import json
 from pathlib import Path
 
@@ -10,6 +11,9 @@ BJT = timezone(timedelta(hours=8))
 DAY = timedelta(days=1)
 BAR = timedelta(minutes=5)
 MINUTE = timedelta(minutes=1)
+LEGACY_MIN_COMPLETE_DAYS = 25
+LAB_BASE = "b7764ffa2227a7f0be036d6259b8e1a459a870f4"
+RR03_SNAPSHOT = "63661fc58ba25d7fb02ed464ba9ee232c15b9baa"
 
 # Deliberately pin original statistical requirements independently of schedule.json.
 MINIMA = dict(complete_days=25, price_coverage=.999, common_valid=.98,
@@ -28,6 +32,22 @@ EQUAL = dict(risk_threshold=.32, calibration_quantile=.98, cooldown_bars=6,
              sensitivity_block_days=3, ci_each_two_sided=.9875,
              readiness_bars_each_venue=288, readiness_receipts_each_venue=864,
              readiness_each_recovery_path=288)
+
+def require_keys(obj, keys, label):
+    require(isinstance(obj, dict) and set(obj) == set(keys), f'unexpected or missing fields: {label}')
+
+def unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        require(key not in obj, f'duplicate JSON key: {key}')
+        obj[key] = value
+    return obj
+
+def reject_constant(value):
+    raise ValueError(f'non-finite JSON constant: {value}')
+
+def load_schedule(text):
+    return json.loads(text, object_pairs_hook=unique_object, parse_constant=reject_constant)
 
 def require(ok, reason):
     if not ok:
@@ -52,17 +72,26 @@ def whole_days(start, end):
     return (end-start).days
 
 def evaluate(s, as_of):
+    require_keys(s, ('experiment_id','status','research_only','lab_base','rr03_snapshot',
+                     'legacy','candidate','gates'), 'root')
     require(s['status'] == 'DRAFT_NOT_PREREGISTERED' and s['research_only'] is True,
             'this checker accepts only a non-activated research draft')
     require(s['experiment_id'] == 'OOS-02-20270104-R1', 'new experiment required; no rescheduling in place')
+    require(s['lab_base'] == LAB_BASE and s['rr03_snapshot'] == RR03_SNAPSHOT, 'reviewed source anchor changed')
     l, c, g = s['legacy'], s['candidate'], s['gates']
-    for k, v in MINIMA.items():
-        require(type(g[k]) in (int,float) and g[k] >= v, f'weakened gate: {k}')
-    for k, v in MAXIMA.items():
-        require(type(g[k]) in (int,float) and 0 <= g[k] <= v, f'weakened gate: {k}')
-    for k, v in EQUAL.items():
-        require(type(g[k]) in (int,float) and g[k] == v, f'changed fixed gate: {k}')
-    require(g['calibration_slope_min'] <= g['calibration_slope_max'], 'reversed slope gate')
+    require_keys(l, ('registration_deadline','start','expiry','rr03_start','rr03_end',
+                     'rr03_last_deadline','binance_preflight_http'), 'legacy')
+    require_keys(c, ('archive_exclusive_end','readiness_start','readiness_end','readiness_last_deadline',
+                     'quality_review_deadline','registration_deadline','start','end','final_receipt_deadline',
+                     'days','new_bank_seed','source_fold','venue_set','mode'), 'candidate')
+    # Same draft ID pins exact reviewed values, not just one-sided bounds.
+    # Any intentional strengthening or change requires a separate reviewed version.
+    fixed = MINIMA | MAXIMA | EQUAL
+    require_keys(g, fixed, 'gates')
+    for k, v in fixed.items():
+        require(type(g[k]) is type(v) and g[k] == v, f'changed fixed gate: {k}')
+    require(type(l['binance_preflight_http']) is int, 'HTTP status must be an integer')
+    require(all(type(c[k]) is int for k in ('days','source_fold','new_bank_seed')), 'candidate counts and seed must be integers')
     old_start, old_end, old_deadline = map(parse, (l['start'],l['expiry'],l['registration_deadline']))
     a, b, last = map(parse, (l['rr03_start'],l['rr03_end'],l['rr03_last_deadline']))
     require((old_start, old_end, old_deadline, a,b,last) == tuple(map(parse, (
@@ -71,7 +100,7 @@ def evaluate(s, as_of):
         'legacy source timestamps altered')
     require(b-a == DAY and last == b+MINUTE and l['binance_preflight_http'] == 451,
             'legacy RR-03 facts altered')
-    latest = old_end - g['complete_days']*DAY
+    latest = old_end - LEGACY_MIN_COMPLETE_DAYS*DAY
     starts = [old_start+i*DAY for i in range(4)]
     p = {k:parse(c[k]) for k in ['archive_exclusive_end','readiness_start','readiness_end',
          'readiness_last_deadline','quality_review_deadline','registration_deadline','start','end',
@@ -106,17 +135,24 @@ def evaluate(s, as_of):
         state='DRAFT_AWAIT_READINESS_AND_REVIEW'
     else:
         state='DRAFT_AWAIT_VERIFIED_EVIDENCE_AND_CONFIRMATION'
+    trimmed = n*288-24
+    def max_missing(fraction):
+        minimum = (Decimal(trimmed)*Decimal(str(fraction))).to_integral_value(rounding=ROUND_CEILING)
+        return trimmed-int(minimum)
     return {
         'as_of':fmt(as_of), 'time_check':'PASS', 'activation_allowed':False,
+        'evidence_check':'NOT_PERFORMED',
         'state':state,
         'legacy':{'conflict_minutes':int((last-old_deadline).total_seconds()/60),
                   'latest_start_for_minimum_days':fmt(latest),
                   'whole_utc_day_options':[{'start':fmt(x),'max_days':whole_days(x,old_end)} for x in starts],
                   'status':'BLOCKED_NO_VERIFIED_DUAL_FULL_READINESS'},
         'candidate':{k:fmt(v) for k,v in p.items()} | {
-            'calendar_days':n,'expected_5m_bars':n*288,'trimmed_scoring_bars':n*288-24,
+            'calendar_days':n,'expected_5m_bars':n*288,'trimmed_scoring_bars':trimmed,
             'registration_buffer_hours':(p['start']-p['registration_deadline']).total_seconds()/3600,
-            'missing_complete_days_budget':n-g['complete_days'],
+            'missing_complete_days_arithmetic_only':n-g['complete_days'],
+            'max_missing_price_rows_in_trimmed_cohort':max_missing(g['price_coverage']),
+            'max_missing_common_rows_in_trimmed_cohort':max_missing(g['common_valid']),
             'status':'DRAFT_ONLY_NOT_REGISTERED'},
         'missing_proof':['final RR-03 audit (not sufficient alone)',
                          'lawful access and fixed full UTC day dual-venue full-input readiness',
@@ -134,8 +170,8 @@ def main():
     ap.add_argument('--as-of',help='explicit UTC time for offline audit only; defaults to actual UTC clock')
     a=ap.parse_args()
     try:
-        out=evaluate(json.loads(a.schedule.read_text()),parse(a.as_of) if a.as_of else datetime.now(UTC))
-    except (ValueError,KeyError,TypeError,OSError) as e:
+        out=evaluate(load_schedule(a.schedule.read_text()),parse(a.as_of) if a.as_of else datetime.now(UTC))
+    except (ValueError,KeyError,TypeError,OSError,OverflowError) as e:
         ap.exit(2,f'CHECK FAILED: {e}\n')
     print(json.dumps(out,ensure_ascii=False,indent=2))
 

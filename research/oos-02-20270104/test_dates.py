@@ -3,7 +3,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
-from check_dates import evaluate, parse
+from check_dates import evaluate, parse, load_schedule
 
 class DateTests(unittest.TestCase):
     def setUp(self):
@@ -61,6 +61,38 @@ class DateTests(unittest.TestCase):
     def test_no_silent_bank_change(self):
         self.s['candidate']['new_bank_seed']=181865
         with self.assertRaises(ValueError):self.check()
+
+    def test_source_anchors(self):
+        original=copy.deepcopy(self.s)
+        for key in ('lab_base','rr03_snapshot'):
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                self.s=copy.deepcopy(original);self.s[key]='0'*40;self.check()
+
+    def test_counts_and_ranges(self):
+        original=copy.deepcopy(self.s)
+        for key,value in [('complete_days',25.5),('complete_days',26),('price_coverage',1.1),
+                          ('price_coverage',float('inf')),('valid_reps_min',10001),('receipt_limit_ms',0)]:
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                self.s=copy.deepcopy(original);self.s['gates'][key]=value;self.check()
+
+    def test_exact_type_and_keys(self):
+        original=copy.deepcopy(self.s)
+        for key in ('days','new_bank_seed','source_fold'):
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                self.s=copy.deepcopy(original);self.s['candidate'][key]=float(self.s['candidate'][key]);self.check()
+        self.s=copy.deepcopy(original);self.s['gates']['unknown']=123
+        with self.assertRaises(ValueError):self.check()
+
+    def test_duplicate_and_nonfinite_json_rejected(self):
+        for source in ['{"x": 1,"x": 2}', '{"x": NaN}', '{"x": Infinity}']:
+            with self.subTest(source=source),self.assertRaises(ValueError):load_schedule(source)
+
+    def test_evidence_not_verified_and_missing_budgets(self):
+        result=self.check()
+        self.assertEqual(result['evidence_check'],'NOT_PERFORMED')
+        self.assertEqual(result['candidate']['max_missing_price_rows_in_trimmed_cohort'],10)
+        self.assertEqual(result['candidate']['max_missing_common_rows_in_trimmed_cohort'],201)
+
 
 if __name__=='__main__':
     unittest.main(verbosity=2)
