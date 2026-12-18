@@ -1,0 +1,13 @@
+market,method,alerts,aligned,group,n,hit,early,unmatched,correct,net_positive,mean_bp,zero_delta_per_original_bp
+bn,Price,540,0,held,0,0,0,0,0,0,,-0.0
+bn,Price,540,0,failed,0,0,0,0,0,0,,-0.0
+bn,R15,553,0,held,0,0,0,0,0,0,,-0.0
+bn,R15,553,0,failed,0,0,0,0,0,0,,-0.0
+bn,Neutral,557,0,held,0,0,0,0,0,0,,-0.0
+bn,Neutral,557,0,failed,0,0,0,0,0,0,,-0.0
+okx,Price,571,0,held,0,0,0,0,0,0,,-0.0
+okx,Price,571,0,failed,0,0,0,0,0,0,,-0.0
+okx,R15,571,0,held,0,0,0,0,0,0,,-0.0
+okx,R15,571,0,failed,0,0,0,0,0,0,,-0.0
+okx,Neutral,590,0,held,0,0,0,0,0,0,,-0.0
+okx,Neutral,590,0,failed,0,0,0,0,0,0,,-0.0
