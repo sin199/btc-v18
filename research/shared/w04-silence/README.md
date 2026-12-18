@@ -63,3 +63,19 @@ fi
 ```
 
 `python "$w/check_settlement.py" --public` 可选复查前一天相同时段的两所公开 K 线，已与归档一致。离线测试用过去七日每所 2,004 个可到期时点独立核对事件与两侧提前标签。当前快照和这项历史自检均不加入主样本。
+
+## 已结算记录离线复核
+
+[结果](settled/settled.csv) · [取数时间](settled/retrieval.json) · [分钟核对](minute_check.csv)。在仓库根目录运行，无需联网。
+
+```bash
+set -eu
+w=research/shared/w04-silence
+out=$(mktemp -d)
+(cd "$w" && sha256sum -c SETTLED.sha256)
+python "$w/settle.py" --replay "$w/settled" --output "$out/settled"
+diff -rq "$w/settled" "$out/settled"
+python "$w/verify_settled.py" "$out/settled" "$w/minute_check.csv"
+```
+
+如需重新取公开分钟数据，用 `python "$w/verify_settled.py" "$w/settled" "$out/other.csv" --collect`，不要覆盖首次存档。仅在会话中执行，未设置自动任务。
