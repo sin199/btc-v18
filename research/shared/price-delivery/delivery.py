@@ -137,7 +137,7 @@ def headroom(venue, events, valid, raw, sent, matches, delay):
     return rows,record
 
 
-def paired(venue, reports):
+def paired(venue, reports, candidate="BySide"):
     rng = np.random.default_rng(190708)
     draws = ((rng.integers(90,size=(10000,13,1))+np.arange(7))%90).reshape(10000,-1)[:,:90]
 
@@ -151,7 +151,7 @@ def paired(venue, reports):
         return 2*sampled(events.e)/np.where(n,n,np.nan)
 
     a,e = reports["Price"]
-    x,y = reports["BySide"]
+    x,y = reports[candidate]
     assert e.e.equals(y.e)
     diffs = scores((x,y))-scores((a,e))
     lo,hi = np.nanquantile(diffs,[.0125,.9875])
