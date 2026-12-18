@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="396" viewBox="0 0 990 396">
+<rect width="990" height="396" rx="14" fill="#F3F7FA"/>
+<g font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" fill="#102F47">
+<text x="30" y="42" font-size="24" text-anchor="start">纽约上午量价背离   /   四个区间都跨过零</text>
+<text x="30" y="73" font-size="15" text-anchor="start">2025-12-18 至 2026-12-17   ·   点为每次提醒的均值，横线为 98.75% 配对日块区间，单位为基点。</text>
+<path d="M190.0 109 L190.0 316" stroke="#D2DFE6" stroke-width="1" />
+<text x="190.0" y="339" font-size="14" text-anchor="middle">-30</text>
+<path d="M270.0 109 L270.0 316" stroke="#D2DFE6" stroke-width="1" />
+<text x="270.0" y="339" font-size="14" text-anchor="middle">-20</text>
+<path d="M350.0 109 L350.0 316" stroke="#D2DFE6" stroke-width="1" />
+<text x="350.0" y="339" font-size="14" text-anchor="middle">-10</text>
+<path d="M430.0 109 L430.0 316" stroke="#556B7D" stroke-width="2" />
+<text x="430.0" y="339" font-size="14" text-anchor="middle">0</text>
+<path d="M510.0 109 L510.0 316" stroke="#D2DFE6" stroke-width="1" />
+<text x="510.0" y="339" font-size="14" text-anchor="middle">10</text>
+<path d="M590.0 109 L590.0 316" stroke="#D2DFE6" stroke-width="1" />
+<text x="590.0" y="339" font-size="14" text-anchor="middle">20</text>
+<path d="M670.0 109 L670.0 316" stroke="#D2DFE6" stroke-width="1" />
+<text x="670.0" y="339" font-size="14" text-anchor="middle">30</text>
+<path d="M750.0 109 L750.0 316" stroke="#D2DFE6" stroke-width="1" />
+<text x="750.0" y="339" font-size="14" text-anchor="middle">40</text>
+<text x="786" y="107" font-size="14" text-anchor="start">均值       [ 下界, 上界 ]</text>
+<text x="30" y="140" font-size="16" text-anchor="start">币安   费滑后</text>
+<path d="M277.15061662519383 135 L629.4849881991274 135" stroke="#007267" stroke-width="4" />
+<path d="M277.15061662519383 128 L277.15061662519383 142" stroke="#007267" stroke-width="2" />
+<path d="M629.4849881991274 128 L629.4849881991274 142" stroke="#007267" stroke-width="2" />
+<circle cx="456.83812628021815" cy="135" r="7" fill="#007267" stroke="white" stroke-width="2"/>
+<text x="782" y="140" font-size="15" text-anchor="start">+3.35    [ -19.11, +24.94 ]</text>
+<text x="30" y="187" font-size="16" text-anchor="start">OKX   费滑后</text>
+<path d="M252.79452957187763 182 L577.9991264920551 182" stroke="#2956A2" stroke-width="4" />
+<path d="M252.79452957187763 175 L252.79452957187763 189" stroke="#2956A2" stroke-width="2" />
+<path d="M577.9991264920551 175 L577.9991264920551 189" stroke="#2956A2" stroke-width="2" />
+<circle cx="419.6402704625724" cy="182" r="7" fill="#2956A2" stroke="white" stroke-width="2"/>
+<text x="782" y="187" font-size="15" text-anchor="start">-1.29    [ -22.15, +18.50 ]</text>
+<text x="30" y="248" font-size="16" text-anchor="start">币安   对照增量</text>
+<path d="M427.0519757329523 243 L733.5636565374318 243" stroke="#007267" stroke-width="4" />
+<path d="M427.0519757329523 236 L427.0519757329523 250" stroke="#007267" stroke-width="2" />
+<path d="M733.5636565374318 236 L733.5636565374318 250" stroke="#007267" stroke-width="2" />
+<circle cx="580.5858811388748" cy="243" r="7" fill="#007267" stroke="white" stroke-width="2"/>
+<text x="782" y="248" font-size="15" text-anchor="start">+18.82    [ -0.37, +37.95 ]</text>
+<text x="30" y="295" font-size="16" text-anchor="start">OKX   对照增量</text>
+<path d="M397.0858105327752 290 L699.2230953351959 290" stroke="#2956A2" stroke-width="4" />
+<path d="M397.0858105327752 283 L397.0858105327752 297" stroke="#2956A2" stroke-width="2" />
+<path d="M699.2230953351959 283 L699.2230953351959 297" stroke="#2956A2" stroke-width="2" />
+<circle cx="544.5302649828338" cy="290" r="7" fill="#2956A2" stroke="white" stroke-width="2"/>
+<text x="782" y="295" font-size="15" text-anchor="start">+14.32    [ -4.11, +33.65 ]</text>
+<text x="30" y="376" font-size="14" text-anchor="start">对照按纽约时刻、方向和涨跌幅分层，保持相同的模拟参与次数。图中各组均已扣除单边 5 bp 手续费和 2 bp 滑点。</text>
+</g></svg>

@@ -1,0 +1,11 @@
+venue,period,variant,days,actions,sent,events,stress,lab_rows
+bn,older,archive,1082,311616,564,3168,36,0
+bn,older,revised,1082,311616,564,3169,36,0
+bn,earlier,archive,365,105120,170,809,36,0
+bn,recent,archive,365,105120,198,869,36,0
+bn,prior,archive,180,0,102,299,36,0
+bn,main,archive,90,0,46,256,36,25920
+okx,earlier,archive,365,105120,175,801,36,0
+okx,recent,archive,365,105120,197,865,36,0
+okx,prior,archive,180,0,102,294,36,0
+okx,main,archive,90,0,45,259,36,25920

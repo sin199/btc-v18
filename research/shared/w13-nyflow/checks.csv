@@ -1,0 +1,9 @@
+venue,period,lag_min,slots,decisions,alerts,events,cost_tests,lab_rows
+bn,early,5,2066,416736,3351,15908,144,0
+bn,early,10,2066,0,3321,15908,144,0
+bn,recent,5,522,105120,886,3476,144,0
+bn,recent,10,522,0,888,3476,144,0
+bn,lab90,5,128,0,217,1024,144,25920
+okx,recent,5,522,105120,883,3460,144,0
+okx,recent,10,522,0,910,3460,144,0
+okx,lab90,5,128,0,212,1036,144,25920

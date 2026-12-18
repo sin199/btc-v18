@@ -1,0 +1,121 @@
+<svg width="960" height="460" viewBox="0 0 960 460" xmlns="http://www.w3.org/2000/svg">
+<rect width="960" height="460" rx="14" fill="#F2F6FA"/>
+<g font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" fill="#132D46">
+<text x="34" y="40" fill="#132D46" font-size="23" text-anchor="start">纽约工作日  ·  等待五分钟后，未来 55 分钟净移动至少 0.5% 的比例</text>
+<text x="34" y="68" fill="#132D46" font-size="15" text-anchor="start">各时段按纽约当地时钟取样，包含工作日节假日。虚线为前一年，实线为最近一年。</text>
+<text x="70" y="106" fill="#006F72" font-size="19" text-anchor="start">币安</text>
+<rect x="211.35" y="122" width="51.4" height="236" fill="#F9E5BB"/>
+<path d="M 70 358.0 h 360" stroke="#CEDAE4" />
+<text x="60" y="363.0" fill="#132D46" font-size="13" text-anchor="end">0%</text>
+<path d="M 70 319.0 h 360" stroke="#CEDAE4" />
+<text x="60" y="324.0" fill="#132D46" font-size="13" text-anchor="end">10%</text>
+<path d="M 70 280.0 h 360" stroke="#CEDAE4" />
+<text x="60" y="285.0" fill="#132D46" font-size="13" text-anchor="end">20%</text>
+<path d="M 70 241.0 h 360" stroke="#CEDAE4" />
+<text x="60" y="246.0" fill="#132D46" font-size="13" text-anchor="end">30%</text>
+<path d="M 70 202.0 h 360" stroke="#CEDAE4" />
+<text x="60" y="207.0" fill="#132D46" font-size="13" text-anchor="end">40%</text>
+<path d="M 70 163.0 h 360" stroke="#CEDAE4" />
+<text x="60" y="168.0" fill="#132D46" font-size="13" text-anchor="end">50%</text>
+<path d="M 70 124.0 h 360" stroke="#CEDAE4" />
+<text x="60" y="129.0" fill="#132D46" font-size="13" text-anchor="end">60%</text>
+<text x="70.0" y="383" fill="#132D46" font-size="13" text-anchor="middle">03:15</text>
+<text x="121.4" y="383" fill="#132D46" font-size="13" text-anchor="middle">05:15</text>
+<text x="172.8" y="383" fill="#132D46" font-size="13" text-anchor="middle">07:15</text>
+<text x="224.2" y="383" fill="#132D46" font-size="13" text-anchor="middle">09:15</text>
+<text x="275.6" y="383" fill="#132D46" font-size="13" text-anchor="middle">11:15</text>
+<text x="327.0" y="383" fill="#132D46" font-size="13" text-anchor="middle">13:15</text>
+<text x="378.4" y="383" fill="#132D46" font-size="13" text-anchor="middle">15:15</text>
+<text x="429.8" y="383" fill="#132D46" font-size="13" text-anchor="middle">17:15</text>
+<polyline points="70.0,292.2528735632184 95.7,317.6551724137931 121.4,314.6666666666667 147.1,320.64367816091954 172.8,316.1609195402299 198.5,272.8275862068965 224.2,192.13793103448276 249.9,192.13793103448276 275.6,244.4367816091954 301.29999999999995,251.90804597701148 327.0,262.367816091954 352.7,266.85057471264366 378.4,263.8620689655172 404.09999999999997,277.3103448275862 429.8,310.18390804597703" stroke="#758694" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+<circle cx="70.0" cy="292.2528735632184" r="3.3" fill="#758694"/>
+<circle cx="95.7" cy="317.6551724137931" r="3.3" fill="#758694"/>
+<circle cx="121.4" cy="314.6666666666667" r="3.3" fill="#758694"/>
+<circle cx="147.1" cy="320.64367816091954" r="3.3" fill="#758694"/>
+<circle cx="172.8" cy="316.1609195402299" r="3.3" fill="#758694"/>
+<circle cx="198.5" cy="272.8275862068965" r="3.3" fill="#758694"/>
+<circle cx="224.2" cy="192.13793103448276" r="3.3" fill="#758694"/>
+<circle cx="249.9" cy="192.13793103448276" r="3.3" fill="#758694"/>
+<circle cx="275.6" cy="244.4367816091954" r="3.3" fill="#758694"/>
+<circle cx="301.29999999999995" cy="251.90804597701148" r="3.3" fill="#758694"/>
+<circle cx="327.0" cy="262.367816091954" r="3.3" fill="#758694"/>
+<circle cx="352.7" cy="266.85057471264366" r="3.3" fill="#758694"/>
+<circle cx="378.4" cy="263.8620689655172" r="3.3" fill="#758694"/>
+<circle cx="404.09999999999997" cy="277.3103448275862" r="3.3" fill="#758694"/>
+<circle cx="429.8" cy="310.18390804597703" r="3.3" fill="#758694"/>
+<polyline points="70.0,269.8390804597701 95.7,290.7586206896552 121.4,308.6896551724138 147.1,293.7471264367816 172.8,296.735632183908 198.5,253.4022988505747 224.2,166.73563218390805 249.9,174.20689655172416 275.6,232.48275862068965 301.29999999999995,260.8735632183908 327.0,278.8045977011494 352.7,298.2298850574713 378.4,301.2183908045977 404.09999999999997,314.6666666666667 429.8,298.2298850574713" stroke="#006F72" stroke-width="3" fill="none" stroke-dasharray="none"/>
+<circle cx="70.0" cy="269.8390804597701" r="3.3" fill="#006F72"/>
+<circle cx="95.7" cy="290.7586206896552" r="3.3" fill="#006F72"/>
+<circle cx="121.4" cy="308.6896551724138" r="3.3" fill="#006F72"/>
+<circle cx="147.1" cy="293.7471264367816" r="3.3" fill="#006F72"/>
+<circle cx="172.8" cy="296.735632183908" r="3.3" fill="#006F72"/>
+<circle cx="198.5" cy="253.4022988505747" r="3.3" fill="#006F72"/>
+<circle cx="224.2" cy="166.73563218390805" r="3.3" fill="#006F72"/>
+<circle cx="249.9" cy="174.20689655172416" r="3.3" fill="#006F72"/>
+<circle cx="275.6" cy="232.48275862068965" r="3.3" fill="#006F72"/>
+<circle cx="301.29999999999995" cy="260.8735632183908" r="3.3" fill="#006F72"/>
+<circle cx="327.0" cy="278.8045977011494" r="3.3" fill="#006F72"/>
+<circle cx="352.7" cy="298.2298850574713" r="3.3" fill="#006F72"/>
+<circle cx="378.4" cy="301.2183908045977" r="3.3" fill="#006F72"/>
+<circle cx="404.09999999999997" cy="314.6666666666667" r="3.3" fill="#006F72"/>
+<circle cx="429.8" cy="298.2298850574713" r="3.3" fill="#006F72"/>
+<text x="70" y="417" fill="#006F72" font-size="16" text-anchor="start">最近一年    09:15   49.04%      10:15   47.13%</text>
+<text x="541" y="106" fill="#2755A3" font-size="19" text-anchor="start">OKX</text>
+<rect x="682.35" y="122" width="51.4" height="236" fill="#F9E5BB"/>
+<path d="M 541 358.0 h 360" stroke="#CEDAE4" />
+<text x="531" y="363.0" fill="#132D46" font-size="13" text-anchor="end">0%</text>
+<path d="M 541 319.0 h 360" stroke="#CEDAE4" />
+<text x="531" y="324.0" fill="#132D46" font-size="13" text-anchor="end">10%</text>
+<path d="M 541 280.0 h 360" stroke="#CEDAE4" />
+<text x="531" y="285.0" fill="#132D46" font-size="13" text-anchor="end">20%</text>
+<path d="M 541 241.0 h 360" stroke="#CEDAE4" />
+<text x="531" y="246.0" fill="#132D46" font-size="13" text-anchor="end">30%</text>
+<path d="M 541 202.0 h 360" stroke="#CEDAE4" />
+<text x="531" y="207.0" fill="#132D46" font-size="13" text-anchor="end">40%</text>
+<path d="M 541 163.0 h 360" stroke="#CEDAE4" />
+<text x="531" y="168.0" fill="#132D46" font-size="13" text-anchor="end">50%</text>
+<path d="M 541 124.0 h 360" stroke="#CEDAE4" />
+<text x="531" y="129.0" fill="#132D46" font-size="13" text-anchor="end">60%</text>
+<text x="541.0" y="383" fill="#132D46" font-size="13" text-anchor="middle">03:15</text>
+<text x="592.4" y="383" fill="#132D46" font-size="13" text-anchor="middle">05:15</text>
+<text x="643.8" y="383" fill="#132D46" font-size="13" text-anchor="middle">07:15</text>
+<text x="695.2" y="383" fill="#132D46" font-size="13" text-anchor="middle">09:15</text>
+<text x="746.6" y="383" fill="#132D46" font-size="13" text-anchor="middle">11:15</text>
+<text x="798.0" y="383" fill="#132D46" font-size="13" text-anchor="middle">13:15</text>
+<text x="849.4" y="383" fill="#132D46" font-size="13" text-anchor="middle">15:15</text>
+<text x="900.8" y="383" fill="#132D46" font-size="13" text-anchor="middle">17:15</text>
+<polyline points="541.0,289.264367816092 566.7,317.6551724137931 592.4,314.6666666666667 618.1,319.14942528735634 643.8,316.1609195402299 669.5,271.33333333333337 695.2,193.632183908046 720.9,193.632183908046 746.6,242.94252873563218 772.3,253.4022988505747 798.0,260.8735632183908 823.7,271.33333333333337 849.4,260.8735632183908 875.0999999999999,277.3103448275862 900.8,311.67816091954023" stroke="#758694" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+<circle cx="541.0" cy="289.264367816092" r="3.3" fill="#758694"/>
+<circle cx="566.7" cy="317.6551724137931" r="3.3" fill="#758694"/>
+<circle cx="592.4" cy="314.6666666666667" r="3.3" fill="#758694"/>
+<circle cx="618.1" cy="319.14942528735634" r="3.3" fill="#758694"/>
+<circle cx="643.8" cy="316.1609195402299" r="3.3" fill="#758694"/>
+<circle cx="669.5" cy="271.33333333333337" r="3.3" fill="#758694"/>
+<circle cx="695.2" cy="193.632183908046" r="3.3" fill="#758694"/>
+<circle cx="720.9" cy="193.632183908046" r="3.3" fill="#758694"/>
+<circle cx="746.6" cy="242.94252873563218" r="3.3" fill="#758694"/>
+<circle cx="772.3" cy="253.4022988505747" r="3.3" fill="#758694"/>
+<circle cx="798.0" cy="260.8735632183908" r="3.3" fill="#758694"/>
+<circle cx="823.7" cy="271.33333333333337" r="3.3" fill="#758694"/>
+<circle cx="849.4" cy="260.8735632183908" r="3.3" fill="#758694"/>
+<circle cx="875.0999999999999" cy="277.3103448275862" r="3.3" fill="#758694"/>
+<circle cx="900.8" cy="311.67816091954023" r="3.3" fill="#758694"/>
+<polyline points="541.0,269.8390804597701 566.7,290.7586206896552 592.4,307.1954022988506 618.1,290.7586206896552 643.8,296.735632183908 669.5,254.8965517241379 695.2,165.24137931034483 720.9,177.19540229885055 746.6,233.97701149425285 772.3,260.8735632183908 798.0,278.8045977011494 823.7,296.735632183908 849.4,301.2183908045977 875.0999999999999,314.6666666666667 900.8,298.2298850574713" stroke="#2755A3" stroke-width="3" fill="none" stroke-dasharray="none"/>
+<circle cx="541.0" cy="269.8390804597701" r="3.3" fill="#2755A3"/>
+<circle cx="566.7" cy="290.7586206896552" r="3.3" fill="#2755A3"/>
+<circle cx="592.4" cy="307.1954022988506" r="3.3" fill="#2755A3"/>
+<circle cx="618.1" cy="290.7586206896552" r="3.3" fill="#2755A3"/>
+<circle cx="643.8" cy="296.735632183908" r="3.3" fill="#2755A3"/>
+<circle cx="669.5" cy="254.8965517241379" r="3.3" fill="#2755A3"/>
+<circle cx="695.2" cy="165.24137931034483" r="3.3" fill="#2755A3"/>
+<circle cx="720.9" cy="177.19540229885055" r="3.3" fill="#2755A3"/>
+<circle cx="746.6" cy="233.97701149425285" r="3.3" fill="#2755A3"/>
+<circle cx="772.3" cy="260.8735632183908" r="3.3" fill="#2755A3"/>
+<circle cx="798.0" cy="278.8045977011494" r="3.3" fill="#2755A3"/>
+<circle cx="823.7" cy="296.735632183908" r="3.3" fill="#2755A3"/>
+<circle cx="849.4" cy="301.2183908045977" r="3.3" fill="#2755A3"/>
+<circle cx="875.0999999999999" cy="314.6666666666667" r="3.3" fill="#2755A3"/>
+<circle cx="900.8" cy="298.2298850574713" r="3.3" fill="#2755A3"/>
+<text x="541" y="417" fill="#2755A3" font-size="16" text-anchor="start">最近一年    09:15   49.43%      10:15   46.36%</text>
+<text x="34" y="445" fill="#132D46" font-size="14" text-anchor="start">W12-NY-01   /   2024-12-18 至 2026-12-17    ·    两段各 261 个工作日    ·    这里只统计幅度，未使用方向筛选。</text>
+</g></svg>
