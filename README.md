@@ -12,6 +12,7 @@
 |---|---|
 | V22 第一轮 · 近期九种退出扣费后均亏损，盘中浮盈与兑现分开核验 | [研究报告](research/shared/v22-exits/README.md) · [中文工作簿](research/shared/v22-exits/BTC-V22.xlsx) · [复算](research/shared/v22-exits/REPRODUCE.md) |
 | W14 · 两种方向概率检验未通过，简版增加本机前瞻核验 | [复算报告](research/shared/w14-reliability/README.md) · [验证约定](research/shared/w14-reliability/forward.md) |
+| PD-05 · 多空分开训练，下跌有线索，提前样本不足 | [报告与复算](research/shared/pd05-split/README.md) · [中文逐条复核](research/shared/pd05-split/review.csv) · [时点对照](research/shared/pd05-split/timing/summary.csv) |
 | PD-04 · 固定 1,021 条启动提醒，三种多空方向改法未通过 | [研究报告](research/shared/pd04-direction/README.md) · [逐条纠错](research/shared/pd04-direction/results/signals.csv) · [首次扩张](research/shared/pd04-direction/launch/summary.csv) |
 | PD-03 · 同时段历史波动增加提前命中，消息负担与方向未通过 | [结论及复算](research/shared/pd03-clock/README.md) · [限量对照](research/shared/pd03-clock/capped/summary.csv) · [独立核验](research/shared/pd03-clock/checks.csv) |
 | PD-02 · 双所突破先后仅能区分 52 条，修正上限仍亏损 | [报告和复算](research/shared/pd02-order/README.md) · [统计检验](research/shared/pd02-order/results/tests.csv) · [分钟补查](research/shared/pd02-order/minutes.csv) |
