@@ -4,7 +4,11 @@ import json
 import time
 from pathlib import Path
 from signals import W03,inputs_check,np,pd,old,D,N,F,T,bars,issue
-from collect import get,BN,OK,PAIR
+from importlib.util import spec_from_file_location,module_from_spec
+spec = spec_from_file_location('w03_collect',W03/'collect.py')
+api = module_from_spec(spec)
+spec.loader.exec_module(api)
+get,BN,OK,PAIR = api.get,api.BN,api.OK,api.PAIR
 
 START = T+367*D*F
 
