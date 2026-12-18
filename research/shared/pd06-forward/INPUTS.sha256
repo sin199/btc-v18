@@ -1,0 +1,8 @@
+5368032d6adb5de42e95777a352a6ecb4d4358b43a75d1d14aae76aed7adc5ca  ../pd05-split/split.py
+8202407feddb826bc7848207c55f89dc7382b3137d92b6951346d3ff62218a3d  ../pd05-split/INPUTS.sha256
+c2da39f9b3dbd43439851ddb6fc621f21fd3a1000b3d7b0648840ae6ba8fcda6  ../pd05-split/SHA256SUMS
+a4dfaefa7e6015d2b00b0579ea0ba2651105fbb5d47687d83c674405ccf3935e  ../pd05-split/PREDICTIONS.sha256
+eba31333dba89c8a97d3839ad3e62db0642d16d639e9c60ce88d113cc159ee2c  ../pd05-split/results/decisions.csv
+a69bd07902368ce37f28131d07bc89ee1482beba719a564851197590b46b9f01  ../pd05-split/results/paired.csv
+d0e2407edf17da7eb5e9ba9bff709049043924b2235ecb7db02db3bdf657726c  ../pd04-direction/launch/ledger.csv
+99d86cdb23970cd6ed6d7e8fcf3afe103b30dc0b5de3285f66ef35587621c07d  ../pd03-clock/INPUTS.sha256
