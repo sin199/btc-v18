@@ -1,0 +1,3 @@
+venue,added,lost,gained_early,lost_early,delta_unmatched,delta,lo,hi,valid,more_early,retain_hits,false_count,false_rate,budget,significant,alert_pass,positive
+bn,228,152,6,2,70,0.0041376607809690685,-0.003920774044603412,0.01340794308840837,10000,True,True,False,False,False,False,False,False
+okx,234,160,3,1,69,-0.0009009489284571848,-0.004816879540587482,0.0040189414580199005,10000,True,True,False,False,False,False,False,False
