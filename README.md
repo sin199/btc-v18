@@ -19,6 +19,7 @@
 | W12 · 纽约上午波动较集中，固定顺势规则扣费后为负 | [研究报告](research/shared/w12-nyopen/report.md) · [时段图](research/shared/w12-nyopen/hours.svg) · [逐笔 Excel](research/shared/w12-nyopen/BTC-W12.xlsx) · [复算](research/shared/w12-nyopen/README.md) |
 | W11 · 两年复核，波动概率小幅改善，方向与提前提醒未通过 | [研究报告](research/shared/w11-expansion/report.md) · [逐事件 Excel](research/shared/w11-expansion/BTC-W11.xlsx) · [复算](research/shared/w11-expansion/README.md) |
 | W10 · 启动前末次窗口、跨所与持仓对照，未通过替换检验 | [研究报告](research/shared/w10-launch/report.md) · [逐事件 Excel](research/shared/w10-launch/BTC-W10.xlsx) · [复算](research/shared/w10-launch/README.md) |
+| V21 风控提要 · 固定 195 笔入场，复核六档价格止损触线、费后保本胜率与仓位计算 | [BTC 永续提要](research/shared/v21-risk-notes/README.md) · [触线统计](research/shared/v21-risk-notes/results/touches.csv) · [盈亏与成本](research/shared/v21-risk-notes/results/economics.csv) |
 | V21 第六轮 · 双所同向时大额亏损较少，区间跨零，未过开仓检验 | [研究报告](research/shared/v21-consensus/report.md) · [1,090 行复盘](research/shared/v21-consensus/review.csv) · [亏损分布](research/shared/v21-consensus/losses.png) · [复算](research/shared/v21-consensus/README.md) |
 | V21 第五轮 · 趋势与资金费筛选，币安和 Bybit 未通过方向检验 | [研究报告](research/shared/v21-funding/report.md) · [344 笔对照](research/shared/v21-funding/transfer/review.csv) · [收益集中度](research/shared/v21-funding/concentration.png) · [复算](research/shared/v21-funding/README.md) |
 | V21 第四轮 · 提前入场与 2R 全仓跟踪，四段净均值均负 | [研究报告](research/shared/v21-early/report.md) · [1,967 笔对照](research/shared/v21-early/review.csv) · [两笔退出示例](research/shared/v21-early/examples.png) · [复算](research/shared/v21-early/README.md) |
