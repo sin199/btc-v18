@@ -1,0 +1,13 @@
+venue,phase,method,added,removed,supplements,supplement_hits,supplement_early,supplement_net_bp,added_hit,lost_hit,added_early,lost_early,removed_alert_hit,removed_alert_early,extra_unmatched
+bn,main,Accel,0,0,0,0,0,,0,0,0,0,0,0,0
+bn,main,Control,3,1,3,0,0,-11.410480436031866,0,1,0,1,1,1,3
+bn,earlier,Accel,0,0,0,0,0,,0,0,0,0,0,0,0
+bn,earlier,Control,4,2,4,0,0,-22.298794830288479,0,0,0,0,0,0,2
+bn,extra,Accel,0,0,0,0,0,,0,0,0,0,0,0,0
+bn,extra,Control,0,0,0,0,0,,0,0,0,0,0,0,0
+okx,main,Accel,2,2,2,0,0,57.192064184657902,0,1,0,1,1,1,1
+okx,main,Control,3,1,3,0,0,-11.314563038686778,0,0,0,0,0,0,2
+okx,earlier,Accel,0,0,0,0,0,,0,0,0,0,0,0,0
+okx,earlier,Control,5,1,5,0,0,-0.4757157293573876,0,0,0,0,0,0,4
+okx,extra,Accel,0,0,0,0,0,,0,0,0,0,0,0,0
+okx,extra,Control,0,0,0,0,0,,0,0,0,0,0,0,0
