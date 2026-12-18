@@ -1,0 +1,16 @@
+{
+  "experiment_id": "participant-model-v1",
+  "participant": "participant",
+  "model_id": "custom-v1",
+  "mode": "prospective",
+  "start": 1797638400000,
+  "end": 1799971200000,
+  "venues": ["bn", "okx"],
+  "lookback": 289,
+  "cooldown": 0,
+  "command": ["python", "model.py"],
+  "hypothesis": "replace with participant's hypothesis before registering",
+  "training_last_label_ms": null,
+  "training_sources": [],
+  "valid_until": null
+}

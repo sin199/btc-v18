@@ -1,0 +1,60 @@
+{
+  "status": "DRAFT_NOT_PREREGISTERED",
+  "repo_head": "df7f62ba935c6fa8dd13333a87d7966be00d5223",
+  "history_head": "24c949d38e00ae6fd6a97fd3a777c15f384f30eb",
+  "start_ms": 1797638400000,
+  "end_ms": 1799971200000,
+  "risk_threshold": 0.32,
+  "cooldown_bars": 6,
+  "bootstrap_seed": 181702,
+  "models": {
+    "bn": {
+      "neutral_cut": 0.20383789062499957,
+      "price_cut": 0.21518943625481024,
+      "full_cut": 0.217699167931049,
+      "cal_count": 8628,
+      "train_last_label_ms": 1794787200000,
+      "cal_last_label_ms": 1797379200000,
+      "bank_seed": 181865,
+      "risk_trained_through_ms": 1789601100000,
+      "risk_samples": 1980,
+      "risk_base_log_odds": -1.5384021393173486,
+      "risk_baseline": 0.1767676767676768
+    },
+    "okx": {
+      "neutral_cut": 0.21356445312499872,
+      "price_cut": 0.22462873624525695,
+      "full_cut": 0.22264827449965297,
+      "cal_count": 8628,
+      "train_last_label_ms": 1794787200000,
+      "cal_last_label_ms": 1797379200000,
+      "bank_seed": 181865,
+      "risk_trained_through_ms": 1789598100000,
+      "risk_samples": 1808,
+      "risk_base_log_odds": -1.594906613145563,
+      "risk_baseline": 0.16869469026548672
+    }
+  },
+  "sha256": {
+    "repo/web/bn.json": "2737bfc76e274741c71384b9d8d9ebb057cd267d83c5bffc577bc96329a81861",
+    "repo/web/okx.json": "84de4bc63fe76557e9e96cdf139dde96b21b8a715ed9bea841b846bf03076290",
+    "repo/web/engine.mjs": "a32a43fcd74a9b956d2c5bd7f9473d651af0765beb217d2cdd754974d5385f12",
+    "repo/research/paths.cpp": "78657875ba1f41ea66c7d575ef1b377bd5ce60d70ada93c0b04183432b64b4d0",
+    "repo/research/score.py": "9defbebd6e9672c7f986202b893ecd71758a10e41de8ff28d976667952e5960d",
+    "repo/research/common.py": "f150a2927acabc623996af0dc28067abff7fd889b087b66e26590349c8fe568e",
+    "repo/research/train.py": "661e0676a20e82d07d8ef23729704f5e6ecce362bfa97377bbf70dd1be0cdeef",
+    "repo/research/simulate.py": "86cb7711fd8011cfb28688a7f2d7910d2ebabe34d9e8dad837b413d3b39b7a9b",
+    "repo/research/integrity.py": "3b9fda8dc0537b14c6ace519bb2e4c675a593aa4dc53741a189013a16c46ce70",
+    "repo/research/CHECKSUMS": "1b0febda682810c333f8d48d86d48318a9c6f89b292eeb075b3b7f4a699fd40e",
+    "repo/research/binance.bin": "b6459caaea1f3a2dd162b1b13cc083129e080229901d9a81e201bd9b0fa3ee5f",
+    "repo/research/okx.bin": "5c453132c79422a9dd58ff3800177fc7affdaddfd93f758fbc6e97681c538e82",
+    "repo/research/requirements.txt": "37d25cd77b87c89e00af5b03238de7c03f15159335b36c24ee4c9d256a264f44",
+    "history/versions/v17/src/muse-v15.txt": "6effcc279a1028e7bc60deff214bef7f149e56473d4f10bc320d36f28ebf5900",
+    "history/versions/v15/src/muse-v15.txt": "6effcc279a1028e7bc60deff214bef7f149e56473d4f10bc320d36f28ebf5900",
+    "history/versions/v17/src/v17.js": "1106d58a2379797ce35c688e2b5131744217cf9ef4b7f37ccb8015f5b61e7c9b",
+    "history/versions/v17/src/v17-bn.json": "2d4719b249341315a61d1c0ca23c69e1ca7b83ab796b271820d63864fec0ab4f",
+    "history/versions/v17/src/v17-okx.json": "879968af73c7d6e89846aa3eb3483179b27596fee7bd6c4da2a8c604d1eba65b",
+    "history/versions/v17/study/train.py": "04f542b7db8f37ea57cf89b2049fc2cacea339a3e5b1a7a5934ea65d9ddf81be"
+  },
+  "v15_training_cutoff_verified": false
+}
