@@ -1,0 +1,6 @@
+2c16e3df6983d4393e0fe6fad0949318b944b46f894f37fc497f2d25e4897f10  ../pd04-direction/direction.py
+ed19dec34aeaf06587570004c6e98fa2e6a0458b5d793c8d6f81a1c949fd0247  ../pd04-direction/results/signals.csv
+55e8ce6aaab98bd893bc3a223de5eb2e7b6e73067eb2f6ea326e776530d7e118  ../pd04-direction/SHA256SUMS
+7a0d842c08ead7d41985bdb45ecf8aa991fcc1b88489901f21e9fef92ed45667  ../pd03-clock/clock03.py
+99d86cdb23970cd6ed6d7e8fcf3afe103b30dc0b5de3285f66ef35587621c07d  ../pd03-clock/INPUTS.sha256
+d6b051a1e8af429c16a1629b38e9d1ca210f1be1d51606f8514e2ef9c9fdf42b  ../pd03-clock/capped/calls.csv
