@@ -14,7 +14,7 @@ from timing09 import compare_times,context,controls,changes,group_calls
 CANDIDATES = ('V20','Direction','NetOnly','Confirm','NoFlow')
 
 
-def compare(k,period,base,a,name):
+def compare(k,period,base,a,name,resample=False):
     paired = base[['i','side','net_bp']].merge(a[['i','side','net_bp']] if len(a) else
              base.iloc[:0][['i','side','net_bp']],on='i',how='left',suffixes=('_old',''),validate='1:1')
     assert paired.net_bp.count()==len(a)
@@ -25,7 +25,7 @@ def compare(k,period,base,a,name):
                   flipped=sum(paired.side==-paired.side_old),avoided_loss=sum(removed<0),
                   forgone_win=sum(removed>0),old_bp=base.net_bp.mean(),
                   per_opportunity_bp=paired.net_bp.fillna(0).mean(),delta_bp=diff.mean())
-    if name=='V20':
+    if name=='V20' or resample:
         start,end = PERIODS[period]
         n = (end-start)//D
         rng = np.random.default_rng(190909)
