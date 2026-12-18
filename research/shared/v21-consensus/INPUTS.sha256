@@ -1,0 +1,13 @@
+0dd82607b24c1da4f33714809a5b8361bab94d67ba44a6b0289b98026cbde0d6  inputs/bybit.npz
+d21cf297cd304af3afe43cec64a373bf13f8e0c9c451971dadcda4cdfdb885c4  inputs/closes.csv
+4514d3486fac935392b3a307baf7e936e9d2188ce8f6addae3f1428594b28e80  inputs/funding.csv
+043aeafc1fe7afa66acc1ed53c5d1a82a1f5a5c2fce0c7b154daba75cc72835d  inputs/sources.csv
+a3e6b8a183a0641776426b0905dc364e5ea74278a3ce2f3454558e366d368203  inputs/volume.csv
+0d2c9f3843ffac567819ef1bb3995d1028ad45c9cc0852bd81b129c327b216ae  ../v21-funding/INPUTS.sha256
+a1bf007b0b1cefacdd4685f6f085cf5aa60e03f96d8710810003c0eaf79cab41  ../v21-funding/bybit5.py
+cf1240d0c4bd574bec3e7f3caedae8756ab315404c27a6d89f85e6f6c67ba8b8  ../v21-funding/replay5.py
+c817ba7de442a04c68eac456e01013727d2898a6cdf7a27a9f75bde6074fcfa1  ../v21-funding/settle5.py
+54f0d63395a07bac9ec4ffe2c52162e9e2e5682a8913d91aa8b7d58e01df2f51  ../v21-funding/funding5.py
+5c7af2608037a3896feed88bee0df30959e4d4240928f641ac2f0c99a41dea56  ../v21-funding/trend5.py
+7791c26b8656d9e7d98523c69e6db5709c26e1b387bc85f0fc48ef37291f8006  ../v21-funding/results/trades.csv.gz
+4aac591310e1cb8612c349a3d5bf04f91f299e1fa0b4b908c27d2ed2f0920864  ../v21-funding/results/decisions.csv.gz
