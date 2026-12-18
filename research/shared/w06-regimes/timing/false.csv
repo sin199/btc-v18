@@ -1,0 +1,13 @@
+venue,phase,method,no_event,late,room,delay,opposite,used
+bn,main,Neutral,395,85,0,4,8,1
+bn,main,Daily98,265,49,0,2,4,1
+bn,earlier,Neutral,540,80,0,1,13,1
+bn,earlier,Daily98,286,49,0,3,11,0
+bn,extra,Neutral,0,0,0,0,0,0
+bn,extra,Daily98,0,0,0,0,0,0
+okx,main,Neutral,421,94,0,4,7,1
+okx,main,Daily98,279,53,0,1,4,2
+okx,earlier,Neutral,539,82,0,0,14,1
+okx,earlier,Daily98,294,47,0,3,11,0
+okx,extra,Neutral,0,0,0,0,0,0
+okx,extra,Daily98,0,0,0,0,0,0
