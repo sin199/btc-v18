@@ -45,6 +45,19 @@ def market(k):
     return b,x,sigma,valid
 
 
+def rolling_cut(cal,test,threshold):
+    n = 7*D
+    rank = int(np.count_nonzero(cal<threshold))*n//len(cal)
+    assert 0<=rank<n and len(cal)>=n
+    past = np.r_[cal[-n:],test]
+    # Window ends one observation before the current decision.
+    line = pd.Series(past).rolling(n).quantile(rank/(n-1),interpolation='nearest')
+    out = line.to_numpy()[n-1:-1]
+    for i in (0,len(test)//2,len(test)-1):
+        assert out[i]==np.sort(past[i:i+n])[rank]
+    return out
+
+
 def estimate(b,x,sigma,seg,tr,cal,te,temp):
     assert tr[-1]+12<cal[0] and cal[-1]+12<te[0] and te[-1]+12<len(b)
     ids = np.sort(np.random.default_rng(181500+seg).choice(tr,1024,replace=False))
@@ -66,6 +79,7 @@ def estimate(b,x,sigma,seg,tr,cal,te,temp):
     cut,n = onset.calibrate(cal,s[:m],v[:m],budget)
     out = pd.DataFrame(dict(i=te,seg=seg,price_side=p[m:],price_score=price[m:],price_cut=cut18,
                   side=s[m:],score=v[m:],cut=cut,up=z[m:,0],down=z[m:,1])).set_index('i')
+    out['rolling'] = rolling_cut(v[:m],v[m:],cut)
     log = dict(seg=seg,train=len(tr),cal=len(cal),test=len(te),train_target=tr[-1]+12,
                cal_start=cal[0],cal_target=cal[-1]+12,test_start=te[0],
                bank_last=ids[-1]+12,budget=budget,selected=n,cut18=cut18,cut19=cut)
@@ -106,9 +120,9 @@ def grids(k,b,x,sigma,valid,temp,logs):
             select = valid[te] if period=='main' else np.ones(len(te),bool)
             original = orig.loc[te[select]]
             if period=='main':
-                frozen = ref[ref.seg==seg][original.columns]
+                frozen = ref[ref.seg==seg][original.columns.drop('rolling')]
                 np.testing.assert_array_equal(original.index,frozen.index)
-                np.testing.assert_allclose(original.values,frozen.values,atol=1e-12,rtol=0)
+                np.testing.assert_allclose(original[frozen.columns].values,frozen.values,atol=1e-12,rtol=0)
                 original = frozen
             if period=='tail':
                 params = json.loads((HERE.parent/'v19-live/models.json').read_text())[k]

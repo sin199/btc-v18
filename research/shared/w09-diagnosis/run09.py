@@ -9,6 +9,7 @@ import tempfile
 from grid import (D,END,HERE,N,PERIODS,ROOT,W,market,np,pd,read,rebuild,sent,utc)
 from audit09 import SIDES,universe,match,alerts,metrics,stress
 from neighbor import models
+from timing09 import compare_times,context,controls,changes,group_calls
 
 CANDIDATES = ('V20','Direction','NetOnly','Confirm','NoFlow')
 
@@ -65,6 +66,8 @@ def cases(k,period,z,pred):
             label = 'Price'+name if prefix else name
             yield label,frame,sent(frame,prefix),prefix,None
     frame = data['Clean']
+    adaptive = frame.assign(cut=frame['rolling'])
+    yield 'Rolling',adaptive,sent(adaptive),'',None
     anchor = sent(frame)
     for name in CANDIDATES:
         actions = {i:int(pred.at[i,name]) for i in anchor if pred.at[i,name]}
@@ -94,7 +97,7 @@ def evaluate(k,b,z,pred,tables):
     tables['predictions'].append(pred.reset_index().assign(venue=k))
     for period,(start,stop) in PERIODS.items():
         events = universe(b,start,stop)
-        baseline = None
+        baseline,records = None,{}
         for name,g,d,prefix,clock in cases(k,period,z,pred):
             ev,hits,near = match(b,events,g,d,prefix,clock)
             a = alerts(b,d,g,hits,near,prefix)
@@ -103,6 +106,11 @@ def evaluate(k,b,z,pred,tables):
                 m = metrics(a,ev,side)
                 reference(k,period,name,m,ev)
                 tables['summary'].append(dict(**key,**m))
+            records[name] = (a,ev)
+            if name in ('Archive','Fill','Clean','Rolling'):
+                tables['limits'].append(context(k,period,name,g,d,a,ev,events))
+            if name=='V20' and len(baseline):
+                tables['controls'].append(controls(k,period,baseline,a))
             if name=='Clean':
                 baseline = a
             if name in CANDIDATES and len(baseline):
@@ -110,9 +118,10 @@ def evaluate(k,b,z,pred,tables):
             tables['events'].append(ev.assign(**key))
             if len(a):
                 tables['calls'].append(a.assign(**key))
+                tables['attribution'].extend(group_calls(k,period,name,a))
                 for row in stress(b,a):
                     tables['stress'].append(dict(**key,**row))
-            if name in ('Archive','Clean','V20','PriceClean'):
+            if name in ('Archive','Clean','V20','PriceClean','Rolling'):
                 for seg,part in ev.groupby('seg'):
                     aa = a[a.seg==seg] if len(a) else a
                     for side in SIDES:
@@ -121,6 +130,10 @@ def evaluate(k,b,z,pred,tables):
                         tables['segments'].append(dict(**key,seg=seg,side=side,sent=len(x),events=len(y),
                                  hits=y.i.count(),early=y.early.sum(),accuracy=x.correct.mean() if len(x) else np.nan,
                                  net_bp=x.net_bp.mean() if len(x) else np.nan))
+
+        for old,new in [('Archive','Fill'),('Fill','Clean'),('Archive','Clean'),('Clean','Rolling')]:
+            tables['changes'].append(changes(k,period,old+'-'+new,records[old],records[new]))
+        tables['timing'].append(compare_times(k,period,records['Clean'],records['Rolling']))
 
 
 def save(out,tables):
