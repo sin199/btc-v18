@@ -97,12 +97,17 @@ def build(cache,output):
     bars = frames["5"]
     o,h,l,c,v = bars.reshape(-1,48,5).transpose(2,0,1)
     actual = np.column_stack([o[:,0],h.max(1),l.min(1),c[:,-1],v.sum(1)])
-    np.testing.assert_allclose(actual,frames["240"],atol=1e-6,rtol=0)
+    np.testing.assert_array_equal(actual[:,:4],frames["240"][:,:4])
+    diff = np.flatnonzero(abs(actual[:,4]-frames["240"][:,4])>1e-6)
+    audit = pd.DataFrame(dict(t=BEGIN+diff*48*STEP,vol_5m=actual[diff,4],vol_4h=frames["240"][diff,4]))
+    # The published warm-up volumes disagree, but the prices agree for every bar.
+    assert len(audit)==394 and (audit.t<1640995200000).all()
     rates = pd.DataFrame(dict(t=np.arange(BEGIN,END+SLOT,SLOT),rate=frames["rates"][:,0]))
     output.mkdir(parents=True)
     np.savez_compressed(output/"bybit.npz",ohlcv=bars)
     rates.to_csv(output/"funding.csv",index=False)
     refs.to_csv(output/"sources.csv",index=False)
+    audit.to_csv(output/"volume.csv",index=False,float_format="%.6f")
     print(len(bars),"candles,",int((bars[:,4]==0).sum()),"zero-volume,",len(actual),"checks,",len(rates),"rates")
 
 
