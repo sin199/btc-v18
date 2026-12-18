@@ -1,0 +1,208 @@
+{
+  "status": "HISTORICAL_ONLY",
+  "source_commit": "3e197c0f81b9ff7f3f10fe9e593a44ffa26b8e3f",
+  "source_report": "aab9cf1dbda1292f8f6d646b75af01750e328712",
+  "cohort": "repeated last 90 days, not OOS",
+  "results": [
+    {
+      "experiment": "archive-Neutral",
+      "model": "Neutral",
+      "start": 1789603200000,
+      "end": 1797379200000,
+      "dataset_id": "2043793054761bac7d4b3569485630880a3a943c7ff30a0850d8cb9e1daa2092",
+      "registration_id": "42e5d764283b8f821935de23ab4a64e663d3ea058375de6c71cc8ae32b9ad6cc",
+      "result_id": "b0e44c3d4960ee7cd3f99774467201e9128218d3adbf857629e0b276a9f6a926",
+      "result_sha256": "38e56e0e2691210e91304466fb6a1b09167c8295de4a7b391f9330f930d268ef",
+      "venues": {
+        "bn": {
+          "accuracy": 0.4955116696588869,
+          "alerts": 557,
+          "events": 256,
+          "f1": 0.15744157441574416,
+          "false_alarm": 0.8850987432675045,
+          "funded_bp": -10.619003212078534,
+          "funded_n": 557,
+          "hits": 64,
+          "miss_rate": 0.75,
+          "net_bp": -10.61062216341169,
+          "precision": 0.11490125673249552,
+          "recall": 0.25
+        },
+        "okx": {
+          "accuracy": 0.5033898305084745,
+          "alerts": 590,
+          "events": 259,
+          "f1": 0.14840989399293286,
+          "false_alarm": 0.8932203389830509,
+          "funded_bp": -11.765615350727273,
+          "funded_n": 590,
+          "hits": 63,
+          "miss_rate": 0.7567567567567568,
+          "net_bp": -11.752491147851496,
+          "precision": 0.10677966101694915,
+          "recall": 0.24324324324324326
+        }
+      }
+    },
+    {
+      "experiment": "archive-Price",
+      "model": "Price",
+      "start": 1789603200000,
+      "end": 1797379200000,
+      "dataset_id": "2043793054761bac7d4b3569485630880a3a943c7ff30a0850d8cb9e1daa2092",
+      "registration_id": "c9811f340c7b79bdd41c4d8f73d356591ea0679ca87eab88e96f1bb722e7dd94",
+      "result_id": "6c48f0409eab6d33a9aa225427e488ab3993febbcb34a0565a0f2cf904ceb270",
+      "result_sha256": "13dfb607d5daa1fafb3dae6d86a7f3cab37671b4130b1a8338b987ec2a881512",
+      "venues": {
+        "bn": {
+          "accuracy": 0.5,
+          "alerts": 540,
+          "events": 256,
+          "f1": 0.1306532663316583,
+          "false_alarm": 0.9037037037037037,
+          "funded_bp": -13.519413031961113,
+          "funded_n": 540,
+          "hits": 52,
+          "miss_rate": 0.796875,
+          "net_bp": -13.511919553074248,
+          "precision": 0.0962962962962963,
+          "recall": 0.203125
+        },
+        "okx": {
+          "accuracy": 0.4991243432574431,
+          "alerts": 571,
+          "events": 259,
+          "f1": 0.13734939759036144,
+          "false_alarm": 0.9001751313485113,
+          "funded_bp": -12.34103559655529,
+          "funded_n": 571,
+          "hits": 57,
+          "miss_rate": 0.7799227799227799,
+          "net_bp": -12.325973748883785,
+          "precision": 0.09982486865148861,
+          "recall": 0.22007722007722008
+        }
+      }
+    },
+    {
+      "experiment": "archive-R15",
+      "model": "R15",
+      "start": 1789603200000,
+      "end": 1797379200000,
+      "dataset_id": "2043793054761bac7d4b3569485630880a3a943c7ff30a0850d8cb9e1daa2092",
+      "registration_id": "d01cfc7e83c1abb929fcc1e2c26a83133a36a097fc1f7860af62326d4483207d",
+      "result_id": "7c206a82312f9d1be638fa4f307462e0f1425cbdc40abc44fad5f5f03afb3791",
+      "result_sha256": "3dce4debf5fa8b32574e3136d88f2f834f9397b3c16747d9094545454b6e8128",
+      "venues": {
+        "bn": {
+          "accuracy": 0.49909584086799275,
+          "alerts": 553,
+          "events": 256,
+          "f1": 0.1334981458590853,
+          "false_alarm": 0.9023508137432188,
+          "funded_bp": -13.399784699062776,
+          "funded_n": 553,
+          "hits": 54,
+          "miss_rate": 0.7890625,
+          "net_bp": -13.388460626053055,
+          "precision": 0.09764918625678119,
+          "recall": 0.2109375
+        },
+        "okx": {
+          "accuracy": 0.5131348511383538,
+          "alerts": 571,
+          "events": 259,
+          "f1": 0.13253012048192772,
+          "false_alarm": 0.9036777583187391,
+          "funded_bp": -11.25142267666188,
+          "funded_n": 571,
+          "hits": 55,
+          "miss_rate": 0.7876447876447876,
+          "net_bp": -11.23481853312499,
+          "precision": 0.09632224168126094,
+          "recall": 0.21235521235521235
+        }
+      }
+    },
+    {
+      "experiment": "archive-breakout-v1",
+      "model": "breakout-v1",
+      "start": 1789603200000,
+      "end": 1797379200000,
+      "dataset_id": "2043793054761bac7d4b3569485630880a3a943c7ff30a0850d8cb9e1daa2092",
+      "registration_id": "bfb0d435bfc320184e3c78dceb47946f43f0ca8036b4fccbb6a491a74c4451ed",
+      "result_id": "58f99c4b2f31bf743b39c073ecccf399d0c1035464eccd86b97cf41409bae100",
+      "result_sha256": "4cef35d8bf3ad5f270fb4f6b60b73ce7e7926e9e3dccba5d8ee8e5a4cd7c64dd",
+      "venues": {
+        "bn": {
+          "accuracy": 0.43733092876465285,
+          "alerts": 1109,
+          "events": 256,
+          "f1": 0.017582417582417582,
+          "false_alarm": 0.9891794409377818,
+          "funded_bp": -14.288084939195462,
+          "funded_n": 1109,
+          "hits": 12,
+          "miss_rate": 0.953125,
+          "net_bp": -14.28683536133207,
+          "precision": 0.010820559062218215,
+          "recall": 0.046875
+        },
+        "okx": {
+          "accuracy": 0.4415929203539823,
+          "alerts": 1130,
+          "events": 259,
+          "f1": 0.01583873290136789,
+          "false_alarm": 0.9902654867256637,
+          "funded_bp": -14.127627611769558,
+          "funded_n": 1130,
+          "hits": 11,
+          "miss_rate": 0.9575289575289575,
+          "net_bp": -14.126044328279404,
+          "precision": 0.009734513274336283,
+          "recall": 0.04247104247104247
+        }
+      }
+    },
+    {
+      "experiment": "archive-momentum",
+      "model": "momentum",
+      "start": 1789603200000,
+      "end": 1797379200000,
+      "dataset_id": "2043793054761bac7d4b3569485630880a3a943c7ff30a0850d8cb9e1daa2092",
+      "registration_id": "fa02f45cd9314d0c2712b5346817fbe16ff806ee971a2711986313182bbf72d5",
+      "result_id": "64fedb3045a9a3c233ea83d1ff447b2b00d8f14ac7b26582e2f0634834c908b6",
+      "result_sha256": "b7366555021e8909d1a36f82656106ba6190f2a200357e9e380cd4993c3fccaa",
+      "venues": {
+        "bn": {
+          "accuracy": 0.46542680019074867,
+          "alerts": 2097,
+          "events": 256,
+          "f1": 0.02634934126646834,
+          "false_alarm": 0.9852169766332857,
+          "funded_bp": -14.670554029508212,
+          "funded_n": 2097,
+          "hits": 31,
+          "miss_rate": 0.87890625,
+          "net_bp": -14.669186719322617,
+          "precision": 0.014783023366714354,
+          "recall": 0.12109375
+        },
+        "okx": {
+          "accuracy": 0.45936902485659653,
+          "alerts": 2092,
+          "events": 259,
+          "f1": 0.02467035304125904,
+          "false_alarm": 0.9861376673040153,
+          "funded_bp": -14.759761983298597,
+          "funded_n": 2092,
+          "hits": 29,
+          "miss_rate": 0.888030888030888,
+          "net_bp": -14.762290614122392,
+          "precision": 0.013862332695984704,
+          "recall": 0.11196911196911197
+        }
+      }
+    }
+  ]
+}
