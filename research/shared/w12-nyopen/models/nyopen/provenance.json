@@ -1,0 +1,9 @@
+{
+  "kind": "fixed-rule",
+  "experiment": "W12-NY-01",
+  "plan": "c769bd21e99c556dbd734089e03230d64bf25d4d",
+  "runtime": "Python 3.12, stdlib zoneinfo, system America/New_York",
+  "training_last_label_ms": null,
+  "training_sources": ["No fit. Historical research includes previously analysed BTC archives."],
+  "score": "signed trailing return in basis points, not a probability"
+}

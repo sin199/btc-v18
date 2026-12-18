@@ -1,0 +1,13 @@
+b6459caaea1f3a2dd162b1b13cc083129e080229901d9a81e201bd9b0fa3ee5f  ../../binance.bin
+5c453132c79422a9dd58ff3800177fc7affdaddfd93f758fbc6e97681c538e82  ../../okx.bin
+4fafa2014cc9af3b0ac24f054f9b2525cfc635863292fbf76f92a3765d739ee3  ../../codex-b/data/bn-funding.csv
+2faef09e87bb366c938172faae1097036421270bf8bf001ef318e2bbb7d53a22  ../../codex-b/data/okx-funding.csv
+ef57e742b924c2949e284b42f0ea8e6c2ef301ffd5a743ebebe827061c5cf42a  ../v21-trend/inputs/candles.npz
+0b9cd73fb4eb80d71726777cd34c5a6132e6ca82be8e538dd4aa663ccb4bb13e  ../w11-expansion/inputs/earlier.csv.gz
+fc751bdaa202c39bcff2aca54fe581aad1c0be69e58387a6a4d1c0845a002c67  ../w09-diagnosis/tail.csv
+6ac935f4ad1590364367a8162d5d121504fc5d5f89796dbd91a9b95319569f72  ../w09-diagnosis/audit09.py
+9ab87c17161545a4a54d4546b86830ec01cbf9f22786cc476ae0ca0b9b1f006e  ../w09-diagnosis/timing09.py
+e8258fd0fe527e1081ac7f491fcda56ac4659f9b60e9c89934ba6f2452ebb78f  ../w09-diagnosis/grid.py
+f6871ace2b62bf1bb039c8f797e141b988c29f892cad43ccfa029ecd67dba9f7  ../w10-launch/verify10.py
+8a0d7094de8bb20af4cf84ae39eb8ebca9744214c758ff5ff499accebc7f671d  ../w10-launch/results/events.csv.gz
+1c410ce5b1e00ab20b1b3c3cc396f17c36b4b5c4fd96c4467b5a6363b236cac5  ../w10-launch/results/alerts.csv.gz
