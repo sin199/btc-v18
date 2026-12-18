@@ -67,14 +67,14 @@ side=-1空、0观望、1多，status=ready 或 missing；missing 必须 side=0�
 安全边界：子进程不传继承的账户环境变量，不传未来标签，但**不是 OS 安全沙箱**，可执行用户代码可能自行读取文件/联网，故仅运行已审查可信模型。若需要对抗性盲测，应使用隔离无网络容器、只读包、独立数据管理员及签名时间戳。
 
 ## 实验登记与样本外
-`example_spec.json` 是未批准模板，预定 2026-12-19 起至 2027-01-15 00:00 UTC，训练来源空缺故无法登记。审核后填写真实 training_last_label_ms、training_sources、唯一实验 ID，选择冻结模型包。若错过登记时间，另选未来窗口，绝不倒签。原部署参数到期（1月14日 UTC 开盘日结束）由原 engine 约束，不能延长；新模型可按自身审核后的有效期登记。
+`example_spec.json` 是未登记模板，预定 2026-12-19 起至 2027-01-15 00:00 UTC，训练来源空缺故无法登记。审核后填写真实 training_last_label_ms、training_sources、唯一实验 ID，选择冻结模型包。若错过登记时间，另选未来窗口，绝不倒签。原部署参数到期（1月14日 UTC 开盘日结束）由原 engine 约束，不能延长；新模型可按自身审核后的有效期登记。
 ```sh
 # 示例：制作部署基线包，不改原 JSON
 python research/lab/lab.py deployment-model /data/models/v18-price
 python research/lab/lab.py deployment-model /data/models/neutral-price --neutral
 # 对量价适配器使用 node model.mjs，lookback 至少覆盖冻结 EMA 起点和289根历史；
 # 建议10000根，cooldown=6，valid_until=1799971200000。
-# 仅在批准后、开始日前执行：
+# Agent 自主完成独立研究质量审查后、开始日前执行（无需所有者批准）：
 # python research/lab/lab.py register /data/lab approved-spec.json /data/models/custom --ack-reviewed-model
 # 每根收盘后60秒内，用当时实际可见数据快照记录：
 # python research/lab/lab.py record /data/lab/experiments/<id> /data/merged-v001

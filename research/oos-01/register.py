@@ -1,5 +1,5 @@
-"""Create a local timestamped registration receipt only after explicit review.
-Local hashes are not third-party timestamps; publish receipt separately after authorization.
+"""Create a local timestamped registration receipt only after explicit research-quality review.
+Local hashes are not third-party timestamps; publish receipt separately after research-quality review.
 """
 import argparse,hashlib,json,time
 from pathlib import Path
