@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>W05 · BTC 永续合约研究复核</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#101514);--surface:light-dark(#fff,#19201f);
+--ink:light-dark(#132822,#eef4f1);--muted:light-dark(#4e625c,#acbeb8);--sub:light-dark(#dce4de,#36423e);
+--green:light-dark(#006d54,#66dbaf);--bad:light-dark(#b03f27,#ffa48a);--axis:light-dark(#768680,#91a19e);
+--tone:light-dark(#ebf4ee,#1b322a)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;font:15px/1.55 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1060px,94%);margin:24px auto 40px}
+header,.flex,.buttons{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+header{border-bottom:1px solid var(--sub);padding:0 0 13px;margin-bottom:20px}
+header b{letter-spacing:.07em;color:var(--green);font:600 14px/1.6 ui-monospace,monospace}
+header span,small,footer,.dim,label{color:var(--muted);font-size:13px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,3.1vw,34px);letter-spacing:-.03em;line-height:1.3}
+h2{font-size:17px;font-weight:600}
+p{margin-top:7px}
+.filters,.metrics,.periods,.facts{display:grid;gap:16px}
+.filters{grid-template-columns:1fr 2fr 1fr 1.3fr;margin:19px 0}
+button,select{color:var(--ink);background:var(--surface);font:inherit;border:1px solid var(--axis);padding:8px 12px;border-radius:7px;min-height:42px}
+button:hover,select:hover{border-color:var(--green);color:var(--green)}
+button:disabled{opacity:.45}
+select{display:block;width:100%;min-width:0;font-size:15px;margin-top:4px}
+label{min-width:0}
+button:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+article{background:var(--surface);border:1px solid var(--sub);border-radius:15px;padding:22px 26px}
+.metrics,.periods{grid-template-columns:repeat(3,1fr)}
+.metrics{padding:0 0 18px;border-bottom:1px solid var(--sub);margin-bottom:20px}
+.metrics span,.facts span{display:block;color:var(--muted);font-size:13px}
+.metrics strong{display:block;font-size:clamp(24px,3.5vw,34px);font-weight:600;letter-spacing:-.03em;line-height:1.5}
+.metrics strong::after{content:'bp';margin-left:5px;font-size:14px;font-weight:500}
+.pos{color:var(--green)}
+.neg{color:var(--bad)}
+#plot{margin:12px 0 8px;width:100%;display:block;height:229px;touch-action:pan-y}
+#plot text{font:12px system-ui,sans-serif;fill:var(--muted)}
+.buttons{gap:6px;justify-content:flex-start}
+.buttons button{font-size:13px;min-height:36px}
+#detail{background:var(--tone);border-radius:10px;padding:14px 18px;margin:14px 0 0}
+#detail strong{font-size:18px}
+#periods{margin-top:21px}
+.periods{margin:9px 0 18px}
+.periods div{border-top:2px solid var(--sub);padding:8px 0}
+.periods b{font-weight:600;margin-right:8px}
+.facts{grid-template-columns:repeat(4,1fr);gap:8px 12px;border-top:1px solid var(--sub);padding-top:16px}
+.facts b{font-size:18px;font-weight:600}
+footer{margin:15px 2px}
+#example{font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:720px){
+main{margin:14px auto 26px;width:94%}article{padding:16px}
+header{gap:3px;margin-bottom:14px}header b,header span{font-size:12px}
+.filters{grid-template-columns:1fr 1.5fr;gap:10px;margin:16px 0}
+select{font-size:16px;padding:6px;min-height:44px}
+.metrics{gap:9px;grid-template-columns:repeat(2,1fr);padding-bottom:10px;margin-bottom:12px}
+.metrics div:first-child{grid-column:1/-1}
+.metrics div:first-child strong{font-size:32px}
+.metrics div span,small{font-size:12px}
+.periods{display:block}.periods div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.facts{grid-template-columns:1fr 1fr}
+#detail{padding:11px}#detail strong{font-size:16px}
+.buttons{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:5px}
+.buttons button{padding:3px 0;min-height:44px}
+#plot{height:210px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>BTC / USDT　 ◇　 W05</b><span>永续合约历史回放　·　2026.09.17 — 12.15　UTC</span></header>
+<div class="flex"><h1>单笔极值如何影响平均收益？</h1><button id="example">查看 OKX 过滤案例</button></div>
+<p class="dim">固定历史信号，单独调整模拟成交假设。两所的吸收模型都未通过预设检验。</p>
+<div class="filters">
+<label>交易所<select id="venue"><option value="bn">币安</option><option value="okx">OKX</option></select></label>
+<label>模型 · <span id="methodId"></span><select id="method"></select></label>
+<label>入场延迟<select id="delay"><option value="0">0 分钟</option><option value="1" selected>5 分钟</option><option value="2">10 分钟</option></select></label>
+<label>单边费率 + 滑点 · bp<select id="cost"><option>2 + 0</option><option selected>5 + 2</option><option>10 + 0</option><option>10 + 5</option></select></label>
+</div>
+<article>
+<div id="empty" hidden>全程观望。无模拟交易，单笔净均值和方向正确率无定义，每个原始机会计零。</div>
+<div id="content">
+<div class="metrics" aria-live="polite">
+<div><span>每条模拟提醒净收益</span><strong id="avg"></strong><small id="base"></small></div>
+<div><span>去掉最高一笔后</span><strong id="drop"></strong><small id="top"></small></div>
+<div><span>同时去掉重叠持仓后</span><strong id="exclude"></strong><small id="left"></small></div>
+</div>
+<div class="flex"><h2>逐笔净收益 <small>· bp</small></h2><div class="buttons"><button id="best">最高</button><button id="worst">最低</button><button id="prev">上一笔</button><button id="next">下一笔</button></div></div>
+<svg id="plot" role="img" aria-label="各笔净收益按发信时间排列，零线上方为盈利、下方为亏损"></svg>
+<div id="detail" aria-live="polite"></div>
+<h2 id="periods">每 30 日的单笔均值</h2>
+<div class="periods" id="segments"></div>
+</div>
+<div class="facts" id="facts"></div>
+</article>
+<footer>
+<p>每条提醒从信号收盘起 60 分钟到期。扣除双边费滑，未计资金费和市场冲击。持有期可能重叠，均值不代表账户收益。1 bp 等于 0.01%。</p>
+<p>极值比较只用于事后诊断，剔除最高一笔及与它在入场至退出之间持仓时间重叠的提醒。异动配对、提前命中及收盘方向正确率始终按原始信号计算。</p>
+<p>主段使用 90 个 UTC 开盘日，表内时间为信号收盘。全部内容均为归档模拟，没有实时交易功能。</p>
+</footer>
+</main>
+<script type="application/json" id="tape">W05_JSON</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const archive=JSON.parse(by('tape').textContent);
+const labels={Neutral:'原提醒',Price:'价格与总量',Flow:'主动成交',Impact:'价格吸收',Lag:'主动成交滞后',Reverse:'逆一小时走势',FadeFlow:'逆净流',FadeStall:'逆受阻方向',PriceGate:'价格过滤',FlowGate:'主动成交过滤',ImpactGate:'吸收过滤',TimePrice:'价格择时',TimeFlow:'成交择时',TimeImpact:'吸收择时',TimeNet:'吸收择时并过滤',Wait:'全程观望'};
+Object.entries(labels).forEach(([id,name])=>by('method').add(new Option(name,id)));
+by('method').value='Impact';
+const number=n=>Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2):'—';
+const colour=n=>n>0?'pos':n<0?'neg':'';
+const date=i=>new Date(archive.start+(i+1)*archive.bar).toISOString().slice(5,16).replace('T',' ');
+const avg=a=>a.length?a.reduce((s,v)=>s+v.net,0)/a.length:NaN;
+const rate=(n,d)=>d?(100*n/d).toFixed(2)+'%':'—';
+function metric(id,n){by(id).textContent=number(n);by(id).className=colour(n)}
+let rows=[],current=0,hi=0,lo=0;
+function render(){
+  const data=archive[by('venue').value], mode=by('method').value, lag=+by('delay').value;
+  by('methodId').textContent=mode;
+  const [fee,slip]=by('cost').value.split(' + ').map(Number);
+  rows=data.signals[mode].map(([index,s,hit])=>{
+    const p=data.prices[index],i=p[0],entry=p[lag+1],finish=p[4];
+    const a=entry*(1+s*slip/10000),b=finish*(1-s*slip/10000);
+    return {i,s,hit,entry,finish,start:i+1+lag,end:i+12,right:s*(finish-p[5])>0,net:(s*10000*(b-a)-fee*(a+b))/entry}
+  });
+  const n=rows.length,hits=rows.filter(r=>r.hit>0).length,early=rows.filter(r=>r.hit===2).length;
+  const score=side=>{const selected=rows.filter(r=>r.s===side);return rate(selected.filter(r=>r.right).length,selected.length)};
+  by('content').hidden=!n;by('empty').hidden=!!n;
+  by('facts').innerHTML=[['多头正确率',score(1)],['空头正确率',score(-1)],['普通捕捉率',rate(hits,data.events)],['提前十分钟命中',early+' / '+data.events],
+    ['信号数',n],['净盈利占比',rate(rows.filter(r=>r.net>0).length,n)],['误报率',rate(n-hits,n)],['漏报率',rate(data.events-hits,data.events)]]
+    .map(([name,val])=>'<div><span>'+name+'</span><b>'+val+'</b></div>').join('');
+  if(!n)return;
+  hi=rows.reduce((j,r,i)=>r.net>rows[j].net?i:j,0);
+  lo=rows.reduce((j,r,i)=>r.net<rows[j].net?i:j,0);
+  const best=rows[hi],other=rows.filter(r=>r.end<best.start||r.start>best.end);
+  metric('avg',avg(rows));metric('drop',avg(rows.filter((r,j)=>j!==hi)));metric('exclude',avg(other));
+  by('base').textContent='全部 '+n+' 条 · 未计资金费';
+  by('top').textContent='最高 '+number(best.net)+' bp';
+  by('left').textContent='共剔除 '+(n-other.length)+' 条';
+  by('segments').innerHTML=['09.17 – 10.16','10.17 – 11.15','11.16 – 12.15'].map((label,j)=>{
+    const subset=rows.filter(r=>Math.floor((r.i/archive.day-275)/30)===j),v=avg(subset);
+    return '<div><small>'+label+'</small><section><b class="'+colour(v)+'">'+number(v)+' bp</b><small>'+subset.length+' 条</small></section></div>';
+  }).join('');
+  select(hi);
+}
+function draw(){
+  if(!rows.length)return;
+  const host=by('plot'),w=host.clientWidth,h=host.clientHeight,l=47,r=w-9;
+  const ceiling=Math.ceil(Math.max(1,rows[hi].net)/50)*50, floor=Math.floor(Math.min(-1,rows[lo].net)/50)*50;
+  const y=v=>13+(h-42)*(ceiling-v)/(ceiling-floor);
+  const x=i=>l+(r-l)*(i/archive.day-275)/90;
+  const line=(x1,y1,x2,y2,color,width=1)=>'<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="var(--'+color+')" stroke-width="'+width+'"/>';
+  let marks='';
+  [floor,0,ceiling].forEach(t=>{
+    marks+=line(l,y(t),r,y(t),t===0?'axis':'sub')+'<text x="'+(l-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+'</text>';
+  });
+  ['09.17','10.17','11.16','12.15'].forEach((t,j)=>{
+    const pos=l+j*(r-l)/3;
+    if(j<3)marks+=line(pos,13,pos,h-29,'sub');
+    marks+='<text x="'+pos+'" y="'+(h-6)+'" text-anchor="'+(j===3?'end':j===0?'start':'middle')+'">'+t+'</text>';
+  });
+  const item=rows[current];
+  for(const a of rows)marks+=line(x(a.i),y(0),x(a.i),y(a.net),a.net>0?'green':'bad',1.5);
+  marks+=line(x(item.i),13,x(item.i),h-29,'ink',1);
+  marks+='<circle cx="'+x(item.i)+'" cy="'+y(item.net)+'" r="4" fill="var(--ink)"/>';
+  host.innerHTML=marks;
+}
+function select(id){
+  current=id;const a=rows[id];
+  by('prev').disabled=id===0;by('next').disabled=id===rows.length-1;
+  by('detail').innerHTML='<div class="flex"><b>'+date(a.i)+' UTC　'+(a.s>0?'多':'空')+' · 第 '+(id+1)+' 笔</b><strong class="'+colour(a.net)+'">'+number(a.net)+' bp</strong></div><small>'+
+    '开盘参考价 '+a.entry.toFixed(1)+'　→　到期 '+a.finish.toFixed(1)+'　·　'+['未匹配异动','普通命中','提前十分钟命中'][a.hit]+'</small>';
+  draw();
+}
+by('plot').addEventListener('click',event=>{
+  const box=by('plot').getBoundingClientRect(),i=(275+(event.clientX-box.left-47)/(box.width-56)*90)*archive.day;
+  select(rows.reduce((j,r,k)=>Math.abs(r.i-i)<Math.abs(rows[j].i-i)?k:j,0));
+});
+by('best').onclick=()=>select(hi);by('worst').onclick=()=>select(lo);
+by('prev').onclick=()=>select(current-1);by('next').onclick=()=>select(current+1);
+by('example').onclick=()=>{by('venue').value='okx';by('method').value='FlowGate';by('delay').value='1';by('cost').value='5 + 2';render()};
+document.querySelectorAll('select').forEach(el=>el.onchange=render);
+window.addEventListener('resize',draw);render();
+</script>
+</body>
+</html>
