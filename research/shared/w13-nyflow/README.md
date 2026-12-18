@@ -1,6 +1,6 @@
 # W13-NY-01 · 纽约上午主动成交背离检验
 
-[研究报告](report.md) · [六页 Excel](BTC-W13.xlsx) · [主区间图](uncertainty.svg) · [模型](models/absorb/model.py) · [预案](plan.md) · [结果后的诊断约定](diagnosis.md)
+[研究报告](report.md) · [六页 Excel](BTC-W13.xlsx) · [主区间图](uncertainty.svg) · [89 次分歧拆解](inputs-findings.md) · [模型](models/absorb/model.py) · [预案](plan.md) · [结果后的诊断约定](diagnosis.md)
 
 **历史候选未通过。** 在 research/shared 从 499df92 接手，按 [BTC Lab 最新授权](https://github.com/sin199/btc-v18/blob/b7764ffa2227a7f0be036d6259b8e1a459a870f4/AGENTS.md) 独立开发。663a611 预案，ceab9c5 模型与历史登记，560c730 主结果及补充预案，8ef29e1 核验与归因。保留 W12、V21 和其他分支原始记录。未改动 main、线上站点、部署参数、Muse 或真实账户。
 
@@ -18,6 +18,8 @@ sha256sum --quiet -c SHA256SUMS
 python run13.py "$o/results"
 python diagnose13.py "$o/results" "$o/diagnosis"
 python verify13.py "$o/results" "$o/checks.csv"
+python disagreement13.py "$o/results" "$o/attribution"
+diff -qr attribution "$o/attribution"
 diff -qr results "$o/results"
 diff -qr diagnosis "$o/diagnosis"
 cmp checks.csv "$o/checks.csv"
@@ -54,3 +56,5 @@ diff -qr lab "$o/lab"
 - [pair13.py](pair13.py) 聚合[八个分层](results/strata.csv)及[主区间](results/tests.csv)。按 UTC 日做配对抽样，每日两时点同进同出。abstain_cost_bp 是被放弃的价格机会中可计价净变化之和除以全部日历天数，负值表示避开了净损失。该统计按每笔固定名义额，不是投资组合日收益率。
 - [diagnose13.py](diagnose13.py) 只做事后拆分。[同一时间对照](diagnosis/paired.csv)的 bn_on_okx 表示币安发信、OKX 计价。venues 中 first_only 指只有币安，second_only 指只有 OKX。在[输入滞后](diagnosis/lag.csv)表，first_only 指只在五分钟滞后时触发，second_only 指只在十分钟时触发。
 - [verify13.py](verify13.py) 用独立时钟、截断窗口、当前价格和主动量扰动、缺失注入、事件重建及费用代数式复核。改用日索引直接重抽验证全部主区间。与 BTC Lab 对照 51,840 个决策，核对成交、方向、事件和资金费。[核验记录](checks.csv)包含 626,976 个五分钟决策、6,476 个观察点、10,668 条提醒、47,748 个事件行和 1,152 组成本情景，后四项含重复对照和分段。
+
+在主报告提交 835b708 后，按 0f87706 另做[输入拆解](inputs-findings.md)。[disagreement13.py](disagreement13.py)按绝对收盘毫秒交叉替换价格方向和本所主动量符号，并从原始聚合独立复核。
