@@ -1,0 +1,5 @@
+period,venue,decisions,prefixes,rows,fills,skips,missing,settlements,approximations
+early,bn,1737,18,2316,151,2165,0,227,227
+early,by,1737,18,2316,151,2165,0,227,227
+main,bn,5430,20,7240,939,6301,0,1405,533
+main,by,5430,20,7240,939,6301,0,1405,1405
