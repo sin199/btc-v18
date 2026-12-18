@@ -3,6 +3,8 @@ import {plot} from './v18/chart.mjs'
 import {snapshot,tick,request} from './v18/market.mjs'
 import {validate,decide} from './onset.mjs'
 import {setup} from './review.mjs'
+import {tracking} from './tracking.mjs'
+import {WINDOW} from './journal.mjs'
 
 const $=id=>document.getElementById(id),show=(id,v)=>$(id).textContent=v
 const money=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
@@ -14,7 +16,8 @@ async function read(path){
  return res
 }
 const history=setup(async()=> (await read('history.json')).json())
-const cache=new Map(),seen=new Map()
+const cache=new Map(),seen=new Map(),live=tracking()
+const scans=new Map(),nextScan={bn:0,okx:0}
 let venue='okx',period=48,seq=0,snap=null,due=0,loading=false
 async function model(k){
  if(cache.has(k))return cache.get(k)
@@ -69,7 +72,7 @@ function clock(){
  }
  const left=Math.ceil((end+F-now)/1000)
  show('next','下次复核 '+Math.floor(left/60)+'分'+String(left%60).padStart(2,'0')+'秒')
- if(q.side&&now>=end+90000)out('观望','本根确认窗口已过，不补发')
+ if(q.side&&now>=end+WINDOW)out('观望','本根确认窗口已过，不补发')
 }
 function display(){
  const {end,trade,q,last}=snap
@@ -87,26 +90,60 @@ function display(){
   q.long===q.short?'多空同分，等待下一根':'两侧都未达到门槛',q.side)
  clock()
 }
+// Shared capture for the visible chart and the other venue. Quote refresh never creates a signal.
+async function scan(k){
+ if(scans.has(k))return scans.get(k)
+ const token=seq
+ const current=async()=>{
+  const {bank,settings}=await model(k)
+  if(token!==seq||document.hidden)return
+  const data=await snapshot(bank)
+  function commit(){
+   if(token!==seq||document.hidden)return
+   const key=[settings.kind,k,settings.start].join('.')
+   let last=Math.max(seen.get(key)||0,live.book.last(settings))
+   try{last=Math.max(last,Number(localStorage.getItem(key)))}catch{}
+   let q=decide(bank,settings,data,last)
+   const now=Math.floor(Date.now()+data.delta)
+   check(now>=data.end&&now<data.end+F&&now-data.trade.t<12000&&data.trade.t<=now+1600,'报价待重新核验')
+   const saved=live.capture(settings,data,q,now)
+   if(saved){
+    seen.set(key,data.end)
+    try{localStorage.setItem(key,String(data.end))}catch{}
+    q={...q,close:saved.close,long:saved.long,short:saved.short,side:saved.side,cut:saved.cut}
+   }
+   nextScan[k]=data.end+F-data.delta+3000
+   return {...data,q,last}
+  }
+  if(token!==seq||document.hidden)return
+  const locks=globalThis.navigator?.locks
+  return locks?locks.request('v19-observe-'+k,commit):commit()
+ }
+ const promise=current().catch(err=>{
+  if(token===seq){
+   nextScan[k]=Date.now()+15000
+   live.status(k,'待重试')
+  }
+  throw err
+ }).finally(()=>{if(scans.get(k)===promise)scans.delete(k)})
+ scans.set(k,promise)
+ return promise
+}
+function watch(){
+ if(document.hidden)return
+ const other=venue==='bn'?'okx':'bn'
+ if(Date.now()>=nextScan[other]&&!scans.has(other))scan(other).catch(()=>{})
+ live.retry()
+}
 async function sync(){
  if(loading||document.hidden)return
  loading=true
- const token=seq,k=venue
+ const token=seq
  $('refresh').disabled=true
  try{
-  const {bank,settings}=await model(k)
-  if(token!==seq)return
-  const data=await snapshot(bank)
-  if(token!==seq)return
-  const key=[settings.kind,k,settings.start].join('.')
-  let last=seen.get(key)||0
-  try{last=Math.max(last,Number(localStorage.getItem(key)))}catch{}
-  const q=decide(bank,settings,data,last),now=Date.now()+data.delta
-  check(now>=data.end&&now<data.end+F&&now-data.trade.t<12000,'报价待重新核验')
-  if(q.side&&now<data.end+90000){
-   seen.set(key,data.end)
-   try{localStorage.setItem(key,String(data.end))}catch{}
-  }
-  snap={...data,q,last}
+  const data=await scan(venue)
+  if(token!==seq||!data)return
+  snap=data
   due=Date.now()+6000
   display()
  }catch(err){
@@ -132,11 +169,12 @@ async function quote(){
 }
 setInterval(()=>{
  if(document.hidden)return
+ watch()
  if(snap)clock()
  if(Date.now()>=due&&!loading)(snap?quote:sync)()
 },1000)
 function activate(){
- seq++;loading=false;due=0;reset()
+ seq++;scans.clear();loading=false;due=0;reset()
  for(const id of ['bn','okx']){
   $(id).classList.toggle('on',id===venue)
   $(id).setAttribute('aria-pressed',String(id===venue))
@@ -144,9 +182,10 @@ function activate(){
  show('pair',(venue==='bn'?'币安 BTCUSDT':'OKX BTC-USDT-SWAP')+' · 最新价')
  history.switchVenue(venue)
  sync()
+ watch()
 }
 for(const id of ['bn','okx'])$(id).onclick=()=>{if(venue!==id){venue=id;activate()}}
-$('refresh').onclick=()=>{history.retry();if(!loading)sync()}
+$('refresh').onclick=()=>{history.retry();live.retry(true);if(!loading)sync()}
 for(const el of document.querySelectorAll('[data-n]'))el.onclick=()=>{
  period=+el.dataset.n
  for(const b of document.querySelectorAll('[data-n]')){
@@ -156,7 +195,7 @@ for(const el of document.querySelectorAll('[data-n]'))el.onclick=()=>{
  draw()
 }
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)activate()
+ if(!document.hidden){nextScan.bn=nextScan.okx=0;activate();live.retry(true)}
  else{seq++;loading=false;reset()}
 })
 activate()

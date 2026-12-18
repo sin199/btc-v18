@@ -159,7 +159,7 @@ def build(out,fixtures):
                 validate_fixtures(k,b,feat,scores,fixtures)
     dump(out/'models.json',models)
     dump(out/'history.json',history)
-    for name in ('app.mjs','onset.mjs','review.mjs','index.html','v19.css'):
+    for name in ('app.mjs','onset.mjs','journal.mjs','tracking.mjs','review.mjs','index.html','v19.css'):
         shutil.copyfile(HERE/name,out/name)
     backup = out/'v18'
     backup.mkdir(exist_ok=True)

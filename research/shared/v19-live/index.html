@@ -41,6 +41,19 @@
 </section></div>
 <div class="caution"><b aria-hidden="true">i</b><span>V19 仅作模拟预警。两所历史扣费后均为负，提前命中改善未在两个时段稳定复现。不连接账户，不下单。</span></div>
 
+<section id="prospective" aria-labelledby="liveTitle">
+ <div class="row live-head">
+  <div><h2 id="liveTitle">实时信号复盘</h2><div class="note" id="liveFeed">正在核验两个市场</div></div>
+  <button id="liveDownload" disabled>导出 CSV</button>
+ </div>
+ <div id="liveSummary" aria-live="polite"></div>
+ <div class="row live-head"><span id="liveCount" class="note"></span><button id="liveRetry" hidden>补查到期行情</button></div>
+ <div id="liveRows"></div>
+ <button id="liveMore" class="wide" hidden>查看更多实测记录</button>
+ <p class="note live-explain">页面在前台时自动记录两所多空信号，切换市场不影响记录。发信方向按信号收盘至 60 分钟后核对。延迟后方向与净均值按 5 分钟后入场，每边手续费 5 bp、滑点 2 bp，不含资金费。</p>
+ <div id="liveStorage" class="note" role="status"></div>
+</section>
+
 <section id="research">
  <div class="row head"><div><h2 id="historyName">历史复盘</h2><div class="note">2026-09-17 至 12-15 · 90 个 UTC 开盘日</div></div>
  <div class="switch" id="models" role="group" aria-label="历史模型"><button data-model="Onset">V19 启动</button><button data-model="Price">V18 量价</button></div></div>
@@ -83,7 +96,7 @@
 <details class="help"><summary>预警方法与统计口径</summary>
  <h3>何时给出多、空、观望</h3>
  <p>V19 使用本所已收盘量价、指数、标记价格与 1 小时、4 小时走势评估 1,024 条历史路径及镜像。新规则会排除未来两根内已启动的模拟路径。较高侧达到门槛才提示，多空同分或未达标时观望。分数用于排序，不代表胜率。</p>
- <p>每五分钟收盘后核验，90 秒后不再新发该根信号。已触发后同设备同市场冷却六根。仅在页面打开并处于前台时可观察，不补发，不推送。行情中断时暂停，历史数据只用于复盘。模型适用 2026-12-16 至 2027-01-14 的 UTC 开盘日，过期暂停。</p>
+ <p>每五分钟收盘后核验，90 秒后不再新发该根信号。已触发后同设备同市场冷却六根。仅在页面打开并处于前台时可观察，不补发关闭期间的信号，不推送。重新打开会补查已记录信号的到期结果。只有核对完的信号计入正确率，持平算错。行情中断时暂停，历史数据只用于复盘。模型适用 2026-12-16 至 2027-01-14 的 UTC 开盘日，过期暂停。</p>
  <h3>如何判断命中</h3>
  <p>滚动一小时首次同向涨跌达到 1% 计一次异动，同向首达 0.25% 为启动。提醒必须同向、距终点 10 至 60 分钟、早于启动，且当时仍有 0.75% 空间，五分钟后仍有 0.50%。一对一匹配。提前命中另要求模拟收盘后 15 秒收到，距启动仍有至少 10 分钟。</p>
  <p>捕捉率、漏报率以全部同向异动为分母，误报率以发出的提醒为分母。方向正确率按所选入场时刻至终点计算，持平算错。调整延迟与费用不重配异动。窗口可重叠，两所高度相关，历史已多次使用，结果无法代表账户收益。</p>
