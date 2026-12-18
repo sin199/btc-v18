@@ -1,0 +1,3 @@
+market,early_delta,lo,hi,valid,added_value,timing,coverage,volume,count,rate,alert_gate,net_positive
+bn,-0.0078125,-0.03645922517123288,0.011976227401312494,10000,False,False,False,True,True,False,False,False
+okx,0.0,-0.020512820512820513,0.01953220741421574,10000,False,False,False,True,True,False,False,False

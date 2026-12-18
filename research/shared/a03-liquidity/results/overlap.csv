@@ -1,0 +1,15 @@
+market,baseline,both,added,lost,neither
+bn,Price,1,4,35,216
+bn,R15,1,4,37,214
+bn,Neutral,1,4,45,206
+bn,A02,1,4,42,209
+bn,Core,1,4,6,245
+bn,Flow,2,3,5,246
+bn,Levels,5,0,3,248
+okx,Price,2,7,39,211
+okx,R15,1,8,38,212
+okx,Neutral,1,8,42,208
+okx,A02,2,7,38,212
+okx,Core,1,8,1,249
+okx,Flow,4,5,5,245
+okx,Levels,3,6,0,250
