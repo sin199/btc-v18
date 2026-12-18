@@ -1,0 +1,9 @@
+venue,model,events,hits,ceiling,outside,early,early_ceiling
+bn,Price,256,52,59,197,23,28
+bn,R15,256,54,62,194,25,31
+bn,Neutral,256,64,69,187,27,30
+bn,Clean,256,58,67,189,32,36
+okx,Price,259,57,64,195,27,33
+okx,R15,259,55,61,198,27,32
+okx,Neutral,259,63,69,190,28,32
+okx,Clean,259,55,63,196,35,38

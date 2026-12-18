@@ -4,6 +4,8 @@
 
 **当前状态为模拟研究。十项主检验均未通过。** [手机研究报告](web/report.pdf) · [核对表](web/records.xlsx) · [预设检验口径](research/plan.md) · [追加诊断](research/extra.md)
 
+**[模型索引与弱点复核](research/model-map/README.md)** · [V15 至 V22 研究入口](research/model-map/catalog.md) · [按交易所和多空核对结果](research/model-map/results/signals.csv)
+
 ## 在手机和电脑上查看
 
 将 `web/` 部署为静态网站即可使用，目录中包含浏览器端模型和历史回放。团队成员可以在解压或克隆后启动本机服务。
