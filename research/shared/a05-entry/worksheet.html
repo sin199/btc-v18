@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>A05 · BTC 多空保本试算</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,"Noto Sans CJK SC",sans-serif;color:#172c3c;background:#f1f4f6;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body{margin:0 auto;padding:28px 22px;max-width:960px}
+header,.line,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{font-weight:700;color:#365263;font-size:13px;padding-bottom:13px;border-bottom:1px solid #c9d4da}
+header b{background:#183349;color:#fff;padding:3px 7px;margin-right:7px;border-radius:4px}
+h1{font-size:clamp(25px,4vw,34px);margin:20px 0 5px;letter-spacing:-.03em}
+p{margin:0;color:#526876;font-size:14px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+article,section{border:1px solid #d6dfe3;border-radius:18px;background:white;padding:20px;min-width:0}
+section{background:linear-gradient(130deg,#112838,#1c4158);color:white;border:0}
+nav{background:#edf2f5;border-radius:10px;padding:4px;margin-bottom:10px}
+button,input{font:inherit;color:inherit;min-width:0}
+button{background:none;border:0;cursor:pointer;font-size:14px;font-weight:650;padding:8px 10px;border-radius:8px}
+nav button{flex:1;padding:8px 4px}
+button[aria-pressed=true]{background:white;box-shadow:0 1px 6px #0f273d20;color:#055c62}
+button:focus-visible,input:focus-visible{outline:3px solid #009584;outline-offset:2px}
+#source{font-size:12px;min-height:18px}
+#reset{background:#eef3f4;color:#165772}
+h2{font-size:16px;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0 15px}
+label{display:block;font-size:13px;font-weight:600;color:#4b6371}
+input{background:#f8fafb;border:1px solid #d3dfe5;border-radius:9px;padding:9px;width:100%;font-size:16px;margin-top:5px;font-weight:600}
+input[type=range]{accent-color:#087669;padding:0}
+#prob{width:122px;padding:7px;margin:0}
+#quote{font-size:clamp(30px,5vw,40px);font-weight:700;letter-spacing:-.03em}
+.tag{font-size:13px;color:#b6cfdf}
+#margin{font-size:14px;color:#fed286;margin:4px 0 14px}
+#margin.pos{color:#8ee8ce}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #ffffff30;padding-top:13px}
+.metrics strong{display:block;font-size:18px}
+.matrix{margin-top:16px}
+table{overflow-wrap:anywhere;width:100%;table-layout:fixed;border-spacing:4px;margin:11px -3px;font-size:13px}
+th,td{padding:9px 0;text-align:center;border-radius:6px}
+th{font-weight:560;color:#496576}
+td{background:#f2f4f4;font-weight:650}
+.plus{background:#dbf2e9;color:#11614c}
+.minus{background:#fce6dc;color:#963b22}
+.center{outline:2px solid #153849;outline-offset:-2px}
+.note{font-size:12px}
+footer{margin:15px 0 0;font-size:12px;color:#536775;line-height:1.75}
+#message{color:#a0321e;font-size:13px}
+@media(max-width:740px){body{padding:16px 13px}main{display:flex;flex-direction:column;gap:12px;margin-top:12px}.inputs{display:contents}section{order:1}article,section{padding:15px}h1{margin-top:14px}.matrix{margin-top:12px}table{font-size:12px}#source{font-size:11px}.metrics strong{font-size:16px}}
+</style></head><body>
+<header><span><b>A05</b> BTC 永续研究</span><span>离线试算 · 非实时行情</span></header>
+<h1>多空保本价试算</h1>
+<p>改动价格、概率或费用，查看这组假设下还能承受多少价差。</p>
+<main>
+<div class="inputs">
+<article>
+<div class="line"><h2>情景假设</h2><button id="reset">恢复历史样例</button></div>
+<div class="grid" style="margin-bottom:0">
+<nav aria-label="交易所样例"><button id="bn">币安</button><button id="okx">OKX</button></nav>
+<nav aria-label="方向样例"><button id="long">多</button><button id="short">空</button></nav>
+</div>
+<p id="source"></p>
+<div class="grid">
+<label style="grid-column:1/-1">入场参考价 · USDT<input id="price" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>有利退出价<input id="good" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>不利退出价<input id="bad" type="number" min="0" step="any" inputmode="decimal"></label>
+</div>
+<div class="line"><label for="prob">有利情景概率 · %</label><input id="prob" type="number" min="0" max="100" step="any" inputmode="decimal"></div>
+<input aria-label="调节有利情景概率" id="slider" type="range" min="0" max="100" step="0.01">
+<div class="grid">
+<label>单边手续费 · bp<input id="fee" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>单边滑点 · bp<input id="slip" type="number" min="0" step="any" inputmode="decimal"></label>
+</div>
+<p id="message" role="alert"></p>
+<p class="note">切换交易所或方向会重置为对应历史样例。修改入场价时，两个退出价与概率保持不变。</p>
+</article></div>
+<div>
+<section aria-live="polite">
+<div id="title" class="tag"></div>
+<div id="quote">—</div>
+<div id="margin">—</div>
+<div class="metrics"><div><span class="tag">保本所需概率</span><strong id="required">—</strong></div><div><span class="tag">预期净变动</span><strong id="ev">—</strong></div></div>
+</section>
+<article class="matrix">
+<div class="line"><h2>价格与概率敏感性</h2><p class="note">净变动 · bp</p></div>
+<table id="table" aria-label="入场价和有利概率对应的预期净变动"></table>
+<p class="note">各行入场价上下浮动 0.1%，各列概率相差 5 个百分点。框内为当前假设，超出概率范围留空。</p>
+</article>
+</div>
+</main>
+<footer>样例取自各所、各方向主样本第一条提醒，使用五分钟后的历史收盘价和当时可计算的情景估计。概率未经前瞻验证。试算含双边费用与滑点，不含资金费、排队和冲击。1 bp = 0.01%。本页不联网、不下单。</footer>
+<script>
+const samples={"bn-1": [80020.0, 79378.49, 80744.2, 48.068, 5, 2, "2026-09-18 21:55"], "bn1": [84378.0, 84977.45, 83696.58, 47.142, 5, 2, "2026-09-23 22:40"], "okx-1": [80016.8, 79385.99, 80699.15, 45.896, 5, 2, "2026-09-18 21:55"], "okx1": [84394.4, 84991.6, 83742.0, 45.0142, 5, 2, "2026-09-23 22:40"]};
+const $=id=>document.getElementById(id);
+const keys=['price','good','bad','prob','fee','slip'];
+let market='bn',side=1,sample;
+const money=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const signed=x=>(x>0?'+':'')+x.toFixed(2);
+function load(){
+ sample=samples[market+side];
+ ['bn','okx','long','short'].forEach(id=>$(id).setAttribute('aria-pressed',String(id===market||id===(side===1?'long':'short'))));
+ $('title').textContent=(side===1?'做多 · 最高保本入场价':'做空 · 最低保本入场价')+' / USDT';
+ keys.forEach((k,j)=>$(k).value=sample[j]);
+ draw(false);
+}
+function draw(edit=true){
+ $('source').textContent=(edit?'自定义假设 · 样例基于 ':'历史样例 · 北京时间 ')+sample[6];
+ $('message').textContent='';
+ const [q,g,b,prob,fee,slip]=keys.map(k=>$(k).valueAsNumber);
+ if(Number.isFinite(prob))$('slider').value=prob;
+ const err=keys.some(k=>!Number.isFinite($(k).valueAsNumber))?'请完整填写数值。':
+ [q,g,b].some(v=>v<=0||v>1e9)?'价格须大于 0 且不超过十亿。':
+ side*(g-b)<=0?(side===1?'做多时，有利退出价应更高。':'做空时，有利退出价应更低。'):
+ prob<0||prob>100?'概率应在 0 至 100 之间。':
+ [fee,slip].some(v=>v<0||v>=10000)?'单边成本须非负且小于 10,000 bp。':'';
+ if(err){
+ $('message').textContent=err;
+ for(let k of ['quote','margin','required','ev'])$(k).textContent='—';
+ $('table').replaceChildren();return;
+ }
+ const s=side,p=prob/100,f=fee/1e4,h=slip/1e4;
+ const A=(s-f)*(1-s*h),B=(s+f)*(1+s*h);
+ const net=(price,pr)=>1e4*(A*(pr*g+(1-pr)*b)/price-B);
+ const bound=A*(p*g+(1-p)*b)/B, gap=s*(bound-q), needed=(B*q/A-b)/(g-b);
+ $('quote').textContent=money(bound);
+ $('margin').className=gap>0?'pos':'';
+ $('margin').textContent=Math.abs(gap)<1e-8?'位于保本界限':(gap>0?'距界限还有 ':s===1?'高于上限 ':'低于下限 ')+money(Math.abs(gap))+' USDT';
+ $('required').textContent=needed>1?'超过 100%':needed<0?'0% 已足够':(100*needed).toFixed(2)+'%';
+ $('ev').textContent=signed(net(q,p))+' bp';
+ let steps=[p-.05,p,p+.05];
+ const valid=v=>v>=-1e-9&&v<=1+1e-9;
+ let html='<thead><tr><th>入场价</th>'+steps.map(v=>'<th>'+(valid(v)?(v*100).toFixed(2)+'%':'—')+'</th>').join('')+'</tr></thead><tbody>';
+ for (let delta of [-1,0,1]){
+ let price=q*(1+.001*delta);
+ html+='<tr><th>'+money(price)+'</th>';
+ steps.forEach((v,j)=>{
+ const val=net(price,v);
+ html+='<td class="'+(valid(v)?(val>0?'plus':'minus'):'')+(delta===0&&j===1?' center':'')+'">'+(valid(v)?signed(val):'—')+'</td>';
+ });
+ html+='</tr>';
+ }
+ $('table').innerHTML=html+'</tbody>';
+}
+$('bn').onclick=()=>{market='bn';load()};
+$('okx').onclick=()=>{market='okx';load()};
+$('long').onclick=()=>{side=1;load()};
+$('short').onclick=()=>{side=-1;load()};
+$('slider').oninput=()=>{$('prob').value=$('slider').value;draw()};
+keys.forEach(k=>$(k).oninput=()=>draw());
+$('reset').onclick=load;
+load();
+</script></body></html>
