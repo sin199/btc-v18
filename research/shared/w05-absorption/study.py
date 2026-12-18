@@ -30,14 +30,21 @@ def quality(table,k,phase,b,g):
             for model in LEVELS:
                 up,down = [q[model+suffix].values for suffix in ('Up','Down')]
                 mu = up-down
-                side = np.sign(mu)
+                expected = q[[model+'Long',model+'Short']].to_numpy()
+                side = np.sign(expected[:,0]-expected[:,1])
+                ties = side==0
+                if sample=='fixed':
+                    side = np.where(ties,q.Neutral,side)
+                    np.testing.assert_array_equal(side,q[model])
+                active = side!=0
                 table['payoff'].append(dict(venue=k,phase=phase,seg=d,sample=sample,model=model,n=len(i),
                     pred_up=up.mean(),pred_down=down.mean(),real_up=np.maximum(gross,0).mean(),
                     real_down=np.maximum(-gross,0).mean(),pred_abs=(up+down).mean(),real_abs=abs(gross).mean(),
                     mae=abs(gross-mu).mean(),zero_mae=abs(gross).mean(),rmse=np.sqrt(((gross-mu)**2).mean()),
-                    zero_rmse=np.sqrt((gross**2).mean()),delayed=(side*gross>0).mean(),
-                    expected_net=q[[model+'Long',model+'Short']].max(axis=1).mean(),
-                    actual_net=old.net(b[i+2,1],b[i+12,4],side).mean()))
+                    zero_rmse=np.sqrt((gross**2).mean()),ties=ties.sum(),active=active.sum(),
+                    delayed=divide((side*gross>0).sum(),active.sum()),
+                    expected_net=np.where(active,expected.max(1),0.).mean(),
+                    actual_net=np.where(active,old.net(b[i+2,1],b[i+12,4],side),0.).mean()))
 
 
 def evaluate(table,k,phase,b,g,cash,gap):
