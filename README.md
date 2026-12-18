@@ -8,6 +8,7 @@
 
 | 研究内容 | 入口 |
 |---|---|
+| V19 候选 W04 · 沉默期补发净增少量提前命中，误报率上升 | [报告](research/shared/w04-silence/report.md) · [复算](research/shared/w04-silence/README.md) · [误报明细](research/shared/w04-silence/audit/false.csv) |
 | V19 候选 W03 · 异动预测误差下降，自动过滤未达标 | [报告](research/shared/w03-abstain/report.md) · [复算](research/shared/w03-abstain/README.md) · [拦截代价](research/shared/w03-abstain/results/gate.csv) |
 | V19 候选 W02 · 相似行情下的主动成交、持仓与盘口检验未通过 | [报告](research/shared/w02-liquidity/report.md) · [复算](research/shared/w02-liquidity/README.md) · [数据核验](research/shared/w02-liquidity/sources.md) |
 | V19 候选 W01 · 启动时机、主动成交和方向检验未通过 | [报告](research/shared/v19-window/report.md) · [复算](research/shared/v19-window/README.md) · [漏报与误报](research/shared/v19-window/audit/reasons.csv) |
