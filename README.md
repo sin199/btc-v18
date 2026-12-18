@@ -6,7 +6,7 @@
 
 ## 当前研究
 
-[V19 实时简版说明](research/shared/v19-simple/README.md) · [一页看懂 BTC 信号进展](research/shared/btc-brief/README.md) · [保存手机长图](research/shared/btc-brief/BTC-brief.png) · 2026-12-18 更新
+[V19 观望时的方向测验](research/shared/v19-simple/direction.md) · [V19 实时简版说明](research/shared/v19-simple/README.md) · [一页看懂 BTC 信号进展](research/shared/btc-brief/README.md) · [保存手机长图](research/shared/btc-brief/BTC-brief.png) · 2026-12-18 更新
 
 | 研究内容 | 入口 |
 |---|---|
