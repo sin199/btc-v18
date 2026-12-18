@@ -74,3 +74,15 @@ footer{font-size:.875rem;color:var(--dim);padding:.7rem 0 1.6rem}
   .tools{gap:.25rem}#venues button{min-width:3.6rem}.reading section{padding:.9rem}
   .ticker span,.ticker b{font-size:.8125rem}.stats div+div{padding-left:1rem}
 }
+.forward{margin-top:1rem;border:1px solid #b7d9ca;border-radius:1.2rem;padding:1.15rem 1.55rem;background:#e9f5ef}
+.proofTag{padding:.24rem .7rem;font-weight:620;border-radius:.5rem;background:#fff;color:#385451;font-size:.875rem}
+#observed{font-size:.9rem;color:#385451;margin-top:.55rem}#range{margin-top:.3rem;font-size:1rem}
+#myLive{margin-top:.15rem;border:0}
+#myLive summary{padding:.55rem 0 0}#myLive[open] summary{padding-bottom:.7rem}
+#myLive p{color:#365950;font-size:.94rem;margin:.45rem 0}
+.bySide{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;padding:.6rem 0}
+#recent{white-space:pre-line;line-height:1.9;font-size:.94rem}
+.buttons{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.buttons button{background:#0c4944;color:white;border-radius:.68rem;padding:.65rem .9rem;font-size:.9rem}
+.buttons button:disabled{color:#53696b;background:#d8e6df;cursor:default}
+@media(max-width:715px){.forward{margin-top:.75rem;padding:.85rem 1rem;border-radius:1rem}#observed{font-size:.875rem}.proofTag{padding:.2rem .5rem}.buttons button{padding:.65rem .7rem}}

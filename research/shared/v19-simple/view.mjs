@@ -1,3 +1,4 @@
+import {tracker,paintForward} from './forward.mjs'
 import {cooldown,feed,loadBank} from './live.mjs'
 
 const venueNames={bn:'币安',okx:'OKX'}
@@ -58,9 +59,15 @@ export function attach(doc,win){
   try{storage=win.localStorage}catch{}
   const book=cooldown(storage)
   const locks=win.navigator?.locks
-  const source=feed({load:k=>loadBank(k,hash),book,lock:(key,fn)=>locks?locks.request(key,fn):fn()})
+  const lock=(key,fn)=>locks?locks.request(key,fn):fn()
   let active='okx',visible=false,nextClick=0,previous=''
+  const log=tracker({storage,hash,models:JSON.parse(el('app').dataset.models),lock,
+    visible:()=>visible&&!doc.hidden})
+  const source=feed({load:k=>loadBank(k,hash),book,lock,inspect:log.inspect})
+  let painted=''
   const paint=()=>{
+    const mark=active+'.'+log.rev
+    if(mark!==painted){paintForward(doc,log,active);painted=mark}
     const x=source.state(active)
     if(x.mode==='off'&&win.navigator?.onLine===false) x.why='网络已断开，联网后自动重新核验。'
     const key=[active,x.mode,x.end,x.side,x.why,x.left,x.retry,x.trade?.t,x.trade?.price,book.temporary].join('|')
@@ -75,6 +82,7 @@ export function attach(doc,win){
     paint()
     source.refresh(active).then(paint)
     source.refresh(active==='bn'?'okx':'bn',false)
+    for(const k of Object.keys(venueNames))log.retry(k)
   }
   function show(){
     visible=!doc.hidden&&win.navigator?.onLine!==false
@@ -98,6 +106,16 @@ export function attach(doc,win){
     source.invalidate(active)
     pump()
   }
+  el('checkLive').onclick=async()=>{const job=log.retry(active,true);paint();await job;paint()}
+  el('exportLive').onclick=()=>{
+    const link=doc.createElement('a')
+    const url=URL.createObjectURL(new Blob([log.exportCSV(active)],{type:'text/csv;charset=utf-8'}))
+    link.href=url
+    link.download='V19-forward-'+active+'-'+new Date().toISOString().slice(0,10)+'.csv'
+    link.click()
+    win.setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }
+  win.addEventListener('storage',e=>{log.changed(e);paint()})
   doc.addEventListener('visibilitychange',show)
   win.addEventListener('pagehide',hide)
   win.addEventListener('pageshow',()=>{if(!visible)show()})

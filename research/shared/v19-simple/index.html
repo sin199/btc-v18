@@ -14,7 +14,7 @@
   <h1><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#0c343a"/><path d="M8 14v12m9-18v18m9-20v13" stroke="#b2f0cc" stroke-width="2"/><path d="M8 17v6m9-5v4m9-13v6" stroke="#b2f0cc" stroke-width="5"/><path d="M17 11v10" stroke="#ffc15f" stroke-width="5"/></svg>BTC 永续<span>V19 模拟</span></h1>
   <a class="historyLink" href="brief.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.4 10a9 9 0 1 1 .8 7M12 7v5l4 2"/></svg>历史复盘</a>
 </header>
-<main id="app" data-hash="@@HASH@@" data-mode="pending" data-stats='@@HISTORY@@'>
+<main id="app" data-hash="@@HASH@@" data-mode="pending" data-stats='@@HISTORY@@' data-models='@@MODELS@@'>
   <div class="toolbar">
     <div id="venues" role="group" aria-label="选择交易所">
       <button id="okx" aria-pressed="true">OKX</button>
@@ -44,6 +44,21 @@
     </div>
     <div class="ticker"><b id="call" role="status">正在核验</b><span id="timer"></span></div>
   </section>
+  <section class="forward" aria-labelledby="proofTitle">
+    <div class="between"><h2 id="proofTitle">方向可信度</h2><span id="verdict" class="proofTag">等待核验</span></div>
+    <p id="observed" class="muted"></p>
+    <p id="range">目前没有足够证据估计下一次的胜率。</p>
+    <details id="myLive">
+      <summary>查看本机实测记录</summary>
+      <p id="seen"></p>
+      <div class="bySide"><b>看多</b><span id="upTest"></span><b>看空</b><span id="downTest"></span></div>
+      <p id="overall"></p>
+      <div id="recent"></div>
+      <div class="buttons"><button id="checkLive" disabled>补查到期行情</button><button id="exportLive" disabled>导出本所 CSV</button></div>
+      <p>每条只记录一次，最多展示最近五条。导出的文件可以在「历史复盘」的「我的记录」中查看。记录只保存在这个浏览器，清除站点数据会丢失。</p>
+      <p>前瞻验证的区间只看互不重叠、按顺序核完的提醒。遇到尚未核完的一条就先停下。区间包含 50% 时，仍不能排除方向像随机猜测一样。本机盈亏和分方向统计包含全部已核对提醒。</p>
+    </details>
+  </section>
   <div class="reading">
     <section class="reason">
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16h3l3-10 3 12 3-9 2 4h3M2 5v14a2 2 0 0 0 2 2h17"/></svg>判断理由</h2>
@@ -54,7 +69,7 @@
       <noscript>请启用 JavaScript。当前无法判断方向。</noscript>
     </section>
     <section class="history">
-      <div class="between"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-5M12 16V4M18 16V8"/></svg>历史可信度</h2><span class="tag">90 天回放</span></div>
+      <div class="between"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-5M12 16V4M18 16V8"/></svg>历史表现</h2><span class="tag">90 天回放</span></div>
       <p id="scope"></p>
       <div class="stats">
         <div><span>方向正确</span><b id="right">—</b><small id="correctN"></small></div>
@@ -67,9 +82,11 @@
     <summary>怎么看这些数字？</summary>
     <p>看多表示模型预计上涨，看空表示预计下跌。观望表示本轮没有新的方向提醒。5 分钟收盘后，只有前 90 秒可以提示新方向。发出提醒后的 6 根线不重复提醒。</p>
     <p>用本所已收盘的价格、成交量和不同周期的走势，与历史价格路径比较。近一小时涨跌用 13 个收盘价计算，仅用于解释背景，最新报价不改变本轮方向。</p>
-    <p>历史可信度采用 2026 年 9 月 17 日至 12 月 15 日的 V19 修订回放。出现多空提醒时单看同一方向，其余时候展示本市场全部多空提醒。没有统计观望胜率。</p>
+    <p>本轮 1,127 条历史提醒中，用模型分数、趋势和波动估计胜率，在两个市场都未通过验证。页面不为单次提醒标注胜率。</p>
+    <p>前瞻验证独立于历史回放和手动导入。只计本机实际观察到的提醒。方向区间允许多次查看，两所合计按 95% 置信水平设计。只有记录完整并按原规则连续积累时才有解释力，不能推算全天或下一次的结果。</p>
+    <p>历史表现采用 2026 年 9 月 17 日至 12 月 15 日的 V19 修订回放。出现多空提醒时单看同一方向，其余时候展示本市场全部多空提醒。没有统计观望胜率。</p>
     <p>模拟在提醒 5 分钟后进入，持有 55 分钟。每边手续费 0.05%、滑点 0.02%，未计资金费。模型在两个市场的全部提醒平均扣费后均亏损。</p>
-    <p>本页保持前台时检查两个市场，只在本机保存各自最近一次提醒的收盘时间。与完整看板的冷却和个人记录分开。后台不补发。模型适用至 2027 年 1 月 14 日（UTC 开盘日），过期自动暂停。</p>
+    <p>本页保持前台时检查两个市场，只在本机记录按时检查的收盘和已确认提醒。与完整看板的冷却和个人记录分开。后台不补发。模型适用至 2027 年 1 月 14 日（UTC 开盘日），过期自动暂停。</p>
   </details>
 </main>
 <footer><span>北京时间 · 仅前台模拟 · 不下单</span>@@FULL@@</footer>

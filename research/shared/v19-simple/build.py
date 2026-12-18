@@ -59,7 +59,7 @@ def frozen(out):
     manifest = {p.removeprefix('./'): sha for sha, p in
                 (line.split() for line in (V19/'DIST.sha256').read_text().splitlines())}
     (out/'v18').mkdir()
-    for name in ['onset.mjs','models.json','v18/market.mjs','v18/engine.mjs','v18/okx.json','v18/bn.json']:
+    for name in ['onset.mjs','models.json','journal.mjs','v18/review.mjs','v18/market.mjs','v18/engine.mjs','v18/okx.json','v18/bn.json']:
         src = (WEB if name.startswith('v18/') else V19) / Path(name).name
         require(hashlib.sha256(src.read_bytes()).hexdigest() == manifest[name], name)
         shutil.copyfile(src, out/name)
@@ -84,11 +84,11 @@ def build(out, full):
     stats = json.dumps(history(), separators=(',', ':'))
     template = (HERE/'index.html').read_text()
     full_link = '<a href="'+escape(full)+'" target="_blank" rel="noreferrer">完整看板</a>' if full else ''
-    for tag, content in [('@@HISTORY@@',stats),('@@HASH@@',source),('@@FULL@@',full_link)]:
+    for tag, content in [('@@HISTORY@@',stats),('@@MODELS@@',(out/'models.json').read_text().strip()),('@@HASH@@',source),('@@FULL@@',full_link)]:
         require(template.count(tag) == 1, tag)
         template = template.replace(tag, content)
     (out/'index.html').write_text(template)
-    for name in ['live.mjs','view.mjs','style.css']:
+    for name in ['live.mjs','view.mjs','forward.mjs','style.css']:
         shutil.copyfile(HERE/name, out/name)
 
 

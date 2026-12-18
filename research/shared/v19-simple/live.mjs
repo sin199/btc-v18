@@ -72,7 +72,7 @@ export function cooldown(storage){
   }
 }
 
-export function feed({load,read=request,scan=snapshot,judge=decide,book,now=Date.now,lock=(_,fn)=>fn()}){
+export function feed({load,read=request,scan=snapshot,judge=decide,book,inspect=()=>{},now=Date.now,lock=(_,fn)=>fn()}){
   const cache=new Map()
   const states=new Map()
   let generation=0,active=false
@@ -129,6 +129,7 @@ export function feed({load,read=request,scan=snapshot,judge=decide,book,now=Date
         const q=judge(bank,settings,d,last)
         const at=now()+d.delta
         check(fresh(d,at),'报价过期')
+        inspect(settings,d,q,at,last)
         if(q.side&&!q.cooldown&&at<d.end+WINDOW&&last!==d.end)book.save(key,d.end)
         s.data={...d,q,last}
         s.error=''

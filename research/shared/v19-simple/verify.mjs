@@ -133,7 +133,7 @@ assert.equal(new Set(ids).size,ids.length)
 const elements=Object.fromEntries(ids.map(id=>[id,{
   dataset:{},textContent:'',setAttribute(k,v){this[k]=v},classList:{toggle(k,v){this[k]=v}}
 }]))
-elements.app.dataset={stats:JSON.stringify(stats),hash}
+elements.app.dataset={stats:JSON.stringify(stats),hash,models:html.match(/data-models='([^']+)'/)[1]}
 const events={}
 const doc={getElementById:id=>elements[id],hidden:false,addEventListener:(k,fn)=>{events[k]=fn}}
 const win={localStorage:storage,navigator:{},addEventListener:doc.addEventListener,setInterval(fn){events.interval=fn}}
@@ -184,7 +184,9 @@ if(process.argv.includes('--public')){
     assert.equal(opts.credentials,'omit')
     return originalFetch(url,{...opts,headers:{Origin:'https://example.org'}})
   }
-  const live=feed({load,book:cooldown(null),scan:async m=>{
+  const {tracker}=await import(root+'/forward.mjs')
+  const journal=tracker({hash,models:JSON.parse(elements.app.dataset.models)})
+  const live=feed({load,book:cooldown(null),inspect:journal.inspect,scan:async m=>{
     const d=await snapshot(m)
     assert.equal(d.bars.length,289)
     return d
@@ -206,6 +208,7 @@ if(process.argv.includes('--public')){
     await live.refresh(k)
     const updated=live.state(k)
     assert.equal(updated.mode,'ready',updated.why)
-    console.log(k,'quote refreshed',new Date(updated.trade.t).toISOString())
+    console.log(k,'quote refreshed',new Date(updated.trade.t).toISOString(),'timely checks',journal.coverage(k).n)
+    assert.equal(journal.list(k).length,Number(x.side!==0))
   }))
 }
