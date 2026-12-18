@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BTC 永续 · 一页看懂信号进展</title>
+<style>
+:root{color-scheme:light;--ink:#122f35;--muted:#556b6e;--green:#007462;--red:#b43f28;--edge:#d7e4df;--light:#edf3ef}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f2;color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1020px,93%);margin:auto}header,.row,.pair,.brand,.tags,nav,.choices,.switch,.key{display:flex;align-items:center;gap:10px}
+header,.row,.pair,footer,.key{justify-content:space-between}header{padding:22px 0}.brand{font-size:18px;font-weight:740}.brand svg{width:32px}.stamp{font-size:13px;color:var(--muted)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3.1vw,38px);line-height:1.36;letter-spacing:-.035em;margin:13px 0 9px}
+h2{font-size:20px;line-height:1.45}h3{font-size:16px}a{color:var(--green);text-underline-offset:4px}
+.hero{padding:30px 34px;border-radius:22px;background:#0c343a;color:#fff;display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:38px}
+.hero p{color:#d5e6e4;max-width:36em}.tags{font-size:13px;letter-spacing:.05em;color:#afe7cd}.tags b{display:inline-flex;align-items:center;gap:7px}.tags b:before{content:'';width:8px;height:8px;border-radius:50%;background:#ffc15f}
+.launch{margin-top:19px;display:inline-block;font-size:14px;background:#b2f0cc;border-radius:10px;padding:10px 16px;color:#08372d;font-weight:740;text-decoration:none}.launch:hover{background:white}
+.stages{border-left:1px solid #426267;padding-left:28px}.step{display:flex;gap:15px;align-items:baseline;padding:11px 0}.step+.step{border-top:1px solid #31525a}.step b{color:#bfdedc;min-width:36px}.step strong{display:block}.step span{display:block;font-size:13px;color:#d5e6e4}
+nav{margin:26px 0 17px;gap:24px;box-shadow:inset 0 -1px var(--edge)}
+button,select,.upload{font:inherit;line-height:1.5;border:none;border-radius:9px;cursor:pointer;background:transparent;padding:10px 15px;color:inherit;font-weight:600}
+nav button{position:relative;padding:12px 0;font-size:16px;color:var(--muted);border-radius:0;white-space:nowrap}nav button[aria-pressed=true]{box-shadow:inset 0 -3px var(--green);color:var(--green)}
+button:hover,select:hover,summary:hover{color:var(--green)}:focus-visible{outline:3px solid #d37f04;outline-offset:2px}
+.switch{gap:1px;padding:4px;background:#e2ebe6;border-radius:12px}.switch button{padding:7px 18px;font-size:14px}.switch [aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 4px #15352e20}
+.choices{flex-wrap:wrap}.bar{flex-wrap:wrap;gap:12px}select{background:white;border:1px solid var(--edge);font-size:14px;padding:9px}
+.note,small,.key,footer{font-size:13px;color:var(--muted)}.note{margin-top:7px}.muted{color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:17px 0}.card,details{background:white;border:1px solid var(--edge);border-radius:18px;padding:23px 25px}.card{min-width:0}
+.big{font-size:clamp(33px,4vw,46px);letter-spacing:-.03em;line-height:1.2;font-weight:760}.big small{font-size:14px;letter-spacing:0;margin-left:7px;font-weight:550}.amount{margin:12px 0 15px}
+.key{font-size:14px;padding:6px 0}.key b{font-size:15px;color:var(--ink)}.rule{height:1px;background:var(--edge);margin:13px 0}
+.callout{background:var(--light);border-radius:11px;padding:12px 15px;font-size:14px;margin-top:15px}
+.track{background:#e7edea;border-radius:6px;height:11px;overflow:hidden}.track i{display:block;height:100%;background:#138877;border-radius:6px}.track.alt i{background:#e7a04e}
+.meter{margin:12px 0}.meter b{white-space:nowrap}.compare{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}.compare .big{font-size:32px}.compare .row{align-items:baseline}
+summary{font-weight:680;cursor:pointer}details{margin-top:15px;padding:17px 23px}details p{margin:10px 0;font-size:14px}.subline{margin-top:14px}
+#ledger{font-size:14px}table{border-collapse:collapse;text-align:right;width:100%;font-size:14px;margin-top:12px}td,th{padding:9px 4px;border-bottom:1px solid var(--edge);white-space:nowrap}th{color:var(--muted);font-weight:550}td:first-child,th:first-child{text-align:left}td small{display:block}.pages{margin-top:15px}.pages button,.secondary{background:var(--light);font-size:13px}button:disabled{opacity:.48;cursor:default}
+.research{padding:19px 0 10px}.fact{padding:18px 0;display:grid;grid-template-columns:136px 1fr;gap:18px;border-bottom:1px solid var(--edge)}.fact p{color:var(--muted);font-size:14px}.fact h3{color:var(--green)}
+footer{display:flex;gap:10px;flex-wrap:wrap;margin:12px auto 36px}footer a{margin-right:12px}.upload{background:var(--green);color:white;display:inline-block;margin:14px 0 4px}.upload:hover{color:#fff;background:#00584c}#personal{margin-bottom:18px}#feedback{overflow-wrap:anywhere}.narrow{display:none}[hidden]{display:none!important}noscript{padding:20px;display:block}
+@media(max-width:760px){
+ body{font-size:14px}.hero{display:block;padding:22px 21px;border-radius:18px}.stages{padding:0;border:none;border-top:1px solid #426267;margin-top:18px}.step{padding:9px 0;gap:9px}.step:last-child{padding-bottom:0}.step strong,.step span{display:inline}.step span:before{content:' · '}.brand{font-size:16px;gap:7px}.brand svg{width:27px}header{padding:15px 0}.stamp{font-size:12px}
+ .grid,.compare{grid-template-columns:1fr;gap:13px}.grid{margin:14px 0}.card,details{padding:17px}.bar{align-items:flex-start}.switch{gap:0}.switch button{padding:7px 15px}nav{gap:0;justify-content:space-between;margin:12px 0 16px}nav button{font-size:14px;padding:12px 2px}
+ .fact{display:block;padding:13px 0}.fact h3{margin-bottom:4px}.fact p{font-size:14px}.compare .big{font-size:28px}h2{font-size:18px}.choices{gap:6px}.wide{display:none}.narrow{display:inline}
+ td,th{font-size:12px;padding:9px 0}td small{font-size:11px}.note,.key,.key b{font-size:13px}.callout{font-size:13px;padding:11px}.row{flex-wrap:wrap;gap:5px}.row.pages{gap:3px}select{max-width:100%;font-size:13px}.pages button{padding:9px 11px}
+}
+@media(max-width:365px){nav button,.stamp{font-size:12px}.brand{font-size:15px}.switch button{padding:7px 11px}.card,details{padding:14px}.key,.key b{font-size:12px}h1{font-size:23px}}
+@media print{.hero{background:white;color:var(--ink);border:1px solid var(--edge)}.hero p,.step span,.step b,.tags{color:var(--muted)}.launch,button[aria-pressed=false],.pages,#ledger,.upload{display:none}.card,.fact{break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#0c343a"/><path d="M7 14v11m9-18v18m9-20v13" stroke="#b2f0cc" stroke-width="2"/><path d="M7 17v5m9-11v9m9-12v6" stroke="#b2f0cc" stroke-width="5"/><path d="M16 11v9" stroke="#ffc15f" stroke-width="5"/></svg>BTC 永续信号简报</div><div class="stamp">研究快照 · 2026.12.18</div></header>
+<main>
+<section class="hero">
+<div><div class="tags"><b>仅供模拟观察</b> / 未接入交易账户</div>
+<h1>有时能更早提醒，<br>还没证明能稳定赚钱。</h1>
+<p>V19 在一段 90 天的回放里，比 V18 提前抓到更多大行情。但换到更早的 180 天，优势消失了。算上手续费和滑点，两家交易所的 V19 模拟结果都亏损。</p>
+@@LINK@@</div>
+<div class="stages">
+<div class="step"><b>V18</b><div><strong>原版保留</strong><span>用来比较提醒效果</span></div></div>
+<div class="step"><b>V19</b><div><strong>模拟看板已发布</strong><span>打开并保持前台才记录新信号</span></div></div>
+<div class="step"><b>V21</b><div><strong>已完成第 5 轮测试</strong><span>两家交易所的盈亏不一致，暂未采用</span></div></div>
+</div></section>
+<noscript>请启用 JavaScript 查看历史数据。V19 复核结果为币安和 OKX 每 1 万 USDT 分别平均亏 14.35 和 16.97 USDT。</noscript>
+<nav aria-label="数据来源" id="modes">
+<button data-mode="clean" aria-pressed="true">V19 修订回放</button><button data-mode="archive">原看板<span class="wide">回放</span></button><button data-mode="flow">新实验<span class="wide"> W13</span></button><button data-mode="local">我的记录</button>
+</nav>
+<section class="card" id="personal" hidden><h2>看我自己收到的提醒</h2>
+<p class="note">在 V19 看板的「实时信号复盘」中导出 CSV，再在这里选择文件。只在本页计算，不上传、不保存。关闭或刷新后清空。</p>
+<input type="file" accept=".csv,text/csv" id="file" hidden><button id="load" class="upload">选择 V19 的 CSV 文件</button> <button class="secondary" hidden id="forget">清空记录</button>
+<p role="status" id="feedback" class="note"></p></section>
+<div id="board">
+<div class="row bar"><div class="switch" id="venues" role="group" aria-label="交易所"><button data-venue="bn" aria-pressed="true">币安</button><button data-venue="okx">OKX</button></div>
+<div class="choices"><label for="size" class="muted">每笔模拟</label><select id="size"><option value="1000">1,000 USDT</option><option value="10000" selected>10,000 USDT</option><option value="100000">100,000 USDT</option></select></div></div>
+<p class="note" id="period"></p>
+<div id="result" aria-live="polite"></div>
+<details id="ledger"><summary>查看逐笔提醒<span id="count"></span></summary>
+<div class="row subline"><label for="filter">挑一类看</label><select id="filter"><option value="all">全部提醒</option><option value="lost">看对了却没赚</option><option value="profit">扣费后盈利</option><option value="wrong">方向没看对</option><option value="long">只看多</option><option value="short">只看空</option></select></div>
+<div id="rows"></div>
+<div class="row pages"><button id="back">上一页</button><small id="page"></small><button id="next">下一页</button></div></details>
+</div>
+<details><summary>这些数字是怎么算的？</summary>
+<p>回放用 BTC / USDT 永续合约的公开历史价格。提醒后等 5 分钟模拟入场，提醒后第 60 分钟退出。看多后涨、看空后跌算方向正确，持平算错。按每边实际成交额扣 0.05% 手续费，每边加入 0.02% 不利滑点，再统计盈利次数。金额分别四舍五入。</p>
+<p>每次都按所选的固定金额模拟，不计杠杆、资金费和成交容量。W13 的 OKX 有 14 笔缺资金费记录。不同提醒的持有时间可能重叠，不能把这些数字当作账户收益。</p>
+<p>大行情按一小时内涨跌至少 1% 的新一轮波动统计。提醒要赶在首次走出 0.25% 之前，方向正确、剩余波幅足够才算抓到。每次只匹配一条。假设收盘后 15 秒收到，距启动还有至少 10 分钟才算提前。误报按提醒计算，漏报按事件计算。没抓到启动也可能赚到钱。</p>
+<p>V19 原看板回放沿用当时的数据筛选。修订版恢复了原先因盘口等无关数据缺失被排除的时点，并重新训练、校准。两版时段相同，不能当成两次独立验证。V19 已发布的参数和看板均保持原样。</p>
+</details>
+<section class="research"><h2>研究走到哪了？</h2>
+<div class="fact"><h3>V19 最近检查</h3><p>用已发布的参数回看 12 月 16、17 日，两家交易所各有 11 次大行情，都没有发出多空提醒。两天太短，无法评价胜率。你的前台记录只保存在打开看板的浏览器中。</p></div>
+<div class="fact"><h3>V20 与 V21</h3><p>V20 未通过。V21 第五轮按天测试，2022 年初到 2026 年 12 月 15 日，每笔按 1 万 USDT 计，含资金费后币安平均亏 7.55，Bybit 赚 7.54。去掉最赚钱的三笔，Bybit 变成平均亏 18.04。这里的市场和持有时间与上方不同。</p></div>
+<div class="fact"><h3>找到了活跃时段</h3><p>过去一年 261 个工作日，纽约早上 9:15 后等 5 分钟，再看 55 分钟，币安有 128 天、OKX 有 129 天涨跌至少 0.5%，接近一半。前后各两小时的对照时段平均约 24%。这个发现有助于决定何时留意行情，仍无法判断涨跌。</p></div>
+<div class="fact"><h3>下一步查什么</h3><p>新实验 W13 两所出现 89 次只有一方提醒。价格方向一致，主动买卖量给出的方向却相反。下一步先用同一家交易所的两种数据核对买卖量，再用新行情检验。暂不提高提醒频率。</p></div>
+</section>
+</main>
+<footer><span>历史模拟 · 不提供实时交易指令</span><span>核对原文　<a href="https://github.com/sin199/btc-v18/blob/c6c630b51f7f6a81a55732db342e8deca23f3a69/research/shared/w09-diagnosis/report.md">V19</a><a href="https://github.com/sin199/btc-v18/blob/c6c630b51f7f6a81a55732db342e8deca23f3a69/research/shared/v21-funding/report.md">V21</a><a href="https://github.com/sin199/btc-v18/blob/c6c630b51f7f6a81a55732db342e8deca23f3a69/research/shared/w13-nyflow/report.md">W13</a></span></footer>
+<script id="dataset" type="application/json">@@DATA@@</script>
+<script>@@SCRIPT@@</script>
+</body></html>
