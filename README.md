@@ -6,6 +6,8 @@
 
 ## 当前研究
 
+[一页看懂 BTC 信号进展](research/shared/btc-brief/README.md) · [保存手机长图](research/shared/btc-brief/BTC-brief.png) · 2026-12-18 更新
+
 | 研究内容 | 入口 |
 |---|---|
 | PD-02 · 双所突破先后仅能区分 52 条，修正上限仍亏损 | [报告和复算](research/shared/pd02-order/README.md) · [统计检验](research/shared/pd02-order/results/tests.csv) · [分钟补查](research/shared/pd02-order/minutes.csv) |
