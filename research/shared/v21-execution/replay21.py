@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import subprocess
 
-from market21 import (BAR_MS, D, HERE, MINUTE, PERIODS, T, market, net_bp,
+from market21 import (BAR_MS, D, HERE, MINUTE, T, market, net_bp,
                       np, pd, settlement, signals)
 from rules21 import ENTRIES, EXITS, confirmation, risk, simulate
 
@@ -47,6 +47,11 @@ def ledger(rows, bars, ticks, tape, wait, collect_changes=False):
     df['entry_ms'] = T + df.start*BAR_MS
     df['exit_ms'] = T + df.exit_i*BAR_MS + df.offset*MINUTE
     df['exit_end_ms'] = df.exit_ms + df.width*MINUTE - (df.width > 0).astype(int)
+    # Serialize timestamps as integers so a minute's final millisecond survives CSV export.
+    for col in ('entry_ms', 'exit_ms', 'exit_end_ms'):
+        df[col] = df[col].astype('Int64')
+    for col in ('dual_bar', 'double', 'gap'):
+        df[col] = df[col].astype('boolean')
     df['filled'] = df.reason != 'skip'
     df['gross_bp'] = df.side * (df.exit_price/df.entry-1) * 10000
     df['net_bp'] = net_bp(df.entry, df.exit_price, df.side, 5, 2)
