@@ -71,5 +71,5 @@ def design(b,tape):
     arrays = {k:x.to_numpy(float) for k,x in groups.items()}
     valid = np.isfinite(arrays['Lag']).all(1)&np.isfinite(arrays['Impact']).all(1)
     meta = pd.DataFrame(dict(scale=scale,slope=slope,minute_sigma=sigma,cvd=q['cvd15'],stall=z['stall15'],
-                          strength=z['total15'],hour=roll(r5,12,'sum'),trend=p['eff12']>.5,valid=valid))
+                          strength=z['total15'],hour=roll(r5,12,'sum'),trending=p['eff12']>.5,valid=valid))
     return arrays,meta,groups['Impact'].columns.tolist()
