@@ -7,8 +7,8 @@ def main(out):
         raise RuntimeError('Use a fresh folder and assertions')
     subprocess.run(['sha256sum','-c','--quiet','RESULTS.sha256'],cwd=HERE,check=True)
     data = pd.read_csv(HERE/'results/review.csv')
-    timing = pd.read_csv(HERE/'forecasts/calls.csv')
-    data = data.merge(timing[['venue','start','i','fold']],on=['venue','start','i'],validate='1:1')
+    data["fold"] = 95 + (data.i//288-95)//30*30
+    assert data.fold.between(95,335).all()
     from clock03 import tapes,settle
     groups,freq,audit = [],[],[]
     for venue,start,b in tapes():
