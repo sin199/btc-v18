@@ -10,6 +10,7 @@
 |---|---|
 | V19 候选 W02 · 相似行情下的主动成交、持仓与盘口检验未通过 | [报告](research/shared/w02-liquidity/report.md) · [复算](research/shared/w02-liquidity/README.md) · [数据核验](research/shared/w02-liquidity/sources.md) |
 | V19 候选 W01 · 启动时机、主动成交和方向检验未通过 | [报告](research/shared/v19-window/report.md) · [复算](research/shared/v19-window/README.md) · [漏报与误报](research/shared/v19-window/audit/reasons.csv) |
+| A03 · 突破与反转判断，提前预警分的局限 | [报告](research/shared/a03-liquidity/report.md) · [复算](research/shared/a03-liquidity/README.md) · [原信号评分核对](research/shared/a03-liquidity/attribution/report.csv) |
 | A02 启动前十分钟预警 · 未达替换条件 | [报告](research/shared/a02-timing/report.md) · [复算](research/shared/a02-timing/README.md) · [检验](research/shared/a02-timing/results/paired.csv) |
 | S01 触线风险增量与拦截代价 | [报告](research/shared/s01-risk/report.md) · [复算](research/shared/s01-risk/README.md) · [配对检验](research/shared/s01-risk/results/tests.csv) |
 | A01 提前预警、漏报与组合实验 | [报告](research/codex-a/report.md) · [复算](research/codex-a/README.md) |

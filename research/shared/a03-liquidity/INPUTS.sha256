@@ -1,0 +1,12 @@
+1b0febda682810c333f8d48d86d48318a9c6f89b292eeb075b3b7f4a699fd40e  ../../CHECKSUMS
+2a3649ede0d4d8a447006976a0e0600df60d2d5b9d8574fecdbe44eb6f5c9061  ../../codex-b/features.py
+5b5c442f476257b562c88c60ef87888f2f4311b8f2349346a2f8706083551711  ../../codex-b/evaluate.py
+c1354c7d8c5f7f1ecabeefa6394545cb9b2b5be029a7570005e96765a198fd75  ../a02-timing/signals.py
+b5894f0f3bbdc1df400aec9a6924494902457797d40c43a87e30339eb87576e8  ../a02-timing/run.py
+e947221be97473150c75b59d6c98156cb23352791977caf9e47ddca10f8bcb0a  ../a02-timing/results/decisions.csv.gz
+ecb5c5080c539a952f5cba50eaa485d78461d00eafe546a603c318df8c6efb40  ../a02-timing/results/summary.csv
+04dde2ccd43d283f8a76357841d0e7b79068f7f6529cd8af66709ce3a983a075  ../notice-audit/audit.py
+4e438f9624eaf7a40ef8186a67accd2b300c2854d3a30f03c3327ca97b7ef6b6  ../v19-window/INPUTS.sha256
+4b5c0c06ab3e03da3d57dead324bb19b6192527cba1a6771239b85e3dafead5f  ../v19-window/inputs/day.csv
+5bea36f08e313a6ebbed09d3d0a22c8541c6a80be80a9983d70e54014d1bc06c  ../w03-abstain/INPUTS.sha256
+fab1682e2c4a66e37edf0fe620e9c302549c8873aa3733717059ae1941b19048  ../w03-abstain/inputs/day.csv
