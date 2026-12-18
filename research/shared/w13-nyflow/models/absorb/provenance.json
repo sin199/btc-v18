@@ -1,0 +1,9 @@
+{
+  "experiment": "W13-NY-01",
+  "plan": "663a611",
+  "kind": "fixed-rule",
+  "runtime": "Python 3.12 standard library, America/New_York tzdata",
+  "training_last_label_ms": null,
+  "training_sources": ["No fit. NY schedule informed by previously reviewed W12 archives."],
+  "requires": ["14 closed 5-minute candles","12 BTC taker-buy values through the previous bar"]
+}
