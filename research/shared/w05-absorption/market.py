@@ -9,6 +9,8 @@ sys.path.insert(0,str(W04))
 from signals import (np,pd,W03,W01,ROOT,old,prior,bars,neutral,reference,inputs_check,
                      N,D,F,T,lag,StandardScaler,LogisticRegression)
 from sklearn.linear_model import Ridge
+# Prefer local study and audit helpers over similarly named upstream modules.
+sys.path.insert(0,str(HERE))
 
 END = N+480
 
