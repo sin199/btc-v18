@@ -7,6 +7,7 @@ b6459caaea1f3a2dd162b1b13cc083129e080229901d9a81e201bd9b0fa3ee5f  ../../binance.
 74ef3281d2a1ec9574e219eee2765475afa9e1cd92e5d6c5c2dbed49e8bc27ea  ../w05-absorption/history/minutes.csv.gz
 15c86d22a847dcd9eb1ff247dc6f99caec607d90d779b15a917fd78f0dfd517e  ../w09-diagnosis/results/calls.csv.gz
 1c410ce5b1e00ab20b1b3c3cc396f17c36b4b5c4fd96c4467b5a6363b236cac5  ../w10-launch/results/alerts.csv.gz
+bd3d5308a2a36d64816b6db2c0edd7130e920c7a8609cd9f02dec5dbff9538fb  ../w10-launch/results/decisions.csv.gz
 d9b1c6f25378921cbe1bd0db571383d4d690e90d4a1fd355d235e183e3ae7e62  ../w10-launch/results/timing.csv
 d6e4baf83d05d75d688e502d10b14f3535f5c8bdc430fb5674141a1b1a3923c6  ../../codex-b/versions/results/alerts.csv.gz
 5986d843769377172fb56bd1194407b1b976035cc4587f5b0dc5c7cf51635c02  ../../codex-b/versions/results/decisions.csv.gz
