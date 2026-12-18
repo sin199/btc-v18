@@ -1,0 +1,2 @@
+early,binance_lower_bounds,binance_valid,binance_enough,binance_complete,binance_ex_top3,binance_stress,binance_delay,bybit_lower_bounds,bybit_valid,bybit_enough,bybit_complete,bybit_ex_top3,bybit_stress,bybit_delay,candidate
+True,False,True,True,True,False,False,False,False,True,True,True,False,False,True,False
