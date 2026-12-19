@@ -98,7 +98,10 @@ def run(folder):
     calendars["extension"] = calendar(expanded,"extension",END,STOP)
     folder.mkdir(parents=True)
     save(pd.concat(calendars.values(),ignore_index=True),folder/"opportunities.csv.gz")
-    save(expanded.loc[expanded.t>=END],folder/"new_grid.csv")
+    # Include U of the unpaired final old slot to make the extension history auditable.
+    extra_grid = expanded.loc[expanded.t>=END-SLOT//2].copy()
+    extra_grid["period"] = np.where(extra_grid.t<END,"context","extension")
+    save(extra_grid,folder/"new_grid.csv")
     book = pd.concat([ledger(calendars[p],data[p]) for p in PERIODS],ignore_index=True)
     compare9(book)
     save(book,folder/"ledger.csv.gz")
