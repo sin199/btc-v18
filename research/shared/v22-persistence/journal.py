@@ -129,7 +129,8 @@ def run(checkout,snapshots,dest):
             r['period'] = 'history' if r['t']<OBSERVE else 'study' if r['t']<END else 'tail'
             score(r,minute[r['venue']],stop)
         check_archive(rows)
-        for r in read(HERE/'due/check.csv'):
+        # Reconcile every independently archived mark as the five-minute timeline advances.
+        for r in (item for part in sorted((HERE/'due').glob('*.csv')) for item in read(part)):
             if int(r['due_ms'])<=stop:
                 v, = [a for a in rows if a['t']==int(r['original_ms']) and a['venue']==r['venue']]
                 field = r['clock']+r['minutes']
