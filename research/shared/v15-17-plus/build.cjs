@@ -14,6 +14,12 @@ function tables({rows:[warm,...rows],prices},out){
       report+=[ids[j],k,minutes,side,v.calls,v.n,v.hit,v.pending,v.missing,v.n?(v.hit/v.n).toFixed(6):''].join(',')+'\n'
     }
   }
+  let extra='model,minutes,calls,scored,correct,pending,missing,accuracy\n'
+  for(const minutes of [30,45,60]){
+    const scores=summarize(list.filter(e=>e.b&&!e.row.a[e.j]),map,end,minutes)
+    scores.forEach(({b},j)=>{extra+=[ids[j],minutes,b.calls,b.n,b.hit,b.pending,b.missing,b.n?(b.hit/b.n).toFixed(6):''].join(',')+'\n'})
+  }
+  fs.writeFileSync(path.join(out,'extra.csv'),extra)
   let calls='beijing,model,a,b,price5,price35,price50,price65,a30,a45,a60,b30,b45,b60\n'
   for(const {j,t,a,b} of list)calls+=[stamp(t),ids[j],a,b,...[5,35,50,65].map(i=>map.get(t+i*60000)),
     ...[a,b].flatMap(s=>[30,45,60].map(m=>s?outcome(map,end,t,m,s).status:''))].join(',')+'\n'

@@ -12,6 +12,7 @@
 
 | 研究内容 | 入口 |
 |---|---|
+| V15–17 Plus · 独立原版与增强版对照，实时观察与七天回放 | [说明](research/shared/v15-17-plus/README.md) · [手机截图](research/shared/v15-17-plus/phone.png) · [单文件看板](research/shared/v15-17-plus/BTC-Plus.html) |
 | V16 三阶段观察 · 连续观望 41 小时与 30–60 分钟方向复核 | [说明](research/shared/v16-stages/README.md) · [手机效果](research/shared/v16-stages/screenshots/phone.png) · [离线回放](research/shared/v16-stages/review.html) |
 | V16 观望审查 · 截图还原、连续 41 小时未建立与 7 套入场对照 | [结论](research/shared/v16-gates/README.md) · [逐项拦截](research/shared/v16-gates/checks/direction.csv) |
 | V22 第五轮 · 半小时走反后的恢复、首次投票与行情修订 | [研究报告](research/shared/v22-recovery/README.md) · [中文复盘表](research/shared/v22-recovery/V22-05.xlsx) · [分钟图](research/shared/v22-recovery/example/case.png) |
