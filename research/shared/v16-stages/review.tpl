@@ -31,7 +31,7 @@ button:disabled{opacity:.38;cursor:default}
 button:hover:enabled{background:#263a52}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #80bcff;outline-offset:3px}
 button[aria-pressed=true]{color:#dbedff;background:#244262;border-color:#5480ae}
-.jumps{gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.jumps{gap:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .jumps button{font-size:13px;line-height:1.6;padding:6px 0}
 .jumps small{font-size:11px;display:block;color:#abc2de}
 .steps{margin:13px 0 11px;gap:10px}
@@ -90,6 +90,7 @@ footer{margin:19px 0 0;padding-top:12px;border-top:1px solid #223046;gap:4px;fle
   </div>
   <div class="jumps">
     <button id="confirmed">空头确认<small>12/16 14:00</small></button>
+    <button id="night">夜间偏多<small>12/19 00:30</small></button>
     <button id="breakout">突破前高<small>12/19 08:45</small></button>
     <button id="snapshot">截图时点<small>12/19 09:00</small></button>
   </div>
@@ -117,7 +118,7 @@ const prices=warm.concat(points.map(r=>r.c))
 const slider=get('cursor')
 const max=points.length-1
 slider.max=max
-const jumps={confirmed:points.findIndex(x=>x.phase==='建立'),breakout:max-1,snapshot:max}
+const jumps={confirmed:points.findIndex(x=>x.phase==='建立'),night:points.findIndex(x=>x.t===1797611400000),breakout:max-1,snapshot:max}
 // Kept out of the phase calculation. Read later prices only on explicit review.
 get('after').ontoggle=()=>{
   if (!get('after').open) return
@@ -129,7 +130,7 @@ get('after').ontoggle=()=>{
   // opens[i] is the open of the candle ending at t, so opens[i+2] is at t+15m.
   const entry=opens[i+2]
   if (!entry || !opens[i+4]) {
-    out.textContent='回放截止 12-19 09:00，后续行情不足，暂时无法判断。可切换到「空头确认」查看完整示例。'
+    out.textContent='回放截止 12-19 09:00，后续行情不足，暂时无法判断。可切换到「空头确认」或「夜间偏多」查看完整示例。'
     return
   }
   const scores=[30,45,60].map(minutes=>{

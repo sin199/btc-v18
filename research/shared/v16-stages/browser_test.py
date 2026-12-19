@@ -61,6 +61,14 @@ with sync_playwright() as pw:
     assert "44,012.4" in page.locator("#outcomes .score").last.inner_text()
     assert page.locator("#outcomes").inner_text().count("命中")==3
     page.screenshot(path=out/"check.png",full_page=True)
+    page.locator("#night").click()
+    assert "趋势形成" in page.locator(".vs-title").inner_text()
+    assert "偏多" in page.locator(".vs-title").inner_text()
+    assert page.locator("#original").inner_text()=="观望"
+    page.locator("#after summary").click()
+    page.locator("#outcomes .score").first.wait_for()
+    assert page.locator("#outcomes .score span:last-child").all_inner_texts()==["未中"]*3
+    page.screenshot(path=out/"night.png",full_page=True)
     page.locator("#snapshot").click()
     page.locator("#stages summary").click()
     assert page.locator(".vs-row").count()==9
