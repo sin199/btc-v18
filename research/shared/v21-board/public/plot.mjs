@@ -45,6 +45,7 @@ export function plot(el,settings){
   const width=Math.max(1,dx*.69)
   const vol=Math.max(...candles.map(r=>r[5]),1)
   const bx=t=>x((t-start)/step)
+  const exitBar=trade?.exitAtClose?trade.exitTime-step:trade?.exitTime
   let body=''
   const line=(x1,y1,x2,y2,color,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" ${extra}/>`
   const label=(a,b,str,align='start',color='#748197')=>`<text x="${a}" y="${b}" text-anchor="${align}" font-size="12" fill="${color}">${str}</text>`
@@ -57,7 +58,7 @@ export function plot(el,settings){
     const i=Math.floor((j+.5)*n/ticks)
     body+=line(x(i),top,x(i),bottom,'#f0f3f7')+label(x(i),h-6,step>=3600000?date(candles[i][0]).slice(0,5):date(candles[i][0],'hm'),'middle')
   }
-  if(trade)body+=`<rect x="${bx(trade.entryTime)}" y="${top}" width="${Math.max(0,bx(trade.exitTime)-bx(trade.entryTime))}" height="${base-top}" fill="#205af3" opacity=".045"/>`
+  if(trade)body+=`<rect x="${bx(trade.entryTime)}" y="${top}" width="${Math.max(0,bx(exitBar)-bx(trade.entryTime))}" height="${base-top}" fill="#205af3" opacity=".045"/>`
   for(const [i,[,o,b,l,c,v]] of candles.entries()){
     const col=c>=o?green:red, height=Math.max(.4,v/vol*(bottom-base-8))
     body+=line(x(i),y(b),x(i),y(l),col)+`<rect x="${x(i)-width/2}" y="${y(Math.max(o,c))}" width="${width}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="${col}"/><rect x="${x(i)-width/2}" y="${bottom-height}" width="${width}" height="${height}" fill="${col}" opacity=".39"/>`
@@ -67,12 +68,13 @@ export function plot(el,settings){
     body+=`<polyline fill="none" stroke="${[amber,purple][k]}" stroke-width="1.45" points="${points}"/>`
   })
   if(trade){
-    const markers=[[trade.entryTime,trade.entry,'入',blue],[trade.exitTime,trade.exit,'出','#273449']]
+    const markers=[[trade.entryTime,trade.entry,'入',blue],[exitBar,trade.exit,'出','#273449']]
     const path=trade.stops.map(([t,p],i)=>(i?'H'+bx(t)+' V':'M'+bx(t)+' ')+y(p)).join(' ')
     if(path)body+=`<path d="${path}" fill="none" stroke="${red}" stroke-dasharray="4 2" stroke-width="1.7"/>`
     markers.forEach(([t,p,s,col],i)=>{
       const a=bx(t),b=y(p),b2=b+((i===0&&b<base-32)||b<top+34?30:-30)
-      body+=line(a,top,a,base,col,'stroke-dasharray="3 3" opacity=".5"')+line(a,b,a,b2,col)+`<circle cx="${a}" cy="${b}" r="4" stroke="white" fill="${col}"/><circle cx="${a}" cy="${b2}" r="11" fill="${col}"/>`+label(a,b2+4,s,'middle','white')
+      const tag=Math.min(a,right-11)
+      body+=line(a,top,a,base,col,'stroke-dasharray="3 3" opacity=".5"')+line(a,b,tag,b2,col)+`<circle cx="${a}" cy="${b}" r="4" stroke="white" fill="${col}"/><circle cx="${tag}" cy="${b2}" r="11" fill="${col}"/>`+label(tag,b2+4,s,'middle','white')
     })
   }else{
     const p=quote||last[4],col=p>=last[1]?green:red
@@ -94,11 +96,11 @@ export function plot(el,settings){
   el.onpointerleave=el.onpointercancel=()=>{tip.hidden=true;cursor.setAttribute('visibility','hidden')}
   return ma.map(m=>num(m.at(-1)))
 }
-export function equity(rows){
+export function equity(rows,key='main'){
   let sum=0
   const data=[0,...rows.map(r=>sum+=r.netBp/100)]
   const min=Math.min(...data),max=Math.max(...data),y=v=>6+(max-v)/(max-min||1)*43
   const color=sum>=0?green:red
   const path=data.map((v,i)=>(i?'L':'M')+(i*160/rows.length)+' '+y(v)).join('')
-  return `<svg viewBox="0 0 160 56" role="img" aria-label="逐笔净收益相加，未复利" preserveAspectRatio="none"><defs><linearGradient id="eq" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity=".01"/></linearGradient></defs><path d="${path} L160 56H0Z" fill="url(#eq)"/><path d="M0 ${y(0)}H160" stroke="#bec9db" stroke-dasharray="3 2"/><path d="${path}" stroke="${color}" stroke-width="1.7" vector-effect="non-scaling-stroke" fill="none"/></svg>`
+  return `<svg viewBox="0 0 160 56" role="img" aria-label="逐笔净收益相加，未复利" preserveAspectRatio="none"><defs><linearGradient id="eq${key}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity=".01"/></linearGradient></defs><path d="${path} L160 56H0Z" fill="url(#eq${key})"/><path d="M0 ${y(0)}H160" stroke="#bec9db" stroke-dasharray="3 2"/><path d="${path}" stroke="${color}" stroke-width="1.7" vector-effect="non-scaling-stroke" fill="none"/></svg>`
 }

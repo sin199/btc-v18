@@ -2,7 +2,6 @@
 export const versions=['V15','V16','V17','V21']
 export const name=v=>v==='V17'?'V17.1':v
 export const five=300000
-export const historyKey = (r)=>r.version+'-'+r.t
 
 export function summarize(rows,minutes,side,notional){
   if(![30,60].includes(minutes)||![-1,0,1].includes(side)||!(notional>0&&Number.isFinite(notional)))
@@ -57,7 +56,7 @@ export async function loadLegacy(request=fetch){
     const book=validateLegacy(await readLegacy(request))
     if(book.models.every(r=>r.side!=null))return book
     // Use a complete response if available, never splice together clock snapshots.
-    try{return await serverBook(request,true)}catch{return book}
+    try{return await serverBook(request,true)}catch{return validateLegacy(book)}
   }catch{return serverBook(request,false)}
 }
 async function serverBook(request,complete){

@@ -1,0 +1,133 @@
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fourPrice{font-size:1.32rem;letter-spacing:-.4px;margin-left:6px}
+#four-live{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.V15{--series:#245eed;--light:#eef4ff}
+.V16{--series:#8155d2;--light:#f3edfe}
+.V17{--series:#008780;--light:#e8f7f5}
+.V21{--series:#cf7219;--light:#fff3e5}
+#four-live .modelCard{padding:18px 20px 12px;display:flex;flex-direction:column}
+.modelCard .row{gap:5px}
+.modelCard h2{letter-spacing:-.45px;font-size:1.13rem}
+.modelCard .muted{font-size:.83rem}
+.modelIcon{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--light)}
+.modelIcon svg{color:var(--series)}
+.cardStatus{display:flex;gap:10px;margin:18px 0 6px;align-items:center}
+.cardStatus b{font-size:1.05rem;font-weight:600}
+.cardWhy{color:#52647e;line-height:1.55;font-size:.875rem;flex:1;padding-bottom:14px}
+.cardTime{border-top:1px solid #ecf0f6;padding-top:6px;font-size:.81rem;color:var(--hint)}
+.linkBtn{color:var(--blue);font-size:.85rem;font-weight:550;min-height:32px}
+.linkBtn:hover{text-decoration:underline}
+#explain{width:min(430px,94vw);padding:22px}
+#explain button{float:right;font-size:1.5rem;line-height:1}
+.signalText>p{margin:14px 0 0;line-height:1.65;color:#56657e;font-size:.89rem}
+.signalText .terms{margin-top:12px;border-block:1px solid var(--border)}
+#app .compareBox{padding:0;overflow:hidden}
+.compareHead{padding:20px 24px;flex-wrap:wrap}
+.compareHead small{display:block;margin-top:5px;font-size:.8rem}
+.tableControls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tableControls .select{font-size:.86rem}
+.tableControls select{padding-block:7px}
+.modelRow{display:grid;width:100%;grid-template-columns:.75fr .92fr .83fr .8fr 1fr 1.04fr 1.16fr 16px;align-items:center;gap:14px;text-align:right;padding:10px 24px;border-bottom:1px solid #ecf0f6;font-size:.98rem;min-height:68px;font-weight:530}
+.modelRow>span:first-child{text-align:left}
+.modelRow>span:nth-child(7){text-align:center}
+.modelRow small{font-size:.77rem;display:block;font-weight:400;margin-top:4px;white-space:nowrap}
+.modelRow.headings{font-size:.84rem;font-weight:500;color:var(--hint);background:#f8fafd;min-height:40px;border-top:1px solid #ecf0f6}
+.modelRow[aria-pressed=true]{background:#f2f6ff;box-shadow:inset 3px 0 var(--blue)}
+.modelRow:hover:not(:disabled){background:#f7f9fe}
+.modelRow:focus-visible{outline-offset:-3px}
+.modelRow>svg{color:#7a8aa3}
+.versionName{display:flex;align-items:center;gap:10px;font-weight:650}
+.versionName i{display:block;width:8px;height:8px;background:var(--series);border-radius:50%}
+.tinyCurve svg{width:100%;height:42px;max-width:150px;margin:auto}
+.compareNote{padding:14px 24px;display:flex;gap:9px;font-size:.81rem;color:#63728b;line-height:1.7}
+.compareNote svg{margin-top:3px;color:var(--blue)}
+.costs{display:flex;align-items:center;gap:10px 4%;font-size:.85rem;padding:16px 24px 0;color:#53647e;flex-wrap:wrap}
+.costs strong{color:var(--ink)}
+.costs span{white-space:nowrap}
+.costs b{font-weight:600}
+#inspect{scroll-margin:16px}
+#inspect .legend{flex-wrap:wrap}
+#inspect.empty{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pathRange{font-size:.82rem;color:#5d6e8a;padding-top:8px;line-height:1.6}
+.compareOrder .outcome strong{font-size:1.45rem}
+.trades tr[data-four]{cursor:pointer}
+@media(max-width:1060px){
+  #four-live{gap:10px}
+  #four-live .modelCard{padding:15px 13px 8px}
+  .tableControls{gap:8px}
+  .tableControls button{padding-inline:10px}
+  .modelRow{padding-inline:18px;gap:10px;font-size:.91rem}
+  .compareHead{padding:16px 18px}
+}
+@media(max-width:910px){
+  #four-live{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #four-live .modelCard{padding:15px 17px 7px}
+  .cardStatus{margin:12px 0 4px}
+  .cardWhy{padding-bottom:10px}
+  .compareHead{align-items:start;flex-direction:column}
+  .modelRow{gap:8px;grid-template-columns:.76fr .94fr .88fr .78fr 1fr 1.1fr 1fr 16px}
+  .modelRow.headings{font-size:.79rem}
+}
+@media(max-width:790px){
+  nav{justify-content:space-between;gap:0}
+  nav a{font-size:.9rem;white-space:nowrap}
+  .modelRow{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;text-align:left;padding:14px 16px;position:relative}
+  .modelRow.headings,.modelRow>svg{display:none}
+  .modelRow .tinyCurve{position:absolute;right:16px;top:9px;width:20%}
+  .tinyCurve svg{height:28px}
+  .modelRow>span:nth-child(2){grid-column:2/5;display:flex;align-items:center;gap:5px;font-size:.87rem}
+  .modelRow small{margin:0}
+  .modelRow [data-caption]:before{content:attr(data-caption);display:block;color:var(--hint);font-size:.76rem;font-weight:400;margin-bottom:4px}
+  .compareNote{font-size:.78rem;padding:12px 15px}
+  .tableControls{width:100%}
+  .tableControls .select{margin-left:auto}
+}
+@media(max-width:620px){
+  .fourPrice{margin-left:auto;font-size:1.14rem}
+  .tableControls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .tableControls .segment button{padding:6px 2px;flex:1;font-size:.83rem}
+  .tableControls .select{grid-column:1/-1;margin:0}
+  #four-live .modelCard{padding:12px 11px 6px}
+  .modelIcon{width:25px;height:25px;border-radius:7px}
+  .modelIcon svg{width:15px}
+  .modelCard .muted{font-size:.73rem}
+  .modelCard h2{gap:5px;font-size:.97rem}
+  .cardStatus{gap:5px}
+  .cardStatus b{font-size:.87rem}
+  .cardWhy{font-size:.78rem}
+  .cardTime{padding-top:2px}
+  .cardTime span{font-size:.7rem}
+  .cardTime span,.linkBtn{white-space:nowrap}
+  .linkBtn{font-size:.77rem}
+  .compareHead{padding:16px 13px 12px}
+  .modelRow{padding:13px;grid-template-columns:.93fr .87fr 1fr 1.15fr;font-size:.86rem;gap:11px 4px}
+  .costs{padding:14px 15px 0;display:grid;grid-template-columns:1fr 1.25fr;gap:6px;font-size:.78rem}
+  .costs strong{grid-column:1/-1}
+  .costs span:nth-child(odd){text-align:right}
+  .modelRow>span:nth-child(6){text-align:right}
+  .modelRow [data-caption]:before{font-size:.7rem}
+  #inspect .pager{gap:5px;font-size:.75rem}
+  #inspect .pager button{width:28px;height:30px}
+  #inspect h2{gap:6px;font-size:.95rem}
+  .versionName{gap:6px}
+}
+@media(max-width:390px){
+  .wrap:has(#four-live){padding-inline:10px}
+  .modelCard .muted{font-size:.67rem}
+  #four-live .modelCard{padding:10px 8px 5px}
+  .modelRow{font-size:.81rem;padding-inline:10px}
+  .modelRow [data-caption]:before{font-size:.67rem}
+  .modelRow .tinyCurve{right:9px}
+  nav a{font-size:.83rem}
+  #inspect h2 svg{display:none}
+}
+@media(max-width:355px){
+  .modelIcon,.cardTime span,.modelRow .tinyCurve{display:none}
+  .modelRow{gap:10px 1px;font-size:.75rem}
+  .modelRow>span:nth-child(2){justify-content:flex-end}
+  .modelRow small{font-size:.7rem}
+  #pair .fourPrice{font-size:.95rem}
+  .costs{font-size:.72rem;padding-inline:9px}
+  .brand span{font-size:1.05rem}
+  .modelCard .muted{font-size:.72rem}
+}

@@ -1,3 +1,4 @@
+import {showCompare,updateMarket,tickEarlier,refreshEarlier} from './compare.mjs'
 import {readMarket} from './market.mjs'
 import {evaluate} from './model.mjs'
 import {position,simulate} from './paper.mjs'
@@ -9,7 +10,7 @@ const H=3600000, STEP=300000, names={bn:'币安',by:'Bybit'}
 const clocks={original:['原时点 · 000','s000','early'],wait:['只延迟入场','s000','wait'],late:['进出延迟 4 小时','s000','late'],rescan:['趋势费率重筛 · 110','s110','late'],all:['全部重筛 · 111','s111','late']}
 const stops={base:'到期平仓',fixed:'固定止损 1%',trail:'移动止损'}
 const reasons={expiry:'到期平仓',fixed:'固定止损',trail:'移动止损',missing:'无法估价'}
-const route=()=>['replay','model'].includes(location.hash.slice(1))?location.hash.slice(1):'live'
+const route=()=>['live','replay','model'].includes(location.hash.slice(1))?location.hash.slice(1):'compare'
 const state={venue:'bn',interval:'15',filter:'both',rule:'original',mode:'base',selected:null,page:0,ma:true}
 let feed,points=[],history=[],online=false,busy=false,failed='',plotSettings,rows=[],pageSize=8,loading=true
 const kpi=(title,value,cls='')=>`<div class="metric"><span>${title}</span><b class="${cls}">${value}</b></div>`
@@ -24,6 +25,7 @@ function select(k,label,choices){
   return `<label class="select"><span>${label}</span><select data-choice="${k}" aria-label="${label}">${Object.entries(choices).map(([v,t])=>`<option value="${v}" ${state[k]===v?'selected':''}>${t}</option>`).join('')}</select>${icon('down',16)}</label>`
 }
 function refreshHealth(){
+  if(route()==='compare')return updateMarket({feed,points,online,busy})
   $('health').className=online?'ok':busy?'':'stale'
   $('health').textContent=(busy?'正在刷新':online?'双所在线':'监测暂停')+(feed?' · '+date(feed.asOf,'time'):'')
   $('refresh').disabled=busy
@@ -156,10 +158,16 @@ function draw(){
 }
 function render(){
   const view=route()
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+view))
+  if(view==='compare'){
+    plotSettings=showCompare({feed,points,online,busy},render)
+    draw()
+    return
+  }
+  loadHistory()
   if(view==='live'){state.rule='original';state.mode='base'}
   if(history.length)rows=results()
   $('pair').innerHTML=coin+`<h1>BTCUSDT</h1><span class="tag neutral">永续</span>`+segment('venue',names)
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+view))
   refreshHealth()
   plotSettings=null
   if(view==='live'){
@@ -188,7 +196,7 @@ document.addEventListener('click',e=>{
   if(!b)return
   const {action:a,value:v}=b.dataset
   if(a==='expand'){
-    $('full').querySelector('h3').textContent=names[state.venue]+' · BTCUSDT 永续 · '+(route()==='live'?state.interval+' 分钟':'交易回放')
+    $('full').querySelector('h3').textContent=names[route()==='compare'?'bn':state.venue]+' · BTCUSDT 永续 · '+(route()==='live'?state.interval+' 分钟':'交易回放')
     $('full').showModal();draw()
   }else if(a==='csv')exportCsv()
   else if(a==='page'){state.page+=+v;render()}
@@ -200,7 +208,7 @@ document.addEventListener('click',e=>{
   }else if(a==='ma')change(a,!state.ma)
   else change(a,v)
 })
-window.onhashchange=()=>{$('full').close();if(route()==='live'){state.selected=null;state.page=0}render();scrollTo(0,0)}
+window.onhashchange=()=>{$('full').close();if($('explain').open)$('explain').close();if(route()==='live'){state.selected=null;state.page=0}render();scrollTo(0,0)}
 window.addEventListener('resize',draw)
 $('close').onclick=()=>$('full').close()
 $('refresh').innerHTML=icon('refresh',17)
@@ -219,25 +227,34 @@ async function refresh(){
     if(/[\u4e00-\u9fff]/.test(err.message))failed+=' · '+err.message
   }finally{
     busy=false
-    if(route()==='replay')refreshHealth()
+    if(['replay','compare'].includes(route()))refreshHealth()
     else render()
   }
 }
 function poll(){
   if(document.hidden)return
+  tickEarlier()
   const now=Date.now()
   if(online&&(now-feed.asOf>90000||now-feed.asOf< -30000||Math.floor(now/(8*H))!==Math.floor(feed.asOf/(8*H)))){
     online=false;failed='等待最新判断数据';lastAttempt=0;render()
   }
   if(now-lastAttempt>=60000||now<lastAttempt)refresh()
 }
-$('refresh').onclick=refresh
+$('refresh').onclick=()=>Promise.all([refresh(),refreshEarlier()])
 document.addEventListener('visibilitychange',poll)
+let started=false
+function loadHistory(){
+  if(started)return
+  started=true
+  fetch('./history.json').then(r=>r.json()).then(data=>{history=data}).catch(()=>{history=[]}).finally(()=>{
+    loading=false
+    if(route()!=='compare')render()
+  })
+}
 setInterval(poll,5000)
 render()
 fetch('./snapshot.json').then(r=>r.json()).then(f=>{
   if(feed)return
   points=evaluate(f);feed=f;render()
 }).catch(()=>{})
-fetch('./history.json').then(r=>r.json()).then(data=>{history=data}).catch(()=>{history=[]}).finally(()=>{loading=false;render()})
 refresh()
