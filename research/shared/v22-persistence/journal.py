@@ -129,6 +129,12 @@ def run(checkout,snapshots,dest):
             r['period'] = 'history' if r['t']<OBSERVE else 'study' if r['t']<END else 'tail'
             score(r,minute[r['venue']],stop)
         check_archive(rows)
+        for r in read(HERE/'due/check.csv'):
+            if int(r['due_ms'])<=stop:
+                v, = [a for a in rows if a['t']==int(r['original_ms']) and a['venue']==r['venue']]
+                field = r['clock']+r['minutes']
+                assert v['side']==int(r['side']) and v[r['clock']+'_entry']==float(r['entry'])
+                assert v[field]==int(r['right']) and v[field+'_close']==float(r['close'])
         fields = ['venue','t','beijing','period','side','price','i','limit','at','passed','valid',
                   'risk','danger','dir','reference']
         for field,holds in [('d',(30,45,60)),('fresh',(30,45,60)),('later',(30,))]:
