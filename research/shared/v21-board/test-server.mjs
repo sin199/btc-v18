@@ -21,6 +21,29 @@ test('One whole feed at a time. No prior snapshot on server failure.',async()=>{
   assert.equal((await fallback()).status,503)
   await assert.rejects(readMarket(unavailable,fallback,()=>now))
 })
+
+test('Worker requests use manual redirects and never follow a location from the exchange',async t=>{
+  const calls=[],log=[]
+  t.mock.method(console,'warn',(...items)=>log.push(items.join(' ')))
+  t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    calls.push({url,opts})
+    return new Response(null,{status:302,headers:{Location:'https://example.org/other'}})
+  })
+  const server=makeServer({})
+  for(const path of ['/api/market','/api/legacy']){
+    const res=await server.fetch(new Request('https://example.org'+path+'?client=visitor'))
+    assert.equal(res.status,503)
+    assert.deepEqual(await res.json(),{error:'行情不可用'})
+  }
+  assert.equal(calls.length,3)
+  for(const {url,opts} of calls){
+    assert.ok(['fapi.binance.com','api.bybit.com'].includes(new URL(url).hostname))
+    assert.equal(opts.redirect,'manual')
+    assert.equal(opts.signal instanceof AbortSignal,true)
+  }
+  assert.match(log.join(' '),/HTTP 302/)
+  assert.doesNotMatch(JSON.stringify([log,calls]),/visitor|example\.org/)
+})
 test('Stale and discontinuous fallback never enable signals',async()=>{
   const data=structuredClone(feed)
   const get=()=>Promise.resolve(Response.json(data))
