@@ -1,0 +1,3 @@
+test,n,eligible_events,positive_slots,abs50,gains,losses,delta,E,verdict
+timing,180,2,18,48,5,9,-0.022222222222222223,0.8125,FAIL
+direction,180,2,18,48,53,30,0.12777777777777777,1.6373291199023907,FAIL
