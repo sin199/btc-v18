@@ -19,6 +19,8 @@ diff -qr journal "$w/replay"
 
 ## 下次会话追加
 
+**旧流程已冻结，仅供复原早先实验。后续接手请使用本文最后的「新流程」。**
+
 只在下一个完整五分钟边界已过去后运行。用实际已收盘的 UTC 截点，检查两个交易所完整返回且各文件名与 UTC 对应。数据不完整或字段冲突时先排查，不能覆盖旧文件。
 
 ```bash
@@ -67,3 +69,32 @@ sha256sum --quiet -c JOURNAL.sha256
 09:00 第一轮币安返回的一分钟和五分钟收盘分别为 46,240.5 和 46,238.6，聚合校验报错，原合并已中止。保存[第一次响应](revisions/early0100/sources.csv)和[重试](revisions/second0100/sources.csv)。另以 75 和 60 分钟的窗口重读两个市场，所有重叠原始行一致，分钟聚合与五分钟成交线一致。将重查版单独存放在 [settled](settled)，旧版继续复算但不追加。[修订列表](revisions/changes.csv)记录所有原始行变化，08:41 的修订未改收盘价。未覆盖旧数据，未读取其他实验。所有历史方向和已判定对错均未改变。
 
 [首个观察时点](settled/journal/20261219T0100Z.csv)为 09:00，北京时间。币安和 OKX 均为观望。样本数为零，尚无方向正确率可报。观察期的触发规则和评分不变，保留每次采集的实际边界，不把重新采集算作提前发信。后续只用下方修订后的流程。
+
+### 09:01 最后一项补查
+
+08:00 复核的多从 08:01 开盘 45,755.0 到 09:01 收盘 46,397.5，60 分钟判对。币安公开一分钟线两次查询 [1 根](https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&endTime=1797642059999&limit=1) 与 [6 根](https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&endTime=1797642059999&limit=6) 末条一致，之前五条也与 09:00 版本一致。[判分](settled/due/bn0901.csv)仍为观察期前的旧信号，未加入 30 天统计。
+
+### 新流程
+
+以下替代上文的旧追加步骤，旧命令只用于还原早先版本。已冻结的记录不删除。新目录第一次重建包含 09:00 的时点。常规追加至少等 90 秒，用两个不同范围读取包含过往 15 分钟的重叠区，逐字段比较、检查已闭合状态及分钟聚合，再用旧参数重放，逐行比对所有非空历史字段和已独立判分的分钟收盘。核验前只写工作目录。失败时留在工作目录中复查，不能把修订悄悄覆盖到旧序列。双重查询仍无法保证今后交易所完全不会再修订。严禁用观望判断作命中。
+
+```bash
+set -eu
+sha256sum --quiet -c SETTLED.sha256
+python -B reconcile.py "$w/changes.csv"
+cmp revisions/changes.csv "$w/changes.csv"
+python -B journal.py "$w/history" settled/snapshots "$w/rechecked" settled
+diff -qr settled/journal "$w/rechecked"
+python -B due.py settled/journal/20261219T0100Z.csv settled/due/bn0901.json.gz "$w/0901.csv"
+cmp "$w/0901.csv" settled/due/bn0901.csv
+```
+
+在后续会话有新收盘时间时，用尚不存在的工作目录执行以下步骤，检查后提交。相同时间戳不重复追加。脚本不连接交易账户。
+
+```bash
+stamp=$(( ( $(date -u +%s) - 90 ) / 300 * 300 ))
+name=$(date -u -d "@$stamp" +%Y%m%dT%H%MZ)
+python -B checked_snapshot.py "$w/history" "$w/stage-$name" "$name"
+sha256sum settled/{snapshots,confirm}/"$name"/* settled/journal/"$name.csv" >> SETTLED.sha256
+sha256sum --quiet -c SETTLED.sha256
+```
