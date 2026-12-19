@@ -1,0 +1,1 @@
+ew01.py 是同一仓库 [EW-01 的 score.py](https://github.com/sin199/btc-v18/blob/76ddd0eca900fb94fad9c7871bb978a8ce5eb4aa/research/lab/warning/score.py) 逐字节副本，SHA-256 为 21ea19fa67b7d6c3b26f8118191ec98b5f09b28fd1616a07f2556e49dd755d39。仅用于独立重建事件池、匹配边和窗口，未修改原插件或榜单。调用时机由本轮排程和预算规定，未宣称按插件默认四小时预算排名。
