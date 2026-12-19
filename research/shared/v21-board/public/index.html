@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f6fa">
+<title>V21 信号看板 · BTCUSDT 永续</title>
+<link rel="stylesheet" href="./ui.css">
+<link rel="icon" href="./mark.svg">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a href="#live" class="brand"><img src="./mark.svg" alt="" width="34" height="34"><b>V21</b><span>信号看板</span></a>
+    <nav><a href="#live">实时监测</a><a href="#replay">历史回放</a><a href="#model">模型规则</a></nav>
+    <div class="tools"><span class="tag lab">模拟运行</span><a class="icon" id="source" title="查看共享源码" aria-label="查看共享源码" target="_blank" rel="noopener" href="https://github.com/sin199/btc-v18/tree/research/shared/research/shared/v21-board"></a></div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="context"><div id="pair"></div><div class="sync"><span id="health" aria-live="polite">正在连接两所行情</span><button id="refresh" class="icon" title="刷新行情" aria-label="刷新行情"></button></div></div>
+  <div id="alert" hidden></div>
+  <section id="app"><div class="panel loading">正在读取 V21 数据…</div></section>
+  <footer><span>V21 · BTCUSDT 永续合约　仅供模拟，不连接交易账户</span><span>北京时间 UTC+8</span></footer>
+</main>
+<dialog id="full"><button class="icon" aria-label="关闭全屏" title="关闭" id="close">×</button><h3></h3><div class="plot"></div></dialog>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
