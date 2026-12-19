@@ -1,4 +1,4 @@
-import {fetchFeed} from './feed.mjs'
+import {readMarket} from './market.mjs'
 import {evaluate} from './model.mjs'
 import {position,simulate} from './paper.mjs'
 import {plot,equity,aggregate,num,signed,money,tint,date} from './plot.mjs'
@@ -210,8 +210,9 @@ async function refresh(){
   if(busy||document.hidden)return
   busy=true;lastAttempt=Date.now();refreshHealth()
   try{
-    const f=await fetchFeed(), p=evaluate(f)
-    feed=f;points=p;online=true;failed=''
+    const {data,decisions,via}=await readMarket()
+    feed=data;points=decisions;online=true;failed=''
+    $('health').title=via+'读取两所公开数据'
   }catch(err){
     online=false
     failed='行情同步失败'
