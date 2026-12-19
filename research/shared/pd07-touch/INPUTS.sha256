@@ -1,0 +1,8 @@
+7a657b737abb59148c83b0c1797212bbc6a73866e02695e05c6ddf9ce3f9147a  ../pd06-forward/train06.py
+5cce71142d0830fef1e7ea0e6e7812dd0efde69063a839f9c7a3dd836642337c  ../pd06-forward/forecasts/calls.csv
+9831ce030aec582f6b9bc0d19baed57100ce760b900ad16e10a49dc11a9e51a9  ../pd06-forward/paths/paths.csv
+5368032d6adb5de42e95777a352a6ecb4d4358b43a75d1d14aae76aed7adc5ca  ../pd05-split/split.py
+370553144670cbe49d2a0195fde2556622e8a10c7d47a5e6c4f127eec5a6da04  ../pd05-split/verify.py
+2c16e3df6983d4393e0fe6fad0949318b944b46f894f37fc497f2d25e4897f10  ../pd04-direction/direction.py
+7a0d842c08ead7d41985bdb45ecf8aa991fcc1b88489901f21e9fef92ed45667  ../pd03-clock/clock03.py
+99d86cdb23970cd6ed6d7e8fcf3afe103b30dc0b5de3285f66ef35587621c07d  ../pd03-clock/INPUTS.sha256

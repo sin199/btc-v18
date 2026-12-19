@@ -1,0 +1,13 @@
+old_strict,state,changed,n
+-1.0,both,False,4
+-1.0,early,False,28
+-1.0,fast,False,30
+-1.0,reversal,False,28
+-1.0,small,False,15
+-1.0,uncertain,False,30
+1.0,both,False,4
+1.0,early,False,29
+1.0,fast,False,31
+1.0,reversal,False,16
+1.0,small,False,7
+1.0,uncertain,False,28
