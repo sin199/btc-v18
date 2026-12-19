@@ -1,29 +1,31 @@
 import {fetchFeed} from './public/feed.mjs'
 
+import {readLegacy} from './public/legacy.mjs'
+
 // No account, visitor data, arbitrary URLs or incoming headers are forwarded.
-async function publicFeed(){
-  // Only the fixed market URLs are requested. Browser-specific Request options
-  // and any incoming cookies or authorisation are excluded from subrequests.
-  return fetchFeed((url,{signal})=>fetch(url,{
-    signal,redirect:'error',headers:{'Cache-Control':'no-cache','Accept':'application/json'}
-  }))
-}
-export function makeServer(files,collect=publicFeed,now=Date.now){
-  const fresh={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
+const publicMarket=(url,{signal})=>fetch(url,{
+  signal,redirect:'error',headers:{'Cache-Control':'no-cache','Accept':'application/json'}
+})
+function cache(collect,now){
   let inFlight, last
-  async function market(){
+  return async function market(){
     if(last&&now()>=last.asOf&&now()-last.asOf<8000&&
        Math.floor(now()/300000)===Math.floor(last.asOf/300000))return last
     if(!inFlight)inFlight=collect().then(f=>{last=f;return last}).finally(()=>{inFlight=null})
     return inFlight
   }
+}
+export function makeServer(files,collect=()=>fetchFeed(publicMarket),now=Date.now,older=()=>readLegacy(publicMarket)){
+  const fresh={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
+  const market=cache(collect,now), legacy=cache(older,now)
   return {async fetch(request){
     const path=new URL(request.url).pathname
     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}})
-    if(path==='/api/market'){
+    if(path==='/api/market'||path==='/api/legacy'){
       try {
-        const data=await market()
-        if(Math.abs(now()-data.asOf)>30000)throw new Error('Stale data')
+        const data=await (path==='/api/market'?market:legacy)()
+        if(!Number.isFinite(data.asOf)||Math.abs(now()-data.asOf)>30000||
+            Math.floor(now()/300000)!==Math.floor(data.asOf/300000))throw new Error('Stale data')
         return Response.json(data,{headers:fresh})
       }catch{
         return Response.json({error:'行情不可用'},{status:503,headers:fresh})

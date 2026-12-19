@@ -13,7 +13,8 @@ for(const name of readdirSync(resolve(root,'public')).sort()){
   files['/'+name]=[mime,read('public/'+name)]
 }
 const feed=read('public/feed.mjs').replace('export async function fetchFeed','async function fetchFeed')
-const server=read('server.mjs').replace("import {fetchFeed} from './public/feed.mjs'",'').replace('export function makeServer','function makeServer')
-const code=feed+'\n'+server+'\nexport default makeServer('+JSON.stringify(files)+')\n'
+const legacy=read('public/legacy.mjs').replace('export async function readLegacy','async function readLegacy')
+const server=read('server.mjs').replace("import {readLegacy} from './public/legacy.mjs'",'').replace("import {fetchFeed} from './public/feed.mjs'",'').replace('export function makeServer','function makeServer')
+const code=legacy+'\n'+feed+'\n'+server+'\nexport default makeServer('+JSON.stringify(files)+')\n'
 if(!process.argv[2])throw new Error('Pass a new Worker module output path')
 writeFileSync(process.argv[2],code,{flag:'wx'})
