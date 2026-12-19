@@ -18,7 +18,7 @@ const chip=s=>`<span class="tag ${tint(s)}">${s>0?'做多':'做空'}</span>`
 const btn=(a,x,t,c='')=>`<button type="button" data-action="${a}" data-value="${x}" class="${c}">${t}</button>`
 const title=(i,t)=>`<h2>${icon(i,20)}${t}</h2>`
 function segment(key,choices){
-  return `<div class="segment">${Object.entries(choices).map(([v,t])=>`<button data-action="${key}" data-value="${v}" aria-pressed="${state[key]===v}">${t}</button>`).join('')}</div>`
+  return `<div class="segment">${(key==='filter'?['both','1','-1'].map(k=>[k,choices[k]]):Object.entries(choices)).map(([v,t])=>`<button data-action="${key}" data-value="${v}" aria-pressed="${state[key]===v}">${t}</button>`).join('')}</div>`
 }
 function select(k,label,choices){
   return `<label class="select"><span>${label}</span><select data-choice="${k}" aria-label="${label}">${Object.entries(choices).map(([v,t])=>`<option value="${v}" ${state[k]===v?'selected':''}>${t}</option>`).join('')}</select>${icon('down',16)}</label>`
@@ -47,22 +47,22 @@ function criteria(i,label,value,pass){
 function signalPanel(){
   const p=points.at(-1),valid=online&&p
   const signal=valid?p.signal:0
-  const label=!valid?(busy?'连接中':'已暂停'):signal>0?'模拟做多':signal<0?'模拟做空':'观望'
+  const label=!valid?(busy&&!failed?'连接中':'已暂停'):signal>0?'模拟做多':signal<0?'模拟做空':'观望'
   const tone=!valid?'off':signal?tint(signal):'wait'
-  const why=!valid?'等待两所行情同步后重新判断。':p.window==='midnight'?'当前仅更新趋势，等待下个开仓时段。':!p.trend?'两所未同时确认同向的四小时趋势。':!p.chosen?'资金费率尚未共同支持趋势方向。':!p.prior?'本段首次入选，等待再次确认。':'三个条件均已满足，按原时点模拟。'
+  const why=!p?'等待两所行情同步后重新判断。':!valid?'上次判断为'+(p.window==='midnight'?'更新趋势，不开仓':p.signal?'模拟'+(p.signal>0?'做多':'做空'):'观望')+'。下方仅为快照记录。':p.window==='midnight'?'当前仅更新趋势，等待下个开仓时段。':!p.trend?'两所未同时确认同向的四小时趋势。':!p.chosen?'资金费率尚未共同支持趋势方向。':!p.prior?'本段首次入选，等待再次确认。':'三个条件均已满足，按原时点模拟。'
   const next=p?.t+8*H
   const ppos=valid&&position(feed,points,state.venue)
   return `<aside class="panel decision">
     <div class="row">${title('pulse','模型信号')}<span class="tag neutral">V21 · 000</span></div>
-    <div class="signal ${tone}"><div class="symbol">${icon(valid?(signal?'bolt':'eye'):'pause',28)}</div><div><strong>${label}</strong><small>${valid?date(p.t)+' 判断':'双所数据待核验'}</small></div></div>
+    <div class="signal ${tone}"><div class="symbol">${icon(valid?(signal?'bolt':'eye'):'pause',28)}</div><div><strong>${label}</strong><small>${valid?date(p.t)+' 判断':p?date(p.t)+' 历史判断':'双所数据待核验'}</small></div></div>
     <p class="reason">${why}</p>
     <div class="conditions">
-    ${criteria('rise','双所趋势',valid?direction(p.trend):'—',valid&&p.trend)}
-    ${criteria('fund','资金费率',valid?(p.fund?'偏'+(p.fund>0?'多':'空'):'未一致'):'—',valid&&p.chosen)}
-    ${criteria('stack','同段此前入选',valid?p.prior+' 次':'—',valid&&p.prior)}
+    ${criteria('rise','双所趋势',p?direction(p.trend):'—',p&&p.trend)}
+    ${criteria('fund','资金费率',p?(p.fund?'偏'+(p.fund>0?'多':'空'):'未一致'):'—',p&&p.chosen)}
+    ${criteria('stack','同段此前入选',p?p.prior+' 次':'—',p&&p.prior)}
     </div>
     ${ppos?`<div class="holding">${ppos.status==='open'?`开仓 ${num(ppos.entry)} · 模拟净浮动 <b class="${tint(ppos.netBp)}">${money(ppos.netBp)}</b>`:ppos.basis}</div>`:''}
-    <div class="next">${icon('clock',16)} 下次主判断 <b>${valid?date(next):'—'}</b></div>
+    <div class="next">${icon('clock',16)} ${valid?'下次主判断':'双所快照时间'} <b>${valid?date(next):feed?date(feed.asOf):'—'}</b></div>
     <a href="#model" class="details">查看判断依据</a>
     </aside>`
 }

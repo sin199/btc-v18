@@ -49,6 +49,7 @@ export function plot(el,settings){
   const line=(x1,y1,x2,y2,color,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" ${extra}/>`
   const label=(a,b,str,align='start',color='#748197')=>`<text x="${a}" y="${b}" text-anchor="${align}" font-size="12" fill="${color}">${str}</text>`
   for(let p=Math.ceil(lo/interval)*interval;p<=hi;p+=interval){
+    if(!trade&&Math.abs(y(p)-y(quote||last[4]))<19)continue
     body+=line(left,y(p),right,y(p),'#e9edf4','stroke-dasharray="3 3"')+label(right+6,y(p)+4,num(p,0))
   }
   const ticks=mini?4:7

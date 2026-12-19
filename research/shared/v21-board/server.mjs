@@ -1,7 +1,14 @@
 import {fetchFeed} from './public/feed.mjs'
 
 // No account, visitor data, arbitrary URLs or incoming headers are forwarded.
-export function makeServer(files,collect=fetchFeed,now=Date.now){
+async function publicFeed(){
+  // Only the fixed market URLs are requested. Browser-specific Request options
+  // and any incoming cookies or authorisation are excluded from subrequests.
+  return fetchFeed((url,{signal})=>fetch(url,{
+    signal,redirect:'error',headers:{'Cache-Control':'no-cache','Accept':'application/json'}
+  }))
+}
+export function makeServer(files,collect=publicFeed,now=Date.now){
   const fresh={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
   let inFlight, last
   async function market(){

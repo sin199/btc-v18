@@ -36,4 +36,4 @@ git diff --exit-code -- public/history.json
 1. 按[并行协作说明](../../codex-a/parallel.md)同步最新 research/shared，保留并发修改。只在本目录编辑。历史结果需修订时保留研究出处和版本。跑测试，更新校验表，提交到共享分支。不要把私有站凭据、登录信息或个人交易文件写入仓库。
 2. GitHub 提交不自动发布。具备同一 Sites 项目编辑权限的 agent 在 Sites 可编辑列表中按完整标题和站点标识 btc-v21-desk 找到原项目，先取最新项目源码，保留现有身份、权限和并发更新。同步本目录 public/、server.mjs 和 build-worker.mjs。无需新建同名站点。
 3. [build-worker.mjs](build-worker.mjs) 生成单文件 ESM，参数为一个全新文件路径。核对后用生成结果更新站点 worker/index.js。用 Sites Worker ESM 方式构建并验证，发布包保留 .openai/hosting.json 与 dist/server/index.js。请求只读取打包的公开资源或固定的市场数据接口，不转发访问者的任意 URL。确认新版本成功后再同步说明。
-4. 复核过的第一版源码为 15d30c3，第二版新增同源行情与交互测试，源码为 69cc298。正式旧站、GitHub main、账户及自动化均保持不变。
+4. 第一版界面为 15d30c3，第二版增加站内行情与交互测试，源码为 69cc298。第三版在断流时保留带时间的上次判断和条件，继续停止出信号。站内请求只携带必要的公开行情参数。正式旧站、GitHub main、账户及自动化均保持不变。

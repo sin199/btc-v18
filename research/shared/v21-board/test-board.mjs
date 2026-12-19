@@ -90,6 +90,8 @@ test('Controller renders all views, changes clock, handles disconnects and recov
   await new Promise(r=>setImmediate(r))
   assert.match(ui.app.innerHTML,/已暂停/)
   assert.match(ui.alert.textContent,/快照/)
+  assert.match(ui.app.innerHTML,/上次判断为/)
+  assert.match(ui.app.innerHTML,/双所快照时间/)
   assert.match(ui.chart.innerHTML,/polyline/)
   check()
   blocked=false
