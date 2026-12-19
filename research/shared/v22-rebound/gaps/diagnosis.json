@@ -1,0 +1,27 @@
+{
+  "A_missing": {
+    "any": 576,
+    "first": 261,
+    "later": 283,
+    "state": 381
+  },
+  "A_outer_gap": [
+    -0.0053757545752316505,
+    0.02409168288320196
+  ],
+  "B_identified_outer_gap": [
+    -0.12922077922077915,
+    0.11753246753246759
+  ],
+  "B_missing": {
+    "any": 28817,
+    "basis": 0,
+    "hours": 28110,
+    "hours_and_past": 2312,
+    "past_volume": 2991,
+    "unfinished_hour": 263
+  },
+  "days_no_v15_clock": 81,
+  "distinct_controls": 2273,
+  "used_controls": 2700
+}
