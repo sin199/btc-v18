@@ -1,0 +1,25 @@
+{
+  "actions": {
+    "no_full_minute_set": 106
+  },
+  "archive": "f15638beb7a2665e34099a07f1a8951ae299caf4839563a980381228766e5472",
+  "bad_original": 106,
+  "bars": "8fda1029471a44558d5ef33a9b6a52da82675b5adb372d9ec5e16bb4ad132fe6",
+  "five_minute_grid": 129312,
+  "masked_max_abs_btc": 1.8900000000000006,
+  "masked_rebuilt": 21352,
+  "masked_same_price": 21352,
+  "masked_valid": 21550,
+  "original": {
+    "all_hours": 10675,
+    "test_hours": 8018
+  },
+  "patched": {
+    "all_hours": 10675,
+    "test_hours": 8018
+  },
+  "requests": {
+    "minute_200": 474,
+    "swap_200": 449
+  }
+}
