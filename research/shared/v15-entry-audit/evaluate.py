@@ -52,7 +52,8 @@ def details(p, allow, take, x, flags):
     frame = p.copy()
     frame.insert(4,'bj',pd.to_datetime(frame.t,unit='ms').add(pd.Timedelta(hours=8)).dt.strftime('%Y-%m-%d %H:%M'))
     frame['status'] = np.select([take,allow],['trade','occupied'],default='skip')
-    frame['volume_ratio'] = x.volume.to_numpy()
+    # The ridge feature is log(volume ratio). Report the actual multiple in the ledger.
+    frame['volume_ratio'] = np.exp(x.volume.to_numpy())
     frame['signed_flow'] = x.flow.to_numpy()
     frame['atr_pct'] = x.atr.to_numpy()*100
     frame['v21_short_active'] = x.short21.to_numpy()
