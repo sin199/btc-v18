@@ -1,0 +1,6 @@
+name,count,end,url,sha256
+four,540,1797638400000,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=4h&startTime=1789862400000&endTime=1797638399999&limit=540,283a1dd29be23bfe489af743791d0282adb73c983e537d975bb89196a80ff66f
+day,320,1797638400000,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1d&startTime=1769990400000&endTime=1797638399999&limit=320,babe91f54e0bddc013f9e20f263f1e1e632baa7540fcbb702a0cb3244429f5d7
+hour,400,1797642000000,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&startTime=1796202000000&endTime=1797641999999&limit=400,18480bf384557b0edb0de95b078965d8f626ec5c1e3491704e813187540a331a
+spot,400,1797642000000,https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&startTime=1796202000000&endTime=1797641999999&limit=400,13db806aab95d0f63f91fd81dd3a35cbb04c2a224aed64be439aa056f7903e3a
+quarter,960,1797642000000,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=15m&startTime=1796778000000&endTime=1797641999999&limit=960,97eee8ed06bfe02c1e1578a99e58cbe14c622c7151b4442ea34826087b6d38b8
