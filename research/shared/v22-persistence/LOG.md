@@ -98,3 +98,7 @@ python -B checked_snapshot.py "$w/history" "$w/stage-$name" "$name"
 sha256sum settled/{snapshots,confirm}/"$name"/* settled/journal/"$name.csv" >> SETTLED.sha256
 sha256sum --quiet -c SETTLED.sha256
 ```
+
+### 09:05 新流程接续
+
+[最新快照](settled/journal/20261219T0105Z.csv)在收盘 90 秒以上采集。两所分别取最新 5 分钟和重叠 20 分钟，逐字段一致。09:00 的 794 行和 09:01 的单分钟到期判断均复算一致。09:00、09:05 两所均为观望，观察期目前共四个交易所时点，零条方向判断。不能把早间 25 条历史方向合并到前瞻计分。
