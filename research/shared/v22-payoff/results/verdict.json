@@ -1,0 +1,16 @@
+{
+  "economic": false,
+  "segments": {
+    "A": {
+      "J-P": "FAIL",
+      "J-S": "FAIL",
+      "plus": "FAIL"
+    },
+    "B": {
+      "J-P": "FAIL",
+      "J-S": "FAIL",
+      "plus": "INSUFFICIENT"
+    }
+  },
+  "timing": false
+}

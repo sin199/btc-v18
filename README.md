@@ -6,6 +6,8 @@
 
 ## 当前研究
 
+**[V22 第八轮 · 预测盈亏幅度能否改善选时](research/shared/v22-payoff/README.md)** · [12 折模拟收益](research/shared/v22-payoff/attribution/folds.png) · [复算](research/shared/v22-payoff/REPRODUCE.md) · 同次数下没有胜过方向对照，允许观望后收益未跨期延续。
+
 **[V15 入场与退出总检验](research/shared/v15-entry-audit/README.md)** · [手机看图](research/shared/v15-entry-audit/review.png) · [中文 Excel 复盘表](research/shared/v15-entry-audit/V15-audit.xlsx?raw=true) · 993 次触发，120 套组合。锁定组合末段回撤较低，未证实稳定增益，暂不升级 V21。
 
 **[V21 八小时原策略独立复核](research/shared/v21-audit/README.md)** · [收益集中度图](research/shared/v21-audit/results/dependence.png) · [逐笔账本](research/shared/v21-audit/results/trades.csv) · 124 笔双向模拟剔除最佳两段后转亏，暂不作独立实盘开仓依据。
