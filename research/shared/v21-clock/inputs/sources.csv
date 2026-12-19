@@ -1,0 +1,5 @@
+key,url,rows,sha256
+bn5,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1797375600000&endTime=1797638399999&limit=1000,876,dd3b54c09fd59c9f3929aea066076b51e797bf8a40d217aac937c214076b83f1
+bn8,https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&startTime=1797350400000&endTime=1797638401000&limit=100,11,8c21f356790bae8bfb750c1e23ebe56df93c8c3b6ae66e1238c5eae32400e0d2
+by5,https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=5&start=1797375600000&end=1797638399999&limit=1000,876,fb627bd4bf19fe0ce8550d9ec57634008ed73736387975b5d2126309d35cfb74
+by8,https://api.bybit.com/v5/market/funding/history?category=linear&symbol=BTCUSDT&startTime=1797350400000&endTime=1797638401000&limit=100,11,57e657f364f0703b0fbf82750e26178380f64eccc5e66c70433403b64c90f8e1
