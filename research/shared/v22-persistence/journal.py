@@ -111,7 +111,7 @@ def unchanged(old,new):
                 assert v[name]==value, (r['venue'],r['t'],name)
 
 
-def run(checkout,snapshots,dest):
+def run(checkout,snapshots,dest,archive=HERE):
     assert __debug__
     periods = sorted(p.parent for p in snapshots.glob('*/sources.csv'))
     assert periods
@@ -130,7 +130,7 @@ def run(checkout,snapshots,dest):
             score(r,minute[r['venue']],stop)
         check_archive(rows)
         # Reconcile every independently archived mark as the five-minute timeline advances.
-        for r in (item for part in sorted((HERE/'due').glob('*.csv')) for item in read(part)):
+        for r in (item for part in sorted((archive/'due').glob('*.csv')) for item in read(part)):
             if int(r['due_ms'])<=stop:
                 v, = [a for a in rows if a['t']==int(r['original_ms']) and a['venue']==r['venue']]
                 field = r['clock']+r['minutes']
@@ -149,7 +149,7 @@ def run(checkout,snapshots,dest):
             writer.writerows(sorted(rows,key=lambda v:(v['t'],v['venue'])))
         new = read(fname)
         unchanged(prior,new)
-        reference = HERE/'journal'/fname.name
+        reference = archive/'journal'/fname.name
         if reference.exists():
             assert reference.read_bytes()==fname.read_bytes()
         prior = new

@@ -1,0 +1,9 @@
+venue,kind,minutes,end,count,file,url,sha256
+bn,swap,1,1797642000000,5,bn-swap-1-1797642000000.json.gz,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&endTime=1797641999999&limit=5,589f92370769447d4e175be9e7be0ddb0e85a59dcb9681ebf46fdbde3a68ecbf
+bn,swap,5,1797642000000,1,bn-swap-5-1797642000000.json.gz,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&endTime=1797641999999&limit=1,27e925c87bd7771ddfe94af91fbe9672e98e624fe32506803bd3458690c31beb
+bn,idx,5,1797642000000,1,bn-idx-5-1797642000000.json.gz,https://fapi.binance.com/fapi/v1/indexPriceKlines?pair=BTCUSDT&interval=5m&endTime=1797641999999&limit=1,edf07eec0a21ca8b011b442f76d0a8c7dfa1bc84eeec184d7031ccd517457fef
+bn,mark,5,1797642000000,1,bn-mark-5-1797642000000.json.gz,https://fapi.binance.com/fapi/v1/markPriceKlines?symbol=BTCUSDT&interval=5m&endTime=1797641999999&limit=1,85ebc1cfbb80cd69e1e7437e1c662998d68e0b03105a7d07232f4b8ee6047043
+okx,swap,1,1797642000000,5,okx-swap-1-1797642000000.json.gz,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1797642000000&limit=5,5c75d78e0825e7745163d25df7c094eb0dcf54040a85d6342ff1f2c9dec7e291
+okx,swap,5,1797642000000,1,okx-swap-5-1797642000000.json.gz,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=5m&after=1797642000000&limit=1,3d8d6c6bfe9e503d3236544d17a2a3994181e693f300d30ef38e5e450ddd5785
+okx,idx,5,1797642000000,1,okx-idx-5-1797642000000.json.gz,https://www.okx.com/api/v5/market/history-index-candles?instId=BTC-USDT&bar=5m&after=1797642000000&limit=1,c82e91768ffbd0c2d83c82dd11e292a46955e05f769ad3fe9e6f91da212fb5af
+okx,mark,5,1797642000000,1,okx-mark-5-1797642000000.json.gz,https://www.okx.com/api/v5/market/history-mark-price-candles?instId=BTC-USDT-SWAP&bar=5m&after=1797642000000&limit=1,2e32e19454e59d966642d3af9e97e32e5200714bd9f426ea23555d2c0d514790
