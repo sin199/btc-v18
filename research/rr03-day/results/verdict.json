@@ -1,0 +1,87 @@
+{
+  "start": "2026-12-18T10:10:00+00:00",
+  "end": "2026-12-19T10:10:00+00:00",
+  "venues": {
+    "bn": {
+      "verdict": "RESTRICTED",
+      "preflight_http": 451,
+      "expected": 288,
+      "timely": 0,
+      "coverage": 0.0,
+      "first_poll_ready": 0,
+      "longest_gap": 288,
+      "arrival_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "valid_receipts": 0,
+      "ready_receipts": 0,
+      "late_rejected": null,
+      "min_spare_ms": null,
+      "recovery_ms": {
+        "before_link": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "after_commit": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        }
+      }
+    },
+    "okx": {
+      "verdict": "FAIL",
+      "preflight_http": 200,
+      "expected": 288,
+      "timely": 288,
+      "coverage": 1.0,
+      "first_poll_ready": 9,
+      "longest_gap": 0,
+      "arrival_ms": {
+        "n": 288,
+        "p50": 8283,
+        "p95": 22283,
+        "p99": 22334,
+        "max": 22479
+      },
+      "valid_receipts": 863,
+      "ready_receipts": 863,
+      "late_rejected": true,
+      "min_spare_ms": 37249,
+      "recovery_ms": {
+        "before_link": {
+          "n": 287,
+          "p50": 145,
+          "p95": 210,
+          "p99": 274,
+          "max": 317
+        },
+        "after_commit": {
+          "n": 288,
+          "p50": 143,
+          "p95": 203,
+          "p99": 272,
+          "max": 299
+        }
+      }
+    }
+  },
+  "paired": 0,
+  "pair_arrival_ms": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max": null
+  },
+  "dual_verdict": "FAIL"
+}
