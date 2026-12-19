@@ -1,0 +1,13 @@
+venue,track,group,n,d30,d45,d60,fresh,flat
+bn,legacy,all,993,561,518,529,510,0
+bn,legacy,correct,561,561,428,420,282,0
+bn,legacy,study,432,0,90,109,228,0
+bn,refit,all,507,269,264,263,250,0
+bn,refit,correct,269,269,225,205,131,0
+bn,refit,study,238,0,39,58,119,0
+okx,legacy,all,782,429,403,402,386,1
+okx,legacy,correct,429,429,339,322,199,0
+okx,legacy,study,353,0,64,80,187,1
+okx,refit,all,414,236,237,221,190,0
+okx,refit,correct,236,236,190,172,102,0
+okx,refit,study,178,0,47,49,88,0
