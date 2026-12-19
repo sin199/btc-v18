@@ -10,6 +10,7 @@
 
 | 研究内容 | 入口 |
 |---|---|
+| V22 第四轮 · 30 分钟方向与后半小时延续分开计，两个模型均未通过 | [报告](research/shared/v22-persistence/README.md) · [中文复盘表](research/shared/v22-persistence/V22-04.xlsx) · [复算](research/shared/v22-persistence/REPRODUCE.md) |
 | V22 第三轮 · V15 至 V17.1 的盘中回放及 30 至 60 分钟方向研究 | [结论](research/shared/v22-hold/README.md) · [中文逐条复盘](research/shared/v22-hold/V22-30-60.xlsx) · [复算](research/shared/v22-hold/REPRODUCE.md) |
 | V22 第二轮 · 首次触及方向的短时对照，未通过 | [对照报告](research/shared/v22-first/README.md) · [逐条核对](research/shared/v22-first/V22-direction.xlsx) |
 | V22 第一轮 · 近期九种退出扣费后均亏损，盘中浮盈与兑现分开核验 | [研究报告](research/shared/v22-exits/README.md) · [中文工作簿](research/shared/v22-exits/BTC-V22.xlsx) · [复算](research/shared/v22-exits/REPRODUCE.md) |
