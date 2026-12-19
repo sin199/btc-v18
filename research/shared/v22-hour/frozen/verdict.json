@@ -1,0 +1,12 @@
+{
+  "H": "FAIL",
+  "archive_sha256": "cfab5f791e5a3a6e9df9c150da4baa3819c8368d3186553c0545175977c3940a",
+  "availability_checks": false,
+  "clocks": {
+    "E": "ea3e4b81a58adb43eb838deb5c2439950e303ae771755647b1672d56e2169c35",
+    "L": "9ff363e5714b3d83291dc922335dc0c476e3c0900b6f2922779b8630184ff51b"
+  },
+  "common_support": true,
+  "outage_support": true,
+  "safety_checks": true
+}
