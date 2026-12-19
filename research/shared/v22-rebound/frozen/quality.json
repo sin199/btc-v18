@@ -1,0 +1,16 @@
+{
+  "archive": "1be713e2cffed9504f591f82d857850a6f37207b970131347cbac6846cc7ac81",
+  "clock": "230db1eac6f54e46f508d88052c36c76924606a6786d0b66e0c64e3fb6cf08d6",
+  "index_http_200": 230,
+  "index_missing": 0,
+  "mark_http_200": 230,
+  "mark_missing": 0,
+  "minute_bad_volume": 1174,
+  "minute_http_200": 1150,
+  "minute_missing": 0,
+  "prefix_checks": 827,
+  "swap_bad_volume": 189,
+  "swap_http_200": 230,
+  "swap_missing": 0,
+  "unreconciled_5m": 19
+}
