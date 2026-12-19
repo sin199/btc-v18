@@ -5,7 +5,8 @@ from pathlib import Path
 H = Path(__file__).resolve().parent
 sys.path.insert(0,str(H.parent/'pd07-touch'))
 from first import tapes,matrix,np,pd,labels,D,require
-from clock03 import features,LO,N
+from clock03 import features,emit,N
+from budget import limit
 from numpy.lib.stride_tricks import sliding_window_view as win
 POLICIES = ['Week','Pool','NY','Clock1','ClockFull']
 HEADS = ['touch','trend','reverse']
@@ -29,8 +30,10 @@ def schedule(b,ready):
     clock = features(b)
     times = pd.to_datetime(b[:,0]+300000,unit='ms',utc=True).tz_convert('America/New_York')
     ny = np.flatnonzero((times.hour==9)&(times.minute==10))
-    full,plans = [],[]
-    prior = -100
+    old = limit(emit(clock,'RV')[0],emit(clock,'Clock')[0])
+    full = [dict(policy='ClockFull',day=i//D,i=i) for i in sorted(old)]
+    assert ready[sorted(old)].all()
+    plans = []
     for day in range(95,365):
         lo = day*D
         slots = {}
@@ -46,14 +49,6 @@ def schedule(b,ready):
         shared = candidates[(candidates<lo+276)&ready[candidates]]
         if len(shared):
             slots['Clock1'] = shared[0]
-        used = 0
-        for i in candidates:
-            if i>=N-12 or i-prior<=6 or used==4:
-                continue
-            assert ready[i]
-            prior = i
-            used += 1
-            full.append(dict(policy='ClockFull',day=day,i=i))
         for name,i in slots.items():
             if ready[i]:
                 plans.append(dict(policy=name,day=day,i=i))
