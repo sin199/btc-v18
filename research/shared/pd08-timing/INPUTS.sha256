@@ -1,0 +1,9 @@
+99d86cdb23970cd6ed6d7e8fcf3afe103b30dc0b5de3285f66ef35587621c07d  ../pd03-clock/INPUTS.sha256
+7a0d842c08ead7d41985bdb45ecf8aa991fcc1b88489901f21e9fef92ed45667  ../pd03-clock/clock03.py
+c32bdcba2fab50eee6be981e52a749e8b26fb8bb2372f0aef3194167f6269c24  ../pd07-touch/first.py
+11f5d10345adbf759ec83709494f39b032d166d935dc58b84829521fd0f3866d  ../pd07-touch/frozen/calls.csv
+bb57c388623e9136f7f42ee6f48a3c22538df87222566593696acd6bf1089e25  ../pd07-touch/frozen/models.csv
+2335fb7f5c050f391a97785392cf247f61ef5f75c01e4ae3ec975ebc3c3e71a6  ../pd07-touch/results/ledger.csv
+dfcda10eadbb40c36330137b67671c6fb9a0e34445fd2abc4a5b8276db4b48e9  ../pd07-touch/refined/review.csv
+331dfbe0e085affa7a4d998c3e9c4c9df9c5015e78b305a70601acfdc0497efe  ../pd07-touch/inputs/minutes.csv
+370553144670cbe49d2a0195fde2556622e8a10c7d47a5e6c4f127eec5a6da04  ../pd05-split/verify.py
