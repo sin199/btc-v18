@@ -1,0 +1,21 @@
+{
+  "H": "FAIL",
+  "both": {
+    "direction": "INSUFFICIENT",
+    "magnitude": "INSUFFICIENT",
+    "net_per_issued": "INSUFFICIENT"
+  },
+  "diagnostic_only": true,
+  "segments": {
+    "E": {
+      "direction": "INSUFFICIENT",
+      "magnitude": "INSUFFICIENT",
+      "net_per_issued": "INSUFFICIENT"
+    },
+    "L": {
+      "direction": "FAIL",
+      "magnitude": "FAIL",
+      "net_per_issued": "FAIL"
+    }
+  }
+}
