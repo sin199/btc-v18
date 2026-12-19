@@ -119,7 +119,8 @@ if __name__ == "__main__":
     a = p.parse_args()
     assert __debug__
     if a.pack:
-        paths = sorted(a.cache.glob("*.json"))
+        paths = sorted(a.cache.glob("*.json"), key=lambda f: (f.stem.split("_")[0],
+                       int(f.stem.split("_")[1]), -int(f.stem.split("_")[2]), f.stem.split("_")[3]))
         assert paths
         with a.pack.open("xb") as f:
             with gzip.GzipFile(filename="", fileobj=f, mode="wb", mtime=0) as z:
