@@ -1,0 +1,67 @@
+{
+  "anomalies": [
+    {
+      "close_utc": "2026-12-19T04:10:00+00:00",
+      "confirmed_at_ms": 8641,
+      "expected_exit": 61,
+      "first": {
+        "end_ms": 1797653408504,
+        "exit": null,
+        "files": {},
+        "staged": 1,
+        "start_ms": 1797653408364
+      },
+      "mode": "before_link",
+      "on_time": true,
+      "receipt_sha256": "d6197e859a18c9ae696401ceb8ed9cc899263d3e6a606ddf62c1fb29dc6f9532",
+      "recovery": {
+        "end_ms": 1797653408659,
+        "exit": 0,
+        "files": {
+          "proof.json": "c07175e754d4df1b11c956e51ba830c48aa8650ba28ee642e34ffe594c6f1e73",
+          "receipt.json": "d6197e859a18c9ae696401ceb8ed9cc899263d3e6a606ddf62c1fb29dc6f9532"
+        },
+        "staged": 1,
+        "start_ms": 1797653408506
+      },
+      "repeat": {
+        "end_ms": 1797653408777,
+        "exit": 0,
+        "files": {
+          "proof.json": "c07175e754d4df1b11c956e51ba830c48aa8650ba28ee642e34ffe594c6f1e73",
+          "receipt.json": "d6197e859a18c9ae696401ceb8ed9cc899263d3e6a606ddf62c1fb29dc6f9532"
+        },
+        "staged": 1,
+        "start_ms": 1797653408661
+      },
+      "repeated_unchanged": true
+    }
+  ],
+  "okx_file_checks": {
+    "after_commit": {
+      "attempted": 288,
+      "bound_on_time": 288,
+      "first_exit_as_expected": 288,
+      "recovery_files_on_time": 288,
+      "unchanged_on_repeat": 288
+    },
+    "before_link": {
+      "attempted": 288,
+      "bound_on_time": 288,
+      "first_exit_as_expected": 287,
+      "recovery_files_on_time": 288,
+      "unchanged_on_repeat": 288
+    },
+    "clean": {
+      "attempted": 288,
+      "bound_on_time": 288,
+      "first_exit_as_expected": 288,
+      "unchanged_on_repeat": 288
+    }
+  },
+  "okx_selected_offset_ms": {
+    "1000": 9,
+    "22000": 31,
+    "8000": 248
+  }
+}
