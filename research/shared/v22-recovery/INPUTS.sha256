@@ -5,3 +5,10 @@ a8d3a8cc8a4434afcdda0af847ae963bf4d5c1f175b204431e3810b996ba0abc  ../v22-persist
 856eefd6446bcd71cfe2b86cda2da72345c820e12280b3b34fb5b08eaf8522d1  ../v22-first/tape.py
 c81ebdb5142dc706ba54f1cb7832b2659d66845c91603783eb7643d8b9952734  ../v22-first/INPUTS.sha256
 9a9cb339810afd9614faaca806151e7d8ad9b20397243641d0e73efcca1232b0  ../v22-exits/INPUTS.sha256
+8b95f12f11bec395b94930cfc9d32a2ea8b13d8e1c190ed9bddf9e13f3c056ba  ../v22-persistence/journal.py
+24ecf5a005f9002b481857d5760bdc4c92423b5176fc41092affbb476367c4b9  ../v22-persistence/settled/journal/20261219T0100Z.csv
+563575082e329c10517f623df098a76b616e9aa858ed5aa7bb1c1d980d19f8c9  ../v22-persistence/settled/due/bn0901.csv
+3656b904bd3a93493eeada38c10f8ad32a14abdfb34a4dcb53d905aefbe13019  ../v22-persistence/settled/due/bn0901.json.gz
+0bdca58603ffffc29c13e82926207dc351396ccf2deeb1e3f9774c8eabc8dfa4  ../v22-persistence/settled/due/repeat0901.json.gz
+5f7e8aad846cc1410785d0c4136e413e93d2cb42fc8696030b24b6f1f6ce2002  ../v22-persistence/settled/snapshots/20261219T0100Z/sources.csv
+6da9fa49b0fdc1f174c2253d6928bb8e05b594bf620b98c7543c94207b93b1a4  ../v22-hold/inputs/sources.csv

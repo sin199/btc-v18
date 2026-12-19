@@ -10,6 +10,7 @@
 
 | 研究内容 | 入口 |
 |---|---|
+| V22 第五轮 · 半小时走反后的恢复、首次投票与行情修订 | [研究报告](research/shared/v22-recovery/README.md) · [中文复盘表](research/shared/v22-recovery/V22-05.xlsx) · [分钟图](research/shared/v22-recovery/example/case.png) |
 | V22 第四轮 · 30 分钟方向与后半小时延续分开计，两个模型均未通过 | [报告](research/shared/v22-persistence/README.md) · [中文复盘表](research/shared/v22-persistence/V22-04.xlsx) · [复算](research/shared/v22-persistence/REPRODUCE.md) |
 | V22 第三轮 · V15 至 V17.1 的盘中回放及 30 至 60 分钟方向研究 | [结论](research/shared/v22-hold/README.md) · [中文逐条复盘](research/shared/v22-hold/V22-30-60.xlsx) · [复算](research/shared/v22-hold/REPRODUCE.md) |
 | V22 第二轮 · 首次触及方向的短时对照，未通过 | [对照报告](research/shared/v22-first/README.md) · [逐条核对](research/shared/v22-first/V22-direction.xlsx) |
