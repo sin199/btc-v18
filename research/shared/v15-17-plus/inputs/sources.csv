@@ -1,0 +1,10 @@
+file,key,start,n,url,sha256
+swap-0.json.gz,swap,1796959200000,950,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1796959200000&endTime=1797244199999&limit=950,f36cfc05b10ee8c64823f4399c79e3ba0252d74c1f87378fa2c2ee6caff2b98c
+swap-950.json.gz,swap,1797244200000,950,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1797244200000&endTime=1797529199999&limit=950,bf7a0022e163d6d7e455d5b12b8c2d5520139573073070bf66798e952457102e
+swap-1900.json.gz,swap,1797529200000,376,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1797529200000&endTime=1797641999999&limit=376,de677c6fd6bcdf2e461bddc03bed0dc61e8de20ef09c69a992096a880c83c801
+idx-0.json.gz,idx,1796959200000,950,https://fapi.binance.com/fapi/v1/indexPriceKlines?pair=BTCUSDT&interval=5m&startTime=1796959200000&endTime=1797244199999&limit=950,3806b9be3cd33f4af82a148f50bfdc9826752df7717bb1c9ca017e26d404a6c1
+idx-950.json.gz,idx,1797244200000,950,https://fapi.binance.com/fapi/v1/indexPriceKlines?pair=BTCUSDT&interval=5m&startTime=1797244200000&endTime=1797529199999&limit=950,e6340f8ed8eef79f262286524241b794651ddab24d60026ed404d7cbdfd62a9d
+idx-1900.json.gz,idx,1797529200000,376,https://fapi.binance.com/fapi/v1/indexPriceKlines?pair=BTCUSDT&interval=5m&startTime=1797529200000&endTime=1797641999999&limit=376,c2057cadae084f07e3b832347b2c0ae4d90b407081ed646c3ecf2ad0ff345982
+mark-0.json.gz,mark,1796959200000,950,https://fapi.binance.com/fapi/v1/markPriceKlines?symbol=BTCUSDT&interval=5m&startTime=1796959200000&endTime=1797244199999&limit=950,6218f6bcc9d0f7f24984e145346cf7fe84c2047de5f027f9836fabd6f87bebeb
+mark-950.json.gz,mark,1797244200000,950,https://fapi.binance.com/fapi/v1/markPriceKlines?symbol=BTCUSDT&interval=5m&startTime=1797244200000&endTime=1797529199999&limit=950,c5e6e783711f5be0a936ca04b168992ca10e51c76fde8fb9948c875f85c29025
+mark-1900.json.gz,mark,1797529200000,376,https://fapi.binance.com/fapi/v1/markPriceKlines?symbol=BTCUSDT&interval=5m&startTime=1797529200000&endTime=1797641999999&limit=376,311e1b7009a6c44e97073b50ff92ea214eb1edd8017d57ad60b4b27623b6d649
