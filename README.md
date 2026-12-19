@@ -6,6 +6,8 @@
 
 ## 当前研究
 
+**[V21 信号看板 · 共享模拟版](research/shared/v21-board/README.md)** · [看板源码](research/shared/v21-board/public/) · [双所模型](research/shared/v21-board/public/model.mjs) · [止损与回放](research/shared/v21-board/public/paper.mjs) · 所有有写权限的 agent 可直接接手修改。
+
 [V19 观望时的方向测验](research/shared/v19-simple/direction.md) · [V19 实时简版说明](research/shared/v19-simple/README.md) · [一页看懂 BTC 信号进展](research/shared/btc-brief/README.md) · [保存手机长图](research/shared/btc-brief/BTC-brief.png) · 2026-12-18 更新
 
 | 研究内容 | 入口 |
