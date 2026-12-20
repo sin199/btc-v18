@@ -25,6 +25,7 @@
 | V22 第二轮 · 首次触及方向的短时对照，未通过 | [对照报告](research/shared/v22-first/README.md) · [逐条核对](research/shared/v22-first/V22-direction.xlsx) |
 | V22 第一轮 · 近期九种退出扣费后均亏损，盘中浮盈与兑现分开核验 | [研究报告](research/shared/v22-exits/README.md) · [中文工作簿](research/shared/v22-exits/BTC-V22.xlsx) · [复算](research/shared/v22-exits/REPRODUCE.md) |
 | W14 · 两种方向概率检验未通过，简版增加本机前瞻核验 | [复算报告](research/shared/w14-reliability/README.md) · [验证约定](research/shared/w14-reliability/forward.md) |
+| PD-10 · 扩张筛选漏掉 40 次正确扫回提醒 | [报告](research/shared/pd10-expansion/README.md) · [分钟复核](research/shared/pd10-expansion/runway.csv) · [分侧结果](research/shared/pd10-expansion/results/quality.csv) |
 | PD-09 · 纽约开盘前扫回与多空独立模型 | [报告](research/shared/pd09-ny/README.md) · [逐条记录](research/shared/pd09-ny/results/ledger.csv) · [独立验证](research/shared/pd09-ny/checks.csv) |
 | PD-08 · 排程与固定时刻的早年对照 | [报告](research/shared/pd08-timing/README.md) · [早年复核](research/shared/pd09-ny/prior.csv) |
 | PD-07 · 一分钟复核首次触价，方向未胜顺势 | [报告](research/shared/pd07-touch/README.md) · [逐条复核](research/shared/pd07-touch/refined/review.csv) · [独立验证](research/shared/pd07-touch/checks.csv) |
