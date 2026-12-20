@@ -1,0 +1,32 @@
+{
+  "source": "23f918bd2d7e4033d0237b05fc338eca67d490b8",
+  "run": "V8 JavaScript function bodies with archived local-equivalent inputs via GitHub, no live service",
+  "earlier": {
+    "status": "PASS",
+    "windows": 4050,
+    "commonDays": 1349,
+    "excluded": [
+      "2023-11-10"
+    ],
+    "groups": 54
+  },
+  "sourceSHA256": {
+    "full/bn": "b6459caaea1f3a2dd162b1b13cc083129e080229901d9a81e201bd9b0fa3ee5f",
+    "full/okx": "5c453132c79422a9dd58ff3800177fc7affdaddfd93f758fbc6e97681c538e82",
+    "full/early": "0b9cd73fb4eb80d71726777cd34c5a6132e6ca82be8e538dd4aa663ccb4bb13e",
+    "archive/ny.csv.gz": "c563b5583f150bac2a00eaf5eadcca8214f1228fe0fd9028de3b16cbc87d738d"
+  },
+  "recent": {
+    "windows": 1079,
+    "annualVenueReferences": 4,
+    "weekdayGroups": 27,
+    "integerRecheck": true,
+    "fullCalendarReverseCostMatch": true,
+    "weekendExclusionCheck": true
+  },
+  "unexecuted": [
+    "history.py",
+    "Node CLI wrappers for added JavaScript",
+    "EW-01 Python on 2020–24 archive"
+  ]
+}
