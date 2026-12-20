@@ -1,5 +1,12 @@
 """PD-09: score only after freezing. Never rematch market events on a direction."""
-from train import H,P,BASE,ALL,read,tapes,check,pd,np,sys,Path
+# Load under a unique name. The archived simulator imports its own train.py.
+from pathlib import Path
+import importlib.util,sys
+spec=importlib.util.spec_from_file_location("pd09_train",Path(__file__).with_name("train.py"))
+module=importlib.util.module_from_spec(spec)
+sys.modules[spec.name]=module
+spec.loader.exec_module(module)
+from pd09_train import H,P,BASE,ALL,read,tapes,check,pd,np
 from first import labels
 from minute import refine
 from clock03 import settle
