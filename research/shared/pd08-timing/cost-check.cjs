@@ -8,7 +8,7 @@ function costs(primary,ledger,weekday,original,early,bn,okx) {
   const days=table(primary).filter(x=>x.hour==='9'&& +x.common)
   const listed=table(ledger).filter(x=>x.policy==='NY')
   const wd=table(weekday)
-  const archived=table(original).filter(x=>x.policy==='NY'&&x.lag==='5'&&x.side==='0')
+  const archived=table(original).filter(x=>x.policy==='NY'&&x.rule==='reverse'&&x.lag==='5'&&x.side==='0')
   const F=300000
   const rowAt=new Map()
   const key=(v,t)=>v+'|'+t
@@ -60,6 +60,7 @@ function costs(primary,ledger,weekday,original,early,bn,okx) {
     observations.push({v:r.venue,t:+r.decision_ms,s:sign,y,e:+r.event_y,raw:sign*move*10000,
            ok:+(sign*move>0),net:sign*move*10000.001-7*(2+move),stress:sign*move*10000.005-15*(2+move)})
   }
+  assert(archived.length===4,'reference groups')
   for(const a of archived){
     const g=observations.filter(x=>x.v===a.venue&&new Date(x.t).getUTCFullYear()===Number(a.start.slice(0,4))+1)
     same(g.length,a.n)
