@@ -1,0 +1,263 @@
+{
+  "trainingCounts": [
+    [
+      1,
+      175,
+      11
+    ],
+    [
+      -1,
+      170,
+      17
+    ]
+  ],
+  "forecasts": 289,
+  "pricesChecked": 1072,
+  "maxDiff": 5e-11,
+  "ci": [
+    -0.02891079944144269,
+    0.025371446266121145
+  ],
+  "paths": [
+    {
+      "lag": 1,
+      "side": 0,
+      "gated": 0,
+      "n": 247,
+      "early": 77,
+      "hit": 52,
+      "kept": 49,
+      "newHits": 3
+    },
+    {
+      "lag": 1,
+      "side": 0,
+      "gated": 1,
+      "n": 220,
+      "early": 68,
+      "hit": 48,
+      "kept": 45,
+      "newHits": 3
+    },
+    {
+      "lag": 1,
+      "side": 1,
+      "gated": 0,
+      "n": 117,
+      "early": 32,
+      "hit": 18,
+      "kept": 18,
+      "newHits": 0
+    },
+    {
+      "lag": 1,
+      "side": 1,
+      "gated": 1,
+      "n": 108,
+      "early": 32,
+      "hit": 18,
+      "kept": 18,
+      "newHits": 0
+    },
+    {
+      "lag": 1,
+      "side": -1,
+      "gated": 0,
+      "n": 130,
+      "early": 45,
+      "hit": 34,
+      "kept": 31,
+      "newHits": 3
+    },
+    {
+      "lag": 1,
+      "side": -1,
+      "gated": 1,
+      "n": 112,
+      "early": 36,
+      "hit": 30,
+      "kept": 27,
+      "newHits": 3
+    },
+    {
+      "lag": 2,
+      "side": 0,
+      "gated": 0,
+      "n": 247,
+      "early": 79,
+      "hit": 53,
+      "kept": 43,
+      "newHits": 10
+    },
+    {
+      "lag": 2,
+      "side": 0,
+      "gated": 1,
+      "n": 220,
+      "early": 69,
+      "hit": 49,
+      "kept": 39,
+      "newHits": 10
+    },
+    {
+      "lag": 2,
+      "side": 1,
+      "gated": 0,
+      "n": 117,
+      "early": 27,
+      "hit": 14,
+      "kept": 11,
+      "newHits": 3
+    },
+    {
+      "lag": 2,
+      "side": 1,
+      "gated": 1,
+      "n": 108,
+      "early": 27,
+      "hit": 14,
+      "kept": 11,
+      "newHits": 3
+    },
+    {
+      "lag": 2,
+      "side": -1,
+      "gated": 0,
+      "n": 130,
+      "early": 52,
+      "hit": 39,
+      "kept": 32,
+      "newHits": 7
+    },
+    {
+      "lag": 2,
+      "side": -1,
+      "gated": 1,
+      "n": 112,
+      "early": 42,
+      "hit": 35,
+      "kept": 28,
+      "newHits": 7
+    },
+    {
+      "lag": 5,
+      "side": 0,
+      "gated": 0,
+      "n": 247,
+      "early": 76,
+      "hit": 55,
+      "kept": 43,
+      "newHits": 12
+    },
+    {
+      "lag": 5,
+      "side": 0,
+      "gated": 1,
+      "n": 220,
+      "early": 63,
+      "hit": 46,
+      "kept": 37,
+      "newHits": 9
+    },
+    {
+      "lag": 5,
+      "side": 1,
+      "gated": 0,
+      "n": 117,
+      "early": 33,
+      "hit": 22,
+      "kept": 17,
+      "newHits": 5
+    },
+    {
+      "lag": 5,
+      "side": 1,
+      "gated": 1,
+      "n": 108,
+      "early": 28,
+      "hit": 17,
+      "kept": 15,
+      "newHits": 2
+    },
+    {
+      "lag": 5,
+      "side": -1,
+      "gated": 0,
+      "n": 130,
+      "early": 43,
+      "hit": 33,
+      "kept": 26,
+      "newHits": 7
+    },
+    {
+      "lag": 5,
+      "side": -1,
+      "gated": 1,
+      "n": 112,
+      "early": 35,
+      "hit": 29,
+      "kept": 22,
+      "newHits": 7
+    },
+    {
+      "lag": 10,
+      "side": 0,
+      "gated": 0,
+      "n": 247,
+      "early": 81,
+      "hit": 57,
+      "kept": 38,
+      "newHits": 19
+    },
+    {
+      "lag": 10,
+      "side": 0,
+      "gated": 1,
+      "n": 220,
+      "early": 67,
+      "hit": 49,
+      "kept": 33,
+      "newHits": 16
+    },
+    {
+      "lag": 10,
+      "side": 1,
+      "gated": 0,
+      "n": 117,
+      "early": 34,
+      "hit": 22,
+      "kept": 14,
+      "newHits": 8
+    },
+    {
+      "lag": 10,
+      "side": 1,
+      "gated": 1,
+      "n": 108,
+      "early": 28,
+      "hit": 18,
+      "kept": 13,
+      "newHits": 5
+    },
+    {
+      "lag": 10,
+      "side": -1,
+      "gated": 0,
+      "n": 130,
+      "early": 47,
+      "hit": 35,
+      "kept": 24,
+      "newHits": 11
+    },
+    {
+      "lag": 10,
+      "side": -1,
+      "gated": 1,
+      "n": 112,
+      "early": 39,
+      "hit": 31,
+      "kept": 20,
+      "newHits": 11
+    }
+  ]
+}
