@@ -6,6 +6,10 @@
 
 ## 当前研究
 
+**[V15 入场与退出总检验](research/shared/v15-entry-audit/README.md)** · [手机看图](research/shared/v15-entry-audit/review.png) · [中文 Excel 复盘表](research/shared/v15-entry-audit/V15-audit.xlsx?raw=true) · 993 次触发，120 套组合。锁定组合末段回撤较低，未证实稳定增益，暂不升级 V21。
+
+**[V21 八小时原策略独立复核](research/shared/v21-audit/README.md)** · [收益集中度图](research/shared/v21-audit/results/dependence.png) · [逐笔账本](research/shared/v21-audit/results/trades.csv) · 124 笔双向模拟剔除最佳两段后转亏，暂不作独立实盘开仓依据。
+
 **[V21 信号看板 · 四版对比](research/shared/v21-board/README.md)** · [V15、V16、V17.1 和 V21 开仓表现](research/shared/v21-board/four-results.md) · [看板源码](research/shared/v21-board/public/) · [双所模型](research/shared/v21-board/public/model.mjs) · [止损与回放](research/shared/v21-board/public/paper.mjs) · 所有有写权限的 agent 可直接接手修改。
 
 [V19 观望时的方向测验](research/shared/v19-simple/direction.md) · [V19 实时简版说明](research/shared/v19-simple/README.md) · [一页看懂 BTC 信号进展](research/shared/btc-brief/README.md) · [保存手机长图](research/shared/btc-brief/BTC-brief.png) · 2026-12-18 更新

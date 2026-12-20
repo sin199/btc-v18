@@ -1,0 +1,14 @@
+condition,passed
+selection,True
+count,True
+first,True
+second,True
+without_best,True
+net_lower,False
+increment_lower,False
+stress,True
+delay,True
+refit_count,True
+refit_positive,True
+okx_count,True
+okx_positive,True
