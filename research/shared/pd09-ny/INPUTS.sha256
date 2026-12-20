@@ -1,0 +1,12 @@
+a1bc4311c2378405275273024e9ace7f0b69b4ad8b5d7af48ad2ee1d0fcca9a3  ../pd08-timing/history.py
+c563b5583f150bac2a00eaf5eadcca8214f1228fe0fd9028de3b16cbc87d738d  ../pd08-timing/archive/ny.csv.gz
+70b236ebb1ada87f4e943bc888f5366c2f761f58f44fb2160708e8e4d7f82031  ../pd08-timing/history-js/primary.csv
+0f71452ca21cf9c225fea82fc0ed7fe66267bda63dbde000941b6d46cefc7904  ../pd08-timing/results/ledger.csv
+e58d540773b8b0147afc2210658d1882a174462a2d57da1949f5c6a4663db267  ../pd08-timing/results/market.csv
+99457e9de7ed09ddbc272ee0731e2eee06856021809e639dadb4a23d6505400e  ../pd08-timing/results/timing.csv
+21ea19fa67b7d6c3b26f8118191ec98b5f09b28fd1616a07f2556e49dd755d39  ../pd08-timing/ew01.py
+c32bdcba2fab50eee6be981e52a749e8b26fb8bb2372f0aef3194167f6269c24  ../pd07-touch/first.py
+70756f71def70d18b8ef41e235a30fe402451e0ea39c19bbc8b699a3995dc357  ../pd07-touch/fetch.py
+7a657b737abb59148c83b0c1797212bbc6a73866e02695e05c6ddf9ce3f9147a  ../pd06-forward/train06.py
+7a0d842c08ead7d41985bdb45ecf8aa991fcc1b88489901f21e9fef92ed45667  ../pd03-clock/clock03.py
+99d86cdb23970cd6ed6d7e8fcf3afe103b30dc0b5de3285f66ef35587621c07d  ../pd03-clock/INPUTS.sha256
