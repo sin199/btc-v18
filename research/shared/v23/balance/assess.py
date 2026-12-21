@@ -5,7 +5,8 @@ from pathlib import Path
 from balance import HERE, BASIS, STEP, D, H, SIDES, RULES, WINDOWS, check, tape, pd, np
 from resolve import predictions, proof, need
 from model import first_touch, outcomes
-from judge import event, path, read_market, funding_cache
+from judge import event, path
+from settlement import settlement
 from measure import summarize
 from scipy.stats import rankdata
 
@@ -22,10 +23,9 @@ def group_ids(events):
             events.at[j,'cluster']=side*anchor
 
 
-def replay(g,b,minutes):
+def replay(g,b,minutes,rates):
     w,y,k=g.window.iat[0],int(g.year.iat[0]),g.venue.iat[0]
     year=y+int(w!='A')
-    rates=funding_cache(*read_market(k)) if year==2026 else None
     times,sides=first_touch(b)
     labels=outcomes(b)
     rows,legs=[],[]
@@ -124,8 +124,9 @@ def run(out):
     rows,comparisons,parts=[],[],[]
     for (y,k),f in df.groupby(['year','venue']):
         b=tape(y,k)
+        rates=settlement(k,b)
         for w,g in f.groupby('window'):
-            events,full=replay(g,b,sources[w])
+            events,full=replay(g,b,sources[w],rates)
             meta=dict(window=w,year=y,calendar_year=y+int(w!='A'),venue=k)
             for name,group in full.groupby('rule'):
                 for side in (0,1,-1):
