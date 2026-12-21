@@ -1,0 +1,11 @@
+b6459caaea1f3a2dd162b1b13cc083129e080229901d9a81e201bd9b0fa3ee5f  ../../binance.bin
+5c453132c79422a9dd58ff3800177fc7affdaddfd93f758fbc6e97681c538e82  ../../okx.bin
+4fafa2014cc9af3b0ac24f054f9b2525cfc635863292fbf76f92a3765d739ee3  ../../codex-b/data/bn-funding.csv
+2faef09e87bb366c938172faae1097036421270bf8bf001ef318e2bbb7d53a22  ../../codex-b/data/okx-funding.csv
+0f77d3c796d47b513efe298aa43cca1dc4e8f29a1f730b9fb475f2600dd30a51  ../../codex-b/versions/last-funding.csv
+5986d843769377172fb56bd1194407b1b976035cc4587f5b0dc5c7cf51635c02  ../../codex-b/versions/results/decisions.csv.gz
+9c6e5eaa580046524137b04868260f390e3f758b79aebe546d263d0e8bfa931f  ../v15-entry-audit/signals.py
+73d088636f4302631caf9734375a84fbc81dcacd1a5bb6b10e156d905faab2d8  ../v15-entry-audit/execution.py
+15c86d22a847dcd9eb1ff247dc6f99caec607d90d779b15a917fd78f0dfd517e  ../w09-diagnosis/results/calls.csv.gz
+0ec76c41efa2b7556697996218a3a4adbacbe247ae5afc557e3560f743a8db06  ../v21-board/public/compare.json
+fd7936c3cd5fb93ef6cdcdf4fd364ed0887dbc610d0e5137ddb22f2a675f2d88  ../v22-recovery/initial/ledger.csv.gz
