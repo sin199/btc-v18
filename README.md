@@ -6,6 +6,8 @@
 
 ## 当前研究
 
+**[V23 提前多空与入场训练](research/shared/v23/supervised/README.md)** · [离线看板](research/shared/v23/supervised/results/V23-training.html?raw=true) · 两所模型独立训练，90 天联合命中 36/212、31/216，模拟入场扣费均为负。
+
 **[V23 BTC 永续统一模型与离线回放](research/shared/v23/README.md)** · 五个模块共用成交和成本口径。币安与 OKX 逐笔对比固定到期、结构止损止盈和分批移动止损。
 
 **[BTC 全系统复核与下一步分工](research/shared/system-audit/README.md)** · 统一 V15 至 V22 可用归档的成交和成本，拆解方向、波动幅度和筛选效果。[时段与波动对照](research/shared/system-audit/timing.csv) · [全版本及多空分组](research/shared/system-audit/summary.csv)

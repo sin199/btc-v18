@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V23 · BTC 提前方向与入场</title>
+<style>
+*{box-sizing:border-box}body{background:#0b141e;color:#eef4fa;font:16px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main{width:min(960px,94%);margin:26px auto 48px}header{border-bottom:1px solid #385263;padding-bottom:16px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.42rem,4vw,2.1rem);margin:6px 0}h2{font-size:1.12rem;margin-bottom:10px}h3{font-size:1rem}
+small,p,footer{font-size:.9rem;color:#bdcede}strong{color:#68e1c5}header b{color:#f8c568;letter-spacing:.06em}header p{margin-top:6px}
+.box,article{background:#121f2e;border:1px solid #24394b;border-radius:14px;padding:18px;margin-top:14px}
+nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{margin-top:16px}select,button{font:inherit;color:inherit;border:1px solid #496177;background:#132535;border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#70ddc4;border-color:#70ddc4;color:#0c2630;font-weight:650}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}article strong{font-size:2rem}article b{font-weight:550}
+.track{height:8px;border-radius:5px;background:#2b4255;margin:8px 0 12px;overflow:hidden}.track i{display:block;background:#64d4b8;height:100%}article+article i{background:#8cb8e6}
+.metric{display:flex;justify-content:space-between;font-size:.95rem;gap:8px;margin:6px 0}
+.down{color:#ff9c98}.up{color:#72dec3}.gold{color:#f4c469}table{width:100%;text-align:right;border-collapse:collapse;font-size:.93rem}td,th{border-bottom:1px solid #304355;padding:10px 4px}th{font-weight:500;color:#bdd0df}
+td:first-child,th:first-child{text-align:left}.box p{margin:10px 0}details{border-top:1px solid #304355;padding:12px 0}summary{cursor:pointer}summary span{float:right}#rows{margin-top:12px}footer{margin-top:18px}
+@media(max-width:620px){#cards{grid-template-columns:1fr;gap:0}.box,article{padding:13px}table,summary{font-size:.865rem}select,button{font-size:.9rem;padding:8px 10px}td,th{padding:9px 1px}main{margin-top:14px}}
+</style></head>
+<body><main>
+<header><b>BTC 永续　/　V23 监督训练</b>
+<h1>提前判断方向，五分钟后还能入场吗？</h1>
+<p>2026.09.17 至 12.15 · 90 个 UTC 开盘日 · 历史模拟</p>
+<p>两所的联合命中率都有提高。实际满足入场条件的样本中，按目标、失效或到期退出，扣费后两所均为负。</p></header>
+<nav><div><button id="bn" aria-pressed="true">币安</button> <button id="okx" aria-pressed="false">OKX</button></div>
+<select id="direction" aria-label="方向"><option value="0">全部方向</option><option value="1">只看多</option><option value="-1">只看空</option></select></nav>
+<div id="cards"></div>
+<section class="box"><h2>怎样才算联合命中</h2>
+<p>从信号收盘 T 起，首次收盘偏离 0.35% 出现在第 15 至 60 分钟，方向正确。同时，T+5 的开盘价满足入场条件，随后价格在失效和到期前先走出顺向 0.45%。</p>
+<p>联合命中率按全部信号计算。每笔净值只计模拟成交，包含每边 5 bp 手续费、2 bp 滑点和资金费。1 bp 等于 0.01%。</p></section>
+<section class="box"><h2>V23 入场后的方向与空间</h2>
+<table><thead><tr><th>从 T 起</th><th>正确率</th><th>固定多</th><th>固定空</th><th>净均值</th></tr></thead><tbody id="period"></tbody></table>
+<p id="space"></p><p>按同批入场价与期限收盘价比较，持平算错。途中空间是持有到该期限时，逐次五分钟收盘可观察到的最高净变动均值，包含失效后的行情，无法预知最佳退出点。</p></section>
+<section class="box"><h2>V23 逐条核对</h2>
+<div class="flex"><select aria-label="状态" id="filter"><option value="all">全部信号</option><option value="joint">联合命中</option><option value="no">未能入场</option><option value="miss">成交但未联合命中</option></select><small id="count"></small></div>
+<div id="rows"></div><button id="more">显示更多</button></section>
+<footer>北京时间显示逐条信号。T 为交易所五分钟收盘，无页面首次可见记录。历史研究窗口曾用于其他研究。两所行情相关，信号窗口可重叠。此处不连接账户，也不产生实时指令。</footer>
+</main><script>
+const data=/*DATA*/[]
+const el=id=>document.getElementById(id)
+let venue='bn',limit=10
+const pct=x=>(100*x).toFixed(1)+'%',avg=(a,k)=>a.reduce((s,r)=>s+r[k],0)/a.length
+const price=x=>x==null?'—':x.toFixed(2),bp=x=>x==null?'—':(x>0?'+':'')+x.toFixed(2)+' bp'
+const money=x=>'<b class="'+(x<0?'down':'up')+'">'+bp(x)+'</b>'
+const metric=(a,b)=>'<div class="metric"><small>'+a+'</small><b>'+b+'</b></div>'
+const labels={stop:'结构失效',open_stop:'开盘失效',target:'达到目标',open_target:'开盘达到目标',expiry:'持有到期',deviation:'价格偏离超过 0.15%',wait_stop:'等待时触及失效价'}
+function card(title,a){
+ const f=a.filter(r=>r.filled),j=a.filter(r=>r.joint).length
+ return '<article><h3>'+title+'</h3><div class="flex"><strong>'+pct(j/a.length)+'</strong><small>联合命中 '+j+' / '+a.length+'</small></div><div class="track"><i style="width:'+pct(j/a.length)+'"></i></div>'+
+ metric('提前方向正确',a.filter(r=>r.early).length+' / '+a.length)+metric('五分钟后可入场',f.length+' / '+a.length+' · '+pct(f.length/a.length))+
+ metric('入场后先达目标',f.filter(r=>r.exit_reason.includes('target')).length+' / '+f.length)+metric('每笔净均值',money(avg(f,'bracket')))+'</article>'
+}
+function detail(r){
+ const tag=r.joint?'联合命中':r.filled?'未联合命中':'未入场'
+ return '<details><summary><span class="'+(r.joint?'up':'')+'">'+tag+'</span>'+r.beijing.slice(5,16).replace('T',' ')+'　'+(r.side>0?'多':'空')+'　'+money(r.bracket)+'</summary>'+
+ metric('联合评分 / 门槛',r.score.toFixed(4)+' / '+r.threshold.toFixed(4))+
+ metric('信号参考价',price(r.reference))+metric('入场区间',(r.lower_open?'(':'[')+price(r.lower)+', '+price(r.upper)+(r.upper_open?')':']'))+
+ metric('失效价',price(r.stop))+metric('模拟入场 / 目标',price(r.entry)+' / '+price(r.goal))+
+ metric('首次触及 0.35%',r.first35_bar?(r.first35_side>0?'上行':'下行')+' · '+r.first35_bar*5+' 分钟':'未触及')+
+ metric('判定',labels[r.exit_reason||r.status])+'</details>'
+}
+function render(){
+ const rows=data.filter(r=>r.venue===venue&&(!+el('direction').value||r.side===+el('direction').value))
+ const a=rows.filter(r=>r.method==='V23'),f=a.filter(r=>r.filled)
+ el('cards').innerHTML=card('V23 · 联合评分',a)+card('基准 · 过去一小时顺势',rows.filter(r=>r.method==='hour'))
+ el('period').innerHTML=[30,45,60].map(h=>'<tr><td>'+h+' 分</td>'+['right','long','short'].map(k=>'<td>'+pct(avg(f,k+h))+'</td>').join('')+'<td>'+money(avg(f,'net'+h))+'</td></tr>').join('')
+ el('space').textContent='途中最好净空间均值　'+[30,45,60].map(h=>h+' 分 '+bp(avg(f,'best'+h))).join('　')
+ const kind=el('filter').value
+ const log=a.filter(r=>kind==='all'||(kind==='joint'?r.joint:kind==='no'?!r.filled:r.filled&&!r.joint)).reverse()
+ el('rows').innerHTML=log.slice(0,limit).map(detail).join('')
+ el('count').textContent='共 '+log.length+' 条 · 北京时间'
+ el('more').hidden=limit>=log.length
+}
+for(const k of ['bn','okx'])el(k).onclick=()=>{venue=k;for(const v of ['bn','okx'])el(v).setAttribute('aria-pressed',String(v===venue));limit=10;render()}
+el('direction').onchange=el('filter').onchange=()=>{limit=10;render()}
+el('more').onclick=()=>{limit+=20;render()}
+render()
+</script></body></html>
