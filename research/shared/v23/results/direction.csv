@@ -1,0 +1,7 @@
+model,opportunities,sent,first_right,final_right,net_positive,mean_bp,per_opportunity_bp,venue
+V23,151,129,65,56,46,-14.58373315,-12.45895083,bn
+Momentum60,151,151,81,75,57,-11.34955648,-11.34955648,bn
+V15-intersection,151,8,3,5,4,-4.78709368,-0.25362086,bn
+V23,150,129,63,58,45,-15.59704281,-13.41345682,okx
+Momentum60,150,150,75,75,56,-12.79593789,-12.79593789,okx
+V15-intersection,150,4,1,2,1,-32.10428277,-0.85611421,okx

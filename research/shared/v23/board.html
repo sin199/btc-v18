@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>V23 · BTC 永续模拟回放</title>
+<style>
+:root{--ink:#17263e;--muted:#60728b;--border:#e1e7f0;--blue:#215cf3;--tint:#eef4ff;--up:#008368;--dn:#cf394d;font:14px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Noto Sans CJK SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:#f4f6fa}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}h1,h2{font-size:17px;letter-spacing:-.4px}
+header{background:white;border-bottom:1px solid var(--border)}.wrap{width:min(1120px,94%);margin:auto}
+.row,.group,.switch,.nav{display:flex;align-items:center;gap:10px}.row{justify-content:space-between;flex-wrap:wrap}
+header .row{min-height:70px;padding:10px 0}header strong{font-size:22px;letter-spacing:-1px}
+small,.note,footer{font-size:13px;color:var(--muted)}.tag{padding:4px 8px;border-radius:6px;color:#2157c7;background:var(--tint);font-size:12px;font-weight:600}
+button,select{font:inherit;color:inherit;border:1px solid var(--border);border-radius:8px;background:white;min-height:38px;padding:5px 11px;cursor:pointer}
+button:hover:not(:disabled),select:hover{color:var(--blue)}button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}select{min-width:0;max-width:100%;text-overflow:ellipsis}
+.switch{padding:3px;gap:2px;border-radius:10px;background:#e9eef6}.switch button{flex:1;border:none;background:none;color:var(--muted);min-height:34px;padding:4px 14px;white-space:nowrap}
+.switch button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #17387719;font-weight:600}
+#context{margin:20px 0 15px}#contract{font-size:19px;font-weight:700}#period{margin-top:3px}
+.grid{display:grid;grid-template-columns:1fr 1.08fr;gap:16px;align-items:start}
+section{background:white;border:1px solid var(--border);border-radius:16px;box-shadow:0 2px 5px #203c6205;padding:22px;min-width:0;scroll-margin-top:12px}
+.up{color:var(--up)}.dn{color:var(--dn)}.net{font-size:32px;line-height:1.35;font-weight:700;letter-spacing:-.8px}.net small{letter-spacing:0}
+#curve{margin-top:8px;min-height:94px}#curve svg{display:block;width:100%;height:114px;cursor:crosshair;overflow:visible}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{border-bottom:1px solid #edf1f6;padding:7px 2px}th{font-weight:500;color:var(--muted);font-size:13px}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}#stats{margin-top:12px}#stats td:last-child{font-weight:650}
+.nav{margin:15px 0;gap:7px}.nav select{flex:1}.nav button{font-size:22px;line-height:1;min-width:39px}
+.box{border-radius:10px;background:#f6f8fc;padding:14px;margin:12px 0}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.levels b{display:block;font-size:15px;font-weight:600}
+.chip{font-weight:600}.detail{margin-bottom:10px}.detail strong{font-size:21px}
+#trade p,#decision p{margin:7px 0}.link{border:0;color:var(--blue);padding:0;min-height:32px;font-weight:550}
+#decisions{margin:16px 0}#decisions .nav{max-width:620px}footer{padding:0 4px 28px;line-height:1.8}
+.empty{color:var(--muted);text-align:center;padding:24px 0}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:13px 0}
+.numbers div{display:flex;justify-content:space-between;gap:5px}.numbers b{font-weight:550}
+@media(max-width:960px){.grid{grid-template-columns:1fr}.wrap{max-width:720px}section{padding:18px}.levels{gap:8px}#context .switch{width:100%}}
+@media(max-width:540px){.wrap{width:calc(100% - 24px)}header .row{min-height:58px}.group{gap:6px}.group strong{font-size:19px}h1,h2{font-size:16px}.switch button{padding:4px 10px;font-size:13px}#context{margin:14px 0 12px}section{padding:14px;border-radius:13px}.grid{gap:12px}#curve svg{height:92px}#stats{font-size:13px}th,small,.note,footer{font-size:12px}td,th{padding:7px 1px}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.levels b{font-size:16px}.numbers{grid-template-columns:1fr;gap:5px}.box{padding:11px}.nav{margin:12px 0}select{font-size:13px;padding:5px}.legs{font-size:13px}.legs time{display:block}.tag{padding:3px 6px}.net{font-size:28px}}
+@media(max-width:360px){header h1{display:none}#stats,.legs{font-size:12px}#stats th{font-size:11px}.wrap{width:calc(100% - 16px)}section{padding:11px}.switch button{padding:4px 6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="group"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#215cf3"/><path stroke="white" stroke-width="2.5" stroke-linecap="round" d="M7 16v5m7-12v10m7-14v8"/></svg><strong>V23</strong><h1>BTC 永续</h1><span class="tag">离线回放</span></div>
+<div class="switch" id="venues" role="group" aria-label="交易所"><button value="bn">币安</button><button value="okx">OKX</button></div>
+</div></header>
+<main class="wrap">
+<div id="context" class="row">
+<div><div id="contract"></div><div class="note" id="period"></div></div>
+<div class="switch" id="modes" role="group" aria-label="退出方案"><button value="managed">分批跟踪</button><button value="fixed">固定止盈止损</button><button value="expiry">持有到期</button></div>
+</div>
+<div class="grid">
+<section>
+<div class="row"><h2>累计模拟净额</h2><small id="counts"></small></div>
+<div id="total" class="net"></div>
+<div id="curve"></div>
+<div class="row note"><span>按平仓顺序累计 · 点曲线看单笔</span><span id="rank"></span></div>
+<table id="stats" aria-label="短线和趋势业绩比较"></table>
+<p class="note">金额以 USDT 计。最大回撤按已平仓累计净额计算。去最佳两天按信号所在 UTC 日剔除。100 bp 等于 1%。</p>
+</section>
+<section id="replay">
+<div class="row"><h2>逐笔回放</h2><select id="window" aria-label="筛选交易类型"><option value="">全部交易</option><option value="short">短线</option><option value="trend">趋势</option></select></div>
+<div class="nav"><button id="older" aria-label="更早一笔">‹</button><select id="trades" aria-label="按信号时间选择交易"></select><button id="newer" aria-label="更晚一笔">›</button></div>
+<div id="trade" aria-live="polite"></div>
+<p class="note" id="method"></p>
+</section>
+</div>
+<section id="decisions">
+<div class="row"><h2>决策记录</h2><div class="group"><select id="action" aria-label="筛选决策动作"><option value="">全部动作</option><option value="long">模拟开多</option><option value="short">模拟开空</option><option value="watch">观望</option><option value="held">仓位占用</option></select><button id="latest">末条记录</button></div></div>
+<p class="note">时间为信号判断时的五分钟收盘时刻。动作和原因包含之后的历史模拟撮合结果，在信号收盘时尚未确定。</p>
+<div class="nav"><button id="prev" aria-label="更早决策">‹</button><select id="actions" aria-label="按收盘时间选择决策"></select><button id="next" aria-label="更晚决策">›</button></div>
+<div id="decision" aria-live="polite"></div>
+<p class="note"><span id="samples"></span>仅列触发、拒绝及档案末条记录。其余五分钟判断见完整决策 CSV。预警只反映异动机会，方向列为短线判断。</p>
+</section>
+<footer>历史模拟 · 时间戳按北京时间（UTC+8）显示。信号后 5 分钟按开盘价模拟入场，短线与趋势分别在信号后 1 小时、8 小时到期。每笔计划风险预算 10 USDT，名义金额上限 1,000 USDT。持有到期方案不执行失效价止损，实际模拟亏损可能超出预算。<br>
+净额已计资金费、双边手续费和滑点。每边手续费 5 bp、滑点 2 bp，压力情景分别为 10 bp 和 5 bp。三种退出沿用相同入场，提前退出也会保留原定仓位占用期。仅供回顾，不连接交易账户。</footer>
+</main>
+<script type="application/json" id="data">__V23_REPLAY_JSON__</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const data=JSON.parse($('data').textContent)
+const finite=Number.isFinite
+const fmt=(x,d=2)=>finite(x)?x.toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d}):'—'
+const esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const date=t=>finite(t)?new Date(t+28800000).toISOString().slice(0,16).replace('T',' '):'—'
+const tone=x=>x>0?'up':x<0?'dn':''
+const value=(x,d=2)=>finite(x)?'<span class="'+tone(x)+'">'+(x>0?'+':'')+fmt(x,d)+'</span>':'—'
+const side=s=>s===1?'多':s===-1?'空':s===0?'观望':'—'
+const kind=k=>({short:'短线',trend:'趋势'})[k]||'—'
+const action=k=>({long:'模拟开多',short:'模拟开空',watch:'观望',held:'仓位占用'})[k]||'—'
+const reason=k=>({stop:'结构止损',trail:'移动止损',tp1:'1R 止盈',tp2:'2R 止盈',expiry:'到期平仓'})[k]||'—'
+const field=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
+const line=(label,x)=>'<option value="'+x+'">'+esc(label)+'</option>'
+const decisions=()=>data.venues[venue]?.actions||[]
+const methods={
+ managed:'1R 为入场到初始失效价的距离。达到 1R 平半仓，余仓按收盘价收紧止损，最远在 2R 止盈。',
+ fixed:'触及初始失效价或 2R 目标时全部退出。1R 只作参考。',
+ expiry:'持有至计划到期，失效价及两个目标价仅作参考。'
+}
+let venue='bn',mode='managed',all=[],trades=[],actions=[]
+function render(){
+  const v=data.venues[venue]||{}
+  for(const [id,current] of [['venues',venue],['modes',mode]]){
+    for(const b of $(id).children)b.setAttribute('aria-pressed',b.value===current)
+  }
+  $('contract').textContent=v.contract||'—'
+  $('period').textContent=date(v.from)+' 至 '+date(v.to)+' · 北京时间'
+  $('samples').textContent='共判断 '+fmt(v.elapsed,0)+' 次。'
+  $('counts').textContent='预警 '+fmt(v.alert_count,0)+' 次 · 平仓 '+fmt(v.closed,0)+' 笔'
+  $('method').textContent=methods[mode]
+  const summary=data.summary.filter(r=>r.venue===venue&&r.mode===mode)
+  const groups=['short','trend','all'].map(w=>summary.find(r=>r.window===w))
+  $('total').innerHTML=value(groups[2]?.net)+' <small>USDT</small>'
+  const fields=[['成交笔数','n',x=>fmt(x,0)],['净额','net'],['笔均净收益 / bp','mean_bp'],['压力净额','stress'],['最大回撤','drawdown',x=>fmt(x)],['去最佳一笔','without_best']]
+  if(groups.some(g=>g?.without_best_two_days!=null))fields.push(['去最佳两天','without_best_two_days'])
+  $('stats').innerHTML='<thead><tr><th>模拟结果</th><th>短线</th><th>趋势</th><th>全部</th></tr></thead><tbody>'+
+    fields.map(([name,k,f=value])=>'<tr><th scope="row">'+name+'</th>'+groups.map(g=>'<td>'+f(g?.[k])+'</td>').join('')+'</tr>').join('')+'</tbody>'
+  all=data.trades.filter(r=>r.venue===venue&&r.mode===mode).sort((a,b)=>b.exit_t-a.exit_t)
+  const pick=trades[$('trades').selectedIndex]?.i
+  tradeList(pick)
+  actionList(actions[$('actions').selectedIndex]?.i)
+}
+function curve(r){
+  const n=all.length, rank=r?n-all.indexOf(r):0
+  $('rank').textContent=rank?'第 '+rank+' / '+n+' 笔':''
+  if(!n||all.some(q=>!finite(q.net))){$('curve').innerHTML='<p class="empty">暂无完整净额曲线</p>';return}
+  const series=[0]
+  for(let i=n-1;i>=0;i--)series.push(series.at(-1)+all[i].net)
+  const hi=Math.max(...series),lo=Math.min(...series)
+  const x=i=>i*500/n,y=v=>hi===lo?55:6+98*(hi-v)/(hi-lo)
+  const path=series.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join(' ')
+  const marker=rank?'<path stroke="#88a8f5" stroke-dasharray="3 3" d="M'+x(rank)+' 0V110"/><circle fill="#215cf3" stroke="white" stroke-width="2" cx="'+x(rank)+'" cy="'+y(series[rank])+'" r="5"/>':''
+  $('curve').innerHTML='<svg viewBox="0 0 500 110" preserveAspectRatio="none" role="img" aria-label="累计模拟净额，虚线为零"><defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#215cf3" stop-opacity=".17"/><stop offset="1" stop-color="#215cf3" stop-opacity=".01"/></linearGradient></defs>'+
+    '<path fill="url(#shade)" d="'+path+' L500 110H0Z"/><path stroke="#aab8ce" stroke-dasharray="4 4" d="M0 '+y(0)+'H500"/>'+
+    '<path fill="none" stroke="#215cf3" stroke-width="2.2" stroke-linejoin="round" d="'+path+'"/>'+marker+'</svg>'
+}
+function list(id,rows,pick,label,update){
+  const menu=$(id)
+  menu.innerHTML=rows.map((r,i)=>line(label(r),i)).join('')||line('暂无记录',0)
+  menu.disabled=!rows.length
+  menu.selectedIndex=Math.max(0,rows.findIndex(r=>r.i===pick))
+  update()
+}
+function tradeList(pick){
+  trades=all.filter(r=>!$('window').value||r.window===$('window').value)
+  list('trades',trades,pick,r=>date(r.t)+' · '+kind(r.window)+' · '+side(r.side),showTrade)
+}
+function showTrade(){
+  const idx=$('trades').selectedIndex,r=trades[idx]
+  $('older').disabled=idx>=trades.length-1
+  $('newer').disabled=idx<=0
+  curve(r)
+  const view=$('trade')
+  if(!r){view.innerHTML='<p class="empty">此范围没有模拟成交</p>';return}
+  const legs=data.fills.filter(f=>f.venue===venue&&f.i===r.i&&f.mode===mode).sort((a,b)=>a.t-b.t)
+  const fill=(t,p,f,why)=>'<tr><td>'+date(t).replace(' ',' <time>')+(finite(t)?'</time>':'')+'</td><td>'+fmt(p)+'</td><td>'+(finite(f)?fmt(f*100,0)+'%':'—')+'</td><td>'+why+'</td></tr>'
+  view.innerHTML='<div class="row detail"><span class="chip '+tone(r.side)+'">'+kind(r.window)+' · '+(r.side?'做':'')+side(r.side)+'</span><strong>'+value(r.net)+' <small>USDT</small></strong></div>'+
+   '<div class="row note"><span>信号 '+date(r.t)+'</span><span>到期 '+date(r.expiry_t)+'</span></div>'+
+   '<div class="levels box">'+field('入场价',fmt(r.entry))+field('初始失效价',fmt(r.stop))+field('1R 目标',fmt(r.target1))+field('2R 目标',fmt(r.target2))+'</div>'+
+   '<div class="numbers">'+field('名义金额 / USDT',fmt(r.notional))+field('止损距离 / bp',fmt(r.risk_bp))+field('净收益 / bp',value(r.net_bp))+field('资金费贡献 / bp',value(r.funding_bp))+field('压力净额 / USDT',value(r.stress))+field('最终退出',reason(r.exit_reason))+'</div>'+
+   '<table class="legs" aria-label="模拟成交明细"><thead><tr><th>成交时间</th><th>价格</th><th>占原仓</th><th>动作</th></tr></thead><tbody>'+
+   fill(r.open_t,r.entry,1,'模拟入场')+legs.map(f=>fill(f.t,f.price,f.fraction,reason(f.reason))).join('')+'</tbody></table>'+
+   (decisions().some(a=>a.i===r.i)?'<button class="link" id="seeAction">查看该笔决策 ↓</button>':'')
+  if($('seeAction'))$('seeAction').onclick=()=>{$('action').value='';actionList(r.i);$('decisions').scrollIntoView()}
+}
+function actionList(pick){
+  actions=decisions().filter(a=>!$('action').value||a.action===$('action').value).sort((a,b)=>b.t-a.t)
+  list('actions',actions,pick,r=>date(r.t)+' · '+action(r.action),showAction)
+}
+function showAction(){
+  const idx=$('actions').selectedIndex,r=actions[idx]
+  $('prev').disabled=idx>=actions.length-1
+  $('next').disabled=idx<=0
+  const view=$('decision')
+  if(!r){view.innerHTML='<p class="empty">此动作没有记录</p>';return}
+  const state=({trend_up:'上升趋势',trend_down:'下降趋势',range:'震荡',warmup:'预热'})[r.regime]||'—'
+  const alert=({sent:'已预警',cooldown:'冷却中',quota:'配额用尽',below:'未达门槛'})[r.alert]||'—'
+  view.innerHTML='<div class="row"><div><b>'+action(r.action)+'</b>　'+esc(r.why)+'</div>'+
+    (all.some(t=>t.i===r.i)?'<button class="link" id="seeTrade">查看该笔成交 ↑</button>':'')+'</div>'+
+    '<div class="levels box">'+field('收盘价',fmt(r.close))+field('四小时行情',state)+field('预警状态',alert)+field('候选类型',kind(r.window))+
+    field('短线方向',side(r.side))+field('一小时波动 / bp',fmt(r.room_bp))+field('失效价',fmt(r.stop_price))+field('允许偏离 / bp',finite(r.stop_price)?fmt(r.max_chase_bp):'—')+'</div>'
+  if($('seeTrade'))$('seeTrade').onclick=()=>{$('window').value='';tradeList(r.i);$('replay').scrollIntoView()}
+}
+for(const b of $('venues').children)b.onclick=()=>{
+  if(venue===b.value)return
+  venue=b.value;trades=[];actions=[];$('action').value='';render()
+}
+for(const b of $('modes').children)b.onclick=()=>{mode=b.value;render()}
+$('window').onchange=()=>tradeList()
+$('action').onchange=()=>actionList()
+$('latest').onclick=()=>{$('action').value='';actionList()}
+for(const [id,prev,next,update] of [['trades','older','newer',showTrade],['actions','prev','next',showAction]]){
+  const menu=$(id)
+  menu.onchange=update
+  $(prev).onclick=()=>{menu.selectedIndex++;update()}
+  $(next).onclick=()=>{menu.selectedIndex--;update()}
+}
+$('curve').onclick=e=>{
+  if(!all.length)return
+  const box=$('curve').getBoundingClientRect()
+  const rank=Math.max(1,Math.min(all.length,Math.round((e.clientX-box.left)*all.length/box.width)))
+  $('window').value='';tradeList(all[all.length-rank].i)
+}
+render()
+</script>
+</body>
+</html>
