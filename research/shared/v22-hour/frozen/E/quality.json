@@ -1,0 +1,44 @@
+{
+  "counts": {
+    "H": 31667,
+    "H_calls": 1010,
+    "H_gained_calls": 547,
+    "H_max_gap": 212,
+    "R": 15324,
+    "R_calls": 463,
+    "R_max_gap": 3890,
+    "changed": 0,
+    "common": 15324,
+    "conflict_rejected": 15324,
+    "different_sigma": 0,
+    "gained": 16343,
+    "grid": 34560,
+    "lost": 0,
+    "masked_changed": 0,
+    "masked_restored": 15324
+  },
+  "hours": {
+    "agree_1m": 14,
+    "agree_5m": 3393,
+    "conflict_1m": 1
+  },
+  "http": {
+    "hour_200": 12,
+    "index_200": 142,
+    "mark_200": 142,
+    "minute_200": 710,
+    "swap_200": 142
+  },
+  "issues": {
+    "minute_zero": 148,
+    "swap_ohlc_disagreement_or_gap": 13,
+    "swap_zero": 12
+  },
+  "unavailable": {
+    "basis": 0,
+    "hour": 0,
+    "partial": 169,
+    "recent": 1726,
+    "volume": 1228
+  }
+}
