@@ -1,0 +1,7 @@
+rule,status,changes,times,longToShort,shortToLong,contributionBp
+joint,recovered,10,6,10,0,3.7856802844423716
+joint,lost,15,9,15,0,-10.803931638733312
+joint,other,81,47,79,2,-0.4071584035952567
+adjusted,recovered,3,2,3,0,1.503082811479399
+adjusted,lost,3,3,2,1,-3.7159714128192864
+adjusted,other,18,12,1,17,-1.7786654562927395
