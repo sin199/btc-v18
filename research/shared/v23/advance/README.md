@@ -2,7 +2,7 @@
 
 **值得保留的是选时线索。A1 独立判方向未通过。** 2026 年在币安新时点，用 V23 判对了 39 次，A1 自己只对 25 次。OKX 为 35 对 31，固定空就能对 38 次。按两个交易所各两个年度的原始对照，四个 A1 独立主检验差值区间均含零。没有证据支持整体替换。
 
-[原预案](PLAN.md) · [锁定方向](forecasts/calls.csv) · [主结果](results/summary.csv) · [同批改对与改错](results/intervals.csv) · [2024 复核](prior/results/summary.csv) · [选时差值](timing.csv) · [入场限制](audit/gates.csv) · [独立核验](audit/checks.csv)
+[提醒频次与重复行情复核](frequency/README.md) · [原预案](PLAN.md) · [锁定方向](forecasts/calls.csv) · [主结果](results/summary.csv) · [同批改对与改错](results/intervals.csv) · [2024 复核](prior/results/summary.csv) · [选时差值](timing.csv) · [入场限制](audit/gates.csv) · [独立核验](audit/checks.csv)
 
 同年均取 9 月 17 日至 12 月 15 日的 UTC 开盘日。每格为提前方向命中 / 全部提醒。模拟 T+15 秒收到，先触及任一侧 25 bp 须至少再过十分钟，且方向与首次 35 bp 收盘及预判相符。60 分钟截止。没有启动、迟到和判反都留在分母中。分子不要求模拟成交。双所相关，不合并成独立证据。
 
