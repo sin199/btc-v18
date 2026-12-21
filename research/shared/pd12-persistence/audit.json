@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "N": 1349,
+  "counts": {
+    "singleUp": 77,
+    "singleDown": 90,
+    "jointUp": 59,
+    "jointDown": 71
+  },
+  "maxScoreError": 5.08e-11,
+  "calls": 247,
+  "timestamps": 139,
+  "jointEligible": 57,
+  "eligibleTimes": 34,
+  "summaryRows": 135,
+  "refit": "gradient descent",
+  "minutes": 14820,
+  "priorGroups": 24,
+  "pairedReplicates": 10000,
+  "firstAnchor": "PD-09 published minute labels",
+  "secondAnchor": "recomputed from archived minute bars"
+}
