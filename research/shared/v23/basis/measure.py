@@ -20,7 +20,8 @@ def build_paths(year,venue,decisions):
         for side in SIDES:
             leg=path(side,r.i,r.t,bars,labels,funding)
             rows.append(dict(year=year,venue=venue,i=r.i,t=r.t,side=side,**leg,right60=side*diff>0))
-    return pd.DataFrame(rows)
+    # Earlier years have no funding records. Keep those columns numeric and missing.
+    return pd.DataFrame(rows).astype({"funded":float,"stress_funded":float})
 
 
 def joined(signals,ledger,paths):
