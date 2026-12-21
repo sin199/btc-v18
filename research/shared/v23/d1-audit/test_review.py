@@ -31,6 +31,14 @@ class Boundaries(unittest.TestCase):
                 r.capture(1000)
             spy.assert_not_called()
 
+    def test_busy_or_quiet_window(self):
+        for pages in ([[trade(4,999), trade(5,1003)]],
+                      [[trade(4,999)], [trade(5,3000),trade(4,999)]]):
+            with patch.object(r,'page',side_effect=pages),patch.object(r.feeds,'settlement',return_value={}):
+                proof=r.capture(1000)
+                self.assertEqual(len(proof['pages']),len(pages))
+                self.assertEqual(len(proof['adjacent']),2)
+
     def test_inconsistent_price(self):
         row={'issued':1000,'price':45.2,'directions':[1,1,1]}
         due=1801000

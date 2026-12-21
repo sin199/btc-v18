@@ -89,12 +89,17 @@ def pair(trades, due):
 
 
 def capture(due):
-    # Walk backwards from the end of the receipt window, not from the preceding trade.
+    # Start near the deadline to avoid paging through 15s of heavy volume.
+    # Expand to the full allowance only when that first second has no trade.
     require(now()>due+15000,'cannot fetch future outcomes')
     pages, trades = [], []
-    link=endpoint(2,due+15001)
+    link=endpoint(2,due+1001)
     for _ in range(12):
         chunk=page(link)
+        if link==endpoint(2,due+1001) and not any(int(x['ts'])>=due for x in chunk):
+            pages.append(link)
+            link=endpoint(2,due+15001)
+            continue
         require(len(chunk)>0,'empty page')
         pages.append(link)
         trades.extend(chunk)
@@ -115,7 +120,7 @@ def capture(due):
 def validate(row, j, item, cutoff):
     due=row['issued']+H[j]*60000
     require(due+15000<cutoff and due<=item['retrieved']<=now(),'maturity')
-    require(item['pages'][0]==endpoint(2,due+15001),'wrong query')
+    require(item['pages'][0] in (endpoint(2,due+15001),endpoint(2,due+1001)),'wrong query')
     previous, answer=pair(item['adjacent'],due)
     q=item['reference']
     require((q['previous_trade_id'],q['previous_t'],q['trade_id'],q['t'])==
