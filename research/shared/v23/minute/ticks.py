@@ -1,7 +1,7 @@
 """Resolve the two remaining V23 minute intervals with adjacent public trades."""
 import argparse
 import csv
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import gzip
 import hashlib
@@ -89,7 +89,8 @@ def okx(start):
 
 
 def okx_archive(start, archive):
-    date = datetime.fromtimestamp(start / 1000, tz=timezone.utc).date()
+    archive_zone = timezone(timedelta(hours=8))
+    date = datetime.fromtimestamp(start / 1000, tz=archive_zone).date()
     name = f"BTC-USDT-SWAP-trades-{date}"
     url = f"https://www.okx.com/cdn/okex/traderecords/trades/daily/{date:%Y%m%d}/{name}.zip"
     raw = archive.read_bytes()
