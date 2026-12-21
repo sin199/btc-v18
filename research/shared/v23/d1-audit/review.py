@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 
 HERE = Path(__file__).resolve().parent
@@ -64,7 +64,8 @@ def endpoint(kind, after):
 
 
 def page(url):
-    with urlopen(url, timeout=10) as r:
+    req = Request(url, headers={"User-Agent": "BTC-V23-Research/1.0", "Cache-Control": "no-cache"})
+    with urlopen(req, timeout=10) as r:
         require(r.status==200 and r.geturl()==url,'unexpected response')
         payload = json.load(r)
     require(payload['code']=='0' and isinstance(payload['data'], list),'bad API response')
