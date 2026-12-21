@@ -1,0 +1,5 @@
+parent,url,status,sha256
+1731270900000,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1731271500000&limit=15,ok,55fc5d2f38a0d66be52883c73298a0f9e851d97413c49000f9337e828abf4c5c
+1731288900000,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1731289500000&limit=15,ok,15604d47425b83234f5bd5be14b0375739936675fc65d5f0b8919682142f24e0
+1731384600000,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1731385200000&limit=15,ok,553af37aca72d8fd0a7f365dc2ed2dc9a462ea05aac4a6eaf12f652e68b00410
+1731475800000,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1731476400000&limit=15,ok,52a0828af1b1487ca12dc6e468bcfa1409101968546685b9269656f7e20e86de
