@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091520">
+<title>V23 · BTC 方向观察</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f6fc;--muted:#afc1d4;--line:#2a3c50;--gold:#f3c672;--up:#6be0ba;--dn:#ff969c;--paper:#111f2f;--well:#0b1928}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#091520;color:var(--ink);font:1rem/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(940px,94%);margin:auto;padding:20px 0 calc(40px + env(safe-area-inset-bottom))}
+h1,h2,p{margin:0}h1,h2{font-size:1.1rem;font-weight:650}h1{font-size:clamp(1.18rem,3.8vw,1.52rem)}
+header,.row,nav,.switch,.status,.brand{display:flex;align-items:center;gap:8px}
+header,.row,nav{justify-content:space-between;flex-wrap:wrap}
+.brand{color:var(--gold);font-size:.9rem;font-weight:650;letter-spacing:.05em}
+.brand svg{width:26px;height:26px}
+.note,small,footer,.status{color:var(--muted);font-size:.875rem}
+button,select,summary{cursor:pointer;font:inherit;color:var(--ink);font-size:.9rem}
+button,select{border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:#1b2b3c;min-height:42px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:hover{background:#2a4054}button:disabled{opacity:.5;cursor:default}
+nav{margin-top:16px}
+.switch{gap:3px;padding:3px;background:#06101c;border:1px solid var(--line);border-radius:11px}
+.switch button{min-height:36px;min-width:76px;padding:4px 15px;border:0;background:transparent;color:var(--muted);font-weight:650}
+.switch [aria-pressed=true]{background:#294159;color:var(--ink)}
+#refresh{display:flex;align-items:center;gap:7px}
+.status{margin:10px 2px;overflow-wrap:anywhere}
+.status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+#warning,#gaps{padding:9px 12px;border-left:3px solid var(--gold);border-radius:4px;background:#282621;color:#ffdaa2;font-size:.89rem;overflow-wrap:anywhere}
+.panel{padding:clamp(14px,2.6vw,22px);border:1px solid var(--line);border-radius:16px;background:var(--paper);margin:12px 0}
+#live{background:linear-gradient(135deg,#192f44,#102032 75%);border-color:#35546b;min-height:208px}
+#price{font-size:clamp(1.5rem,5.4vw,2rem);font-weight:680;letter-spacing:-.015em}
+.refs{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.refs .note{text-align:right}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{border-radius:11px;text-align:center;background:#0a1726ba;padding:10px 3px}
+.slot strong{font-size:clamp(1.28rem,4.2vw,1.65rem);display:block;margin:3px 0}
+.slot small{display:block}
+.slot .result{font-size:.87rem;margin-top:5px}
+.up{color:var(--up)}.dn{color:var(--dn)}.gold{color:var(--gold)}
+#liveFoot{margin-top:12px}
+table{width:100%;border-collapse:collapse;text-align:right;table-layout:fixed;font-size:.91rem}
+th,td{border-bottom:1px solid var(--line);padding:10px 2px}
+th{font-weight:500;color:var(--muted)}
+th:first-child,td:first-child{text-align:left;width:36%}
+tr:last-child td{border:0}
+.rate{font-size:1.12rem;font-weight:650}
+details{border-top:1px solid var(--line);margin-top:9px}
+summary{padding:12px 0 4px;font-weight:550}
+details p{margin:7px 0}
+#filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+select{padding-inline:7px;width:100%;min-width:0}
+#entries{margin-top:6px}
+.record{padding:11px 0;border-top:1px solid var(--line);font-size:.92rem}
+.record small{display:block;margin-top:4px}
+#more{width:100%}footer{margin-top:14px;line-height:1.7}
+@media(max-width:420px){.slot small,.slot .result{font-size:.81rem}.grid,#filters{gap:5px}select{font-size:.85rem}#issued{font-size:.81rem}.refs{gap:4px}.refs .note{text-align:left}th:first-child,td:first-child{width:30%}td,th{font-size:.86rem}.rate{font-size:.99rem}}
+@media(max-width:355px){button,select{padding-inline:6px}.switch button{min-width:65px}.panel{padding:11px}.slot small{font-size:.77rem}th:first-child,td:first-child{width:28%}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="14" r="12.5"/><path d="M7 18l5-6 4 3 5-6m-4 0h4v4"/></svg>V23</div><h1>BTC 方向观察</h1><span class="note">北京时间</span></header>
+<nav aria-label="选择永续合约">
+<div class="switch"><button id="okx" aria-pressed="true">OKX</button><button id="bn" aria-pressed="false">币安</button></div>
+<button id="refresh"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M20 10A8 8 0 0 0 5 7M4 14a8 8 0 0 0 15 3"/></svg>刷新观察</button>
+</nav>
+<div id="status" class="status" role="status">等待核验行情</div>
+<p id="warning" hidden role="alert"></p>
+<section id="live" class="panel" aria-labelledby="liveTitle">
+<div class="row"><h2 id="liveTitle">最近一次判断</h2><small id="symbol">BTC-USDT-SWAP</small></div>
+<div class="refs"><div><small>起点价 </small><b id="price">—</b> <small>USDT</small></div><div id="issued" class="note">等待首次可见记录</div></div>
+<div id="slots" class="grid" aria-live="polite"></div>
+<p id="liveFoot" class="note">同一根五分钟线只记录一次。请保持本页在前台。</p>
+</section>
+<section class="panel" aria-labelledby="statsTitle">
+<div class="row"><h2 id="statsTitle">前瞻准确率</h2><span class="note" id="count"></span></div>
+<table aria-label="各期限方向命中情况"><thead><tr><th>期限</th><th>30 分钟</th><th>45 分钟</th><th>60 分钟</th></tr></thead><tbody id="counts"></tbody></table>
+<p id="gaps" hidden></p>
+<details><summary>多空分项与同批对照</summary>
+<table aria-label="按方向和固定方向比较"><thead><tr><th>判断</th><th>30 分钟</th><th>45 分钟</th><th>60 分钟</th></tr></thead><tbody id="comparison"></tbody></table>
+<p class="note">看多、看空分别列出正确次数与已核验次数。固定方向用相同起点和到期报价计算，持平都算错。</p>
+</details>
+</section>
+<section class="panel" aria-labelledby="titleRows">
+<div class="row"><h2 id="titleRows">逐次判断</h2><button id="download">导出 JSON</button></div>
+<div id="filters">
+<select id="horizon" aria-label="期限"><option value="all">全部期限</option><option value="0">30 分钟</option><option value="1">45 分钟</option><option value="2">60 分钟</option></select>
+<select id="side" aria-label="方向"><option value="0">多空全部</option><option value="1">看多</option><option value="-1">看空</option></select>
+<select id="outcome" aria-label="结果"><option value="all">全部结果</option><option value="pending">待核验</option><option value="hit">正确</option><option value="miss">错误</option><option value="missing">缺测</option></select>
+</div>
+<p id="rowCount" class="note"></p>
+<div id="entries"></div>
+<button id="more" hidden>加载更多</button>
+</section>
+<footer>仅在收盘后 90 秒内记录本浏览器前台首次可见的判断。到期后 15 秒内用同所新报价核验，持平计错。缺测和未到期均不计入准确率。不同期限独立统计，连续判断的观察窗口可能重叠。两种模型是否同向只作备注。</footer>
+</main>
+<script>
+(()=>{
+'use strict'
+const $=id=>document.getElementById(id)
+const horizons=[30,45,60]
+const names={okx:'BTC-USDT-SWAP',bn:'BTCUSDT'}
+const label={pending:'待核验',hit:'正确',miss:'错误',missing:'缺测'}
+const kind=result=>result==null?'pending':result.missing?'missing':result.correct?'hit':'miss'
+const exact=t=>new Date(Number(t)+28800000).toISOString().slice(5,19).replace('T',' ')
+const money=x=>Number(x).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:2})
+const pct=(n,total)=>total?(100*n/total).toFixed(1)+'%':'待验证'
+const dir=s=>s===1?'<span class="up">看多</span>':s===-1?'<span class="dn">看空</span>':'—'
+const due=(r,i)=>r.issued+horizons[i]*60000
+const resultText=x=>'<span class="'+(x?.missing?'gold':x==null?'note':x.correct?'up':'dn')+'">'+label[kind(x)]+'</span>'
+const columns=(name,items,fn)=>'<tr><th scope="row">'+name+'</th>'+items.map(item=>'<td>'+fn(item)+'</td>').join('')+'</tr>'
+let venue='okx',rows=[],limit=9
+function current(){
+ const r=rows[0]
+ $('symbol').textContent=names[venue]
+ $('price').textContent=r?money(r.price):'—'
+ $('issued').textContent=r?'首次可见 '+exact(r.issued):'等待首次可见记录'
+ $('slots').innerHTML=horizons.map((h,i)=>{
+  const end=r?exact(due(r,i)):''
+  const clock=r&&end.slice(0,5)!==exact(r.issued).slice(0,5)?'次日 '+end.slice(6):end.slice(6)
+  return '<div class="slot"><small>'+h+' 分钟</small><strong>'+(r?dir(r.directions[i]):'—')+'</strong><small>'+(r?clock+' 到期':'等待判断')+'</small><div class="result">'+(r?resultText(r.results[i]):'—')+'</div></div>'
+ }).join('')
+ $('liveFoot').textContent=r?'收盘 '+exact(r.bar)+' · 起点成交 '+exact(r.tradeTime).slice(6)+'。同根刷新不重发。':'同一根五分钟线只记录一次。请保持本页在前台。'
+}
+function summary(){
+ const stats=horizons.map((_,i)=>{
+  const a={n:0,hit:0,pending:0,missing:0,long:0,short:0,longHit:0,shortHit:0,up:0,down:0}
+  for(const r of rows){
+   const x=r.results[i],state=kind(x)
+   if(state==='pending'||state==='missing'){a[state]++;continue}
+   a.n++
+   const key=r.directions[i]===1?'long':'short'
+   a[key]++
+   if(x.correct){a.hit++;a[key+'Hit']++}
+   if(x.price>r.price)a.up++
+   if(x.price<r.price)a.down++
+  }
+  return a
+ })
+ $('count').textContent='共 '+rows.length+' 次判断'
+ $('counts').innerHTML=columns('准确率',stats,a=>'<b class="rate">'+pct(a.hit,a.n)+'</b>')+
+  columns('正确 / 已核',stats,a=>a.hit+' / '+a.n)+columns('待核验',stats,a=>a.pending)+columns('缺测',stats,a=>a.missing)
+ $('gaps').hidden=!stats.some(a=>a.missing)
+ $('gaps').textContent='部分期限未取得有效报价，已标为缺测。请保持页面在前台并检查网络。'
+ $('comparison').innerHTML=columns('看多',stats,a=>a.longHit+' / '+a.long)+columns('看空',stats,a=>a.shortHit+' / '+a.short)+
+  columns('固定多',stats,a=>pct(a.up,a.n))+columns('固定空',stats,a=>pct(a.down,a.n))
+}
+function list(){
+ const h=$('horizon').value,s=Number($('side').value),o=$('outcome').value
+ let total=0,html=''
+ for(const r of rows)for(let i=0;i<3;i++){
+  const x=r.results[i]
+  if(h!=='all'&&i!==Number(h)||s&&s!==r.directions[i]||o!=='all'&&o!==kind(x))continue
+  if(++total>limit)continue
+  const agree=r.agreement?.[i]
+  const agreement=agree===true?'模型同向':agree===false?'模型分歧':''
+  const exit=x&&!x.missing?'核验 '+exact(x.t)+' · '+money(x.price):'到期 '+exact(due(r,i))
+  html+='<article class="record"><div class="row"><b>'+exact(r.issued)+'</b><span>'+horizons[i]+' 分钟　'+dir(r.directions[i])+'</span>'+resultText(x)+'</div><small>起点 '+money(r.price)+' USDT　'+agreement+'</small><small>'+exit+'</small></article>'
+ }
+ $('entries').innerHTML=html
+ $('rowCount').textContent=total?'共 '+total+' 条期限记录 · 按首次可见时间倒序':'暂无符合条件的记录'
+ $('more').hidden=total<=limit
+}
+window.render=view=>{
+ if(view.venue!==venue)limit=9
+ venue=view.venue
+ rows=view.rows.filter(r=>r.venue===venue)
+ for(const k of ['bn','okx'])$(k).setAttribute('aria-pressed',String(venue===k))
+ $('status').textContent=view.status||'等待核验行情'
+ $('warning').textContent=view.warning||''
+ $('warning').hidden=!view.warning
+ current();summary();list()
+}
+for(const k of ['bn','okx'])$(k).onclick=()=>{if(venue!==k)window.choose(k)}
+$('refresh').onclick=()=>window.refreshForecast()
+$('download').onclick=()=>window.exportRecords()
+for(const id of ['horizon','side','outcome'])$(id).onchange=()=>{limit=9;list()}
+$('more').onclick=()=>{limit+=15;list()}
+window.render({venue:'okx',status:'等待核验行情',warning:'',rows:[]})
+})()
+</script>
+<!--RUNTIME-->
+</body>
+</html>

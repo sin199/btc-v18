@@ -1,5 +1,7 @@
 # V23 BTC 永续统一模型
 
+**[V23 D1 未来方向观察](forward/README.md)** · [前瞻看板](forward/V23-D1.html?raw=true) · 按实际发出后的 30、45、60 分钟方向计分，未到期单列。
+
 **[V23 提前方向与条件入场训练](supervised/README.md)** · [双所训练看板](supervised/results/V23-training.html?raw=true) · [逐条记录](supervised/results/calls.csv)。90 天验收中，两所入场率提高，扣费仍为负。下方保留首版的五模块模拟与退出对照。
 
 打开 [V23 历史回放](results/V23.html?raw=true)，选择币安或 OKX，再切换持有到期、固定止盈止损和分批跟踪。逐笔视图显示信号时间、入场、初始失效价、1R 和 2R 目标、出场时间和扣费后的模拟净额。下载 HTML 后可离线打开。
