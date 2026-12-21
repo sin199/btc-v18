@@ -1,0 +1,10 @@
+b6459caaea1f3a2dd162b1b13cc083129e080229901d9a81e201bd9b0fa3ee5f  ../../../binance.bin
+5c453132c79422a9dd58ff3800177fc7affdaddfd93f758fbc6e97681c538e82  ../../../okx.bin
+4fafa2014cc9af3b0ac24f054f9b2525cfc635863292fbf76f92a3765d739ee3  ../../../codex-b/data/bn-funding.csv
+2faef09e87bb366c938172faae1097036421270bf8bf001ef318e2bbb7d53a22  ../../../codex-b/data/okx-funding.csv
+0f77d3c796d47b513efe298aa43cca1dc4e8f29a1f730b9fb475f2600dd30a51  ../../../codex-b/versions/last-funding.csv
+5986d843769377172fb56bd1194407b1b976035cc4587f5b0dc5c7cf51635c02  ../../../codex-b/versions/results/decisions.csv.gz
+12900958057c2e190941ac799df8af37675965c072d8d289122ec8e594163dff  ../supervised/frozen/lock.json
+fb6972247a12175b1d57902e637a1c57fe1a3240dc65a778199a5b0c7235e0df  ../supervised/frozen/bn.json
+e375a3756d5dd1f526a6482eacce448542790cd19d24233d51d460131c77cdb3  ../supervised/frozen/okx.json
+c5163e37f42bbdf2bca6ec4e35711550680c725d80d49f22fcb61a412cea32ee  ../supervised/results/calls.csv
