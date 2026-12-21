@@ -69,7 +69,7 @@ const Gold=(()=>{
      const prev=iH
      while(iH+1<hours.length&&hours[iH+1].t<=t)iH++
      if(iH<149||i<166)continue
-     if(prev!==iH){
+     if(!h||prev!==iH){
        h=closedTrend(hours,iH+1,1,hours[iH].t)
        ema=V16.ema(hours.slice(iH-99,iH+1).map(k=>k.c),20)
      }
