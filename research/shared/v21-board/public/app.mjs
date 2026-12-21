@@ -1,7 +1,8 @@
 import {showCompare,updateMarket,tickEarlier,refreshEarlier} from './compare.mjs'
 import {readMarket} from './market.mjs'
 import {evaluate} from './model.mjs'
-import {position,simulate} from './paper.mjs'
+import {simulate} from './paper.mjs'
+import {LEDGER_KEY,loadLedger,saveLedger,updateLedger} from './ledger.mjs'
 import {plot,equity,aggregate,num,signed,money,tint,date} from './plot.mjs'
 import {icon,coin} from './icons.mjs'
 
@@ -10,9 +11,20 @@ const H=3600000, STEP=300000, names={bn:'币安',by:'Bybit'}
 const clocks={original:['原时点 · 000','s000','early'],wait:['只延迟入场','s000','wait'],late:['进出延迟 4 小时','s000','late'],rescan:['趋势费率重筛 · 110','s110','late'],all:['全部重筛 · 111','s111','late']}
 const stops={base:'到期平仓',fixed:'固定止损 1%',trail:'移动止损'}
 const reasons={expiry:'到期平仓',fixed:'固定止损',trail:'移动止损',missing:'无法估价'}
-const route=()=>['live','replay','model'].includes(location.hash.slice(1))?location.hash.slice(1):'compare'
+const route=()=>location.hash==='#paper'?'live':
+  ['live','replay','model'].includes(location.hash.slice(1))?location.hash.slice(1):'compare'
 const state={venue:'bn',interval:'15',filter:'both',rule:'original',mode:'base',selected:null,page:0,ma:true}
 let feed,points=[],history=[],online=false,busy=false,failed='',plotSettings,rows=[],pageSize=8,loading=true
+let storage
+try { storage = window.localStorage } catch { /* Private browsing may deny access. */ }
+let {ledger,error: ledgerError} = loadLedger(storage)
+const paperStatuses = {
+  pending:'待核入场', open:'持仓中', closed:'已结算', missing:'待补数据', expired:'缺数据，无法结算'
+}
+const paperReasons = {
+  context:'例行趋势更新', trend:'双所趋势未确认', funding:'资金费条件未通过',
+  first:'首次入选', confirmed:'同段再确认', watch:'观望'
+}
 const kpi=(title,value,cls='')=>`<div class="metric"><span>${title}</span><b class="${cls}">${value}</b></div>`
 const direction=s=>s===1?'多头':s===-1?'空头':'未确认'
 const chip=s=>`<span class="tag ${tint(s)}">${s>0?'做多':'做空'}</span>`
@@ -25,7 +37,7 @@ function select(k,label,choices){
   return `<label class="select"><span>${label}</span><select data-choice="${k}" aria-label="${label}">${Object.entries(choices).map(([v,t])=>`<option value="${v}" ${state[k]===v?'selected':''}>${t}</option>`).join('')}</select>${icon('down',16)}</label>`
 }
 function refreshHealth(){
-  if(route()==='compare')return updateMarket({feed,points,online,busy})
+  if(route()==='compare')return updateMarket({feed,points,online,busy,paper:currentPaper()})
   $('health').className=online?'ok':busy?'':'stale'
   $('health').textContent=(busy?'正在刷新':online?'双所在线':'监测暂停')+(feed?' · '+date(feed.asOf,'time'):'')
   $('refresh').disabled=busy
@@ -46,14 +58,47 @@ const expand=()=>`<button class="icon expand" title="放大图表" aria-label="�
 function criteria(i,label,value,pass){
   return `<div class="criterion">${icon(i)}<span>${label}</span><b class="${pass?'up':''}">${value}</b></div>`
 }
+function currentPaper(){
+  const current = points.at(-1)
+  const record = ledger.decisions.at(-1)
+  return record?.t===current?.t ? record : undefined
+}
+
+function paperPanel(){
+  const records = ledger.decisions.slice(-12).reverse()
+  const output = records.map(record=>{
+    const trade = record.venues?.[state.venue]
+    const label = record.kind==='late'?'迟到，未模拟':record.kind==='watch'?'观望':paperStatuses[trade?.status]??'待核入场'
+    const net = trade?.status==='closed'?trade.netBp:null
+    const status = record.side?chip(record.side)+' '+label:label
+    return `<tr><td>${date(record.t,'all')}</td><td>${status}</td>
+      <td>${num(trade?.entry)}</td><td>${num(trade?.status==='open'?null:trade?.exit)}</td>
+      <td><b class="${tint(net)}">${Number.isFinite(net)?money(net):'—'}</b></td>
+      <td>${date(record.observedAt,'all')}</td></tr>`
+  })
+  return `<section id="paper" class="panel trades paperLedger" aria-label="本机模拟账本">
+    <div class="row sectionhead">${title('list','本机模拟账本')}
+      ${records.length?btn('paper-csv','',icon('download',16)+'导出 CSV','soft'):''}</div>
+    ${ledgerError?'<p class="paperNote" role="status">本机存储不可用，当前记录可能在刷新后丢失。</p>':''}
+    ${records.length?`<div class="scroll"><table>
+      <thead><tr><th>判断时刻</th><th>${names[state.venue]}状态</th><th>入场价</th><th>到期价</th><th>费后收益</th><th>首次收到</th></tr></thead>
+      <tbody>${output.join('')}</tbody></table></div>`:
+      '<p class="paperNote">尚无本机记录。打开看板时会保存当前核验通过的判断。</p>'}
+    <div class="tableFoot">入场前收到的信号才计入模拟。展示最近 12 个时点，CSV 导出本机保存的全部记录。</div>
+  </section>`
+}
+
 function signalPanel(){
   const p=points.at(-1),valid=online&&p
   const signal=valid?p.signal:0
-  const label=!valid?(busy&&!failed?'连接中':'已暂停'):signal>0?'模拟做多':signal<0?'模拟做空':'观望'
+  const paper=currentPaper()
+  const label=!valid?(busy&&!failed?'连接中':'已暂停'):signal
+    ? (paper?.kind==='fresh'?'模拟':'')+(signal>0?'做多':'做空')+(paper?.kind==='fresh'?'':'信号')
+    : '观望'
   const tone=!valid?'off':signal?tint(signal):'wait'
   const why=!p?'等待两所行情同步后重新判断。':!valid?'上次判断为'+(p.window==='midnight'?'更新趋势，不开仓':p.signal?'模拟'+(p.signal>0?'做多':'做空'):'观望')+'。下方仅为快照记录。':p.window==='midnight'?'当前仅更新趋势，等待下个开仓时段。':!p.trend?'两所未同时确认同向的四小时趋势。':!p.chosen?'资金费率尚未共同支持趋势方向。':!p.prior?'本段首次入选，等待再次确认。':'三个条件均已满足，按原时点模拟。'
   const next=p?.t+8*H
-  const ppos=valid&&position(feed,points,state.venue)
+  const ppos=valid&&paper?.venues?.[state.venue]
   return `<aside class="panel decision">
     <div class="row">${title('pulse','模型信号')}<span class="tag neutral">V21 · 000</span></div>
     <div class="signal ${tone}"><div class="symbol">${icon(valid?(signal?'bolt':'eye'):'pause',28)}</div><div><strong>${label}</strong><small>${valid?date(p.t)+' 判断':p?date(p.t)+' 历史判断':'双所数据待核验'}</small></div></div>
@@ -63,7 +108,8 @@ function signalPanel(){
     ${criteria('fund','资金费率',p?(p.fund?'偏'+(p.fund>0?'多':'空'):'未一致'):'—',p&&p.chosen)}
     ${criteria('stack','同段此前入选',p?p.prior+' 次':'—',p&&p.prior)}
     </div>
-    ${ppos?`<div class="holding">${ppos.status==='open'?`开仓 ${num(ppos.entry)} · 模拟净浮动 <b class="${tint(ppos.netBp)}">${money(ppos.netBp)}</b>`:ppos.basis}</div>`:''}
+    ${ppos?`<div class="holding">${ppos.status==='open'?`开仓 ${num(ppos.entry)} · 模拟净浮动 <b class="${tint(ppos.netBp)}">${money(ppos.netBp)}</b>`:paperStatuses[ppos.status]}</div>`:
+      valid&&signal?`<div class="holding">${paper?.kind==='late'?'收到时已过模拟入场时间':'等待本机记录'}</div>`:''}
     <div class="next">${icon('clock',16)} ${valid?'下次主判断':'双所快照时间'} <b>${valid?date(next):feed?date(feed.asOf):'—'}</b></div>
     <a href="#model" class="details">查看判断依据</a>
     </aside>`
@@ -160,7 +206,7 @@ function render(){
   const view=route()
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+view))
   if(view==='compare'){
-    plotSettings=showCompare({feed,points,online,busy},render)
+    plotSettings=showCompare({feed,points,online,busy,paper:currentPaper()},render)
     draw()
     return
   }
@@ -173,17 +219,36 @@ function render(){
   if(view==='live'){
     const m=feed?.[state.venue],size=Number(state.interval)
     if(m)plotSettings={bars:size===240?m.bars:aggregate(m.recent,size/5),step:size*60000,showMA:state.ma,quote:m.price}
-    $('app').innerHTML=`<div class="dashboard">${chartPanel()}${signalPanel()}</div>`+stats()+table(false)+monitored()
+    $('app').innerHTML=`<div class="dashboard">${chartPanel()}${signalPanel()}</div>`+paperPanel()+stats()+table(false)+monitored()
   }else $('app').innerHTML=view==='replay'?replay():model()
   draw()
 }
-function exportCsv(){
-  const values=[['市场','时钟','退出设置','判断时间北京时间','模拟入场北京时间','退出北京时间','方向','入场价','退出价','原因','资金费基点','净基点'],...rows.map(r=>[names[state.venue],clocks[state.rule][0],stops[state.mode],date(r.trade.t+(['rescan','all'].includes(state.rule)?4*H:0),'all'),date(r.entryTime,'all'),date(r.exitTime,'all'),r.trade.side===1?'多':'空',r.entry,r.exit,reasons[r.reason],r.fundingBp,r.netBp])]
+function downloadCsv(values,name){
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob(['\uFEFF'+values.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}))
-  a.download=`V21-${state.venue}-${state.rule}-${state.mode}-${state.filter}.csv`
+  a.download=name
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function exportCsv(){
+  const values=[['市场','时钟','退出设置','判断时间北京时间','模拟入场北京时间','退出北京时间','方向','入场价','退出价','原因','资金费基点','净基点'],...rows.map(r=>[names[state.venue],clocks[state.rule][0],stops[state.mode],date(r.trade.t+(['rescan','all'].includes(state.rule)?4*H:0),'all'),date(r.entryTime,'all'),date(r.exitTime,'all'),r.trade.side===1?'多':'空',r.entry,r.exit,reasons[r.reason],r.fundingBp,r.netBp])]
+  downloadCsv(values,`V21-${state.venue}-${state.rule}-${state.mode}-${state.filter}.csv`)
+}
+function exportPaper(){
+  const iso=ms=>Number.isFinite(ms)?new Date(ms).toISOString():''
+  const values=[['规则','判断时间 UTC','首次收到 UTC','行情时间 UTC','行情来源','类型','判断依据',
+    '方向','市场','状态','计划入场 UTC','到期 UTC','参考入场价','到期价','资金费价格口径','资金费基点','费后基点']]
+  for(const row of ledger.decisions){
+    const markets=row.venues?['bn','by'].map(venue=>[venue,row.venues[venue]]):[['',null]]
+    for(const [venue,trade] of markets){
+      const closed=trade?.status==='closed'
+      values.push(['V21 000',iso(row.t),iso(row.observedAt),iso(row.feedAsOf),row.source,row.kind,
+        paperReasons[row.reason],row.side,venue,trade?.status,iso(trade?.entryTime),iso(trade?.due),
+        trade?.entry,trade?.status==='open'?null:trade?.exit,closed?'到期收盘价近似':null,
+        closed?trade.fundingBp:null,closed?trade.netBp:null])
+    }
+  }
+  downloadCsv(values,'V21-paper-000.csv')
 }
 function change(key,v){
   state[key]=v
@@ -199,6 +264,7 @@ document.addEventListener('click',e=>{
     $('full').querySelector('h3').textContent=names[route()==='compare'?'bn':state.venue]+' · BTCUSDT 永续 · '+(route()==='live'?state.interval+' 分钟':'交易回放')
     $('full').showModal();draw()
   }else if(a==='csv')exportCsv()
+  else if(a==='paper-csv')exportPaper()
   else if(a==='page'){state.page+=+v;render()}
   else if(a==='trade'||a==='step'){
     state.selected=a==='trade'?+v:rows[rows.findIndex(r=>r.trade.t===state.selected)+Number(v)].trade.t
@@ -208,12 +274,45 @@ document.addEventListener('click',e=>{
   }else if(a==='ma')change(a,!state.ma)
   else change(a,v)
 })
-window.onhashchange=()=>{$('full').close();if($('explain').open)$('explain').close();if(route()==='live'){state.selected=null;state.page=0}render();scrollTo(0,0)}
+window.onhashchange=()=>{
+  $('full').close()
+  if($('explain').open)$('explain').close()
+  if(route()==='live'){state.selected=null;state.page=0}
+  render()
+  if(location.hash==='#paper')$('paper')?.scrollIntoView?.({block:'start'})
+  else scrollTo(0,0)
+}
 window.addEventListener('resize',draw)
+window.addEventListener('storage',event=>{
+  if(event.key!==LEDGER_KEY&&event.key!==null)return
+  const saved=loadLedger(storage)
+  if(!saved.error)ledger=saved.ledger
+  ledgerError=saved.error
+  if(route()==='live')render()
+  else if(route()==='compare')refreshHealth()
+})
 $('close').onclick=()=>$('full').close()
 $('refresh').innerHTML=icon('refresh',17)
 $('source').innerHTML=icon('git',20)
 let lastAttempt=0
+async function observePaper(data,point,observedAt,source){
+  const observe=()=>{
+    if(document.hidden)return
+    const saved=loadLedger(storage)
+    const prior=!ledgerError&&!saved.error?saved.ledger:ledger
+    const next=updateLedger(prior,data,point,observedAt,source)
+    ledger=next
+    ledgerError=saved.error
+    if(!ledgerError&&next!==saved.ledger){
+      const savedNext=saveLedger(storage,next)
+      ledger=savedNext.ledger
+      ledgerError=savedNext.error
+    }
+  }
+  // Keep the read and write together when multiple tabs are open.
+  if(window.navigator?.locks)return window.navigator.locks.request('btc-v21-paper',observe)
+  observe()
+}
 async function refresh(){
   if(busy||document.hidden)return
   busy=true;lastAttempt=Date.now();refreshHealth()
@@ -221,6 +320,8 @@ async function refresh(){
     const {data,decisions,via}=await readMarket()
     feed=data;points=decisions;online=true;failed=''
     $('health').title=via+'读取两所公开数据'
+    try { await observePaper(data,decisions.at(-1),Date.now(),via) }
+    catch { ledgerError='本机账本无法保存' }
   }catch(err){
     online=false
     failed='行情同步失败'
@@ -253,6 +354,7 @@ function loadHistory(){
 }
 setInterval(poll,5000)
 render()
+if(location.hash==='#paper')$('paper')?.scrollIntoView?.({block:'start'})
 fetch('./snapshot.json').then(r=>r.json()).then(f=>{
   if(feed)return
   points=evaluate(f);feed=f;render()

@@ -4,7 +4,7 @@ import {tradePath} from './trade-path.mjs'
 import {versions, name, summarize, live21, loadLegacy, netMark, five} from './four.mjs'
 
 const $=key=>document.getElementById(key)
-const active=()=>!['#live','#replay','#model'].includes(location.hash)
+const active=()=>!['#live','#paper','#replay','#model'].includes(location.hash)
 const info={V15:['盘中方向','5 分钟','pulse'],V16:['趋势建立','15 分钟','rise'],
             V17:['方向复核','5 分钟','stack'],V21:['双所确认','8 小时','bolt']}
 const state={minutes:30,side:0,size:1000,version:'V15',index:0,page:0}
@@ -72,15 +72,16 @@ function card(v,m,book,online){
     detail=`${date(m.signalTime)} · ${m.entry?'入场 '+num(m.entry):'待确认入场'}`+
       (valid&&value!=null?` · ${color(value,money(value))}`:'')
   }else if(m?.why)detail=escape(m.why)
+  if(valid&&m?.paperNote)detail=escape(m.paperNote)
   const ts=book?.asOf?date(book.asOf):'尚无数据'
   const signal=m?.side!=null?(old?'上次':'')+sideLabel(m.side):'未确认'
   const trigger=m?.signalTime?date(m.signalTime,'all'):'—'
   const due=m?.side&&m?.due?date(m.due):'—'
   return `<section class="panel modelCard ${v}"><div class="row"><h2><span class="modelIcon">${icon(ic,18)}</span>${name(v)}</h2><span class="muted">${desc}</span></div>
-    <div class="cardStatus">${status}<b class="${valid&&m.side?tint(m.side):''}">${valid?(m.side?'跟踪中':'无新开仓'):signal}</b></div>
+    <div class="cardStatus">${status}<b class="${valid&&m.side?tint(m.side):''}">${valid?(m.side?(m.paperNote?'仅方向':'跟踪中'):'无新开仓'):signal}</b></div>
     <div class="cardWhy">${detail}</div>
     <div class="row cardTime"><span>${m?.t?date(m.t)+' 判断':interval+' 判断'}</span>
-    ${button('details',v,'详情','linkBtn')}</div>
+    ${v==='V21'?'<a class="details" href="#paper">模拟账本</a>':''}${button('details',v,'详情','linkBtn')}</div>
     <template id="explain-${v}"><div class="signalText"><h2>${name(v)} · ${desc}</h2>
       <p>${valid?'判断快照':'实时判断暂停，仅保留最近数据'}　${ts}</p>
       <div class="terms"><p>判断周期<b>${interval}</b></p><p>方向<b>${signal}</b></p>
@@ -96,7 +97,7 @@ function card(v,m,book,online){
 
 function updateSignals(){
   if(!active()||!$('four-live'))return
-  const {feed,points,online,busy}=latest
+  const {feed,points,online,busy,paper}=latest
   const count=(connected?earlier.models.filter(m=>m.side!=null).length:0)+(online?1:0)
   const best=[online&&feed,connected&&earlier].filter(Boolean).sort((a,b)=>b.asOf-a.asOf)[0]
   const ts=best?.asOf
@@ -108,8 +109,17 @@ function updateSignals(){
   $('refresh').disabled=!!(busy||sending)
   $('alert').hidden=count===4||(!earlier&&!feed&&!!(busy||sending))
   $('alert').textContent='快照只显示上次判断。未核验的版本暂停发出新信号，历史回放仍可使用。'
+  const v21=live21(feed,points.at(-1))
+  if(v21?.side&&online){
+    const trade=paper?.venues?.bn
+    v21.entry=trade?.entry??null
+    if(!trade){
+      v21.paperNote=paper?.kind==='late'?'收到时已过模拟入场时间':'等待本机留档'
+      v21.why=v21.paperNote
+    }
+  }
   $('four-live').innerHTML=versions.map((v,i)=>v==='V21'?
-    card(v,live21(feed,points.at(-1)),feed&&{price:feed.bn.price,asOf:feed.asOf},online):
+    card(v,v21,feed&&{price:feed.bn.price,asOf:feed.asOf},online):
     card(v,earlier?.models?.[i],earlier,connected)).join('')
 }
 export function updateMarket(input){

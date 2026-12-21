@@ -6,6 +6,8 @@
 
 ## 当前研究
 
+**[V21 模拟账本与同入场退出复核](research/shared/v21-board/README.md)** · 跨时段结算、首次收到时刻与迟到标记、双所逐笔 CSV。按原 V21 的 124 笔币安入场复核，ATR 止盈止损方案扣费后为负。[退出对照及复算](research/shared/v21-exit-trial/README.md)
+
 **[V15 入场与退出总检验](research/shared/v15-entry-audit/README.md)** · [手机看图](research/shared/v15-entry-audit/review.png) · [中文 Excel 复盘表](research/shared/v15-entry-audit/V15-audit.xlsx?raw=true) · 993 次触发，120 套组合。锁定组合末段回撤较低，未证实稳定增益，暂不升级 V21。
 
 **[V21 八小时原策略独立复核](research/shared/v21-audit/README.md)** · [收益集中度图](research/shared/v21-audit/results/dependence.png) · [逐笔账本](research/shared/v21-audit/results/trades.csv) · 124 笔双向模拟剔除最佳两段后转亏，暂不作独立实盘开仓依据。

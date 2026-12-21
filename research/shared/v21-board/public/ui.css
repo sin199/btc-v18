@@ -117,6 +117,7 @@ td svg{color:#8291a7;margin-left:auto}
 .trades tr:hover,.selected{background:#f1f6ff}
 td b{font-weight:600}
 .tableFoot{padding:15px 24px;font-size:.82rem}
+.paperNote{margin:0;padding:0 24px 14px;color:var(--hint);font-size:.875rem}
 footer{display:flex;justify-content:space-between;font-size:.8rem;padding:24px 0 28px;gap:10px}
 .pager{gap:12px;font-size:.875rem;color:var(--hint)}
 .soft{padding:7px 11px;background:#eff4ff;border-radius:8px;font-size:.9rem;color:var(--blue)}
@@ -205,7 +206,9 @@ dialog .plot{height:73dvh;min-height:180px}
   .trades .sectionhead,.tableFoot{padding:14px 16px}
   .tableFoot{flex-wrap:wrap}.pager{gap:7px}
   th,td{font-size:.82rem;padding:11px 6px}
-  .trades :is(td,th):is(:nth-child(3),:nth-child(4),:nth-child(5)){display:none}
+  .trades:not(.paperLedger) :is(td,th):is(:nth-child(3),:nth-child(4),:nth-child(5)){display:none}
+  .paperLedger :is(td,th):is(:nth-child(3),:nth-child(4),:nth-child(6)){display:none}
+  .paperNote{padding-inline:16px}
   :is(td,th):first-child{padding-left:15px}:is(td,th):last-child{padding-right:12px}
   .slotgrid{grid-template-columns:repeat(2,1fr)}
   .filters{display:grid;gap:8px}.select{justify-content:space-between}.select select{flex:1;text-align:right}
