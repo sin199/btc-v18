@@ -105,15 +105,16 @@ def compare(q):
                 week[k] += [len(b),b.actual_net.sum()-b.net.sum(),n,
                             b.actual_net.sum()-n*b.net.mean(),
                             b.actual_right.sum()-n*b.right.mean(),b.actual_net.sum()]
-            matrix.append(week)
+            matrix.append(week[60//7:])
             sums.append(week.sum(axis=0))
         n,delta,kept,random_net,random_hits,net = np.sum(sums,axis=0)
         t = resample(matrix)
-        bounds = np.quantile(t[:,1]/t[:,0],[.025,.975])
+        nonempty = t[:,0]>0
+        bounds = np.quantile(t[nonempty,1]/t[nonempty,0],[.025,.975])
         enough = t[:,2]>0
         random = np.quantile(t[enough,3]/t[enough,2],[.025,.975])
         yield dict(delay=delay,alerts=int(n),acted=int(kept),delta=delta/n,low=bounds[0],high=bounds[1],
-                   net=net/kept,vs_random_net=random_net/kept,random_low=random[0],random_high=random[1],
+                   discarded=int(sum(~nonempty)),net=net/kept,vs_random_net=random_net/kept,random_low=random[0],random_high=random[1],
                    vs_random_right=random_hits,expected_right=int(cap.right.sum())-random_hits)
 
 
