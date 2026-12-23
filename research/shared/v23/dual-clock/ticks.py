@@ -9,7 +9,7 @@ COLS = ['due','before_id','before_ms','before_px','id','ms','px']
 
 
 def jobs():
-    q = read(ROOT/'locked/alerts.csv')
+    q = pd.concat([read(ROOT/'locked/alerts.csv'),read(ROOT/'supplement/balanced.csv')])
     jobs = defaultdict(set)
     for t in q.loc[q.venue=='bn','t']:
         for delay in (15,89):
@@ -20,7 +20,7 @@ def jobs():
 
 
 def run(cache,out):
-    check('LOCK')
+    check('LOCK','BALANCED')
     cache.mkdir(parents=True,exist_ok=True)
     q = jobs()
     base.check('TRADES')
