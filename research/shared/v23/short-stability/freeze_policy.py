@@ -71,7 +71,8 @@ def one_side(fit,stream,markets,phase,venue,side):
     z['price_score'] = s[ids,0]
     z['price_cut'] = cuts[ids,0]
     z[SUBSETS] = flags[ids]
-    assert (z.gate==(z.gate_score>=z.gate_cut)).all()
+    cleared = z[z.gate_score>=z.gate_cut]
+    assert z.index[z.gate].equals(cleared.drop_duplicates('day').index)
     return z,history,h
 
 
