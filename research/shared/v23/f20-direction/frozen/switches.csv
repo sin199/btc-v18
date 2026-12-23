@@ -1,0 +1,11 @@
+clock,period,n,fallback,price,index,hold
+price20,early,73,0,0,0,6
+price20,extra,6,0,0,0,1
+price20,first,241,0,0,0,46
+price20,recent,81,0,0,0,9
+price20,second,266,1,0,0,50
+f20,early,69,0,0,0,5
+f20,extra,3,0,0,0,0
+f20,first,250,0,0,0,48
+f20,recent,81,0,0,0,9
+f20,second,257,1,0,0,49
