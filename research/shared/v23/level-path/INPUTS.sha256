@@ -1,0 +1,14 @@
+6eaa09b090c6301cdda9c20ac98198880df8507307d5baf3e86954ea0ffa4b4a  PLAN.md
+e1283b5fa57b16ec9bbd836af57a427a2fe3d1566c75ae5da10f1887a18c41dc  ../first-approach/decide.py
+9385201c19e3866192e75743a23d69629ce68eff4bdaf88fc172b8f46f6ff324  ../first-approach/audit_approach.py
+a92dfd8abc57fb5abae150ecb933a9a16543aa96f217ed7541aec6c7b6bc32bb  ../first-approach/DECISIONS.sha256
+87069fef846d2d0de493fdf051fdecd315db8e25b336424bc0a15c9c7b27bfda  ../first-approach/locked/alerts.csv.gz
+b660bf7d8e4016642ebed3247887d8fea6b28db2d9ce846df125c973c63d1acb  ../minute-reaction/FORECAST.sha256
+2fab7068ea3bcd100302700d9363a3390ed2b98bcc5ee25259836c7c32d1da15  ../minute-reaction/locked/calls.csv.gz
+10a6796e5656f164164d99e992c387a607e0bd08d2cd04cc55c6c7775b2990fe  ../reversal/audit.py
+5cd4645295367ddf1f399b843a71ff67d05aaf7684166cdf6a6cb0dd0cd08628  ../reversal/freeze.py
+2eeabc3a846623d3e68ed4c644a43144d81dac68878936bc8bb0a475f3a35c8e  ../reversal/score_reversal.py
+a997f7703a61a6f5a01deeb63b0eff2de02865fdd9ac3b759628361d77e4f245  ../reversal/results/calendar.csv
+04fed9ce3c75a893da9845ed3221af6dc01d91979b0f5a0a84f8cf9a3eeb9e86  ../wave/waves.py
+7c80043da59485a16ebadf5fc1bf919b244841348b46ea8710e591b76af92958  ../wave/audit_wave.py
+6bd2aa7b525202684e6a20e0b8232663722b3e5e7804eb11105505e15107c3a9  ../wave/results/members.csv.gz
