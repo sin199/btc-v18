@@ -1,0 +1,15 @@
+e078b933e0d6e5ba51004d307c84bd04f84a2950a1da1fbe8d91601b26cbde71  PLAN.md
+d2c2d72d4b8821d9542424272b4b2f2f86f1ed1d28f6694beb8d0b45e636d76f  ../launch-mix/lock_mix.py
+473f16dfdea3d9aa900df42875b7ff183bf7ce58d456db05847a355d0b991a8d  ../launch-mix/audit_mix.py
+76d3ea868a27813acf61ce2b8d6e791cb46de43c1310484d99e9f03098379707  ../launch-mix/INPUTS.sha256
+5da7e66c9e098d476182ac8530be9838c3b0a074f20f760685ed2039cedd867c  ../launch-mix/FORECAST.sha256
+f90643b1b0d4e7fd04ecd99b003e50b09e27e20cf74c28043f41e22e75c34f21  ../launch-mix/RESULTS.sha256
+4a61825ffaf11a65c7022f7f03607d48ef533509b753ff5aaa9750f23a43311b  ../launch-mix/results/ledger.csv.gz
+9385201c19e3866192e75743a23d69629ce68eff4bdaf88fc172b8f46f6ff324  ../first-approach/audit_approach.py
+d4f70e57c1853c5e428887659d072bd429a4bae1d0631712c6923d3398c52daf  ../first-approach/locked/decisions.csv.gz
+04fed9ce3c75a893da9845ed3221af6dc01d91979b0f5a0a84f8cf9a3eeb9e86  ../wave/waves.py
+7c80043da59485a16ebadf5fc1bf919b244841348b46ea8710e591b76af92958  ../wave/audit_wave.py
+6bd2aa7b525202684e6a20e0b8232663722b3e5e7804eb11105505e15107c3a9  ../wave/results/members.csv.gz
+10a6796e5656f164164d99e992c387a607e0bd08d2cd04cc55c6c7775b2990fe  ../reversal/audit.py
+2eeabc3a846623d3e68ed4c644a43144d81dac68878936bc8bb0a475f3a35c8e  ../reversal/score_reversal.py
+a997f7703a61a6f5a01deeb63b0eff2de02865fdd9ac3b759628361d77e4f245  ../reversal/results/calendar.csv
