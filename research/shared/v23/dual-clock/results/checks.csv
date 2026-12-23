@@ -1,0 +1,7 @@
+criterion,passed
+>=480 total,True
+>=40 each,True
+all >=70%,False
+all lower >60%,False
+overall vs fade lower >0,False
+overall vs price lower >0,False
