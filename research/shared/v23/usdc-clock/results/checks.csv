@@ -1,0 +1,9 @@
+side,rule,value,passed
+-1,n>=40,77.0,True
+-1,accuracy>=0.70,0.5324675324675324,False
+-1,low>0.60,0.42424242424242425,False
+1,n>=40,8.0,False
+1,accuracy>=0.70,0.375,False
+1,low>0.60,0.0,False
+0,vs_fade_low>0,-0.1038961038961039,False
+0,vs_later_low>0,-0.2542262677851056,False
