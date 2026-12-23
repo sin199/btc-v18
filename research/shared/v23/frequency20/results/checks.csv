@@ -1,0 +1,6 @@
+check,pass
+20 per 30 days,True
+both n>=40,True
+each and total >=70%,False
+each and total lower >60%,False
+paired vs fade lower >0,False
