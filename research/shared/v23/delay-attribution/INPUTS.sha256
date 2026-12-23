@@ -1,0 +1,10 @@
+6e749400e7b45fa96b059b4dfba51cb30a3946c51a2be8f0d876c875ec07c2fa  PLAN.md
+f4fec56af15ab57f30db6e0a48860f8026d3aa25be56870eb2b9e296d88fc2b2  ../receipt-test/ACTIONS.sha256
+a5028693be8f9afcf5f0042e3856e68563084b33ef7909c8fb773e681d8aa1b3  ../receipt-test/RESULTS.sha256
+6aaa29f04685ffea0f9194eacc4c6979cf7643f822e9d45a3a3a6146a430ac38  ../receipt-test/AUDIT.sha256
+7ed3fd98e6c477cef9e35e601cd59f39b35ff4ab93129ca6f2f1021a29ffeb5c  ../receipt-extension/ACTIONS.sha256
+2d365598fa5b5688eb86779dd28b224bc0a55f53a94ead4cc8392a88698f93b5  ../receipt-extension/RESULTS.sha256
+5de90d07fefe27ee719a3bc20777eb0360340b826019f378a12af2aaecff491c  ../receipt-extension/AUDIT.sha256
+2293fc38c58a80a2b80af63554133a9866b2c9dee2837c32a9bc994f9f4b8e1f  ../receipt-extension/DATA.sha256
+06b102962cd4fe0498d43ccd0023916fd3b64758eeed9496d196071444173571  ../receipt-extension/extend.py
+8302de194c1bb190398e1a28565552b79d67c1c6e7b75786490cec15f9e29d6d  ../receipt-extension/collect_exchange.py
