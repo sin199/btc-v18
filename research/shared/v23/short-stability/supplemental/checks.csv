@@ -1,0 +1,8 @@
+criterion,passed
+n>=480,True
+both>=40,True
+all acc>=70%,False
+all lows>60%,False
+vs fade lower>0,False
+vs price lower>0,False
+short vs price lower>0,False
