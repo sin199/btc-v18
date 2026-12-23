@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent
 DUAL = ROOT.parent/'dual-clock'
 sys.path.insert(0,str(DUAL))
 import dual
-from dual import BASE,base,oi,pd,np,MIN,DAY,STEP,GZIP,day0,expit,WINDOWS
+from dual import BASE,base,read,oi,pd,np,MIN,DAY,STEP,GZIP,day0,expit,WINDOWS
 EXTRA = ['last','outside','eff','cluster']
 FEATURES = oi.PRICE+EXTRA
 assert FEATURES==dual.FEATURES
