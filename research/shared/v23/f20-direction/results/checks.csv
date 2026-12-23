@@ -1,0 +1,7 @@
+check,pass
+n>=480,True
+n>=40 per side,True
+accuracy>=70%,False
+lower>60%,False
+vs original lower>0,False
+vs price lower>0,False
