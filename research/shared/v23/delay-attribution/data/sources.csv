@@ -1,0 +1,11 @@
+venue,kind,url,file,sha256,official,rows
+okx,1m,https://okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1797984000000&limit=300,okx-1m-1797984000000.json.gz,4fe110f2add90f81b2599621e4118142c8c7afae3c2db173724539f14cb06ea8,,300
+okx,1m,https://okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1797966000000&limit=300,okx-1m-1797966000000.json.gz,2187250d6e3ad68d06f1f2802a0d622259012c8c2b9788e673e1aa6c3045337b,,300
+okx,1m,https://okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1797948000000&limit=300,okx-1m-1797948000000.json.gz,2eaac14a1912fb3b2bf699d901d7231cc286f3970712e37f5548b56a1d678873,,300
+okx,1m,https://okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1797930000000&limit=300,okx-1m-1797930000000.json.gz,a14d9de5e6f1368cb843523181a837382d216adb3215f9b58ac3c1203197b081,,300
+okx,1m,https://okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1797912000000&limit=300,okx-1m-1797912000000.json.gz,251b1810e2356efcbb25c181145814c45588ae41c85d357e037dbe5d70242ddd,,300
+okx,5m,https://okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=5m&after=1797984000000&limit=300,okx-5m-1797984000000.json.gz,3fbc4eb057573a506bdc9590a83a2ceb4fda730da631dd0fc0c8c05b56b4fcda,,300
+bn,1m,https://www.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1797897600000&endTime=1797983999999&limit=1440,bn-1m.json.gz,95557dcacc696bf49beca14c97968ba1311870ebfc90d411a000565df936d4c7,,1440
+bn,5m,https://www.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1797897600000&endTime=1797983999999&limit=288,bn-5m.json.gz,2828f3f95a88425609a45ffe377ccb168e16d40a849fb8e47cce5a755794599a,,288
+okx,funding,https://okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&limit=100,okx-funding.json.gz,b0985083439c0a8feee3bf03212176d67e1ef66addec64ed9a6292ad24f3641d,,4
+bn,funding,https://www.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&startTime=1797897599000&endTime=1797984001000&limit=25,bn-funding.json.gz,acfbd9751f87d50b0adb920232252b984fc3b5c90e6aea72dff3a9bdb5f25eb1,,4
