@@ -1,6 +1,9 @@
 """Obtain only additional aggregate-print pairs required by the two-clock supplement."""
-from collect import (ROOT,BASE,DUAL,DAY,MIN,check,pd,np,read,COLS,extract,defaultdict,
-                     Path,sys,ThreadPoolExecutor,as_completed,json,base)
+from models import ROOT,BASE,DUAL,DAY,MIN,check,pd,np,read,Path,sys,base
+from trade_data import COLS,extract
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor,as_completed
+import json
 
 
 def load_prior():
