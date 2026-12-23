@@ -1,0 +1,11 @@
+venue,year,phase,rows,active,waves_checked,unknown
+okx,2022,fit,64,64,0,0
+okx,2023,fit,97,97,0,0
+okx,2024,test,117,58,41948,0
+okx,2025,test,105,51,40629,0
+okx,2026,test,22,14,10828,0
+bn,2022,fit,84,84,0,0
+bn,2023,fit,100,100,0,0
+bn,2024,test,114,54,41950,1
+bn,2025,test,105,42,40669,0
+bn,2026,test,19,10,10881,0
