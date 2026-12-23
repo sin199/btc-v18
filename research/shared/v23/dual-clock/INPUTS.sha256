@@ -1,0 +1,9 @@
+5725fb398f18e2909320ab7603eb40ca1d25513a95bf07a0de516ebb07ebbe02  PLAN.md
+70ad8f1b4cff9213ac203efaf812751e92faabdcb4d25905d88a788e7dcd62d4  ../frequency20/select20.py
+c57c632368b070c9f3ea9ff04afc74f75f1978ec5cbadcfa4fe7ab2df7a226c8  ../frequency20/arrival.py
+72fa3ad0d8af4f7aabd062bad32890afe30bae75954766739c04d6db2d59b309  ../frequency20/trade_data.py
+674b927c672e3e0090ab1d500da7e210c8706f85dabfb3d112afc8428d4ef2bb  ../frequency20/LOCK.sha256
+3d692f9d547d8bc64a8f95d76337006b1573dad8f3684d243457cf3d55593fb6  ../frequency20/TRADES.sha256
+bf58062de74b0ba48f59bfecbfd8ea8ace791b9197a49de2b2236ac5fab6cffe  ../oi-selection/select_oi.py
+609a7b87c9cdab8b1fd1f38459e78201b3b278e767afa96756713564b95c179c  ../oi-selection/grade_oi.py
+c455fafa90552fec9fe920897bbdc4a0a75e4ce19784154c31b6a9cdc63841c2  ../usdc-clock/fetch_reference.py
