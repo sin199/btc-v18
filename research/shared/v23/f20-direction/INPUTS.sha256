@@ -1,0 +1,16 @@
+fd1f6c7ea40f86f129cd237ee0d3833b085b4662608c03cc0d40f3bb737b9b33  PLAN.md
+674b927c672e3e0090ab1d500da7e210c8706f85dabfb3d112afc8428d4ef2bb  ../frequency20/LOCK.sha256
+3d692f9d547d8bc64a8f95d76337006b1573dad8f3684d243457cf3d55593fb6  ../frequency20/TRADES.sha256
+03bf03665d507277a34fdb75547f10b2bd49842428c1a55ab25567149b353e96  ../frequency20/RESULTS.sha256
+33878670d0c96fb9dbfd9cc25a5ba2a914c83abfe863085f5a91d8e4a3ef5b0e  ../frequency20/HANDOFF.sha256
+70ad8f1b4cff9213ac203efaf812751e92faabdcb4d25905d88a788e7dcd62d4  ../frequency20/select20.py
+72fa3ad0d8af4f7aabd062bad32890afe30bae75954766739c04d6db2d59b309  ../frequency20/trade_data.py
+2ccd816a0921859937677c9a785500eff6a57979811608ed8488978507374d0d  ../frequency20/locked/calls.csv.gz
+7e7586d16ae6553f7c888262d6236b1dd57560b6aa18dfb58aa3bd65e8e36ab6  ../frequency20/results/ledger.csv
+927510a70da612165f063dd9e4443b3e722113326148ea54ab786bb0c1e0ffef  ../frequency20/results/price_ledger.csv
+bee493e6c922f59b40f2ead033fbd4b72b90426b8dccf811d46ec988fe26c5b0  ../oi-selection/locked/training.csv.gz
+f873042ffd6f9f899bdd96ccf5c2b83aa752422f33433ac5a0a3481499726779  ../oi-selection/locked/calibration.csv.gz
+f7facd217a6d13c555e47aaad8d6dc84013165bd7a772b9965f6708996124399  ../oi-selection/locked/calls.csv.gz
+46e4b911b7d52e883a26651b0f753733d38b906954c32018635c7ec7bf8141c5  ../oi-selection/locked/models.json
+bf58062de74b0ba48f59bfecbfd8ea8ace791b9197a49de2b2236ac5fab6cffe  ../oi-selection/select_oi.py
+9bb6d667adcb6e13822b7ab2b38047e7b6ea758854dbd3c90769e4df39ea0679  ../timing/data/funding.csv
