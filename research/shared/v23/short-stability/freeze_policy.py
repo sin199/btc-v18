@@ -55,7 +55,7 @@ def one_side(fit,stream,markets,phase,venue,side):
                     start=str(pd.Timestamp(TAPE[begin]*DAY,unit='ms').date()),mask=mask)
         for group,(n,delta,ts) in zip(['earlier','later'],[a,b]):
             case[group+'_n'] = n
-            case[group+'_last'] = ts
+            case[group+'_mature_ms'] = ts
             case.update({group+'_'+key:val for key,val in zip(EXTRA,delta)})
         history.append(case)
     ids = np.flatnonzero(x.ix.values>=start)
