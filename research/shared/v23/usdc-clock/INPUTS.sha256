@@ -1,0 +1,13 @@
+497e228b19ffdc7edf14c6e102acc0100b63a710045bf2fc37698767ed259ce6  PLAN.md
+8a49975349b6551c77843f676460259b9115724cc145f2d8a3f369e25c867454  ../oi-selection/HANDOFF.sha256
+ad06a31ca9a661af0ff248529b3ede161fd7a6322de1fdc392321d4ab35c9683  ../oi-selection/DATA.sha256
+6f2d5f9cbbdd9b9f4437c27a55a12b2e31119cf1f996162461f8da212dedc8dd  ../oi-selection/LOCK.sha256
+73316a158e094589e327577aff50219bc56a3b55746b13e87dd6e710cdaad7d2  ../oi-selection/RESULTS.sha256
+d0eb3469c2f67bdffe9b976e5b55934e2f75d8b2d2d0c78f917d40ca7625a787  ../oi-selection/RANKS.sha256
+bf58062de74b0ba48f59bfecbfd8ea8ace791b9197a49de2b2236ac5fab6cffe  ../oi-selection/select_oi.py
+609a7b87c9cdab8b1fd1f38459e78201b3b278e767afa96756713564b95c179c  ../oi-selection/grade_oi.py
+f7facd217a6d13c555e47aaad8d6dc84013165bd7a772b9965f6708996124399  ../oi-selection/locked/calls.csv.gz
+46e4b911b7d52e883a26651b0f753733d38b906954c32018635c7ec7bf8141c5  ../oi-selection/locked/models.json
+e2f0ef008c9cf11ff55883b0a848c684bd3d512b4bd15cb4b4f118845e89bfe2  ../oi-selection/ranks/thresholds.csv
+fa8e13f677cb6c052b683e220a88c28c3ca05ae25f748a89c310ed3a51fee98a  ../first-leg/leg.py
+a997f7703a61a6f5a01deeb63b0eff2de02865fdd9ac3b759628361d77e4f245  ../reversal/results/calendar.csv
