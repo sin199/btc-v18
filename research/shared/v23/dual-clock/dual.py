@@ -107,7 +107,7 @@ def run_venue(venue):
         b,m,v,_ = oi.market(venue,y)
         q = candidates(b,m,v).assign(venue=venue,year=y)
         q['day'] = (q.t-STEP)//DAY
-        if y<=2023:
+        if y in (2022,2023):
             fit = q[(q.j+12<(CUT if y==2023 else len(b)))&v[q.j.values]]
             train_parts.append(oi.train_labels(fit,m))
             if y==2023:
@@ -115,6 +115,7 @@ def run_venue(venue):
         else:
             parts.append(q)
     tr = pd.concat(train_parts,ignore_index=True)
+    assert set(tr.year)=={2022,2023} and {int(x.year.iat[0]) for x in parts}=={2023,*WINDOWS}
     a = pd.concat(parts,ignore_index=True)
     assert tr.t.max()+60*MIN<a.t.min() and a.t.is_unique and a.t.is_monotonic_increasing
     assert a.day.isin(days).all() and a.day.min()==days[0]
