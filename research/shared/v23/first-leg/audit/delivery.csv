@@ -1,0 +1,5 @@
+venue,model,n,both_right,early_only,late_only,neither,resolved,target,shortfall,share_of_resolved_needed,opposite_first
+bn,leg,456,152,37,21,246,344,320,147,0.9302325581395349,41
+bn,prior,123,42,12,7,62,105,87,38,0.8285714285714286,12
+okx,leg,466,127,31,32,276,336,327,168,0.9732142857142857,38
+okx,prior,101,34,8,5,54,80,71,32,0.8875,8
