@@ -1,0 +1,9 @@
+model,side,fit,checked,changed,max_scaled_gradient
+price,-1,3965,383,0,8.450606664091083e-09
+index,-1,3965,383,0,2.916664322653632e-08
+tree_price,-1,3965,383,9,
+tree_index,-1,3965,383,27,
+price,1,3880,415,0,2.7839877400425803e-08
+index,1,3880,415,0,8.46423184096522e-09
+tree_price,1,3880,415,10,
+tree_index,1,3880,415,7,
