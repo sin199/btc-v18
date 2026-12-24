@@ -161,3 +161,5 @@ footer{text-align:center;margin:24px 0 calc(42px + env(safe-area-inset-bottom))}
   #detail dd{text-align:left;margin-bottom:6px}
   .row{gap:5px}
 }
+
+.horizons small{display:block;font-size:12px;font-weight:500;margin-top:1px}

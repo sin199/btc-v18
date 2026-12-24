@@ -152,7 +152,12 @@ function render() {
   $('period').textContent=personal?'北京时间 · 只在本机保存，不上传个人记录。':
     '北京时间 '+asDate(STUDY.start).slice(0,5)+stamp(STUDY.start,false)+' 至 '+stamp(STUDY.last,false)+
     ' · '+(STUDY.complete?'观察窗口已结束':'观察尚未完成');
-  for(const b of document.querySelectorAll('[data-h]')) b.setAttribute('aria-pressed',String(+b.dataset.h===horizon));
+  for(const b of document.querySelectorAll('[data-h]')) {
+    const h=Number(b.dataset.h);
+    b.setAttribute('aria-pressed',String(h===horizon));
+    const outcomes=(personal?localRows(h):STUDY.rows.filter(item=>item.horizon===h)).filter(done);
+    b.innerHTML=h+' 分钟<small>'+(outcomes.length?'D2 '+hits(outcomes,'hit_d2')+'/'+outcomes.length:'待核验')+'</small>';
+  }
   $('timelinePanel').hidden=!rows.length;
   $('export').disabled=!rows.length;
   renderSummary(rows);
