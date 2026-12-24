@@ -47,9 +47,22 @@ python -B viewer/build.py "$folder" "$tmp/V23-D2.html"
 python -B viewer/test_visible.py
 python -B viewer/test_display.py
 python -B viewer/test_display.py "$tmp/V23-D2.html"
-git worktree remove "$tmp/evidence"
 ```
 
 [看板设计](viewer/plan.md)分开保存研究数据与浏览器数据。打开页面先展示内嵌的研究样本。切到本机观察并按开始后才访问 OKX。若浏览器禁止本地文件脚本或持久存储，可把 HTML 单独放到一个空目录，在该目录下用 `python -m http.server 8765 --bind 127.0.0.1`，从同一设备浏览器打开 `http://127.0.0.1:8765/V23-D2.html`。清理浏览器、换设备或换本机地址会影响已有记录的可见性。个人数据可导出，不自动发到 GitHub。
 
 浏览器侧使用 IndexedDB 唯一键及同源 Web Locks，报价到期或新一期收盘时撤回当前显示。判定区完整在视口内才可登记，起算点为第一帧准备展示时的毫秒，第二帧确认仍可见。页面真正在用户眼前出现的时刻无法独立证明。无法支持所需能力时显示原因并停止本机记录。在线个人样本的分母不会加入研究结果。
+
+## 行情时钟与中文导出
+
+`freshness.py` 查每组已签发的成交时间、接收时间和交易编号。分别对每个期限与模型，在相邻两个有效位置上比较方向、上行分数和起点。方向相同不表示没有刷新，价格相同也可能对应不同成交。按签发前一小时已收盘涨跌的分组只用于查看偏向。该分组在首批到期后追加，不改变原有判断或主结论。
+
+中文工作簿和 CSV 可从完整固定报告导出。工作簿另需 XlsxWriter 3.2.9 和 openpyxl 3.1.5。CSV 为 UTF-8，含北京时间和精确到毫秒的起止证据。表格的前三行标题不参与计数。确认全部结果文件齐备再运行。
+
+```bash
+python -B freshness.py "$folder" "$tmp/freshness"
+python -B export.py report "$tmp/exports"
+git worktree remove "$tmp/evidence"
+```
+
+逐条行按时点和期限排列。全部预定位置均保留，错过、未到期、缺测和已核验分列。工作簿顶部从逐条记录按期限用公式计数，其他页为固定研究快照。导出程序会重新打开文件，校验每个期限的分母、正确数与比例。工作簿使用可选依赖，核心评分程序不需要安装它们。
