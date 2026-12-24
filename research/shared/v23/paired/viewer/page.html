@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://www.okx.com; img-src data:; base-uri 'none'; form-action 'none'">
+<title>V23 · BTC 方向核验</title>
+<!--CSS-->
+</head>
+<body>
+<header>
+  <div class="frame head">
+    <div class="brand">
+      <svg role="img" aria-label="V23" viewBox="0 0 40 40" width="38" height="38">
+        <rect width="40" height="40" rx="11" fill="#113947"/>
+        <path d="M8 12l9 17L31 9M10 23l6-6 6 6 8-1" fill="none" stroke="#7bdfcc" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <div><h1>BTC 方向核验</h1><div class="sub">V23 · OKX 永续</div></div>
+    </div>
+    <div class="tabs" aria-label="样本来源">
+      <button id="research" aria-pressed="true">签发对照</button>
+      <button id="personal" aria-pressed="false">本机观察</button>
+    </div>
+  </div>
+</header>
+<main class="frame">
+  <section id="sourceInfo">
+    <div class="eyebrow" id="sourceLabel">V23 D1 + D2</div>
+    <h2 id="sourceTitle">同一时刻，两种方向判断</h2>
+    <p id="period" class="sub"></p>
+  </section>
+  <noscript>本页需要启用 JavaScript 才能核验逐条记录。</noscript>
+  <p role="alert" id="failure" hidden></p>
+  <section class="panel" id="livePanel" hidden>
+    <div class="row">
+      <div><div class="eyebrow">OKX · BTC-USDT-SWAP</div><div id="livePrice">—</div></div>
+      <button class="primary" id="toggle" disabled>开始观察</button>
+    </div>
+    <div class="hint" id="liveTime">本机尚未连接。</div>
+    <div id="directions">
+      <div class="liveHeader"><span>期限</span><span>原版 D1</span><span>新版 D2</span></div>
+      <div id="liveRows"></div>
+      <div id="liveNote" role="status"></div>
+    </div>
+    <p id="liveMessage" class="hint"></p>
+    <p id="settleWarning" class="hint negative" role="status"></p>
+    <details>
+      <summary>本机如何计时与保存</summary>
+      <p>点击开始后，页面仅访问 OKX 公开接口。需要浏览器支持本机存储。每个五分钟收盘后 90 秒内，判断区完整可见、价格新鲜且数据齐全才记录。起点采用首次可见绘制前收到的成交。两次绘制回调确认显示机会，无法证明人实际看到。</p>
+      <p>标签页隐藏、报价过期或跨入下一期就撤下当前方向。历史记录仍按自己的时间到期，断流期间不补发。重新打开后再次开始，可按同所实际逐笔成交补核到期结果。清理浏览器数据或移动文件可能无法再访问原记录，请及时导出。</p>
+    </details>
+  </section>
+  <nav class="horizons" aria-label="到期期限">
+    <button data-h="30">30 分钟</button>
+    <button data-h="45">45 分钟</button>
+    <button data-h="60" aria-pressed="true">60 分钟</button>
+  </nav>
+  <section class="hero">
+    <div class="heroTop">
+      <div class="mainScore">
+        <div class="faint" id="scoreTitle">D2 方向准确率</div>
+        <div id="accuracy" aria-live="polite">—</div>
+        <div id="ratio"></div>
+      </div>
+      <div id="compare" aria-label="相同起点的方向对照"></div>
+    </div>
+    <div id="comparison"></div>
+  </section>
+  <div class="counts" id="counts"></div>
+  <p class="hint" id="context"></p>
+  <section class="panel" id="sides">
+    <div class="row"><h3>多空分别表现</h3><span class="hint">正确 / 已核验</span></div>
+    <div id="directionMetrics"></div>
+    <p id="changed" class="note"></p>
+    <div class="hint" id="spaced"></div>
+  </section>
+  <section class="panel" id="timelinePanel">
+    <div class="row"><h3>判断时间线</h3><span class="hint">起点价 · USDT</span></div>
+    <p id="timelineSummary" class="sub"></p>
+    <div id="chart" role="group" aria-label="按签发时间选择判断"></div>
+    <div class="legend"><span><i class="ok"></i>D2 正确</span><span><i class="bad"></i>D2 错误</span><span><i></i>未核</span><span>点选查看原件</span></div>
+    <div id="detail" aria-live="polite"></div>
+  </section>
+  <section class="panel" id="ledgerPanel">
+    <div class="row"><h3>逐条核对</h3><button id="export">导出记录</button></div>
+    <div class="filters" id="filters" aria-label="筛选"></div>
+    <table id="items">
+      <thead><tr><th>北京时间</th><th>D1</th><th>D2</th><th>实际</th><th>起点价</th></tr></thead>
+      <tbody id="itemRows"></tbody>
+    </table>
+    <div class="row pagination">
+      <button id="prev">上一页</button><span id="page" class="hint"></span><button id="next">下一页</button>
+    </div>
+  </section>
+  <details class="panel" id="method">
+    <summary>核验规则与原始证据</summary>
+    <p>每组只比较同一 OKX 永续合约的两个价格。D1 为原有双模型，D2 为多空对称模型。两组方向都在期限开始前确定。到期后 15 秒内的同所首笔成交才可核验，检查前一笔严格早于到期且两个编号相邻。平价记错，未到期和缺测均不计入准确率。</p>
+    <p>固定看涨和固定看跌在同一批时点计分。改对指 D1 错、D2 对，改错反之。非重叠抽查从首组开始，相邻签发至少间隔一个期限加 15 秒。窗口重叠，三个期限不可合并估算长期胜率。</p>
+    <p>研究签发时间是程序取得报价后、写入记录前的毫秒时间。浏览器首次可见另算。研究程序的 95% 区间按两小时块抽样，描述本批波动。没有交易、盈利或资金账户功能。</p>
+    <p><a id="sourceLink" target="_blank" rel="noopener">查看 GitHub 预案</a>　<a id="proofLink" target="_blank" rel="noopener">签发和逐笔原件</a></p>
+    <p class="hash" id="digest"></p>
+  </details>
+  <footer>V23 · BTC-USDT-SWAP · 前瞻研究</footer>
+</main>
+<!--APP-->
+</body>
+</html>
