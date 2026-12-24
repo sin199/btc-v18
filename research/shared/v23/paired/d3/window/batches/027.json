@@ -1,0 +1,125 @@
+{
+  "batch": 27,
+  "forecasts": [
+    {
+      "bar": 1798132200000,
+      "d1": [
+        -1,
+        -1,
+        -1
+      ],
+      "d2": [
+        -1,
+        -1,
+        -1
+      ],
+      "d3": [
+        -1,
+        -1,
+        -1
+      ],
+      "issued": 1798132204437,
+      "price": 49825.4,
+      "sha256": "36568e4be5335bfe70ea52a4446c27365e03d9799bb296a98caa474e9687429a",
+      "source_sha256": "12cf4a20b67137164c62ebf93d8397ef7b36ab07a9592ab78fd5c205a51e0968"
+    },
+    {
+      "bar": 1798132500000,
+      "d1": [
+        1,
+        -1,
+        -1
+      ],
+      "d2": [
+        -1,
+        -1,
+        -1
+      ],
+      "d3": [
+        -1,
+        -1,
+        -1
+      ],
+      "issued": 1798132509138,
+      "price": 49725.5,
+      "sha256": "c6d2303fa153851cea6710e48033b5a5584cdf0f9e75c478fef6a3ae6ab24a16",
+      "source_sha256": "4ad3ed0aee2a811219e685dea1b60a1e7edd080d4af4fc8af302f7df1fd7e94f"
+    },
+    {
+      "bar": 1798132800000,
+      "d1": [
+        -1,
+        -1,
+        -1
+      ],
+      "d2": [
+        -1,
+        -1,
+        -1
+      ],
+      "d3": [
+        -1,
+        -1,
+        -1
+      ],
+      "issued": 1798132804548,
+      "price": 49832.7,
+      "sha256": "9e630724daa2a0f365593cf6d835a22b58932ad5400fda2fb898a0386debffdc",
+      "source_sha256": "f2d1922642f436d6af784ddef1f3ff33cb7aaad2e10566e5ebd5bbf53ee4805e"
+    },
+    {
+      "bar": 1798133100000,
+      "d1": [
+        -1,
+        -1,
+        -1
+      ],
+      "d2": [
+        -1,
+        -1,
+        -1
+      ],
+      "d3": [
+        -1,
+        -1,
+        -1
+      ],
+      "issued": 1798133109221,
+      "price": 49736.9,
+      "sha256": "5958a3f26916bb9586db275be30a4c3b9b08e8a70b510ff8b8eda838103feb05",
+      "source_sha256": "c98d5debd4df3fe1c50ff3cd98f4e909a2446d7c339fdd5685e2f5a26e8ac6a3"
+    },
+    {
+      "bar": 1798133400000,
+      "d1": [
+        1,
+        -1,
+        -1
+      ],
+      "d2": [
+        1,
+        -1,
+        -1
+      ],
+      "d3": [
+        1,
+        1,
+        1
+      ],
+      "issued": 1798133404360,
+      "price": 49659.5,
+      "sha256": "d7927387aaeecf6eba94dc65f36bf3fde845d5bf93f2f3084fa29b2aba19ac5a",
+      "source_sha256": "9fccb19790bdbf8b02bf7885465a4371b50e46e5455a251dbc1d715f1ac7e1ec"
+    }
+  ],
+  "lock": "e6f632d88dde0b3b1b4503198c23dc998438712e771875180c793ad7d38be065",
+  "parent_commit": "0dfe9e390b8b90cde1d9966ab477bb2b3515f909",
+  "previous": {
+    "batch": 26,
+    "commit": "b9d4c7ae5bf6c50e496af572fb435d586aa2193b",
+    "confirmed_ms": 1798131992092,
+    "count": 5,
+    "git_ms": 1798131989000,
+    "http_date_ms": 1798131992000
+  }
+}
