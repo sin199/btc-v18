@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const text=(id,x)=>{$(id).textContent=x};
 const html=(id,x)=>{$(id).innerHTML=x};
-let study=studies.at(-1).complete?studies.length-1:0, j=2, mode='all', page=0, current=0;
+let study=studies.at(-1).complete||studies.at(-1).rows.some(r=>r.ends?.some(x=>x.state==="verified"))?studies.length-1:0, j=2, mode='all', page=0, current=0;
 const horizons=[30,45,60], chunk=6;
 const sample=()=>studies[study], names=()=>sample().models.map(k=>k.toUpperCase());
 const date=t=>new Date(t+28800000).toISOString();
@@ -46,7 +46,14 @@ function summary() {
          i=>{study=i;reset()});
   text('when',date(s.start).slice(0,4)+' 年 · '+stamp(s.start).slice(0,11)+' 至 '+stamp(s.rows.at(-1).bar).slice(0,11));
   const last=s.rows.findLast(r=>r.issued);
-  text('note',s.note+(s.complete?'':last?' 当前快照最后签发于 '+stamp(last.issued)+'。':' 采集进行中。'));
+  text('note',s.note);
+  const latest=$('asof');
+  latest.hidden=s.complete;
+  if(!s.complete){
+    const latestEnd=Math.max(0,...s.rows.flatMap(r=>(r.ends||[]).map(x=>x.end_t||0)));
+    latest.textContent=(last?'快照最后签发 '+stamp(last.issued):'本批尚未签发')+
+      (latestEnd?' · 最近到期成交 '+tm(latestEnd):' · 等待到期成交')+' · 北京时间';
+  }
   choice('horizons',horizons.map((x,i)=>{
     const v=scoped(rowset(i)).filter(known);
     const y=right(v,-1);
