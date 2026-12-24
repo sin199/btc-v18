@@ -1,0 +1,213 @@
+{
+  "asof": 1798077798311,
+  "issues": {
+    "1797831900000": "8e220dfe82a03dc4d2d78dc67278eaea27930462a30f96dd14851d2254a14bb5",
+    "1797832200000": "0ba95f7dee965ba8e49b40b0d2b8015b084c68d986ad136f60f15d609817715f"
+  },
+  "evidence": {
+    "1797831900000-30": {
+      "pages": [
+        "https://www.okx.com/api/v5/market/history-trades?instId=BTC-USDT-SWAP&type=2&after=1797833704748&limit=100"
+      ],
+      "adjacent": [
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329157434",
+          "px": "45718.2",
+          "sz": "0.01",
+          "side": "buy",
+          "ts": "1797833704035",
+          "source": "0"
+        },
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329157433",
+          "px": "45718.2",
+          "sz": "0.16",
+          "side": "buy",
+          "ts": "1797833703703",
+          "source": "0"
+        }
+      ],
+      "reference": {
+        "t": 1797833704035,
+        "price": 45718.2,
+        "received": 1798077799385,
+        "trade_id": 3329157434,
+        "previous_trade_id": 3329157433,
+        "previous_t": 1797833703703
+      },
+      "retrieved": 1798077799385
+    },
+    "1797831900000-45": {
+      "pages": [
+        "https://www.okx.com/api/v5/market/history-trades?instId=BTC-USDT-SWAP&type=2&after=1797834604748&limit=100"
+      ],
+      "adjacent": [
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329212227",
+          "px": "45901.8",
+          "sz": "0.02",
+          "side": "sell",
+          "ts": "1797834603972",
+          "source": "0"
+        },
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329212226",
+          "px": "45901.9",
+          "sz": "2.43",
+          "side": "buy",
+          "ts": "1797834603637",
+          "source": "0"
+        }
+      ],
+      "reference": {
+        "t": 1797834603972,
+        "price": 45901.8,
+        "received": 1798077800070,
+        "trade_id": 3329212227,
+        "previous_trade_id": 3329212226,
+        "previous_t": 1797834603637
+      },
+      "retrieved": 1798077800070
+    },
+    "1797831900000-60": {
+      "pages": [
+        "https://www.okx.com/api/v5/market/history-trades?instId=BTC-USDT-SWAP&type=2&after=1797835504748&limit=100"
+      ],
+      "adjacent": [
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329265180",
+          "px": "45866",
+          "sz": "2.17",
+          "side": "buy",
+          "ts": "1797835503969",
+          "source": "0"
+        },
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329265179",
+          "px": "45865.9",
+          "sz": "6.18",
+          "side": "sell",
+          "ts": "1797835503645",
+          "source": "0"
+        }
+      ],
+      "reference": {
+        "t": 1797835503969,
+        "price": 45866.0,
+        "received": 1798077800823,
+        "trade_id": 3329265180,
+        "previous_trade_id": 3329265179,
+        "previous_t": 1797835503645
+      },
+      "retrieved": 1798077800824
+    },
+    "1797832200000-30": {
+      "pages": [
+        "https://www.okx.com/api/v5/market/history-trades?instId=BTC-USDT-SWAP&type=2&after=1797834006534&limit=100"
+      ],
+      "adjacent": [
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329169410",
+          "px": "45782",
+          "sz": "0.2",
+          "side": "sell",
+          "ts": "1797834005879",
+          "source": "0"
+        },
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329169409",
+          "px": "45782",
+          "sz": "2.68",
+          "side": "sell",
+          "ts": "1797834005371",
+          "source": "0"
+        }
+      ],
+      "reference": {
+        "t": 1797834005879,
+        "price": 45782.0,
+        "received": 1798077801770,
+        "trade_id": 3329169410,
+        "previous_trade_id": 3329169409,
+        "previous_t": 1797834005371
+      },
+      "retrieved": 1798077801770
+    },
+    "1797832200000-45": {
+      "pages": [
+        "https://www.okx.com/api/v5/market/history-trades?instId=BTC-USDT-SWAP&type=2&after=1797834906534&limit=100"
+      ],
+      "adjacent": [
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329241962",
+          "px": "45987.9",
+          "sz": "0.21",
+          "side": "sell",
+          "ts": "1797834905541",
+          "source": "0"
+        },
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329241961",
+          "px": "45988",
+          "sz": "2",
+          "side": "buy",
+          "ts": "1797834905515",
+          "source": "0"
+        }
+      ],
+      "reference": {
+        "t": 1797834905541,
+        "price": 45987.9,
+        "received": 1798077802490,
+        "trade_id": 3329241962,
+        "previous_trade_id": 3329241961,
+        "previous_t": 1797834905515
+      },
+      "retrieved": 1798077802490
+    },
+    "1797832200000-60": {
+      "pages": [
+        "https://www.okx.com/api/v5/market/history-trades?instId=BTC-USDT-SWAP&type=2&after=1797835806534&limit=100"
+      ],
+      "adjacent": [
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329273896",
+          "px": "45857.3",
+          "sz": "0.81",
+          "side": "sell",
+          "ts": "1797835805640",
+          "source": "0"
+        },
+        {
+          "instId": "BTC-USDT-SWAP",
+          "tradeId": "3329273895",
+          "px": "45857.3",
+          "sz": "0.03",
+          "side": "sell",
+          "ts": "1797835805442",
+          "source": "0"
+        }
+      ],
+      "reference": {
+        "t": 1797835805640,
+        "price": 45857.3,
+        "received": 1798077803335,
+        "trade_id": 3329273896,
+        "previous_trade_id": 3329273895,
+        "previous_t": 1797835805442
+      },
+      "retrieved": 1798077803335
+    }
+  }
+}
