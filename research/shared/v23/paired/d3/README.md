@@ -29,9 +29,12 @@ python -B follow.py check "$a" "$b"
 python -B verify.py git "$a" "$b" --csv "$tmp/publication.csv"
 python -B verify.py verify "$a" "$b"
 python -B scoring.py "$a" "$b" --replay --out "$tmp/results"
+python -B recheck.py "$a" "$b" "$tmp/results"
 python -B ../publication_windows.py "$tmp/results/paired.csv" "$tmp/publication.csv" "$tmp/sensitivity.csv"
 git worktree remove "$tmp/base"
 git worktree remove "$tmp/other"
 ```
 
 模型复算只用于核查签发方向、连续输入和分解项。不同 BLAS、CPU 或版本可能使投影末位出现浮点差异。Git 核验对照两条证据链上的原始字节、每个时点所属批次、来源摘要与提交时间。除到期前后两笔成交外，另读扩展逐笔页核实价格和起点。若需重新向 OKX 取证，可对上述已签发原件运行 `python -B verify.py fetch "$a" "$b" --cache "$tmp/extra"`，不得重跑采集补签。
+
+[独立核算](recheck.py)从当时原件中的 D2 概率反推逻辑分，只用收盘价直接计算七个归一化变化、前后两个小时和修正项。以十进制读取成交，逐笔核对三组方向、配对差值、过往涨跌分组、非重叠抽取、末段 22 个位置与按块区间。它不会调用 D3 签发或计分程序。
