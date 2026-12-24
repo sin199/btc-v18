@@ -47,6 +47,8 @@ def check(source,images):
                     assert str(h) in page.locator('#turnIntro').inner_text()
                     assert page.locator('#bars .bar').count()==(6 if not k else 7)
                     values=page.locator('#horizons button').nth(j).locator('small').inner_text()
+                    if not values.endswith('/ 0'):
+                        assert '到期首笔' in page.locator('#detail').inner_text()
                     assert re.findall(r'(\d+) / (\d+)',values)[0]==re.findall(r'(\d+)/(\d+)',
                            page.locator('.bar.main small').inner_text())[0]
                     overflow=page.evaluate('''()=>[...document.querySelectorAll('main,.record,#detail,#horizons button,.bar,.card,.biasRow,.turnRow')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>[x.className,x.clientWidth,x.scrollWidth])''')

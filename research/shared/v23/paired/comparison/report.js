@@ -190,7 +190,17 @@ function list() {
   text('info',(size?page+1:0)+' / '+size+' 页 · '+rows.length+' 组');
   details(group.find(r=>r.slot===current));
 }
-function reset(){page=0;current=0;mode='all';summary();list()}
+function reset(){
+  mode='all';
+  summary();
+  const rows=shown();
+  // Keep the full chronological grid, including gaps. Open at the last scored trade.
+  let i=rows.findLastIndex(known);
+  if(i<0)i=rows.findLastIndex(r=>r.issued);
+  page=i<0?0:Math.floor(i/chunk);
+  current=rows[i]?.slot??0;
+  list();
+}
 $('scope').onchange=reset;
 $('next').onclick=()=>{page++;current=0;list()};
 $('prev').onclick=()=>{page--;current=0;list()};
