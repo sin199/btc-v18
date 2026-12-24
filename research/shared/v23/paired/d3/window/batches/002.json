@@ -1,0 +1,71 @@
+{
+  "batch": 2,
+  "forecasts": [
+    {
+      "bar": 1798094700000,
+      "missing": true
+    },
+    {
+      "bar": 1798095000000,
+      "missing": true
+    },
+    {
+      "bar": 1798095300000,
+      "missing": true
+    },
+    {
+      "bar": 1798095600000,
+      "d1": [
+        1,
+        -1,
+        -1
+      ],
+      "d2": [
+        1,
+        1,
+        1
+      ],
+      "d3": [
+        1,
+        1,
+        1
+      ],
+      "issued": 1798095604503,
+      "price": 47609.6,
+      "sha256": "c60ad9cf22a533767e29161f741c879b42cea39116c8e3c55d65c6c2458b6052",
+      "source_sha256": "4bc9e7b8417deffe60d980f8d46a6567f5a3dee1c579c3eafe08960a9f07b91e"
+    },
+    {
+      "bar": 1798095900000,
+      "d1": [
+        -1,
+        -1,
+        -1
+      ],
+      "d2": [
+        -1,
+        -1,
+        1
+      ],
+      "d3": [
+        1,
+        1,
+        1
+      ],
+      "issued": 1798095904675,
+      "price": 47650.1,
+      "sha256": "612b7fc40a8e16ddd397919a34dc622fe637f5be479def11b0f6070fdcf5ad22",
+      "source_sha256": "7c6278cf57afe4b1403ac2a4b9ec9e61585aaaf0de8d9a710d21f4cfa3d4896f"
+    }
+  ],
+  "lock": "e6f632d88dde0b3b1b4503198c23dc998438712e771875180c793ad7d38be065",
+  "parent_commit": "7ba2cb8af8e66c544dd4eddb3bf3046360f11e11",
+  "previous": {
+    "batch": 1,
+    "commit": "1d129c8d1236e7159a3edcd3e60d8e87b8724c23",
+    "confirmed_ms": 1798095576852,
+    "count": 0,
+    "git_ms": 1798095575000,
+    "http_date_ms": 1798095577000
+  }
+}
