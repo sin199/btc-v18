@@ -6,12 +6,11 @@ from pathlib import Path
 import re
 import subprocess
 import ledger
-from ledger import require, SLOTS
+from ledger import require
 from d2 import d1
 
 ROOT = 'd5d37ca065a479ed4a8c3f003d03b3b27faff12c'
 BATCH_SIZE = 5
-COUNT = (len(SLOTS)+BATCH_SIZE-1)//BATCH_SIZE
 
 
 def read_json(path):
@@ -42,7 +41,7 @@ def check_time(r,ack):
                 before_http=None if http is None else int(t<=http+999<due))
 
 
-def compare_batch(folder,ack,prior,prefix):
+def compare_batch(folder,ack,prior,prefix,study,keys):
     num = ack['batch']
     head = ack['commit']
     require(re.fullmatch('[a-f0-9]{40}',head),'invalid commit ID')
@@ -54,8 +53,8 @@ def compare_batch(folder,ack,prior,prefix):
     manifest = f'batches/{num:03}.json'
     claims = read_json(folder/manifest)
     require(claims['batch']==num and claims['previous']==prior
-            and claims['lock']==ledger.frozen(),'manifest link')
-    slots = SLOTS[(num-1)*BATCH_SIZE:num*BATCH_SIZE]
+            and claims['lock']==study.frozen(),'manifest link')
+    slots = study.SLOTS[(num-1)*BATCH_SIZE:num*BATCH_SIZE]
     require([r['bar'] for r in claims['forecasts']]==list(slots),'wrong batch membership')
     added = [manifest]
     table = []
@@ -68,10 +67,10 @@ def compare_batch(folder,ack,prior,prefix):
             table.append(dict(**info,status='missed'))
             continue
         added.append(p)
-        row = ledger.validate(read_json(folder/p),claims['lock'],ack['confirmed_ms'])
+        row = study.validate(read_json(folder/p),claims['lock'],ack['confirmed_ms'])
         require(row['bar']==bar and row['issued']==r['issued'] and row['price']==r['price']
                 and r['sha256']==d1.digest(folder/p)
-                and all(row[k]['directions']==r[k] for k in ('d1','d2')),'batch contents')
+                and all(row[k]['directions']==r[k] for k in keys),'batch contents')
         table.append(dict(**info,status='issued',sha256=r['sha256'],**check_time(row,ack)))
     require(len(added)-1==ack['count'],'receipt count')
     diff = git('diff','--no-renames','--name-status',prior['commit'],head)
@@ -83,22 +82,23 @@ def compare_batch(folder,ack,prior,prefix):
     return table
 
 
-def verify(folder,receipts,complete):
-    require(0<len(receipts)<=COUNT,'empty or oversized receipt list')
+def verify(folder,receipts,complete,*,study=ledger,root=ROOT,keys=('d1','d2')):
+    count = (len(study.SLOTS)+BATCH_SIZE-1)//BATCH_SIZE
+    require(0<len(receipts)<=count,'empty or oversized receipt list')
     if complete:
-        require(len(receipts)==COUNT,'missing batch')
+        require(len(receipts)==count,'missing batch')
     prefix=run(folder,'rev-parse','--show-prefix').decode().strip()
-    prior = dict(commit=ROOT)
+    prior = dict(commit=root)
     rows = []
     for i,ack in enumerate(receipts,1):
         require(ack['batch']==i,'batch order')
-        rows.extend(compare_batch(folder,ack,prior,prefix))
+        rows.extend(compare_batch(folder,ack,prior,prefix,study,keys))
         prior = ack
     if complete:
         expected = {ledger.name(r['bar'])+'.json' for r in rows if r['status']=='issued'}
         actual = {p.name for p in (folder/'issues').glob('*.json')}
-        require(actual==expected and len(rows)==len(SLOTS),'extra or lost issue')
-        require(len(list((folder/'batches').glob('*.json')))==COUNT,'extra batch')
+        require(actual==expected and len(rows)==len(study.SLOTS),'extra or lost issue')
+        require(len(list((folder/'batches').glob('*.json')))==count,'extra batch')
     return rows
 
 

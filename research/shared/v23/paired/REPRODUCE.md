@@ -69,3 +69,9 @@ git worktree remove "$tmp/evidence"
 ```
 
 逐条行按时点和期限排列。全部预定位置均保留，错过、未到期、缺测和已核验分列。工作簿顶部从逐条记录按期限用公式计数，其他页为固定研究快照。导出程序会重新打开文件，校验每个期限的分母、正确数与比例。工作簿使用可选依赖，核心评分程序不需要安装它们。
+
+## 回读时间和两批后续对照
+
+用 `python -B publication_windows.py "$tmp/results/paired.csv" "$tmp/publication.csv" "$tmp/sensitivity.csv"` 复核[首个到期前回读和迟到提交](EVIDENCE.md)对正确数的影响。主计分不受补充检查影响。
+
+[D3 持续涨跌副批](d3/README.md)有独立报价和签发毫秒，需同时读取两条证据链。[次日上午三种方法共用一笔起点](confirmation/README.md)在前两批全部预定到期后再签发。三张表分别核算，不累加。

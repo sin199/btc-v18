@@ -1,11 +1,13 @@
 """Certify paired Git evidence, or recheck trades using wider OKX history pages."""
 import argparse
+import json
 from pathlib import Path
 import re
 
 import follow
 from follow import d1, require, ledger
 import certify
+import event_times
 from certify import load_receipts, read_json, run, check_time
 import crosscheck
 from scoring import csv_save
@@ -88,7 +90,7 @@ def check_trades(source,folder,cache,fetch=False,export=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('mode',choices=['git','verify','fetch'])
+    ap.add_argument('mode',choices=['git','verify','fetch','events'])
     ap.add_argument('source',type=Path)
     ap.add_argument('folder',type=Path)
     ap.add_argument('--parents',type=Path)
@@ -97,7 +99,16 @@ def main():
     ap.add_argument('--csv',type=Path)
     ap.add_argument('--cache',type=Path)
     ap.add_argument('--export',type=Path)
+    ap.add_argument('--from-log',type=Path)
     a = ap.parse_args()
+    if a.mode=='events':
+        path = a.csv or a.folder/'events.csv'
+        if a.from_log:
+            event_times.export_log(a.from_log,path)
+        def reader(folder):
+            return follow.originals(a.source,folder)
+        print(json.dumps(event_times.verify(a.folder,path,reader,follow.SLOTS),indent=2))
+        return
     if a.mode=='git':
         records = load_receipts(a.receipts or a.folder/'receipts.json')
         parents = load_receipts(a.parents or a.source/'receipts.json')

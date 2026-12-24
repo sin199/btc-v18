@@ -29,7 +29,7 @@ def scrub(log):
     for line in log.read_text().splitlines():
         ts,op,*fields=line.split()
         t=int(ts)
-        if op in ('start','finished'):
+        if op in ('start','finished') or (op=='D3' and fields[0] in ('start','finished')):
             continue
         if op=='issued':
             bar=int(fields[0])
@@ -42,15 +42,15 @@ def scrub(log):
                         reason(line),'',''])
         elif op=='unverified':
             out.append([t,'expiry',int(fields[0]),int(fields[1]),'not_confirmed','',''])
-        elif op=='skipped':
+        elif op in ('skipped','missed'):
             out.append([t,'issue',int(fields[0]),0,'skipped','',''])
         else:
             raise ValueError('unexpected log entry')
     return out
 
 
-def verify(folder,path):
-    calls={r['bar']:r for r in originals(folder)}
+def verify(folder,path,reader=originals,slots=SLOTS):
+    calls={r['bar']:r for r in reader(folder)}
     answers={}
     for bar,r in calls.items():
         for h in HORIZONS:
@@ -66,7 +66,7 @@ def verify(folder,path):
     for r in rows:
         bar,t,h=int(r['bar']),int(r['timestamp']),int(r['horizon'])
         check=r['event']
-        require(bar in SLOTS and t>=bar and ((r['phase']=='issue' and h==0)
+        require(bar in slots and t>=bar and ((r['phase']=='issue' and h==0)
                 or (r['phase']=='expiry' and h in HORIZONS)),'log phase')
         if check=='written':
             require(bar not in issued and not h and t>=int(r['evidence'])==calls[bar]['issued']
@@ -90,6 +90,13 @@ def verify(folder,path):
                 max_signature_to_log_ms=max(lag,default=None))
 
 
+def export_log(log,path):
+    with path.open('x',newline='') as f:
+        w=csv.writer(f,lineterminator='\n')
+        w.writerow(KEYS)
+        w.writerows(scrub(log))
+
+
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('folder',type=Path)
@@ -97,9 +104,5 @@ if __name__=='__main__':
     ap.add_argument('--from-log',type=Path)
     a=ap.parse_args()
     if a.from_log:
-        values=scrub(a.from_log)
-        with a.events.open('x',newline='') as f:
-            w=csv.writer(f,lineterminator='\n')
-            w.writerow(KEYS)
-            w.writerows(values)
+        export_log(a.from_log,a.events)
     print(json.dumps(verify(a.folder,a.events),indent=2))

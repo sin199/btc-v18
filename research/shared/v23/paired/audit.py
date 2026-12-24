@@ -35,12 +35,14 @@ def read(path):
     return json.loads(path.read_bytes(),parse_float=Decimal)
 
 
-def source_file(path,lock):
+def source_file(path,lock,*,slots=range(START,START+CAPACITY*STEP,STEP),version=None):
+    if version is None:
+        version=['V23-D1','V23-D2']
     r=read(path)
     t=r['bar']
-    check(path.name==f'okx-{t}.json' and t in range(START,START+CAPACITY*STEP,STEP),'schedule')
+    check(path.name==f'okx-{t}.json' and t in slots,'schedule')
     check((r['venue'],r['symbol'],r['version'],r['lock'])==
-          ('okx','BTC-USDT-SWAP',['V23-D1','V23-D2'],lock),'instrument or study')
+          ('okx','BTC-USDT-SWAP',version,lock),'instrument or study')
     q=r['quote']
     check(t<=q['t']<=q['received']<=r['issued']<t+90000 and r['issued']-q['t']<=5000
           and q['price']==r['price']>0 and q['trade_id']>0,'starting quote')
