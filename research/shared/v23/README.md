@@ -1,5 +1,7 @@
 # V23 BTC 永续统一模型
 
+**[反转空头与接收时间复核](short-stability/README.md)** · 89 秒模拟收到时 307/509，15 秒时 295/509，未通过升级条件。另见 [30、45、60 分钟真实签发对照](https://github.com/sin199/btc-v18/tree/research/shared/research/shared/v23/paired)。
+
 **[V23 三类预警与送达后核价](onset/README.md)** · 双所三年分钟线复核，1,341 个主检验时点。高分筛选漏掉 100 条原本正确的提醒，未通过等量对照。
 
 **[V23 空头漏报与多空校准](balance/README.md)** · 新增 1,341 条历史提醒，校准减少空头漏报但损失上涨，含两所资金费补录和独立复核。
