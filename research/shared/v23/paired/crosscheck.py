@@ -14,8 +14,8 @@ import observe
 ERRORS = (feeds.FeedError, HTTPException, OSError)
 
 
-def requests(folder):
-    for r in ledger.originals(folder):
+def requests(folder, originals=ledger.originals):
+    for r in originals(folder):
         base = ledger.name(r['bar'])
         sha = d1.digest(folder/'issues'/(base+'.json'))
         yield (base+'-0',r,0,sha,r['quote'])
@@ -77,9 +77,9 @@ def validate(req,data):
     return data
 
 
-def collect(folder,cache):
+def collect(folder,cache,originals=ledger.originals):
     checked,added,missing = 0,0,0
-    for req in requests(folder):
+    for req in requests(folder,originals):
         stem,r,h,sha,q = req
         path = cache/(stem+'.json')
         if path.exists():
@@ -119,8 +119,8 @@ def read_cache(path):
                 yield json.loads(line)
 
 
-def verify(folder,cache):
-    reqs = {r[0]:r for r in requests(folder)}
+def verify(folder,cache,originals=ledger.originals):
+    reqs = {r[0]:r for r in requests(folder,originals)}
     data = {}
     for item in read_cache(cache):
         k = item['key']
