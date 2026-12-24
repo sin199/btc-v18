@@ -26,3 +26,13 @@ python -B comparison/test_report.py "$tmp/files/V23.html"
 python -B comparison/clocks.py "$main_ledger" "$d3_ledger" "$tmp/clocks" --common "$common_ledger"
 (cd comparison && python -B -m unittest -q)
 ```
+
+## 延续、反转与分数排序
+
+[事先写定的分组](DIRECTION.md)只检查已有预测的判别能力。以下命令先确认 D3 输入的主批散列，然后以签发时刻的预测、最近两个小时实际收盘和两个相邻到期成交计算各侧识别率、四类方向及排序。前段和后段是同一副批的子集。后段的 120 个位置在 1e63e7b 提交之后才到来。缺一侧实际行情时，平衡准确率及 AUC 留空。次日复核之前不判断条件是否重复成立。
+
+```bash
+python -B comparison/direction_check.py "$main_ledger" "$d3_ledger" "$tmp/side" --common "$common_ledger"
+```
+
+输出的 turns.csv 依次列举涨后涨、涨后跌、跌后跌和跌后涨。conditions.csv 比较最近两个小时同向与交替时随后延续的比例，discrimination.csv 把预测准确率、实际涨跌两侧识别率和未更换阈值的原始分数排序分列。包含全体、非重叠和两小时分块。不靠事后选择分数切点重建任何预测。
