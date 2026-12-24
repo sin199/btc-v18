@@ -19,3 +19,10 @@ python -B comparison/test_report.py "$tmp/files/V23.html"
 ```
 
 依赖 XlsxWriter、openpyxl，网页测试另需 Playwright 与 Chromium。测试隔离浏览器网络，检查从手机到桌面四种尺寸、批次、期限、统计范围、明细筛选、逐笔详情和下载。阶段报告需另加 --partial，缺少次日复核时可省略 --common，不能将阶段报告当作最终结果。
+
+[时钟和成交一致性](CLOCKS.md)是补充复核。用三个窗口的原件、到期相邻证明和扩展成交页，合并检查同一交易编号，并拆开换时钟与换方向各自增加的正确数。以下路径变量指向三个证据分支各自的 window 目录。
+
+```bash
+python -B comparison/clocks.py "$main_ledger" "$d3_ledger" "$tmp/clocks" --common "$common_ledger"
+(cd comparison && python -B -m unittest -q)
+```
