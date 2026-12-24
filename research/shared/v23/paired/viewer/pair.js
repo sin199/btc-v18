@@ -51,11 +51,33 @@ function signedFeatures(bars, names) {
 function predictBoth(models, bars) {
   const d1 = predict(models.d1, bars);
   const z = signedFeatures(bars, models.d2.features);
-  const scores = models.d2.heads.map(head => {
+  const logits = models.d2.heads.map(head => {
     const x = head.coef.reduce((s, w, i) => s + w * z[i], 0);
     if (!Number.isFinite(x)) throw Error('D2 无法计算');
-    return 1 / (1 + Math.exp(-x));
+    return x;
   });
+  const scores = logits.map(x => 1 / (1 + Math.exp(-x)));
   const directions = scores.map((p, j) => p === .5 ? d1.directions[j] : p > .5 ? 1 : -1);
-  return { d1, d2: { scores, directions } };
+  const output = { d1, d2: { scores, directions } };
+  if (models.d3) {
+    const {moves, projection, scales} = models.d3;
+    const a = z[models.d2.features.indexOf('move12')];
+    const prior = bars.slice(-25,-12).map(b => Math.log(b.close) * 1e4);
+    const squares = prior.slice(1).reduce((s,x,i) => s + (x-prior[i])**2,0);
+    const raw = (prior[12]-prior[0])/Math.sqrt(Math.max(12,squares));
+    const scaled = Math.min(4,Math.max(-4,raw))*1e6;
+    const lo = Math.floor(scaled);
+    const b = (scaled-lo===.5 && lo%2===0 ? lo : Math.round(scaled))/1e6;
+    const sustained = a*b>0 ? Math.sign(a)*Math.min(Math.abs(a),Math.abs(b)) : 0;
+    const residual = logits.map((x,j) => {
+      const removed = moves.reduce((u,k,i) => u + z[models.d2.features.indexOf(k)]*projection[i][j],0);
+      const score = x-removed+scales[j]*sustained;
+      if (!Number.isFinite(score)) throw Error('D3 无法计算');
+      return score;
+    });
+    // Scores for D3 are signed logits, never displayed as calibrated probabilities.
+    output.d3 = { scores:residual, directions:residual.map((x,i) =>
+      x===0 ? directions[i] : x>0 ? 1 : -1) };
+  }
+  return output;
 }

@@ -1,7 +1,8 @@
 // Browser records use their own IndexedDB, clock and denominators. No background issuance.
 const $ = id => document.getElementById(id);
 const LOCAL_ID = 'v23.okx.visible.' + STUDY.lock.slice(0,16);
-const LOCAL_CLOCK = 'D1-D2-visible-v1';
+const LOCAL_CLOCK = MODELS.d3 ? 'D1-D2-D3-visible-v1' : 'D1-D2-visible-v1';
+const MODEL_KEYS = MODELS.d3 ? ['d1','d2','d3'] : ['d1','d2'];
 const calls = new Map(), answers = new Map(), retryAfter = new Map();
 let db = null, preparing = null, enabled = false, epoch = 0;
 let acquiring = false, settling = false, quote = null, nextFetch = 0, nextExpiry = 0;
@@ -27,7 +28,7 @@ function validLocal(r) {
   check(Object.keys(r.source.received).length===3 &&
         ['swap','index','mark'].every(k=>r.source.received[k]>=r.bar && r.source.received[k]<=q.received));
   const replay=predictBoth(MODELS,r.bars);
-  for(const k of ['d1','d2']) {
+  for(const k of MODEL_KEYS) {
     check(r[k].directions.length===3 && replay[k].directions.every((x,j)=>r[k].directions[j]===x),
           '本机方向核对失败');
     const a=replay[k].scores.flat(), b=r[k].scores.flat();
@@ -95,7 +96,7 @@ function showCurrent(r,note) {
   if(el.dataset.current!==id) {
     el.dataset.current=id;
     el.innerHTML=HORIZONS.map((h,j)=>'<div class="liveItem"><span>'+h+' 分钟</span>'+
-      ['d1','d2'].map(k=>'<span>'+(r?direction(r[k].directions[j]):'—')+'</span>').join('')+'</div>').join('');
+      MODEL_KEYS.map(k=>'<span>'+(r?direction(r[k].directions[j]):'—')+'</span>').join('')+'</div>').join('');
   }
   $('liveNote').textContent=note;
 }
@@ -277,9 +278,11 @@ function localRows(h) {
     const rec={slot:i+1,bar:r.bar,horizon:h,issued:r.issued,price:r.price,due,
                quote_age_ms:r.issued-r.quote.t,start_t:r.quote.t,start_id:r.quote.trade_id,
                d1:r.d1.directions[j],d2:r.d2.directions[j],spaced:Number(r.issued>=nextAllowed)};
+    if(MODELS.d3) rec.d3=r.d3.directions[j];
     if(rec.spaced) nextAllowed=due+EXPIRY_GRACE;
     if(!q) return {...rec,state:Date.now()>due+EXPIRY_GRACE?'missing':'pending'};
     const actual=Math.sign(q.price-r.price);
+    if(MODELS.d3) rec.hit_d3=Number(rec.d3*actual>0);
     return {...rec,state:'verified',actual,hit_d1:Number(rec.d1*actual>0),hit_d2:Number(rec.d2*actual>0),
             end_price:q.price,end_id:q.trade_id,end_t:q.t,end_delay_ms:q.t-due,
             previous_id:q.previous_trade_id,previous_t:q.previous_t,previous_price:q.previous_price};

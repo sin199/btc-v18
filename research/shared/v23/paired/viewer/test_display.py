@@ -12,7 +12,7 @@ import score
 from test_score import row
 
 
-def full_fixture():
+def full_fixture(triple=False):
     # Never published. Exercises all chart states including ties, errors and gaps.
     import math
     records=[]
@@ -26,7 +26,16 @@ def full_fixture():
                           end_id=1234999999+i,end_t=due+37,end_price=price+record['actual']*2,
                           end_delay_ms=37)
             records.append(record)
-    return dict(start=ledger.START,last=ledger.LAST,complete=True,results=score.report(records,True),
+    results=score.report(records,True)
+    if triple:
+        for r in records:
+            r['d3']=-r['d2'] if r['slot']%3 else r['d2']
+            r['hit_d3']=int(r['d3']==r['actual'])
+        for h,s in results.items():
+            s['d3']={'correct':sum(r['hit_d3'] for r in records if r['horizon']==int(h))}
+            s['d3']['accuracy']=s['d3']['correct']/s['verified']
+            s.pop('intervals',None)
+    return dict(three=triple,start=ledger.START,last=ledger.LAST,complete=True,results=results,
                 rows=records,lock='SYNTHETIC-TEST-ONLY',asof=0)
 
 
@@ -57,12 +66,14 @@ def run(src):
         with page.expect_download() as info:
             page.locator('#export').click()
         saved=json.loads(Path(info.value.path()).read_text())
-        assert saved['source']=='V23-D1-D2-signed'
+        key='d3' if saved.get('three') else 'd2'
+        assert saved['source']==('V23-D1-D2-D3-signed' if key=='d3' else 'V23-D1-D2-signed')
+        assert key.upper() in page.locator('#scoreTitle').inner_text()
         for h in ledger.HORIZONS:
             page.locator(f'[data-h="{h}"]').click()
             s=saved['results'][str(h)]
             if s['verified']:
-                assert page.locator('#accuracy').inner_text()==f"{100*s['d2']['accuracy']:.2f}%"
+                assert page.locator('#accuracy').inner_text()==f"{100*s[key]['accuracy']:.2f}%"
             else:
                 assert page.locator('#accuracy').inner_text()=='—'
             for which in ['diff','fixed','lost','gap','all']:
@@ -82,10 +93,10 @@ def run(src):
 
 
 if __name__=='__main__':
-    if len(sys.argv)==2:
+    if len(sys.argv)==2 and sys.argv[1]!='--common':
         run(Path(sys.argv[1]).resolve())
     else:
         with TemporaryDirectory() as tmp:
             dest=Path(tmp)/'layout.html'
-            build(dest,full_fixture())
+            build(dest,full_fixture('--common' in sys.argv))
             run(dest)

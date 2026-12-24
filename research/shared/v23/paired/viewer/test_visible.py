@@ -96,9 +96,15 @@ class PublicMock:
             route.abort()
 
 
-def run(tmp):
+def run(tmp,triple=False):
     compiled=tmp/'observer.html'
-    build(compiled,synthetic_data())
+    data=synthetic_data()
+    if triple:
+        import three
+        for s in data['results'].values():
+            s['d3']={'correct':0}
+        data.update(three=True,lock=three.c.frozen())
+    build(compiled,data)
     srv=PublicMock()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which('chromium'),headless=True)
@@ -150,7 +156,13 @@ def run(tmp):
         r=download(p)['calls'][0]
         assert r['issued']==NOW+3100 and r['quote']['t']==r['issued']-100 and len(r['bars'])==289
         compare=d2.compare(srv.frame,d1.load('okx'),d2.load())
-        for k in ['d1','d2']:
+        if triple:
+            compare=three.c.predict(srv.frame,three.c.follow.models())
+            assert r['version']=='D1-D2-D3-visible-v1'
+            assert 'D3' in p.locator('.liveHeader').inner_text()
+            assert p.locator('#liveRows .liveItem').first.locator('span').count()==4
+            assert p.locator('#scoreTitle').inner_text().startswith('D3')
+        for k in compare:
             assert compare[k]['directions']==r[k]['directions']
         # A second tab uses the original first-visible timestamp and cannot overwrite it.
         q=open_page()
@@ -203,4 +215,4 @@ def run(tmp):
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as dest:
-        run(Path(dest))
+        run(Path(dest),'--common' in sys.argv)

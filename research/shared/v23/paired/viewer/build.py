@@ -23,7 +23,11 @@ def payload(folder):
 
 
 def build(dest,data):
-    weights=dict(d1=d1.load(VENUE),d2=d2.load())
+    if data.get('three'):
+        import three
+        weights=three.params()
+    else:
+        weights=dict(d1=d1.load(VENUE),d2=d2.load())
     source='\n'.join((HERE/p).read_text() for p in ('feed.js','visible.js','display.js'))
     js='\n'.join(['(() => {',"'use strict';",'const MODELS='+as_json(weights)+';',
         'const STUDY='+as_json(data)+';',parity.runtime(),source,'})();'])
@@ -37,5 +41,10 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('folder',type=Path)
     p.add_argument('dest',type=Path)
+    p.add_argument('--common',action='store_true',help='completed three-model confirmation ledger')
     args=p.parse_args()
-    build(args.dest,payload(args.folder))
+    if args.common:
+        import three
+        build(args.dest,three.payload(args.folder))
+    else:
+        build(args.dest,payload(args.folder))

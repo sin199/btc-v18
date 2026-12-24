@@ -75,3 +75,18 @@ git worktree remove "$tmp/evidence"
 用 `python -B publication_windows.py "$tmp/results/paired.csv" "$tmp/publication.csv" "$tmp/sensitivity.csv"` 复核[首个到期前回读和迟到提交](EVIDENCE.md)对正确数的影响。主计分不受补充检查影响。
 
 [D3 持续涨跌副批](d3/README.md)有独立报价和签发毫秒，需同时读取两条证据链。[次日上午三种方法共用一笔起点](confirmation/README.md)在前两批全部预定到期后再签发。三张表分别核算，不累加。
+
+## 三个版本的本机首显
+
+`viewer/build.py` 的 --common 参数构建带次日三模型样本的观察页。浏览器版直接从最近完整的两个小时分别计算变化，扣除七项投影后得到 D3 分数。按实际原件逐组比较 Python 与 JavaScript 方向。脚本默认不访问市场，只有手动开始本机观察才访问 OKX，退出或切换页签时停止签发。三版本和旧双版本使用独立的本地数据库，避免口径混用。
+
+```bash
+python -B viewer/three.py --source "$main_ledger" --folder "$d3_ledger"
+python -B viewer/three.py --folder "$common_ledger"
+python -B viewer/build.py --common "$common_ledger" "$tmp/V23-observe.html"
+python -B viewer/test_visible.py --common
+python -B viewer/test_display.py --common
+python -B viewer/test_display.py "$tmp/V23-observe.html"
+```
+
+上面三个账本变量分别为三条证据分支的 window 目录。个人记录可从本机观察页导出 JSON。研究分支上的样本不代表个人真实收到，用户不需上传个人数据才能查看研究结果。
