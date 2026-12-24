@@ -1,5 +1,7 @@
 # V23 BTC 永续统一模型
 
+[GitHub 接续索引 · 38 条原研究分支与每轮提交](PROGRESS.md)
+
 **[V23 D2 与 D1 同刻前瞻](paired/README.md)** · 真实签发后 30、45、60 分钟同所逐笔验证。[12 月 21 日 D1 两组原件复核](d1-audit/README.md) · [15 分钟反转空头专题与验收](https://github.com/sin199/btc-v18/tree/bfaaa867da6cd04e816fbbd700320722f1a7c697/research/shared/v23/short-stability)。
 
 **[V23 D1 未来方向观察](forward/README.md)** · [前瞻看板](forward/V23-D1.html?raw=true) · 按实际发出后的 30、45、60 分钟方向计分，未到期单列。
