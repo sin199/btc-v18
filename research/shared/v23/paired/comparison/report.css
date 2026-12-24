@@ -8,3 +8,8 @@ h1,h2,h3,p{margin:0}h1{font-size:23px;line-height:1.35;letter-spacing:-.03em}h2{
 @media(max-width:390px){.wide{padding:0 9px}.card{padding:12px}#studies button{padding:6px 12px}h1{font-size:18px}h2{font-size:16px}#horizons{gap:5px}#horizons button{padding:9px 6px}#horizons strong{font-size:clamp(17px,5.9vw,22px)}.biasRow:first-child{font-size:11px}.record{font-size:13px}.biasRow{font-size:13px}#version{font-size:11px}.brand b{font-size:16px}.brand small{font-size:10px}}
 @media print{body{background:white}#studies,#filter,#download,.turn{display:none}.card{break-inside:avoid;box-shadow:none}*{print-color-adjust:exact}}
 #asof{color:#00665d;font-size:13px;font-weight:600;line-height:1.55}
+
+#turns{margin:13px 0 5px}.turnRow{display:grid;grid-template-columns:1.3fr repeat(var(--models),1fr);padding:10px 0;align-items:center;gap:7px;border-top:1px solid var(--line)}
+.turnRow span:not(:first-child){text-align:right}.turnRow:first-child{color:var(--muted);font-size:13px}
+.turnRow.flip{font-weight:650}.turnRow small{color:var(--muted);font-weight:400}
+@media(max-width:440px){.turnRow{font-size:13px;gap:4px}.turnRow small{font-size:11px}}

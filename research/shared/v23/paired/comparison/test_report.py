@@ -34,11 +34,13 @@ def check(source,images):
                 for j,h in enumerate((30,45,60)):
                     page.locator('#horizons button').nth(j).click()
                     assert str(h) in page.locator('#benchmark').inner_text()
+                    assert page.locator('#turns .turnRow').count()==5
+                    assert str(h) in page.locator('#turnIntro').inner_text()
                     assert page.locator('#bars .bar').count()==(6 if not k else 7)
                     values=page.locator('#horizons button').nth(j).locator('small').inner_text()
                     assert re.findall(r'(\d+) / (\d+)',values)[0]==re.findall(r'(\d+)/(\d+)',
                            page.locator('.bar.main small').inner_text())[0]
-                    overflow=page.evaluate('''()=>[...document.querySelectorAll('main,.record,#detail,#horizons button,.bar,.card,.biasRow')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>[x.className,x.clientWidth,x.scrollWidth])''')
+                    overflow=page.evaluate('''()=>[...document.querySelectorAll('main,.record,#detail,#horizons button,.bar,.card,.biasRow,.turnRow')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>[x.className,x.clientWidth,x.scrollWidth])''')
                     assert not overflow,(width,overflow)
                     assert page.evaluate('document.body.scrollWidth<=innerWidth')
                 if images and width in (390,1440):
@@ -52,7 +54,7 @@ def check(source,images):
             for scope in ['early','spaced','all']:
                 page.select_option('#scope',scope)
                 assert page.locator('#scope').input_value()==scope
-                for f in range(6):
+                for f in range(page.locator('#filter button').count()):
                     page.locator('#filter button').nth(f).click()
                     if page.locator('#download').is_enabled():
                         page.locator('#list button').last.click()

@@ -93,6 +93,9 @@ def write(data,folder):
                      '每行仅比较同批、同期限。主批的 D3 为空。判对数除以已核验数，平价算错。不同期限和批次不可相加。',SIZES,(4,2))
     sides = sheet('多空识别','多空判断与实际方向',
                   '按各批全部已签发记录统计判涨和判跌。识别率只使用已核验、实际为该方向的样本，平价不进入两侧。',[14,10,9,11,10,10,14,11,10,14,11,10,14],(3,3))
+    turns = sheet('延续与转向','提前判对的转向与误判',
+                  '转向指真实到期涨跌与签发前一小时收盘涨跌相反。平衡准确率是实际上涨和实际下跌两侧识别率的平均。缺一侧时留空。',
+                  [14,9,9,13,13,14,13,13,13,13,13,13,13,14],(3,3))
     detail = sheet('逐条原件','逐条方向、价格和存证',
                    '北京时间，成交编号按文本保留。正确为 1，错误为 0，未核验留空。各期限读取同一原件。修正副批另列原签发时间和主批原价。',META,(3,4))
     detail.write_row(2,0,HEAD,header)
@@ -170,6 +173,31 @@ def write(data,folder):
                     sides.write(pos,c,value,styles[i%2,'pct' if c in (6,9,12) else 'base'])
                 pos += 1
     sides.autofilter(2,0,pos-1,len(BIAS)-1)
+    turns.write_row(2,0,['样本','分钟','版本','涨后跌','判对涨后跌','跌后涨','判对跌后涨','转向识别率',
+                          '延续总数','误判为反转','判对上涨','判对下跌','平衡准确率','过去或到期平'],header)
+    pos = 3
+    for i,s in enumerate(data):
+        for j,h in enumerate(HORIZONS):
+            rows = [r for r in flat(s,j) if r['state']=='verified']
+            rising = [r for r in rows if r['actual']==1]
+            falling = [r for r in rows if r['actual']==-1]
+            up_down = [r for r in falling if r['trend']==1]
+            down_up = [r for r in rising if r['trend']==-1]
+            continuing = [r for r in rows if r['actual']*r['trend']>0]
+            turned = len(up_down)+len(down_up)
+            for m,model in enumerate(s['models']):
+                def correct(group):
+                    return sum(r['sides'][m]==r['actual'] for r in group)
+                x,y = correct(rising),correct(falling)
+                balanced = (x/len(rising)+y/len(falling))/2 if rising and falling else ''
+                values = [s['label'],h,model.upper(),len(up_down),correct(up_down),
+                          len(down_up),correct(down_up),rate(correct(up_down)+correct(down_up),turned),
+                          len(continuing),len(continuing)-correct(continuing),x,y,balanced,
+                          len(rows)-turned-len(continuing)]
+                for column,value in enumerate(values):
+                    turns.write(pos,column,value,styles[i%2,'pct' if column in (7,12) else 'base'])
+                pos += 1
+    turns.autofilter(2,0,pos-1,13)
     notes = sheet('口径与证据','研究范围与原件入口',
                   '只记录真实签发与同所到期价格。浏览器实际看见的时刻可能不同。本表不含交易或盈利判断。',[22,96],(2,0))
     lines = [(s['label'],bj(s['start'])[:16]+' 至 '+bj(s['rows'][-1]['bar'])[:16]+'。'+s['note']) for s in data]
@@ -193,7 +221,7 @@ def write(data,folder):
     for original,exported in zip(cells,checked[1:]):
         require(['' if x is None else str(x) for x in original]==exported,'CSV values')
     book = load_workbook(path,data_only=True,read_only=True)
-    require(book.sheetnames==['准确率','多空识别','逐条原件','口径与证据'],'sheet order')
+    require(book.sheetnames==['准确率','多空识别','延续与转向','逐条原件','口径与证据'],'sheet order')
     grid = list(book['准确率'].values)
     for (r,c),value in expected.items():
         found = grid[r-1][c-1]

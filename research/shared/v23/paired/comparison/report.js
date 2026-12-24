@@ -25,6 +25,8 @@ const filterModes={
   change:['方向分歧',r=>!!changed(r)],
   fixed:['改对',r=>changed(r)&&known(r)&&r.actual===r.sides.at(-1)],
   broke:['改错',r=>changed(r)&&known(r)&&r.actual===r.sides.at(-2)],
+  upDown:['涨后跌',r=>known(r)&&r.trend===1&&r.actual===-1],
+  downUp:['跌后涨',r=>known(r)&&r.trend===-1&&r.actual===1],
   late:['未提前存证',r=>!!r.issued&&!r.early],
   gap:['漏发或缺测',r=>r.state==='missed'||r.state==='missing']
 };
@@ -89,6 +91,21 @@ function summary() {
   const cell=(x,total)=>`<span>${ratio(x,total)}<small>${x} / ${total}</small></span>`;
   html('bias','<div class="biasRow"><span>版本</span><span>判跌比例</span><span>上涨识别率</span><span>下跌识别率</span></div>'+
     n.map((name,i)=>`<div class="biasRow"><span>${name}</span>${cell(count(signedRows,r=>r.sides[i]<0),signedRows.length)}${[1,-1].map(side=>cell(count(valid,r=>r.actual===side&&r.sides[i]===side),count(valid,r=>r.actual===side))).join('')}</div>`).join(''));
+  const turns=valid.filter(r=>r.actual*r.trend<0),follow=valid.filter(r=>r.actual*r.trend>0);
+  const badFlip=follow.length-right(follow,-1);
+  text('turnIntro',h+' 分钟 · '+(turns.length?'实际转向 '+turns.length+' 次，'+target+' 提前判对 '+right(turns,-1)+' 次。':'还没有可核验的转向。')+
+       (follow.length?'原方向延续 '+follow.length+' 次，'+target+' 误判为转向 '+badFlip+' 次。':''));
+  $('turns').style.setProperty('--models',n.length);
+  const patterns=[['涨后转跌',1,-1],['跌后转涨',-1,1],['涨后续涨',1,1],['跌后续跌',-1,-1]];
+  html('turns','<div class="turnRow"><span>实际走势</span>'+n.map(k=>'<span>'+k+'</span>').join('')+'</div>'+
+    patterns.map(([name,a,b])=>{
+      const matches=valid.filter(r=>r.trend===a&&r.actual===b);
+      return '<div class="turnRow '+(a!==b?'flip':'')+'"><span>'+name+'</span>'+
+        n.map((_,i)=>'<span>'+(matches.length?right(matches,i)+' / '+matches.length:'—')+'</span>').join('')+'</div>';
+    }).join(''));
+  const sides=[1,-1].map(y=>valid.filter(r=>r.actual===y));
+  const equal=sides.every(g=>g.length)?n.map((name,i)=>name+' '+ratio(right(sides[0],i)/sides[0].length+right(sides[1],i)/sides[1].length,2)):[];
+  text('balance',equal.length?'把实际涨、跌各算一半，平衡准确率为 '+equal.join('，')+'。固定方向为 50%。':'缺少一侧实际结果，暂不计算平衡准确率。');
   html('sources',ref(go(s,'PLAN.md'),'冻结预案')+ref(s.repo+'tree/'+s.branch+'/'+s.folder+'window','签发账本')+
     ref(go(s,'README.md'),'复核方法')+ref(go(studies[0],'EVIDENCE.md'),'存证说明'));
 }

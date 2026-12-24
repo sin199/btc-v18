@@ -37,6 +37,13 @@
     <p class="muted">上涨识别率按实际上涨的样本统计，下跌识别率同理。平价在总准确率中算错，不进入这两列。</p>
   </section>
   <section class="card">
+    <h2>行情转向时，提前判对了多少次</h2>
+    <p class="meta" id="turnIntro"></p>
+    <div id="turns"></div>
+    <p class="muted" id="balance"></p>
+    <p class="muted">先看签发前一小时的收盘涨跌，再看起点到到期的变化。每格为判对数 / 实际发生次数。平价单列在总分母中，不算反转。</p>
+  </section>
+  <section class="card">
     <div class="between"><h2>逐笔核查</h2><button id="download">导出筛选结果</button></div>
     <div id="filter" aria-label="筛选明细"></div>
     <p id="legend" class="muted"></p>
