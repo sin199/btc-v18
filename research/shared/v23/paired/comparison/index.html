@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>V23 · BTC 方向准确率</title>
+<!--STYLE-->
+</head>
+<body>
+<header><div class="wide between">
+  <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#113b43"/><path d="M7 10l9 17L29 8M9 20l5-5 5 5 8-2" fill="none" stroke="#78ead0" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <div><b>BTC 方向核验</b><small>OKX · BTC-USDT-SWAP</small></div>
+  </div>
+  <span id="version">V23</span>
+</div></header>
+<main class="wide">
+  <noscript>请启用 JavaScript 或使用随附的工作簿核查结果。</noscript>
+  <nav id="studies" aria-label="选择样本"></nav>
+  <div class="period"><h1 id="when"></h1><p id="note"></p></div>
+  <section class="card overview">
+    <div class="between"><h2>各期限方向准确率</h2><label for="scope" class="muted"><span class="sr">统计范围</span><select id="scope"><option value="all">全部记录</option><option value="early">首次到期前已存证</option><option value="spaced">非重叠抽查</option></select></label></div>
+    <div id="horizons" aria-label="选择预测期限"></div>
+    <p id="coverage" class="meta"></p>
+    <div class="sep"></div>
+    <div class="grid">
+      <div><h3 id="benchmark"></h3><div id="bars"></div><p class="muted" id="interval"></p></div>
+      <div class="focus"><h3 id="compare"></h3><div id="delta"></div><p id="switches"></p><p class="hint" id="rule"></p></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>是否反复判跌</h2>
+    <p id="past" class="meta"></p>
+    <div id="bias"></div>
+    <p class="muted">上涨识别率按实际上涨的样本统计，下跌识别率同理。平价在总准确率中算错，不进入这两列。</p>
+  </section>
+  <section class="card">
+    <div class="between"><h2>逐笔核查</h2><button id="download">导出筛选结果</button></div>
+    <div id="filter" aria-label="筛选明细"></div>
+    <p id="legend" class="muted"></p>
+    <div class="columns">
+      <div><div id="list" aria-label="点选签发记录"></div>
+        <div class="between turn"><button id="prev">上一页</button><span id="info"></span><button id="next">下一页</button></div>
+      </div>
+      <div id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+  <details class="card"><summary>读数规则与证据来源</summary>
+    <p>这里的签发时刻指研究程序取得报价、算完判断后落笔的毫秒时钟。不能推断用户看到页面的时刻。每组起点使用本所当时可知的最新成交，签发时距成交最多 5 秒。过窗未发留空。</p>
+    <p>终点为签发毫秒加相应期限后的第一笔 OKX 永续成交。要求前笔时间严格早于到期，编号连续，首笔最晚在到期后 15 秒。到期缺测、待核和漏发都不列入已核验分母。</p>
+    <p>D1 为原版，D2 使用涨跌对称的方向模型，D3 进一步削弱对近期涨跌的机械反向反应，加入相邻两小时持续同向的影响。三者都按末价涨跌计分。固定方向在相同记录上比较，较强的固定方向由本批实际结果决定。</p>
+    <p>首次到期前已存证指第一版 Git 提交、远端回读与对应 HTTP 日期均早于签发后 30 分钟。Git 时间和本机保存的回读日志不等同于第三方时间戳。非重叠抽查先按签发间隔至少等于期限加 15 秒选取，再核对方向。</p>
+    <p>样本有重叠，三个期限和不同批次不可相加。前两批的区间按两小时整块重抽得到，仅描述本窗口的差异。短时命中率不能代表稳定胜率。无实盘、费用或收益结论。</p>
+    <div id="sources"></div>
+  </details>
+  <footer>V23 &nbsp; / &nbsp; 研究签发记录 &nbsp; · &nbsp; 北京时间 &nbsp; · &nbsp; USDT</footer>
+</main>
+<!--APP-->
+</body>
+</html>

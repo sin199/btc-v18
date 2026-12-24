@@ -1,0 +1,21 @@
+# V23 · 同所逐笔核验总表
+
+把已经核验的方向及成交证据做成可筛选的单文件页面、工作簿和 UTF-8 CSV。静态页面可以离线使用，只有点击原件链接才打开 GitHub。它不会请求报价、重算方向、发信或采集个人数据。
+
+* 主批按 D1、D2 共同签发时刻起算。D3 列留空。
+* 修正副批按 D3 签发时刻重新起算，未修改主批的终点。两个批次的行情重叠。
+* 次日复核等前两批的预定核价时段都结束，再从一笔新成交起算三个版本。各批次、各个期限分别统计。页面默认最后一批的 60 分钟主项，点击 30 或 45 分钟即可切换。
+* 每个期限卡片显示该批新候选模型的正确数、已核验数和准确率，下方横条与固定方向、顺逆势以及旧版本逐项对照。范围可选全部、首次到期前已存证、非重叠抽查。明细筛选不改变上方分母。未到期、未核到成交与没有签发原件是三种不同的状态。
+* 工作簿中第一张表以逐条记录为公式数据源，第二张按实际涨跌分别统计识别率。编号、时间和摘要文字保留原样。原件摘要对应同一时点的三条期限记录。
+
+## 离线构建
+
+在 research/shared 的 paired 目录内执行。先按各自文档取得三份经过独立程序复核的结果。每个报告目录包括 results/paired.csv、results/summary.json、publication.csv 和 sensitivity.csv。最后一批的 sensitivity.csv 位于 results 子目录。HTML、CSV 和工作簿均由同一份已核数据生成。
+
+```bash
+tmp=$(mktemp -d)
+python -B comparison/build.py report d3/report "$tmp/files" --common confirmation/report
+python -B comparison/test_report.py "$tmp/files/V23.html"
+```
+
+依赖 XlsxWriter、openpyxl，网页测试另需 Playwright 与 Chromium。测试隔离浏览器网络，检查从手机到桌面四种尺寸、批次、期限、统计范围、明细筛选、逐笔详情和下载。阶段报告需另加 --partial，缺少次日复核时可省略 --common，不能将阶段报告当作最终结果。
