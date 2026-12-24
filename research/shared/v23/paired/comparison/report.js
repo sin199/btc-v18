@@ -18,6 +18,12 @@ const rowset=h=>sample().rows.map(r=>r.ends?{...r,...r.ends[h]}:r);
 const scoped=rs=>$('scope').value==='all'?rs:rs.filter(r=>r[$('scope').value]);
 const right=(rs,i)=>count(rs,r=>known(r)&&r.sides.at(i)===r.actual);
 const changed=r=>r.sides&&r.sides.at(-1)!==r.sides.at(-2);
+function call(r,i=-1) {
+  if(!r.issued)return '';
+  if(!r.prior_sides)return '无前条';
+  const x=r.sides.at(i);
+  return (r.prior_sides.at(i)===x?'再次判':'改判')+direction(x);
+}
 const ref=(href,label)=>`<a href="${href}" target="_blank" rel="noreferrer noopener">${label}</a>`;
 const go=(s,file)=>s.repo+'blob/research/shared/'+s.folder+file;
 const filterModes={
@@ -25,6 +31,10 @@ const filterModes={
   change:['方向分歧',r=>!!changed(r)],
   fixed:['改对',r=>changed(r)&&known(r)&&r.actual===r.sides.at(-1)],
   broke:['改错',r=>changed(r)&&known(r)&&r.actual===r.sides.at(-2)],
+  flipUp:['改判涨',r=>call(r)==='改判涨'],
+  flipDown:['改判跌',r=>call(r)==='改判跌'],
+  repeatUp:['再次判涨',r=>call(r)==='再次判涨'],
+  repeatDown:['再次判跌',r=>call(r)==='再次判跌'],
   upDown:['涨后跌',r=>known(r)&&r.trend===1&&r.actual===-1],
   downUp:['跌后涨',r=>known(r)&&r.trend===-1&&r.actual===1],
   late:['未提前存证',r=>!!r.issued&&!r.early],
@@ -91,6 +101,19 @@ function summary() {
   const cell=(x,total)=>`<span>${ratio(x,total)}<small>${x} / ${total}</small></span>`;
   html('bias','<div class="biasRow"><span>版本</span><span>判跌比例</span><span>上涨识别率</span><span>下跌识别率</span></div>'+
     n.map((name,i)=>`<div class="biasRow"><span>${name}</span>${cell(count(signedRows,r=>r.sides[i]<0),signedRows.length)}${[1,-1].map(side=>cell(count(valid,r=>r.actual===side&&r.sides[i]===side),count(valid,r=>r.actual===side))).join('')}</div>`).join(''));
+  const adjacent=valid.filter(r=>r.prior_sides);
+  const countsByCall=['改判','再次判'].map(prefix=>{
+    const g=adjacent.filter(r=>call(r).startsWith(prefix));
+    return g.length?right(g,-1)+' / '+g.length+'（'+ratio(right(g,-1),g.length)+'）':'暂无结果';
+  });
+  text('changeIntro',target+' · '+h+' 分钟，改判后 '+countsByCall[0]+'，连续同向 '+countsByCall[1]+'。');
+  $('calls').style.setProperty('--models',n.length);
+  html('calls','<div class="turnRow"><span>与前条比较</span>'+n.map(x=>'<span>'+x+'</span>').join('')+'</div>'+
+    ['改判涨','改判跌','再次判涨','再次判跌','无前条'].map(tag=>
+      '<div class="turnRow"><span>'+tag+'</span>'+n.map((_,i)=>{
+        const group=valid.filter(r=>call(r,i)===tag);
+        return '<span>'+(group.length?right(group,i)+' / '+group.length:'—')+'</span>';
+      }).join('')+'</div>').join(''));
   const turns=valid.filter(r=>r.actual*r.trend<0),follow=valid.filter(r=>r.actual*r.trend>0);
   const badFlip=follow.length-right(follow,-1);
   text('turnIntro',h+' 分钟 · '+(turns.length?'实际转向 '+turns.length+' 次，'+target+' 提前判对 '+right(turns,-1)+' 次。':'还没有可核验的转向。')+
@@ -117,6 +140,7 @@ function details(r) {
   if(!r.issued){html('detail',out+'<p>此时点没有签发原件。未用后来取得的 K 线补判，未计入准确率。</p>');return}
   out+=kv('研究签发',stamp(r.issued))+kv('起点成交',tm(r.start_t)+' · '+r.price)+kv('起点编号',r.start_id)+
     kv('签发距成交',(r.issued-r.start_t)+' 毫秒')+kv('签发方向',names().map((name,i)=>name+' '+direction(r.sides[i])).join('　'))+kv('应到时间',stamp(r.due));
+  out+=kv('与前条比较',names().map((name,i)=>name+' '+call(r,i)).join('　'));
   if(known(r)){
     out+=kv('到期前一笔',tm(r.previous_t)+' · '+r.previous_price)+kv('前一笔编号',r.previous_id)+
       kv('到期首笔',tm(r.end_t)+' · '+r.end_price)+kv('首笔编号',r.end_id)+kv('首笔晚于到期',(r.end_t-r.due)+' 毫秒')+
@@ -137,7 +161,7 @@ function details(r) {
 function list() {
   const rows=shown(), n=names(), size=Math.ceil(rows.length/chunk);
   choice('filter',Object.entries(filterModes).map(([k,v])=>[k,v[0]]),mode,k=>{mode=k;page=0;current=0;list()});
-  text('legend','筛选仅影响明细。绿色为正确，棕色为错误。点选一行查看签发和成交。');
+  text('legend','改判和再次判按 '+n.at(-1)+' 与五分钟前的同期限方向比较。筛选仅影响明细。绿色为正确，棕色为错误。点选一行查看签发和成交。');
   const group=rows.slice(page*chunk,(page+1)*chunk);
   const table=$('list');
   table.style.setProperty('--n',n.length);
@@ -174,6 +198,8 @@ $('download').onclick=()=>{
   const arr=[['样本','位置','分钟','状态','收盘时间','实际签发','起点价格',...names(),'实际方向','应到时间','到期首笔价','到期首笔时间','前一笔价','前一笔时间','到期成交号','前一笔编号','首次到期前存证','签发原件SHA256']];
   const dt=x=>x?date(x).slice(0,23).replace('T',' '):'';
   for(const r of shown())arr.push([sample().label,r.slot,horizons[j],label[r.state],dt(r.bar),dt(r.issued),r.price,...names().map((_,i)=>r.issued?direction(r.sides[i]):''),known(r)?direction(r.actual):'',dt(r.due),r.end_price,dt(r.end_t),r.previous_price,dt(r.previous_t),r.end_id,r.previous_id,r.issued?(r.early?'是':'否'):'',r.sha]);
+  arr[0].push(...names().map(name=>name+' 与前条'));
+  shown().forEach((r,k)=>arr[k+1].push(...names().map((_,i)=>call(r,i))));
   const csv=arr.map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
   const file=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(file);

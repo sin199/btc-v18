@@ -10,6 +10,8 @@ h1,h2,h3,p{margin:0}h1{font-size:23px;line-height:1.35;letter-spacing:-.03em}h2{
 #asof{color:#00665d;font-size:13px;font-weight:600;line-height:1.55}
 
 #turns{margin:13px 0 5px}.turnRow{display:grid;grid-template-columns:1.3fr repeat(var(--models),1fr);padding:10px 0;align-items:center;gap:7px;border-top:1px solid var(--line)}
+#changes{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+#changes summary{font-size:14px;color:var(--teal)}
 .turnRow span:not(:first-child){text-align:right}.turnRow:first-child{color:var(--muted);font-size:13px}
 .turnRow.flip{font-weight:650}.turnRow small{color:var(--muted);font-weight:400}
 @media(max-width:440px){.turnRow{font-size:13px;gap:4px}.turnRow small{font-size:11px}}

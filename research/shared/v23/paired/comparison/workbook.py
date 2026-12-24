@@ -11,13 +11,25 @@ from build import HORIZONS, LABELS, TZ, bj, flat, require, select
 HEAD = ['样本','位置','分钟','状态','预定收盘','实际签发','起点价','D1','D2','D3','实际',
         'D1 对','D2 对','D3 对','前一小时','首次到期前存证','非重叠','起点成交时间','起点编号',
         '应到时间','前一笔时间','前一笔价格','前一笔编号','到期首笔时间','首笔价格','首笔编号',
-        '到期延迟 ms','报价距签发 ms','远端回读时间','第一版提交','原件 SHA-256','主批原签发','主批原起点']
+        '到期延迟 ms','报价距签发 ms','远端回读时间','第一版提交','原件 SHA-256','主批原签发','主批原起点',
+        'D1 与前条','D2 与前条','D3 与前条']
 META = [12,8,8,12,27,27,13,7,7,7,8,8,8,8,11,18,11,27,16,27,27,13,16,27,13,16,14,16,27,46,68,27,13]
+META += [14]*3
 SUMMARY = ['样本','分钟','已核验','D1 对','D1 准确率','D2 对','D2 准确率','D3 对','D3 准确率',
            '固定涨对','固定跌对','漏发','到期未核','待核验']
 SIZES = [14,9,11,10,14,10,14,10,14,12,12,10,12,10]
 BIAS = ['样本','分钟','版本','已签发','判涨','判跌','判跌比例','实际涨','涨判对','涨识别率','实际跌','跌判对','跌识别率']
 D = {-1:'跌',1:'涨',0:'平',None:''}
+CALLS = ('改判涨','改判跌','再次判涨','再次判跌','无前条')
+
+
+def call(row,i):
+    if 'sides' not in row or i>=len(row['sides']):
+        return ''
+    if 'prior_sides' not in row:
+        return '无前条'
+    side = row['sides'][i]
+    return ('再次判' if side==row['prior_sides'][i] else '改判')+D[side]
 
 
 def row_data(s,r):
@@ -32,7 +44,8 @@ def row_data(s,r):
             bj(r.get('due')),bj(r.get('previous_t')),r.get('previous_price'),r.get('previous_id'),
             bj(r.get('end_t')),r.get('end_price'),r.get('end_id'),
             r['end_t']-r['due'] if y is not None else None,r['issued']-r['start_t'] if signed else None,
-            bj(r.get('confirmed')),r.get('commit'),r.get('sha'),bj(r.get('parent_issued')),r.get('parent_price')]
+            bj(r.get('confirmed')),r.get('commit'),r.get('sha'),bj(r.get('parent_issued')),r.get('parent_price'),
+            *(call(r,i) for i in range(3))]
 
 
 def rate(n,d):
@@ -96,6 +109,9 @@ def write(data,folder):
     turns = sheet('延续与转向','提前判对的转向与误判',
                   '转向指真实到期涨跌与签发前一小时收盘涨跌相反。平衡准确率是实际上涨和实际下跌两侧识别率的平均。缺一侧时留空。',
                   [14,9,9,13,13,14,13,13,13,13,13,13,13,14],(3,3))
+    calls = sheet('改判与重复','方向改变后，下一段行情判断得准吗',
+                  '每个版本与前五分钟同期限原件比较。首条或漏发后的第一条无前条。只按本条到期成交核验。各组仅作描述，不能当作独立样本。',
+                  [15,10,10,15,11,11,11,14,12,12,12,12],(3,3))
     detail = sheet('逐条原件','逐条方向、价格和存证',
                    '北京时间，成交编号按文本保留。正确为 1，错误为 0，未核验留空。各期限读取同一原件。修正副批另列原签发时间和主批原价。',META,(3,4))
     detail.write_row(2,0,HEAD,header)
@@ -198,6 +214,25 @@ def write(data,folder):
                     turns.write(pos,column,value,styles[i%2,'pct' if column in (7,12) else 'base'])
                 pos += 1
     turns.autofilter(2,0,pos-1,13)
+    calls.write_row(2,0,['样本','分钟','版本','与前条比较','已签发','已核验','正确数','准确率',
+                          '实际涨','实际跌','平价','待核或缺测'],header)
+    pos = 3
+    for s in data:
+        for j,h in enumerate(HORIZONS):
+            signed = [r for r in flat(s,j) if 'issued' in r]
+            for m,model in enumerate(s['models']):
+                groups = {tag:[r for r in signed if call(r,m)==tag] for tag in CALLS}
+                require(sum(map(len,groups.values()))==len(signed),'change partition')
+                for tag,members in groups.items():
+                    verified = [r for r in members if r['state']=='verified']
+                    n = len(verified)
+                    hits = sum(r['sides'][m]==r['actual'] for r in verified)
+                    counts = [sum(r['actual']==a for r in verified) for a in (1,-1,0)]
+                    values = [s['label'],h,model.upper(),tag,len(members),n,hits,rate(hits,n),*counts,len(members)-n]
+                    for col,value in enumerate(values):
+                        calls.write(pos,col,value,styles[(pos//5)%2,'pct' if col==7 else 'base'])
+                    pos += 1
+    calls.autofilter(2,0,pos-1,11)
     notes = sheet('口径与证据','研究范围与原件入口',
                   '只记录真实签发与同所到期价格。浏览器实际看见的时刻可能不同。本表不含交易或盈利判断。',[22,96],(2,0))
     lines = [(s['label'],bj(s['start'])[:16]+' 至 '+bj(s['rows'][-1]['bar'])[:16]+'。'+s['note']) for s in data]
@@ -221,7 +256,7 @@ def write(data,folder):
     for original,exported in zip(cells,checked[1:]):
         require(['' if x is None else str(x) for x in original]==exported,'CSV values')
     book = load_workbook(path,data_only=True,read_only=True)
-    require(book.sheetnames==['准确率','多空识别','延续与转向','逐条原件','口径与证据'],'sheet order')
+    require(book.sheetnames==['准确率','多空识别','延续与转向','改判与重复','逐条原件','口径与证据'],'sheet order')
     grid = list(book['准确率'].values)
     for (r,c),value in expected.items():
         found = grid[r-1][c-1]

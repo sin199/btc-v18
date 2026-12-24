@@ -35,6 +35,12 @@
     <p id="past" class="meta"></p>
     <div id="bias"></div>
     <p class="muted">上涨识别率按实际上涨的样本统计，下跌识别率同理。平价在总准确率中算错，不进入这两列。</p>
+    <details id="changes">
+      <summary>改变判断与连续同向时，各对了多少次</summary>
+      <p id="changeIntro"></p>
+      <div id="calls"></div>
+      <p>每格为正确数 / 已核验数。用当前这次的起价和到期价计分。对比的是五分钟前同期限的原件，漏发后重新开始。即使选择抽查，前条也始终取原始相邻位置。相邻判断的时间区间高度重叠。</p>
+    </details>
   </section>
   <section class="card">
     <h2>行情转向时，提前判对了多少次</h2>

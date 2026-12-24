@@ -45,6 +45,16 @@ def digest(s,length):
     return s
 
 
+def prior_sides(previous, current, j):
+    """Look only at the immediately preceding scheduled bar, before filtering or settlement."""
+    if not previous or 'issued' not in previous:
+        return None
+    require(current['bar']-previous['bar']==300000, 'missing slot between calls')
+    require(all(int(current[k])>int(previous[k]) for k in ('start_id','start_t','issued')),
+            'stale start between calls')
+    return previous['ends'][j]['sides']
+
+
 def load(name,root,partial=False):
     label,start,count,branch,sub,model_count,note = SCHEMA[name]
     models = [f'd{i+1}' for i in range(model_count)]
@@ -93,12 +103,14 @@ def load(name,root,partial=False):
             require(early==all(pin[f]=='1' for f in ('before_git','before_readback','before_http')),
                     'time flag conflict')
             record.update(confirmed=int(pin['confirmed']),commit=digest(pin['commit'],40),early=early)
-        for h,raw in zip(HORIZONS,group):
+        for j,(h,raw) in enumerate(zip(HORIZONS,group)):
             target = issued+h*60000
             require(int(raw['due'])==target,'wrong horizon')
             sides = [int(raw[m]) for m in models]
             require(all(x in [-1,1] for x in sides),'unknown side')
             out = dict(due=target,sides=sides,state=raw['state'],spaced=raw['spaced']=='1')
+            if i and (prior:=prior_sides(output['rows'][i-1],record,j)):
+                out['prior_sides']=prior
             record['ends'].append(out)
             if raw['state']!='verified':
                 require(raw['state'] in ('pending','missing') and not raw.get('actual'),'false label')
