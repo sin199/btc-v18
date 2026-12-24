@@ -1,0 +1,30 @@
+{
+  "batch": 1,
+  "forecasts": [
+    {
+      "bar": 1798093200000,
+      "missing": true
+    },
+    {
+      "bar": 1798093500000,
+      "missing": true
+    },
+    {
+      "bar": 1798093800000,
+      "missing": true
+    },
+    {
+      "bar": 1798094100000,
+      "missing": true
+    },
+    {
+      "bar": 1798094400000,
+      "missing": true
+    }
+  ],
+  "lock": "e6f632d88dde0b3b1b4503198c23dc998438712e771875180c793ad7d38be065",
+  "parent_commit": "74aa38b0b5f5a4c7dd3be9fc82d185d9ad30c9b0",
+  "previous": {
+    "commit": "b829d5e4b69f31dc3ba22ed50fc70331e8dc13c3"
+  }
+}
