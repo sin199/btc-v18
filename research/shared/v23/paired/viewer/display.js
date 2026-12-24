@@ -149,9 +149,10 @@ function render() {
   $('livePanel').hidden=!personal;
   $('sourceLabel').textContent=personal?'本机独立样本 · 仅限当前浏览器':'研究样本 · 程序签发';
   $('sourceTitle').textContent=personal?'从首次可见开始计时':'同一时刻，两种方向判断';
+  const range='北京时间 '+asDate(STUDY.start).slice(0,5)+stamp(STUDY.start,false)+' 至 '+stamp(STUDY.last,false);
   $('period').textContent=personal?'北京时间 · 只在本机保存，不上传个人记录。':
-    '北京时间 '+asDate(STUDY.start).slice(0,5)+stamp(STUDY.start,false)+' 至 '+stamp(STUDY.last,false)+
-    ' · '+(STUDY.complete?'观察窗口已结束':'观察尚未完成');
+    (STUDY.complete ? range+' · 签发窗口已结束' :
+      STUDY.asof ? '北京时间 '+stamp(STUDY.asof,false)+' 的离线快照 · 尚未完成，未含后续核验' : range+' · 等待开始');
   for(const b of document.querySelectorAll('[data-h]')) {
     const h=Number(b.dataset.h);
     b.setAttribute('aria-pressed',String(h===horizon));

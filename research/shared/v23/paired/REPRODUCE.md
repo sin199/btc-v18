@@ -29,6 +29,7 @@ python -B audit.py "$folder" "$tmp/results"
 
 ```bash
 python -B certify.py "$folder" --csv "$tmp/publication.csv"
+python -B event_times.py "$folder" "$folder/events.csv"
 python -B crosscheck.py verify "$folder" "$folder/crosscheck.jsonl.gz"
 python -B diagnose.py "$folder" "$folder/crosscheck.jsonl.gz" "$tmp/extra"
 ```
@@ -36,6 +37,8 @@ python -B diagnose.py "$folder" "$folder/crosscheck.jsonl.gz" "$tmp/extra"
 [追加方法](CROSSCHECK.md)按成交编号向后错开 4 个编号取 8 笔，检查原始报价及到期相邻成交的编号、时间与价格，另查研究程序签发时刻或稍后首笔成交。改用这个起点只能用于敏感性对照。实际核验与签发的主口径始终相同。各条逐笔证明按原件或到期文件摘要一对一绑定，扩展回查失败不伪造证据。
 
 需要重新查询已有成交时，用 `python -B crosscheck.py fetch "$folder" 新的缓存目录`。仍需 OKX 历史接口开放相应时段。结果含新的网络返回时刻，比较交易编号、价格和成交时间。程序遇到实质矛盾会停止核对。密集调度的重叠性和单一时段的限制不因复算而消失。
+
+[采集时钟](event_times.py)逐条核对终端写入后记录的毫秒时间与签发、成交编号。每次收盘重试原因仅保留类别。重复与未确认两个状态会触发同一条拒绝规则，不能进一步区分。签发至日志的耗时包括文件写入和调用日志之间的间隔，不能视为用户接收耗时。
 
 ## 看板
 
