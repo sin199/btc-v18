@@ -1,0 +1,26 @@
+[
+  {
+    "batch": 1,
+    "commit": "e8da606c87afe67ae71cd2074eb3b80c982a5151",
+    "confirmed_ms": 1798203101380,
+    "count": 5,
+    "git_ms": 1798203098000,
+    "http_date_ms": 1798203101000
+  },
+  {
+    "batch": 2,
+    "commit": "e4c7f9ebed0be4e414bbf57f21648b458f819ac1",
+    "confirmed_ms": 1798204600462,
+    "count": 5,
+    "git_ms": 1798204597000,
+    "http_date_ms": 1798204601000
+  },
+  {
+    "batch": 3,
+    "commit": "faf4a6a935f40700cdb1fb3060b1d3119433ffc9",
+    "confirmed_ms": 1798206100280,
+    "count": 5,
+    "git_ms": 1798206097000,
+    "http_date_ms": 1798206100000
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "asof": 1798206113448,
+  "batches": 3,
+  "early": 15,
+  "events": {
+    "affected_bars": 4,
+    "issue_problems": {
+      "index_duplicate_or_unconfirmed": 2,
+      "mark_duplicate_or_unconfirmed": 2
+    },
+    "issues": 15,
+    "max_signature_to_log_ms": 19,
+    "outcomes": 18,
+    "postponed": {},
+    "recovered": 4
+  },
+  "extra": {
+    "missing_pages": [],
+    "post_issue": {
+      "30": {
+        "changed": 0,
+        "correct": 3,
+        "n": 9,
+        "post_issue_correct": 3
+      },
+      "45": {
+        "changed": 0,
+        "correct": 5,
+        "n": 6,
+        "post_issue_correct": 5
+      },
+      "60": {
+        "changed": 0,
+        "correct": 3,
+        "n": 3,
+        "post_issue_correct": 3
+      }
+    },
+    "verified_pages": 33
+  },
+  "head": "faf4a6a935f40700cdb1fb3060b1d3119433ffc9",
+  "issues": 15,
+  "missed": 0,
+  "published": 15,
+  "replayed": true,
+  "verified": 18
+}
