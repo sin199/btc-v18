@@ -13,7 +13,7 @@ def diff(value):
     return '—' if value is None else f'{value*100:+.2f}'
 
 
-def describe(folder):
+def describe(folder,components=False):
     verified=verify(folder)
     audit=json.loads((folder/'audit.json').read_text())
     check(all(audit[k]==v for k,v in verified.items()),'audit mismatch')
@@ -99,6 +99,8 @@ def describe(folder):
                          hits(r['disagreement']['d4'])]))
     paragraph('非重叠样本先按签发时刻筛选，再核对结果。下一条不得早于上一条到期加 15 秒。延续和反转是对已核验行情的事后分类，平价不归入其中。')
     paragraph('## 方向偏向检查')
+    if components:
+        paragraph('[查看这批原始分数如何形成](components.md) · [各签发位置的分项](direction-components.csv?raw=true)')
     bias=analyze(folder,q)
     paragraph('以下是补充诊断，只解释已发生的偏差，不改变评分或筛选规则。上小时走势按签发前的收盘价变化划分。分组只含已核验终点。')
     by_side=[]
@@ -150,6 +152,7 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('folder',type=Path)
     ap.add_argument('out',type=Path)
+    ap.add_argument('--components',action='store_true',help='link the separately generated component files')
     opts=ap.parse_args()
     with opts.out.open('x',encoding='utf-8') as f:
-        f.write(describe(opts.folder))
+        f.write(describe(opts.folder,opts.components))

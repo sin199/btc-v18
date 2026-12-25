@@ -52,3 +52,7 @@ python -B verify_d4.py "$NEW_FOLDER"
 用已核验的完整证据目录执行 `python -B export_d4.py "$SNAPSHOT" "$OUTPUT"` 可生成中文 HTML、Excel 和 UTF-8 CSV。导出需要 XlsxWriter，表格回读测试另需 openpyxl。若运行 `python -B -m unittest discover`，所有测试都使用临时数据，不会连接交易所或修改原件。
 
 手机页可按期限切换，展开任一记录查看签发时刻、起点及到期相邻成交。电子表格保留逐条计算依据。未核验时准确率留空，真实的零命中显示为 0%。展示文件为离线快照，不能用于实时交易。
+
+## 偏向诊断
+
+阶段表补充列出每个期限、上小时方向、实际涨跌与连续同向签发的长度。漏发会中断计数。观察到连续偏多后，另加了原始方向分的组成检查。运行 `python -B contributions.py "$SNAPSHOT" "$NEW_COMPONENTS"` 可复算。所有分项只用于解释已有判断，不影响分界、方向、样本选择或计分。树模型按整体列出，不能从线性项推断单个特征的独立预测能力。
