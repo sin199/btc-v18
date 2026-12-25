@@ -1,0 +1,7 @@
+horizon,model,issued,consecutive_pairs,start_price_unchanged,quote_id_advanced,trade_time_advanced,score_changed,repeated_up,repeated_down,switched
+30,d1,254,252,0,252,252,252,77,142,33
+30,d2,254,252,0,252,252,252,53,156,43
+45,d1,254,252,0,252,252,252,72,164,16
+45,d2,254,252,0,252,252,252,58,169,25
+60,d1,254,252,0,252,252,252,71,163,18
+60,d2,254,252,0,252,252,252,53,173,26

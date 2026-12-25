@@ -1,0 +1,187 @@
+{
+  "30": {
+    "sensitivity": {
+      "openings": 254,
+      "pairs": 254,
+      "sign_changes": 2,
+      "end_rechecked": 254,
+      "missing_pairs": 0,
+      "d1": {
+        "signed": 119,
+        "first": 119,
+        "gained": 1,
+        "lost": 1
+      },
+      "d2": {
+        "signed": 120,
+        "first": 122,
+        "gained": 2,
+        "lost": 0
+      }
+    },
+    "d1": {
+      "segments": 35,
+      "issued": 254,
+      "first_verified": 35,
+      "first_correct": 21,
+      "extra_verified": 219,
+      "extra_correct": 98,
+      "up_issued": 94,
+      "up_runs": 17,
+      "up_longest": 54,
+      "down_issued": 160,
+      "down_runs": 18,
+      "down_longest": 62
+    },
+    "d2": {
+      "segments": 45,
+      "issued": 254,
+      "first_verified": 45,
+      "first_correct": 26,
+      "extra_verified": 209,
+      "extra_correct": 94,
+      "up_issued": 75,
+      "up_runs": 22,
+      "up_longest": 33,
+      "down_issued": 179,
+      "down_runs": 23,
+      "down_longest": 30
+    }
+  },
+  "45": {
+    "sensitivity": {
+      "openings": 254,
+      "pairs": 254,
+      "sign_changes": 0,
+      "end_rechecked": 254,
+      "missing_pairs": 0,
+      "d1": {
+        "signed": 114,
+        "first": 114,
+        "gained": 0,
+        "lost": 0
+      },
+      "d2": {
+        "signed": 117,
+        "first": 117,
+        "gained": 0,
+        "lost": 0
+      }
+    },
+    "d1": {
+      "segments": 18,
+      "issued": 254,
+      "first_verified": 18,
+      "first_correct": 9,
+      "extra_verified": 236,
+      "extra_correct": 105,
+      "up_issued": 80,
+      "up_runs": 8,
+      "up_longest": 51,
+      "down_issued": 174,
+      "down_runs": 10,
+      "down_longest": 85
+    },
+    "d2": {
+      "segments": 27,
+      "issued": 254,
+      "first_verified": 27,
+      "first_correct": 14,
+      "extra_verified": 227,
+      "extra_correct": 103,
+      "up_issued": 71,
+      "up_runs": 13,
+      "up_longest": 46,
+      "down_issued": 183,
+      "down_runs": 14,
+      "down_longest": 80
+    }
+  },
+  "60": {
+    "sensitivity": {
+      "openings": 254,
+      "pairs": 254,
+      "sign_changes": 0,
+      "end_rechecked": 254,
+      "missing_pairs": 0,
+      "d1": {
+        "signed": 103,
+        "first": 103,
+        "gained": 0,
+        "lost": 0
+      },
+      "d2": {
+        "signed": 106,
+        "first": 106,
+        "gained": 0,
+        "lost": 0
+      }
+    },
+    "d1": {
+      "segments": 20,
+      "issued": 254,
+      "first_verified": 20,
+      "first_correct": 10,
+      "extra_verified": 234,
+      "extra_correct": 93,
+      "up_issued": 80,
+      "up_runs": 9,
+      "up_longest": 53,
+      "down_issued": 174,
+      "down_runs": 11,
+      "down_longest": 85
+    },
+    "d2": {
+      "segments": 28,
+      "issued": 254,
+      "first_verified": 28,
+      "first_correct": 15,
+      "extra_verified": 226,
+      "extra_correct": 91,
+      "up_issued": 67,
+      "up_runs": 14,
+      "up_longest": 29,
+      "down_issued": 187,
+      "down_runs": 14,
+      "down_longest": 102
+    }
+  },
+  "timing": {
+    "receipt_ms": {
+      "n": 254,
+      "min": 3840,
+      "median": 4307.5,
+      "p95": 10687.14999999998,
+      "max": 13958
+    },
+    "quote_age_ms": {
+      "n": 254,
+      "min": 256,
+      "median": 1224.0,
+      "p95": 2099.5499999999997,
+      "max": 2869
+    },
+    "first_delay_ms": {
+      "n": 254,
+      "min": 0,
+      "median": 112.0,
+      "p95": 737.4,
+      "max": 1512
+    },
+    "absolute_open_change": {
+      "n": 254,
+      "min": 0.0,
+      "median": 0.1,
+      "p95": 12.269999999999998,
+      "max": 25.2
+    },
+    "end_delay_ms": {
+      "n": 762,
+      "min": 0,
+      "median": 107.0,
+      "p95": 713.0999999999988,
+      "max": 2664
+    }
+  },
+  "missing_rechecks": []
+}
