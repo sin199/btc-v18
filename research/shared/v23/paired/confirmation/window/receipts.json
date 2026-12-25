@@ -1,0 +1,82 @@
+[
+  {
+    "batch": 1,
+    "commit": "c635d4c256da2c4a7ea93a8138741290925747f5",
+    "confirmed_ms": 1798162317020,
+    "count": 5,
+    "git_ms": 1798162314000,
+    "http_date_ms": 1798162317000
+  },
+  {
+    "batch": 2,
+    "commit": "39459b0f47c70c920d1522df7dc42983eaaa0908",
+    "confirmed_ms": 1798163818408,
+    "count": 5,
+    "git_ms": 1798163816000,
+    "http_date_ms": 1798163818000
+  },
+  {
+    "batch": 3,
+    "commit": "b8379c274a0e83daf86ef7b56e38a7402fd501ef",
+    "confirmed_ms": 1798165318325,
+    "count": 5,
+    "git_ms": 1798165315000,
+    "http_date_ms": 1798165318000
+  },
+  {
+    "batch": 4,
+    "commit": "2457271a473c98d010925b613aa48744875852dd",
+    "confirmed_ms": 1798166818332,
+    "count": 5,
+    "git_ms": 1798166815000,
+    "http_date_ms": 1798166819000
+  },
+  {
+    "batch": 5,
+    "commit": "f03bda4671a6e8a1caed0273cf23ded9cc591622",
+    "confirmed_ms": 1798168317963,
+    "count": 5,
+    "git_ms": 1798168315000,
+    "http_date_ms": 1798168318000
+  },
+  {
+    "batch": 6,
+    "commit": "c3e5093977af81853de05d5c5446e637875a9708",
+    "confirmed_ms": 1798169817262,
+    "count": 5,
+    "git_ms": 1798169814000,
+    "http_date_ms": 1798169817000
+  },
+  {
+    "batch": 7,
+    "commit": "f6d08846c320a1e866c532662f42650804176e9d",
+    "confirmed_ms": 1798171318453,
+    "count": 5,
+    "git_ms": 1798171315000,
+    "http_date_ms": 1798171318000
+  },
+  {
+    "batch": 8,
+    "commit": "d5e125f957c98065949021dae5e5124b6cdec72f",
+    "confirmed_ms": 1798172817400,
+    "count": 5,
+    "git_ms": 1798172814000,
+    "http_date_ms": 1798172817000
+  },
+  {
+    "batch": 9,
+    "commit": "1d9831bd9c3a507ac84cdcf8c866ae884a5a35a3",
+    "confirmed_ms": 1798174316994,
+    "count": 5,
+    "git_ms": 1798174314000,
+    "http_date_ms": 1798174317000
+  },
+  {
+    "batch": 10,
+    "commit": "026335fbad8f24ad5dd5ef4e4dd5d4df1c1928e7",
+    "confirmed_ms": 1798175216888,
+    "count": 3,
+    "git_ms": 1798175214000,
+    "http_date_ms": 1798175217000
+  }
+]
