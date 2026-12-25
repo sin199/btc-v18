@@ -32,3 +32,17 @@ python -B d4score.py "$LEDGER" --receipts "$RECEIPTS" --out "$NEW_RESULTS"
 ```
 
 `LEDGER` 指证据工作树中的 window 目录，`RECEIPTS` 指回执目录或按批排列的 JSON 数组，`NEW_RESULTS` 须为新路径。加 `--asof UTC毫秒` 可将统计限制到指定截止时刻，加 `--replay` 可额外按原件输入比对分数。脚本只读取原件，不会签发或写入成交。输出包含逐期限逐位置明细、存证核对表和汇总。当前研究所用的完整工作树须包含各批首次提交历史，不能仅下单个文件作 Git 复核。
+
+## 独立复算与恢复
+
+完整证据压缩包内运行 `python verify_d4.py` 即可核对核心数字，无需模型、第三方库或网络。它独立检查签发时钟、主动量、方向、强信号分界、批清单与回执、相邻成交、核验分母、分方向成绩和各对照。只看压缩包无法替代远端 Git 首版检查。
+
+完整 Git 核查由 `d4score.py` 调用 `../paired/certify.py` 完成。阶段报告的补充数据保存回执、到期成交、核验日志与额外按编号查询的成交页，已在原件分支的预测不再重复存储。用以下命令可以在新目录恢复并独立复算，原件分支不受改动。
+
+```sh
+python -B -m unittest test_verify test_evidence
+python -B evidence.py restore "$LEDGER" "$SUPPLEMENT" "$NEW_FOLDER"
+python -B verify_d4.py "$NEW_FOLDER"
+```
+
+`SUPPLEMENT` 为阶段报告附带的补充目录。`LEDGER` 须含该阶段及之前的清单与原件，`NEW_FOLDER` 必须是新路径。若要仅重查未缓存的公开成交编号，可使用 `python -B evidence.py fetch "$LEDGER" "$CACHE"`。此命令不签发预测、不补写账本。额外按编号查询使用偏移后的较宽成交页，查不到的单列。另将起点替换成签发后首笔成交做敏感性检查，主表仍使用实际签发时保存的成交价。
