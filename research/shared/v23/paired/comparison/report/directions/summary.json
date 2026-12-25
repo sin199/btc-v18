@@ -1,0 +1,2497 @@
+{
+  "consistent_positive": false,
+  "groups": {
+    "before": {
+      "30": {
+        "issued": 86,
+        "verified": 86,
+        "up": 59,
+        "down": 27,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 50,
+        "reverse": 36,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 30,
+              "n": 48,
+              "rate": 0.625
+            },
+            "alternating": {
+              "continued": 15,
+              "n": 19,
+              "rate": 0.7894736842105263
+            },
+            "difference": -0.16447368421052633
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 0,
+              "n": 0,
+              "rate": null
+            },
+            "alternating": {
+              "continued": 5,
+              "n": 19,
+              "rate": 0.2631578947368421
+            },
+            "difference": null
+          },
+          "equal_weight_difference": null
+        },
+        "d1": {
+          "correct": 28,
+          "accuracy": 0.32558139534883723,
+          "up_correct": 2,
+          "down_correct": 26,
+          "up_recall": 0.03389830508474576,
+          "down_recall": 0.9629629629629629,
+          "balanced": 0.49843063402385435,
+          "auc": 0.6980539861895794,
+          "followed": 5,
+          "reversed": 23,
+          "false_reversals": 45
+        },
+        "d2": {
+          "correct": 32,
+          "accuracy": 0.37209302325581395,
+          "up_correct": 5,
+          "down_correct": 27,
+          "up_recall": 0.0847457627118644,
+          "down_recall": 1.0,
+          "balanced": 0.5423728813559322,
+          "auc": 0.741368487131199,
+          "followed": 6,
+          "reversed": 26,
+          "false_reversals": 44
+        },
+        "d3": {
+          "correct": 56,
+          "accuracy": 0.6511627906976745,
+          "up_correct": 42,
+          "down_correct": 14,
+          "up_recall": 0.711864406779661,
+          "down_recall": 0.5185185185185185,
+          "balanced": 0.6151914626490897,
+          "auc": 0.6352793471437539,
+          "followed": 36,
+          "reversed": 20,
+          "false_reversals": 14
+        },
+        "up_up": {
+          "n": 45,
+          "d1": 1,
+          "d2": 1,
+          "d3": 33
+        },
+        "up_down": {
+          "n": 22,
+          "d1": 22,
+          "d2": 22,
+          "d3": 11
+        },
+        "down_down": {
+          "n": 5,
+          "d1": 4,
+          "d2": 5,
+          "d3": 3
+        },
+        "down_up": {
+          "n": 14,
+          "d1": 1,
+          "d2": 4,
+          "d3": 9
+        },
+        "expected": 94,
+        "spaced": {
+          "issued": 13,
+          "verified": 13,
+          "up": 9,
+          "down": 4,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 7,
+          "reverse": 6,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 4,
+                "n": 7,
+                "rate": 0.5714285714285714
+              },
+              "alternating": {
+                "continued": 2,
+                "n": 2,
+                "rate": 1.0
+              },
+              "difference": -0.4285714285714286
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 0,
+                "n": 0,
+                "rate": null
+              },
+              "alternating": {
+                "continued": 1,
+                "n": 4,
+                "rate": 0.25
+              },
+              "difference": null
+            },
+            "equal_weight_difference": null
+          },
+          "d1": {
+            "correct": 5,
+            "accuracy": 0.38461538461538464,
+            "up_correct": 1,
+            "down_correct": 4,
+            "up_recall": 0.1111111111111111,
+            "down_recall": 1.0,
+            "balanced": 0.5555555555555556,
+            "auc": 0.7222222222222222,
+            "followed": 1,
+            "reversed": 4,
+            "false_reversals": 6
+          },
+          "d2": {
+            "correct": 7,
+            "accuracy": 0.5384615384615384,
+            "up_correct": 3,
+            "down_correct": 4,
+            "up_recall": 0.3333333333333333,
+            "down_recall": 1.0,
+            "balanced": 0.6666666666666666,
+            "auc": 0.8888888888888888,
+            "followed": 1,
+            "reversed": 6,
+            "false_reversals": 6
+          },
+          "d3": {
+            "correct": 9,
+            "accuracy": 0.6923076923076923,
+            "up_correct": 7,
+            "down_correct": 2,
+            "up_recall": 0.7777777777777778,
+            "down_recall": 0.5,
+            "balanced": 0.6388888888888888,
+            "auc": 0.75,
+            "followed": 5,
+            "reversed": 4,
+            "false_reversals": 2
+          },
+          "up_up": {
+            "n": 6,
+            "d1": 0,
+            "d2": 0,
+            "d3": 5
+          },
+          "up_down": {
+            "n": 3,
+            "d1": 3,
+            "d2": 3,
+            "d3": 2
+          },
+          "down_down": {
+            "n": 1,
+            "d1": 1,
+            "d2": 1,
+            "d3": 0
+          },
+          "down_up": {
+            "n": 3,
+            "d1": 1,
+            "d2": 3,
+            "d3": 2
+          }
+        }
+      },
+      "45": {
+        "issued": 86,
+        "verified": 86,
+        "up": 65,
+        "down": 21,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 50,
+        "reverse": 36,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 32,
+              "n": 48,
+              "rate": 0.6666666666666666
+            },
+            "alternating": {
+              "continued": 16,
+              "n": 19,
+              "rate": 0.8421052631578947
+            },
+            "difference": -0.17543859649122806
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 0,
+              "n": 0,
+              "rate": null
+            },
+            "alternating": {
+              "continued": 2,
+              "n": 19,
+              "rate": 0.10526315789473684
+            },
+            "difference": null
+          },
+          "equal_weight_difference": null
+        },
+        "d1": {
+          "correct": 22,
+          "accuracy": 0.2558139534883721,
+          "up_correct": 1,
+          "down_correct": 21,
+          "up_recall": 0.015384615384615385,
+          "down_recall": 1.0,
+          "balanced": 0.5076923076923077,
+          "auc": 0.7274725274725274,
+          "followed": 2,
+          "reversed": 20,
+          "false_reversals": 48
+        },
+        "d2": {
+          "correct": 23,
+          "accuracy": 0.26744186046511625,
+          "up_correct": 2,
+          "down_correct": 21,
+          "up_recall": 0.03076923076923077,
+          "down_recall": 1.0,
+          "balanced": 0.5153846153846153,
+          "auc": 0.7794871794871795,
+          "followed": 3,
+          "reversed": 20,
+          "false_reversals": 47
+        },
+        "d3": {
+          "correct": 55,
+          "accuracy": 0.6395348837209303,
+          "up_correct": 43,
+          "down_correct": 12,
+          "up_recall": 0.6615384615384615,
+          "down_recall": 0.5714285714285714,
+          "balanced": 0.6164835164835165,
+          "auc": 0.6315018315018315,
+          "followed": 36,
+          "reversed": 19,
+          "false_reversals": 14
+        },
+        "up_up": {
+          "n": 48,
+          "d1": 0,
+          "d2": 1,
+          "d3": 35
+        },
+        "up_down": {
+          "n": 19,
+          "d1": 19,
+          "d2": 19,
+          "d3": 11
+        },
+        "down_down": {
+          "n": 2,
+          "d1": 2,
+          "d2": 2,
+          "d3": 1
+        },
+        "down_up": {
+          "n": 17,
+          "d1": 1,
+          "d2": 1,
+          "d3": 8
+        },
+        "expected": 94,
+        "spaced": {
+          "issued": 9,
+          "verified": 9,
+          "up": 7,
+          "down": 2,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 7,
+          "reverse": 2,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 4,
+                "n": 5,
+                "rate": 0.8
+              },
+              "alternating": {
+                "continued": 2,
+                "n": 2,
+                "rate": 1.0
+              },
+              "difference": -0.19999999999999996
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 0,
+                "n": 0,
+                "rate": null
+              },
+              "alternating": {
+                "continued": 1,
+                "n": 2,
+                "rate": 0.5
+              },
+              "difference": null
+            },
+            "equal_weight_difference": null
+          },
+          "d1": {
+            "correct": 2,
+            "accuracy": 0.2222222222222222,
+            "up_correct": 0,
+            "down_correct": 2,
+            "up_recall": 0.0,
+            "down_recall": 1.0,
+            "balanced": 0.5,
+            "auc": 0.42857142857142855,
+            "followed": 1,
+            "reversed": 1,
+            "false_reversals": 6
+          },
+          "d2": {
+            "correct": 3,
+            "accuracy": 0.3333333333333333,
+            "up_correct": 1,
+            "down_correct": 2,
+            "up_recall": 0.14285714285714285,
+            "down_recall": 1.0,
+            "balanced": 0.5714285714285714,
+            "auc": 0.5714285714285714,
+            "followed": 1,
+            "reversed": 2,
+            "false_reversals": 6
+          },
+          "d3": {
+            "correct": 7,
+            "accuracy": 0.7777777777777778,
+            "up_correct": 6,
+            "down_correct": 1,
+            "up_recall": 0.8571428571428571,
+            "down_recall": 0.5,
+            "balanced": 0.6785714285714286,
+            "auc": 0.8571428571428571,
+            "followed": 5,
+            "reversed": 2,
+            "false_reversals": 2
+          },
+          "up_up": {
+            "n": 6,
+            "d1": 0,
+            "d2": 0,
+            "d3": 5
+          },
+          "up_down": {
+            "n": 1,
+            "d1": 1,
+            "d2": 1,
+            "d3": 1
+          },
+          "down_down": {
+            "n": 1,
+            "d1": 1,
+            "d2": 1,
+            "d3": 0
+          },
+          "down_up": {
+            "n": 1,
+            "d1": 0,
+            "d2": 1,
+            "d3": 1
+          }
+        }
+      },
+      "60": {
+        "issued": 86,
+        "verified": 86,
+        "up": 69,
+        "down": 17,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 50,
+        "reverse": 36,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 33,
+              "n": 48,
+              "rate": 0.6875
+            },
+            "alternating": {
+              "continued": 17,
+              "n": 19,
+              "rate": 0.8947368421052632
+            },
+            "difference": -0.20723684210526316
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 0,
+              "n": 0,
+              "rate": null
+            },
+            "alternating": {
+              "continued": 0,
+              "n": 19,
+              "rate": 0.0
+            },
+            "difference": null
+          },
+          "equal_weight_difference": null
+        },
+        "d1": {
+          "correct": 18,
+          "accuracy": 0.20930232558139536,
+          "up_correct": 1,
+          "down_correct": 17,
+          "up_recall": 0.014492753623188406,
+          "down_recall": 1.0,
+          "balanced": 0.5072463768115942,
+          "auc": 0.7161125319693095,
+          "followed": 0,
+          "reversed": 18,
+          "false_reversals": 50
+        },
+        "d2": {
+          "correct": 19,
+          "accuracy": 0.22093023255813954,
+          "up_correct": 2,
+          "down_correct": 17,
+          "up_recall": 0.028985507246376812,
+          "down_recall": 1.0,
+          "balanced": 0.5144927536231884,
+          "auc": 0.7740835464620631,
+          "followed": 0,
+          "reversed": 19,
+          "false_reversals": 50
+        },
+        "d3": {
+          "correct": 47,
+          "accuracy": 0.5465116279069767,
+          "up_correct": 42,
+          "down_correct": 5,
+          "up_recall": 0.6086956521739131,
+          "down_recall": 0.29411764705882354,
+          "balanced": 0.45140664961636834,
+          "auc": 0.514919011082694,
+          "followed": 33,
+          "reversed": 14,
+          "false_reversals": 17
+        },
+        "up_up": {
+          "n": 50,
+          "d1": 0,
+          "d2": 0,
+          "d3": 33
+        },
+        "up_down": {
+          "n": 17,
+          "d1": 17,
+          "d2": 17,
+          "d3": 5
+        },
+        "down_down": {
+          "n": 0,
+          "d1": 0,
+          "d2": 0,
+          "d3": 0
+        },
+        "down_up": {
+          "n": 19,
+          "d1": 1,
+          "d2": 2,
+          "d3": 9
+        },
+        "expected": 94,
+        "spaced": {
+          "issued": 7,
+          "verified": 7,
+          "up": 4,
+          "down": 3,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 3,
+          "reverse": 4,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 1,
+                "n": 3,
+                "rate": 0.3333333333333333
+              },
+              "alternating": {
+                "continued": 2,
+                "n": 3,
+                "rate": 0.6666666666666666
+              },
+              "difference": -0.3333333333333333
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 0,
+                "n": 0,
+                "rate": null
+              },
+              "alternating": {
+                "continued": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "difference": null
+            },
+            "equal_weight_difference": null
+          },
+          "d1": {
+            "correct": 3,
+            "accuracy": 0.42857142857142855,
+            "up_correct": 0,
+            "down_correct": 3,
+            "up_recall": 0.0,
+            "down_recall": 1.0,
+            "balanced": 0.5,
+            "auc": 0.75,
+            "followed": 0,
+            "reversed": 3,
+            "false_reversals": 3
+          },
+          "d2": {
+            "correct": 4,
+            "accuracy": 0.5714285714285714,
+            "up_correct": 1,
+            "down_correct": 3,
+            "up_recall": 0.25,
+            "down_recall": 1.0,
+            "balanced": 0.625,
+            "auc": 0.8333333333333334,
+            "followed": 0,
+            "reversed": 4,
+            "false_reversals": 3
+          },
+          "d3": {
+            "correct": 3,
+            "accuracy": 0.42857142857142855,
+            "up_correct": 3,
+            "down_correct": 0,
+            "up_recall": 0.75,
+            "down_recall": 0.0,
+            "balanced": 0.375,
+            "auc": 0.6666666666666666,
+            "followed": 2,
+            "reversed": 1,
+            "false_reversals": 1
+          },
+          "up_up": {
+            "n": 3,
+            "d1": 0,
+            "d2": 0,
+            "d3": 2
+          },
+          "up_down": {
+            "n": 3,
+            "d1": 3,
+            "d2": 3,
+            "d3": 0
+          },
+          "down_down": {
+            "n": 0,
+            "d1": 0,
+            "d2": 0,
+            "d3": 0
+          },
+          "down_up": {
+            "n": 1,
+            "d1": 0,
+            "d2": 1,
+            "d3": 1
+          }
+        }
+      }
+    },
+    "future": {
+      "30": {
+        "issued": 120,
+        "verified": 120,
+        "up": 62,
+        "down": 58,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 72,
+        "reverse": 48,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 29,
+              "n": 51,
+              "rate": 0.5686274509803921
+            },
+            "alternating": {
+              "continued": 14,
+              "n": 21,
+              "rate": 0.6666666666666666
+            },
+            "difference": -0.0980392156862745
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 15,
+              "n": 25,
+              "rate": 0.6
+            },
+            "alternating": {
+              "continued": 14,
+              "n": 23,
+              "rate": 0.6086956521739131
+            },
+            "difference": -0.008695652173913104
+          },
+          "equal_weight_difference": -0.0533674339300938
+        },
+        "d1": {
+          "correct": 69,
+          "accuracy": 0.575,
+          "up_correct": 49,
+          "down_correct": 20,
+          "up_recall": 0.7903225806451613,
+          "down_recall": 0.3448275862068966,
+          "balanced": 0.5675750834260289,
+          "auc": 0.5731368186874305,
+          "followed": 34,
+          "reversed": 35,
+          "false_reversals": 38
+        },
+        "d2": {
+          "correct": 63,
+          "accuracy": 0.525,
+          "up_correct": 33,
+          "down_correct": 30,
+          "up_recall": 0.532258064516129,
+          "down_recall": 0.5172413793103449,
+          "balanced": 0.5247497219132369,
+          "auc": 0.5203003337041157,
+          "followed": 23,
+          "reversed": 40,
+          "false_reversals": 49
+        },
+        "d3": {
+          "correct": 81,
+          "accuracy": 0.675,
+          "up_correct": 42,
+          "down_correct": 39,
+          "up_recall": 0.6774193548387096,
+          "down_recall": 0.6724137931034483,
+          "balanced": 0.674916573971079,
+          "auc": 0.6782536151279199,
+          "followed": 56,
+          "reversed": 25,
+          "false_reversals": 16
+        },
+        "up_up": {
+          "n": 43,
+          "d1": 33,
+          "d2": 18,
+          "d3": 32
+        },
+        "up_down": {
+          "n": 29,
+          "d1": 19,
+          "d2": 25,
+          "d3": 15
+        },
+        "down_down": {
+          "n": 29,
+          "d1": 1,
+          "d2": 5,
+          "d3": 24
+        },
+        "down_up": {
+          "n": 19,
+          "d1": 16,
+          "d2": 15,
+          "d3": 10
+        },
+        "expected": 120,
+        "spaced": {
+          "issued": 18,
+          "verified": 18,
+          "up": 10,
+          "down": 8,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 11,
+          "reverse": 7,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 5,
+                "n": 7,
+                "rate": 0.7142857142857143
+              },
+              "alternating": {
+                "continued": 1,
+                "n": 2,
+                "rate": 0.5
+              },
+              "difference": 0.2142857142857143
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 2,
+                "n": 4,
+                "rate": 0.5
+              },
+              "alternating": {
+                "continued": 3,
+                "n": 5,
+                "rate": 0.6
+              },
+              "difference": -0.09999999999999998
+            },
+            "equal_weight_difference": 0.05714285714285716
+          },
+          "d1": {
+            "correct": 9,
+            "accuracy": 0.5,
+            "up_correct": 7,
+            "down_correct": 2,
+            "up_recall": 0.7,
+            "down_recall": 0.25,
+            "balanced": 0.475,
+            "auc": 0.5125,
+            "followed": 5,
+            "reversed": 4,
+            "false_reversals": 6
+          },
+          "d2": {
+            "correct": 9,
+            "accuracy": 0.5,
+            "up_correct": 5,
+            "down_correct": 4,
+            "up_recall": 0.5,
+            "down_recall": 0.5,
+            "balanced": 0.5,
+            "auc": 0.5125,
+            "followed": 4,
+            "reversed": 5,
+            "false_reversals": 7
+          },
+          "d3": {
+            "correct": 14,
+            "accuracy": 0.7777777777777778,
+            "up_correct": 8,
+            "down_correct": 6,
+            "up_recall": 0.8,
+            "down_recall": 0.75,
+            "balanced": 0.775,
+            "auc": 0.8125,
+            "followed": 9,
+            "reversed": 5,
+            "false_reversals": 2
+          },
+          "up_up": {
+            "n": 6,
+            "d1": 4,
+            "d2": 2,
+            "d3": 5
+          },
+          "up_down": {
+            "n": 3,
+            "d1": 1,
+            "d2": 2,
+            "d3": 2
+          },
+          "down_down": {
+            "n": 5,
+            "d1": 1,
+            "d2": 2,
+            "d3": 4
+          },
+          "down_up": {
+            "n": 4,
+            "d1": 3,
+            "d2": 3,
+            "d3": 3
+          }
+        }
+      },
+      "45": {
+        "issued": 120,
+        "verified": 120,
+        "up": 67,
+        "down": 53,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 69,
+        "reverse": 51,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 29,
+              "n": 51,
+              "rate": 0.5686274509803921
+            },
+            "alternating": {
+              "continued": 15,
+              "n": 21,
+              "rate": 0.7142857142857143
+            },
+            "difference": -0.14565826330532217
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 13,
+              "n": 25,
+              "rate": 0.52
+            },
+            "alternating": {
+              "continued": 12,
+              "n": 23,
+              "rate": 0.5217391304347826
+            },
+            "difference": -0.0017391304347825765
+          },
+          "equal_weight_difference": -0.07369869687005237
+        },
+        "d1": {
+          "correct": 72,
+          "accuracy": 0.6,
+          "up_correct": 48,
+          "down_correct": 24,
+          "up_recall": 0.7164179104477612,
+          "down_recall": 0.4528301886792453,
+          "balanced": 0.5846240495635032,
+          "auc": 0.6386933258237116,
+          "followed": 32,
+          "reversed": 40,
+          "false_reversals": 37
+        },
+        "d2": {
+          "correct": 67,
+          "accuracy": 0.5583333333333333,
+          "up_correct": 36,
+          "down_correct": 31,
+          "up_recall": 0.5373134328358209,
+          "down_recall": 0.5849056603773585,
+          "balanced": 0.5611095466065896,
+          "auc": 0.6085609687411997,
+          "followed": 28,
+          "reversed": 39,
+          "false_reversals": 41
+        },
+        "d3": {
+          "correct": 78,
+          "accuracy": 0.65,
+          "up_correct": 38,
+          "down_correct": 40,
+          "up_recall": 0.5671641791044776,
+          "down_recall": 0.7547169811320755,
+          "balanced": 0.6609405801182766,
+          "auc": 0.7189524077724585,
+          "followed": 53,
+          "reversed": 25,
+          "false_reversals": 16
+        },
+        "up_up": {
+          "n": 44,
+          "d1": 28,
+          "d2": 22,
+          "d3": 28
+        },
+        "up_down": {
+          "n": 28,
+          "d1": 20,
+          "d2": 25,
+          "d3": 15
+        },
+        "down_down": {
+          "n": 25,
+          "d1": 4,
+          "d2": 6,
+          "d3": 25
+        },
+        "down_up": {
+          "n": 23,
+          "d1": 20,
+          "d2": 14,
+          "d3": 10
+        },
+        "expected": 120,
+        "spaced": {
+          "issued": 12,
+          "verified": 12,
+          "up": 7,
+          "down": 5,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 7,
+          "reverse": 5,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 3,
+                "n": 6,
+                "rate": 0.5
+              },
+              "alternating": {
+                "continued": 2,
+                "n": 2,
+                "rate": 1.0
+              },
+              "difference": -0.5
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 1,
+                "n": 2,
+                "rate": 0.5
+              },
+              "alternating": {
+                "continued": 1,
+                "n": 2,
+                "rate": 0.5
+              },
+              "difference": 0.0
+            },
+            "equal_weight_difference": -0.25
+          },
+          "d1": {
+            "correct": 9,
+            "accuracy": 0.75,
+            "up_correct": 6,
+            "down_correct": 3,
+            "up_recall": 0.8571428571428571,
+            "down_recall": 0.6,
+            "balanced": 0.7285714285714285,
+            "auc": 0.6857142857142857,
+            "followed": 4,
+            "reversed": 5,
+            "false_reversals": 3
+          },
+          "d2": {
+            "correct": 7,
+            "accuracy": 0.5833333333333334,
+            "up_correct": 4,
+            "down_correct": 3,
+            "up_recall": 0.5714285714285714,
+            "down_recall": 0.6,
+            "balanced": 0.5857142857142856,
+            "auc": 0.6571428571428571,
+            "followed": 3,
+            "reversed": 4,
+            "false_reversals": 4
+          },
+          "d3": {
+            "correct": 6,
+            "accuracy": 0.5,
+            "up_correct": 3,
+            "down_correct": 3,
+            "up_recall": 0.42857142857142855,
+            "down_recall": 0.6,
+            "balanced": 0.5142857142857142,
+            "auc": 0.5714285714285714,
+            "followed": 4,
+            "reversed": 2,
+            "false_reversals": 3
+          },
+          "up_up": {
+            "n": 5,
+            "d1": 4,
+            "d2": 3,
+            "d3": 2
+          },
+          "up_down": {
+            "n": 3,
+            "d1": 3,
+            "d2": 3,
+            "d3": 1
+          },
+          "down_down": {
+            "n": 2,
+            "d1": 0,
+            "d2": 0,
+            "d3": 2
+          },
+          "down_up": {
+            "n": 2,
+            "d1": 2,
+            "d2": 1,
+            "d3": 1
+          }
+        }
+      },
+      "60": {
+        "issued": 120,
+        "verified": 120,
+        "up": 73,
+        "down": 47,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 75,
+        "reverse": 45,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 30,
+              "n": 51,
+              "rate": 0.5882352941176471
+            },
+            "alternating": {
+              "continued": 20,
+              "n": 21,
+              "rate": 0.9523809523809523
+            },
+            "difference": -0.36414565826330525
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 13,
+              "n": 25,
+              "rate": 0.52
+            },
+            "alternating": {
+              "continued": 12,
+              "n": 23,
+              "rate": 0.5217391304347826
+            },
+            "difference": -0.0017391304347825765
+          },
+          "equal_weight_difference": -0.1829423943490439
+        },
+        "d1": {
+          "correct": 70,
+          "accuracy": 0.5833333333333334,
+          "up_correct": 50,
+          "down_correct": 20,
+          "up_recall": 0.684931506849315,
+          "down_recall": 0.425531914893617,
+          "balanced": 0.555231710871466,
+          "auc": 0.5613523754007578,
+          "followed": 34,
+          "reversed": 36,
+          "false_reversals": 41
+        },
+        "d2": {
+          "correct": 66,
+          "accuracy": 0.55,
+          "up_correct": 37,
+          "down_correct": 29,
+          "up_recall": 0.5068493150684932,
+          "down_recall": 0.6170212765957447,
+          "balanced": 0.5619352958321189,
+          "auc": 0.5852521130865637,
+          "followed": 31,
+          "reversed": 35,
+          "false_reversals": 44
+        },
+        "d3": {
+          "correct": 75,
+          "accuracy": 0.625,
+          "up_correct": 40,
+          "down_correct": 35,
+          "up_recall": 0.547945205479452,
+          "down_recall": 0.7446808510638298,
+          "balanced": 0.6463130282716409,
+          "auc": 0.7330224424366074,
+          "followed": 54,
+          "reversed": 21,
+          "false_reversals": 21
+        },
+        "up_up": {
+          "n": 50,
+          "d1": 31,
+          "d2": 23,
+          "d3": 29
+        },
+        "up_down": {
+          "n": 22,
+          "d1": 17,
+          "d2": 21,
+          "d3": 10
+        },
+        "down_down": {
+          "n": 25,
+          "d1": 3,
+          "d2": 8,
+          "d3": 25
+        },
+        "down_up": {
+          "n": 23,
+          "d1": 19,
+          "d2": 14,
+          "d3": 11
+        },
+        "expected": 120,
+        "spaced": {
+          "issued": 10,
+          "verified": 10,
+          "up": 6,
+          "down": 4,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 6,
+          "reverse": 4,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 4,
+                "n": 6,
+                "rate": 0.6666666666666666
+              },
+              "alternating": {
+                "continued": 0,
+                "n": 0,
+                "rate": null
+              },
+              "difference": null
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 1,
+                "n": 2,
+                "rate": 0.5
+              },
+              "alternating": {
+                "continued": 1,
+                "n": 2,
+                "rate": 0.5
+              },
+              "difference": 0.0
+            },
+            "equal_weight_difference": null
+          },
+          "d1": {
+            "correct": 6,
+            "accuracy": 0.6,
+            "up_correct": 4,
+            "down_correct": 2,
+            "up_recall": 0.6666666666666666,
+            "down_recall": 0.5,
+            "balanced": 0.5833333333333333,
+            "auc": 0.5833333333333334,
+            "followed": 2,
+            "reversed": 4,
+            "false_reversals": 4
+          },
+          "d2": {
+            "correct": 6,
+            "accuracy": 0.6,
+            "up_correct": 3,
+            "down_correct": 3,
+            "up_recall": 0.5,
+            "down_recall": 0.75,
+            "balanced": 0.625,
+            "auc": 0.5833333333333334,
+            "followed": 3,
+            "reversed": 3,
+            "false_reversals": 3
+          },
+          "d3": {
+            "correct": 7,
+            "accuracy": 0.7,
+            "up_correct": 3,
+            "down_correct": 4,
+            "up_recall": 0.5,
+            "down_recall": 1.0,
+            "balanced": 0.75,
+            "auc": 0.875,
+            "followed": 5,
+            "reversed": 2,
+            "false_reversals": 1
+          },
+          "up_up": {
+            "n": 4,
+            "d1": 2,
+            "d2": 2,
+            "d3": 3
+          },
+          "up_down": {
+            "n": 2,
+            "d1": 2,
+            "d2": 2,
+            "d3": 2
+          },
+          "down_down": {
+            "n": 2,
+            "d1": 0,
+            "d2": 1,
+            "d3": 2
+          },
+          "down_up": {
+            "n": 2,
+            "d1": 2,
+            "d2": 1,
+            "d3": 0
+          }
+        }
+      }
+    },
+    "overall": {
+      "30": {
+        "issued": 206,
+        "verified": 206,
+        "up": 121,
+        "down": 85,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 122,
+        "reverse": 84,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 59,
+              "n": 99,
+              "rate": 0.5959595959595959
+            },
+            "alternating": {
+              "continued": 29,
+              "n": 40,
+              "rate": 0.725
+            },
+            "difference": -0.12904040404040407
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 15,
+              "n": 25,
+              "rate": 0.6
+            },
+            "alternating": {
+              "continued": 19,
+              "n": 42,
+              "rate": 0.4523809523809524
+            },
+            "difference": 0.1476190476190476
+          },
+          "equal_weight_difference": 0.009289321789321764
+        },
+        "d1": {
+          "correct": 97,
+          "accuracy": 0.470873786407767,
+          "up_correct": 51,
+          "down_correct": 46,
+          "up_recall": 0.4214876033057851,
+          "down_recall": 0.5411764705882353,
+          "balanced": 0.4813320369470102,
+          "auc": 0.49771511910549343,
+          "followed": 39,
+          "reversed": 58,
+          "false_reversals": 83
+        },
+        "d2": {
+          "correct": 95,
+          "accuracy": 0.46116504854368934,
+          "up_correct": 38,
+          "down_correct": 57,
+          "up_recall": 0.3140495867768595,
+          "down_recall": 0.6705882352941176,
+          "balanced": 0.4923189110354885,
+          "auc": 0.5426349052017502,
+          "followed": 29,
+          "reversed": 66,
+          "false_reversals": 93
+        },
+        "d3": {
+          "correct": 137,
+          "accuracy": 0.6650485436893204,
+          "up_correct": 84,
+          "down_correct": 53,
+          "up_recall": 0.6942148760330579,
+          "down_recall": 0.6235294117647059,
+          "balanced": 0.6588721438988818,
+          "auc": 0.6746718522119591,
+          "followed": 92,
+          "reversed": 45,
+          "false_reversals": 30
+        },
+        "up_up": {
+          "n": 88,
+          "d1": 34,
+          "d2": 19,
+          "d3": 65
+        },
+        "up_down": {
+          "n": 51,
+          "d1": 41,
+          "d2": 47,
+          "d3": 26
+        },
+        "down_down": {
+          "n": 34,
+          "d1": 5,
+          "d2": 10,
+          "d3": 27
+        },
+        "down_up": {
+          "n": 33,
+          "d1": 17,
+          "d2": 19,
+          "d3": 19
+        },
+        "expected": 214,
+        "spaced": {
+          "issued": 30,
+          "verified": 30,
+          "up": 18,
+          "down": 12,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 16,
+          "reverse": 14,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 8,
+                "n": 14,
+                "rate": 0.5714285714285714
+              },
+              "alternating": {
+                "continued": 4,
+                "n": 6,
+                "rate": 0.6666666666666666
+              },
+              "difference": -0.09523809523809523
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 2,
+                "n": 4,
+                "rate": 0.5
+              },
+              "alternating": {
+                "continued": 2,
+                "n": 6,
+                "rate": 0.3333333333333333
+              },
+              "difference": 0.16666666666666669
+            },
+            "equal_weight_difference": 0.035714285714285726
+          },
+          "d1": {
+            "correct": 16,
+            "accuracy": 0.5333333333333333,
+            "up_correct": 9,
+            "down_correct": 7,
+            "up_recall": 0.5,
+            "down_recall": 0.5833333333333334,
+            "balanced": 0.5416666666666667,
+            "auc": 0.5509259259259259,
+            "followed": 6,
+            "reversed": 10,
+            "false_reversals": 10
+          },
+          "d2": {
+            "correct": 17,
+            "accuracy": 0.5666666666666667,
+            "up_correct": 9,
+            "down_correct": 8,
+            "up_recall": 0.5,
+            "down_recall": 0.6666666666666666,
+            "balanced": 0.5833333333333333,
+            "auc": 0.6342592592592593,
+            "followed": 4,
+            "reversed": 13,
+            "false_reversals": 12
+          },
+          "d3": {
+            "correct": 20,
+            "accuracy": 0.6666666666666666,
+            "up_correct": 13,
+            "down_correct": 7,
+            "up_recall": 0.7222222222222222,
+            "down_recall": 0.5833333333333334,
+            "balanced": 0.6527777777777778,
+            "auc": 0.6527777777777778,
+            "followed": 13,
+            "reversed": 7,
+            "false_reversals": 3
+          },
+          "up_up": {
+            "n": 12,
+            "d1": 5,
+            "d2": 3,
+            "d3": 10
+          },
+          "up_down": {
+            "n": 8,
+            "d1": 6,
+            "d2": 7,
+            "d3": 4
+          },
+          "down_down": {
+            "n": 4,
+            "d1": 1,
+            "d2": 1,
+            "d3": 3
+          },
+          "down_up": {
+            "n": 6,
+            "d1": 4,
+            "d2": 6,
+            "d3": 3
+          }
+        }
+      },
+      "45": {
+        "issued": 206,
+        "verified": 206,
+        "up": 132,
+        "down": 74,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 119,
+        "reverse": 87,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 61,
+              "n": 99,
+              "rate": 0.6161616161616161
+            },
+            "alternating": {
+              "continued": 31,
+              "n": 40,
+              "rate": 0.775
+            },
+            "difference": -0.1588383838383839
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 13,
+              "n": 25,
+              "rate": 0.52
+            },
+            "alternating": {
+              "continued": 14,
+              "n": 42,
+              "rate": 0.3333333333333333
+            },
+            "difference": 0.1866666666666667
+          },
+          "equal_weight_difference": 0.013914141414141407
+        },
+        "d1": {
+          "correct": 94,
+          "accuracy": 0.4563106796116505,
+          "up_correct": 49,
+          "down_correct": 45,
+          "up_recall": 0.3712121212121212,
+          "down_recall": 0.6081081081081081,
+          "balanced": 0.48966011466011466,
+          "auc": 0.5316339066339066,
+          "followed": 34,
+          "reversed": 60,
+          "false_reversals": 85
+        },
+        "d2": {
+          "correct": 90,
+          "accuracy": 0.4368932038834951,
+          "up_correct": 38,
+          "down_correct": 52,
+          "up_recall": 0.2878787878787879,
+          "down_recall": 0.7027027027027027,
+          "balanced": 0.49529074529074535,
+          "auc": 0.581081081081081,
+          "followed": 31,
+          "reversed": 59,
+          "false_reversals": 88
+        },
+        "d3": {
+          "correct": 133,
+          "accuracy": 0.6456310679611651,
+          "up_correct": 81,
+          "down_correct": 52,
+          "up_recall": 0.6136363636363636,
+          "down_recall": 0.7027027027027027,
+          "balanced": 0.6581695331695332,
+          "auc": 0.7079238329238329,
+          "followed": 89,
+          "reversed": 44,
+          "false_reversals": 30
+        },
+        "up_up": {
+          "n": 92,
+          "d1": 28,
+          "d2": 23,
+          "d3": 63
+        },
+        "up_down": {
+          "n": 47,
+          "d1": 39,
+          "d2": 44,
+          "d3": 26
+        },
+        "down_down": {
+          "n": 27,
+          "d1": 6,
+          "d2": 8,
+          "d3": 26
+        },
+        "down_up": {
+          "n": 40,
+          "d1": 21,
+          "d2": 15,
+          "d3": 18
+        },
+        "expected": 214,
+        "spaced": {
+          "issued": 21,
+          "verified": 21,
+          "up": 14,
+          "down": 7,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 15,
+          "reverse": 6,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 7,
+                "n": 10,
+                "rate": 0.7
+              },
+              "alternating": {
+                "continued": 4,
+                "n": 4,
+                "rate": 1.0
+              },
+              "difference": -0.30000000000000004
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 2,
+                "n": 3,
+                "rate": 0.6666666666666666
+              },
+              "alternating": {
+                "continued": 2,
+                "n": 4,
+                "rate": 0.5
+              },
+              "difference": 0.16666666666666663
+            },
+            "equal_weight_difference": -0.06666666666666671
+          },
+          "d1": {
+            "correct": 10,
+            "accuracy": 0.47619047619047616,
+            "up_correct": 6,
+            "down_correct": 4,
+            "up_recall": 0.42857142857142855,
+            "down_recall": 0.5714285714285714,
+            "balanced": 0.5,
+            "auc": 0.45918367346938777,
+            "followed": 6,
+            "reversed": 4,
+            "false_reversals": 9
+          },
+          "d2": {
+            "correct": 10,
+            "accuracy": 0.47619047619047616,
+            "up_correct": 5,
+            "down_correct": 5,
+            "up_recall": 0.35714285714285715,
+            "down_recall": 0.7142857142857143,
+            "balanced": 0.5357142857142857,
+            "auc": 0.4897959183673469,
+            "followed": 5,
+            "reversed": 5,
+            "false_reversals": 10
+          },
+          "d3": {
+            "correct": 13,
+            "accuracy": 0.6190476190476191,
+            "up_correct": 9,
+            "down_correct": 4,
+            "up_recall": 0.6428571428571429,
+            "down_recall": 0.5714285714285714,
+            "balanced": 0.6071428571428572,
+            "auc": 0.6836734693877551,
+            "followed": 10,
+            "reversed": 3,
+            "false_reversals": 5
+          },
+          "up_up": {
+            "n": 11,
+            "d1": 4,
+            "d2": 3,
+            "d3": 7
+          },
+          "up_down": {
+            "n": 3,
+            "d1": 2,
+            "d2": 3,
+            "d3": 1
+          },
+          "down_down": {
+            "n": 4,
+            "d1": 2,
+            "d2": 2,
+            "d3": 3
+          },
+          "down_up": {
+            "n": 3,
+            "d1": 2,
+            "d2": 2,
+            "d3": 2
+          }
+        }
+      },
+      "60": {
+        "issued": 206,
+        "verified": 206,
+        "up": 142,
+        "down": 64,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 125,
+        "reverse": 81,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 63,
+              "n": 99,
+              "rate": 0.6363636363636364
+            },
+            "alternating": {
+              "continued": 37,
+              "n": 40,
+              "rate": 0.925
+            },
+            "difference": -0.2886363636363637
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 13,
+              "n": 25,
+              "rate": 0.52
+            },
+            "alternating": {
+              "continued": 12,
+              "n": 42,
+              "rate": 0.2857142857142857
+            },
+            "difference": 0.23428571428571432
+          },
+          "equal_weight_difference": -0.027175324675324686
+        },
+        "d1": {
+          "correct": 88,
+          "accuracy": 0.42718446601941745,
+          "up_correct": 51,
+          "down_correct": 37,
+          "up_recall": 0.3591549295774648,
+          "down_recall": 0.578125,
+          "balanced": 0.4686399647887324,
+          "auc": 0.49108714788732394,
+          "followed": 34,
+          "reversed": 54,
+          "false_reversals": 91
+        },
+        "d2": {
+          "correct": 85,
+          "accuracy": 0.41262135922330095,
+          "up_correct": 39,
+          "down_correct": 46,
+          "up_recall": 0.2746478873239437,
+          "down_recall": 0.71875,
+          "balanced": 0.49669894366197187,
+          "auc": 0.5554577464788732,
+          "followed": 31,
+          "reversed": 54,
+          "false_reversals": 94
+        },
+        "d3": {
+          "correct": 122,
+          "accuracy": 0.5922330097087378,
+          "up_correct": 82,
+          "down_correct": 40,
+          "up_recall": 0.5774647887323944,
+          "down_recall": 0.625,
+          "balanced": 0.6012323943661972,
+          "auc": 0.6825484154929577,
+          "followed": 87,
+          "reversed": 35,
+          "false_reversals": 38
+        },
+        "up_up": {
+          "n": 100,
+          "d1": 31,
+          "d2": 23,
+          "d3": 62
+        },
+        "up_down": {
+          "n": 39,
+          "d1": 34,
+          "d2": 38,
+          "d3": 15
+        },
+        "down_down": {
+          "n": 25,
+          "d1": 3,
+          "d2": 8,
+          "d3": 25
+        },
+        "down_up": {
+          "n": 42,
+          "d1": 20,
+          "d2": 16,
+          "d3": 20
+        },
+        "expected": 214,
+        "spaced": {
+          "issued": 16,
+          "verified": 16,
+          "up": 10,
+          "down": 6,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 9,
+          "reverse": 7,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 3,
+                "n": 6,
+                "rate": 0.5
+              },
+              "alternating": {
+                "continued": 4,
+                "n": 5,
+                "rate": 0.8
+              },
+              "difference": -0.30000000000000004
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 1,
+                "n": 2,
+                "rate": 0.5
+              },
+              "alternating": {
+                "continued": 1,
+                "n": 3,
+                "rate": 0.3333333333333333
+              },
+              "difference": 0.16666666666666669
+            },
+            "equal_weight_difference": -0.06666666666666668
+          },
+          "d1": {
+            "correct": 7,
+            "accuracy": 0.4375,
+            "up_correct": 4,
+            "down_correct": 3,
+            "up_recall": 0.4,
+            "down_recall": 0.5,
+            "balanced": 0.45,
+            "auc": 0.5833333333333334,
+            "followed": 2,
+            "reversed": 5,
+            "false_reversals": 7
+          },
+          "d2": {
+            "correct": 9,
+            "accuracy": 0.5625,
+            "up_correct": 4,
+            "down_correct": 5,
+            "up_recall": 0.4,
+            "down_recall": 0.8333333333333334,
+            "balanced": 0.6166666666666667,
+            "auc": 0.6666666666666666,
+            "followed": 3,
+            "reversed": 6,
+            "false_reversals": 6
+          },
+          "d3": {
+            "correct": 9,
+            "accuracy": 0.5625,
+            "up_correct": 7,
+            "down_correct": 2,
+            "up_recall": 0.7,
+            "down_recall": 0.3333333333333333,
+            "balanced": 0.5166666666666666,
+            "auc": 0.65,
+            "followed": 7,
+            "reversed": 2,
+            "false_reversals": 2
+          },
+          "up_up": {
+            "n": 7,
+            "d1": 2,
+            "d2": 2,
+            "d3": 5
+          },
+          "up_down": {
+            "n": 4,
+            "d1": 3,
+            "d2": 4,
+            "d3": 0
+          },
+          "down_down": {
+            "n": 2,
+            "d1": 0,
+            "d2": 1,
+            "d3": 2
+          },
+          "down_up": {
+            "n": 3,
+            "d1": 2,
+            "d2": 2,
+            "d3": 2
+          }
+        }
+      }
+    },
+    "common": {
+      "30": {
+        "issued": 48,
+        "verified": 48,
+        "up": 26,
+        "down": 22,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 19,
+        "reverse": 29,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 6,
+              "n": 16,
+              "rate": 0.375
+            },
+            "alternating": {
+              "continued": 6,
+              "n": 11,
+              "rate": 0.5454545454545454
+            },
+            "difference": -0.17045454545454541
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 1,
+              "n": 7,
+              "rate": 0.14285714285714285
+            },
+            "alternating": {
+              "continued": 6,
+              "n": 14,
+              "rate": 0.42857142857142855
+            },
+            "difference": -0.2857142857142857
+          },
+          "equal_weight_difference": -0.22808441558441556
+        },
+        "d1": {
+          "correct": 27,
+          "accuracy": 0.5625,
+          "up_correct": 9,
+          "down_correct": 18,
+          "up_recall": 0.34615384615384615,
+          "down_recall": 0.8181818181818182,
+          "balanced": 0.5821678321678322,
+          "auc": 0.6870629370629371,
+          "followed": 6,
+          "reversed": 21,
+          "false_reversals": 13
+        },
+        "d2": {
+          "correct": 26,
+          "accuracy": 0.5416666666666666,
+          "up_correct": 13,
+          "down_correct": 13,
+          "up_recall": 0.5,
+          "down_recall": 0.5909090909090909,
+          "balanced": 0.5454545454545454,
+          "auc": 0.6643356643356644,
+          "followed": 5,
+          "reversed": 21,
+          "false_reversals": 14
+        },
+        "d3": {
+          "correct": 19,
+          "accuracy": 0.3958333333333333,
+          "up_correct": 11,
+          "down_correct": 8,
+          "up_recall": 0.4230769230769231,
+          "down_recall": 0.36363636363636365,
+          "balanced": 0.39335664335664333,
+          "auc": 0.3356643356643357,
+          "followed": 9,
+          "reversed": 10,
+          "false_reversals": 10
+        },
+        "up_up": {
+          "n": 12,
+          "d1": 3,
+          "d2": 4,
+          "d3": 6
+        },
+        "up_down": {
+          "n": 15,
+          "d1": 15,
+          "d2": 12,
+          "d3": 5
+        },
+        "down_down": {
+          "n": 7,
+          "d1": 3,
+          "d2": 1,
+          "d3": 3
+        },
+        "down_up": {
+          "n": 14,
+          "d1": 6,
+          "d2": 9,
+          "d3": 5
+        },
+        "expected": 48,
+        "spaced": {
+          "issued": 7,
+          "verified": 7,
+          "up": 3,
+          "down": 4,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 2,
+          "reverse": 5,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "alternating": {
+                "continued": 1,
+                "n": 3,
+                "rate": 0.3333333333333333
+              },
+              "difference": -0.3333333333333333
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "alternating": {
+                "continued": 1,
+                "n": 2,
+                "rate": 0.5
+              },
+              "difference": -0.5
+            },
+            "equal_weight_difference": -0.41666666666666663
+          },
+          "d1": {
+            "correct": 4,
+            "accuracy": 0.5714285714285714,
+            "up_correct": 1,
+            "down_correct": 3,
+            "up_recall": 0.3333333333333333,
+            "down_recall": 0.75,
+            "balanced": 0.5416666666666666,
+            "auc": 0.6666666666666666,
+            "followed": 0,
+            "reversed": 4,
+            "false_reversals": 2
+          },
+          "d2": {
+            "correct": 3,
+            "accuracy": 0.42857142857142855,
+            "up_correct": 2,
+            "down_correct": 1,
+            "up_recall": 0.6666666666666666,
+            "down_recall": 0.25,
+            "balanced": 0.4583333333333333,
+            "auc": 0.4166666666666667,
+            "followed": 0,
+            "reversed": 3,
+            "false_reversals": 2
+          },
+          "d3": {
+            "correct": 2,
+            "accuracy": 0.2857142857142857,
+            "up_correct": 1,
+            "down_correct": 1,
+            "up_recall": 0.3333333333333333,
+            "down_recall": 0.25,
+            "balanced": 0.29166666666666663,
+            "auc": 0.25,
+            "followed": 0,
+            "reversed": 2,
+            "false_reversals": 2
+          },
+          "up_up": {
+            "n": 1,
+            "d1": 0,
+            "d2": 0,
+            "d3": 0
+          },
+          "up_down": {
+            "n": 3,
+            "d1": 3,
+            "d2": 1,
+            "d3": 1
+          },
+          "down_down": {
+            "n": 1,
+            "d1": 0,
+            "d2": 0,
+            "d3": 0
+          },
+          "down_up": {
+            "n": 2,
+            "d1": 1,
+            "d2": 2,
+            "d3": 1
+          }
+        }
+      },
+      "45": {
+        "issued": 48,
+        "verified": 48,
+        "up": 29,
+        "down": 19,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 22,
+        "reverse": 26,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 7,
+              "n": 16,
+              "rate": 0.4375
+            },
+            "alternating": {
+              "continued": 8,
+              "n": 11,
+              "rate": 0.7272727272727273
+            },
+            "difference": -0.2897727272727273
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 1,
+              "n": 7,
+              "rate": 0.14285714285714285
+            },
+            "alternating": {
+              "continued": 6,
+              "n": 14,
+              "rate": 0.42857142857142855
+            },
+            "difference": -0.2857142857142857
+          },
+          "equal_weight_difference": -0.2877435064935065
+        },
+        "d1": {
+          "correct": 28,
+          "accuracy": 0.5833333333333334,
+          "up_correct": 9,
+          "down_correct": 19,
+          "up_recall": 0.3103448275862069,
+          "down_recall": 1.0,
+          "balanced": 0.6551724137931034,
+          "auc": 0.6751361161524501,
+          "followed": 11,
+          "reversed": 17,
+          "false_reversals": 11
+        },
+        "d2": {
+          "correct": 32,
+          "accuracy": 0.6666666666666666,
+          "up_correct": 16,
+          "down_correct": 16,
+          "up_recall": 0.5517241379310345,
+          "down_recall": 0.8421052631578947,
+          "balanced": 0.6969147005444646,
+          "auc": 0.6642468239564429,
+          "followed": 8,
+          "reversed": 24,
+          "false_reversals": 14
+        },
+        "d3": {
+          "correct": 23,
+          "accuracy": 0.4791666666666667,
+          "up_correct": 13,
+          "down_correct": 10,
+          "up_recall": 0.4482758620689655,
+          "down_recall": 0.5263157894736842,
+          "balanced": 0.48729582577132485,
+          "auc": 0.3466424682395644,
+          "followed": 10,
+          "reversed": 13,
+          "false_reversals": 12
+        },
+        "up_up": {
+          "n": 15,
+          "d1": 4,
+          "d2": 4,
+          "d3": 6
+        },
+        "up_down": {
+          "n": 12,
+          "d1": 12,
+          "d2": 12,
+          "d3": 6
+        },
+        "down_down": {
+          "n": 7,
+          "d1": 7,
+          "d2": 4,
+          "d3": 4
+        },
+        "down_up": {
+          "n": 14,
+          "d1": 5,
+          "d2": 12,
+          "d3": 7
+        },
+        "expected": 48,
+        "spaced": {
+          "issued": 5,
+          "verified": 5,
+          "up": 2,
+          "down": 3,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 4,
+          "reverse": 1,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "alternating": {
+                "continued": 2,
+                "n": 2,
+                "rate": 1.0
+              },
+              "difference": -1.0
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 0,
+                "n": 0,
+                "rate": null
+              },
+              "alternating": {
+                "continued": 2,
+                "n": 2,
+                "rate": 1.0
+              },
+              "difference": null
+            },
+            "equal_weight_difference": null
+          },
+          "d1": {
+            "correct": 4,
+            "accuracy": 0.8,
+            "up_correct": 1,
+            "down_correct": 3,
+            "up_recall": 0.5,
+            "down_recall": 1.0,
+            "balanced": 0.75,
+            "auc": 0.5,
+            "followed": 3,
+            "reversed": 1,
+            "false_reversals": 1
+          },
+          "d2": {
+            "correct": 3,
+            "accuracy": 0.6,
+            "up_correct": 1,
+            "down_correct": 2,
+            "up_recall": 0.5,
+            "down_recall": 0.6666666666666666,
+            "balanced": 0.5833333333333333,
+            "auc": 0.5,
+            "followed": 2,
+            "reversed": 1,
+            "false_reversals": 2
+          },
+          "d3": {
+            "correct": 2,
+            "accuracy": 0.4,
+            "up_correct": 1,
+            "down_correct": 1,
+            "up_recall": 0.5,
+            "down_recall": 0.3333333333333333,
+            "balanced": 0.41666666666666663,
+            "auc": 0.16666666666666666,
+            "followed": 2,
+            "reversed": 0,
+            "false_reversals": 2
+          },
+          "up_up": {
+            "n": 2,
+            "d1": 1,
+            "d2": 1,
+            "d3": 1
+          },
+          "up_down": {
+            "n": 1,
+            "d1": 1,
+            "d2": 1,
+            "d3": 0
+          },
+          "down_down": {
+            "n": 2,
+            "d1": 2,
+            "d2": 1,
+            "d3": 1
+          },
+          "down_up": {
+            "n": 0,
+            "d1": 0,
+            "d2": 0,
+            "d3": 0
+          }
+        }
+      },
+      "60": {
+        "issued": 48,
+        "verified": 48,
+        "up": 27,
+        "down": 21,
+        "flat": 0,
+        "recent_flat": 0,
+        "previous_flat": 0,
+        "follow": 20,
+        "reverse": 28,
+        "condition": {
+          "recent_up": {
+            "persistent": {
+              "continued": 5,
+              "n": 16,
+              "rate": 0.3125
+            },
+            "alternating": {
+              "continued": 8,
+              "n": 11,
+              "rate": 0.7272727272727273
+            },
+            "difference": -0.4147727272727273
+          },
+          "recent_down": {
+            "persistent": {
+              "continued": 1,
+              "n": 7,
+              "rate": 0.14285714285714285
+            },
+            "alternating": {
+              "continued": 6,
+              "n": 14,
+              "rate": 0.42857142857142855
+            },
+            "difference": -0.2857142857142857
+          },
+          "equal_weight_difference": -0.3502435064935065
+        },
+        "d1": {
+          "correct": 27,
+          "accuracy": 0.5625,
+          "up_correct": 6,
+          "down_correct": 21,
+          "up_recall": 0.2222222222222222,
+          "down_recall": 1.0,
+          "balanced": 0.6111111111111112,
+          "auc": 0.783068783068783,
+          "followed": 9,
+          "reversed": 18,
+          "false_reversals": 11
+        },
+        "d2": {
+          "correct": 31,
+          "accuracy": 0.6458333333333334,
+          "up_correct": 14,
+          "down_correct": 17,
+          "up_recall": 0.5185185185185185,
+          "down_recall": 0.8095238095238095,
+          "balanced": 0.664021164021164,
+          "auc": 0.7530864197530864,
+          "followed": 8,
+          "reversed": 23,
+          "false_reversals": 12
+        },
+        "d3": {
+          "correct": 20,
+          "accuracy": 0.4166666666666667,
+          "up_correct": 10,
+          "down_correct": 10,
+          "up_recall": 0.37037037037037035,
+          "down_recall": 0.47619047619047616,
+          "balanced": 0.42328042328042326,
+          "auc": 0.3897707231040564,
+          "followed": 7,
+          "reversed": 13,
+          "false_reversals": 13
+        },
+        "up_up": {
+          "n": 13,
+          "d1": 2,
+          "d2": 4,
+          "d3": 5
+        },
+        "up_down": {
+          "n": 14,
+          "d1": 14,
+          "d2": 13,
+          "d3": 8
+        },
+        "down_down": {
+          "n": 7,
+          "d1": 7,
+          "d2": 4,
+          "d3": 2
+        },
+        "down_up": {
+          "n": 14,
+          "d1": 4,
+          "d2": 10,
+          "d3": 5
+        },
+        "expected": 48,
+        "spaced": {
+          "issued": 4,
+          "verified": 4,
+          "up": 2,
+          "down": 2,
+          "flat": 0,
+          "recent_flat": 0,
+          "previous_flat": 0,
+          "follow": 3,
+          "reverse": 1,
+          "condition": {
+            "recent_up": {
+              "persistent": {
+                "continued": 0,
+                "n": 0,
+                "rate": null
+              },
+              "alternating": {
+                "continued": 1,
+                "n": 1,
+                "rate": 1.0
+              },
+              "difference": null
+            },
+            "recent_down": {
+              "persistent": {
+                "continued": 0,
+                "n": 1,
+                "rate": 0.0
+              },
+              "alternating": {
+                "continued": 2,
+                "n": 2,
+                "rate": 1.0
+              },
+              "difference": -1.0
+            },
+            "equal_weight_difference": null
+          },
+          "d1": {
+            "correct": 3,
+            "accuracy": 0.75,
+            "up_correct": 1,
+            "down_correct": 2,
+            "up_recall": 0.5,
+            "down_recall": 1.0,
+            "balanced": 0.75,
+            "auc": 0.5,
+            "followed": 2,
+            "reversed": 1,
+            "false_reversals": 1
+          },
+          "d2": {
+            "correct": 3,
+            "accuracy": 0.75,
+            "up_correct": 1,
+            "down_correct": 2,
+            "up_recall": 0.5,
+            "down_recall": 1.0,
+            "balanced": 0.75,
+            "auc": 0.5,
+            "followed": 2,
+            "reversed": 1,
+            "false_reversals": 1
+          },
+          "d3": {
+            "correct": 1,
+            "accuracy": 0.25,
+            "up_correct": 0,
+            "down_correct": 1,
+            "up_recall": 0.0,
+            "down_recall": 0.5,
+            "balanced": 0.25,
+            "auc": 0.25,
+            "followed": 1,
+            "reversed": 0,
+            "false_reversals": 2
+          },
+          "up_up": {
+            "n": 1,
+            "d1": 0,
+            "d2": 0,
+            "d3": 0
+          },
+          "up_down": {
+            "n": 0,
+            "d1": 0,
+            "d2": 0,
+            "d3": 0
+          },
+          "down_down": {
+            "n": 2,
+            "d1": 2,
+            "d2": 2,
+            "d3": 1
+          },
+          "down_up": {
+            "n": 1,
+            "d1": 1,
+            "d2": 1,
+            "d3": 0
+          }
+        }
+      }
+    }
+  }
+}

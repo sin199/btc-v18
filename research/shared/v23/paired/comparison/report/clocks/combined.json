@@ -1,0 +1,100 @@
+{
+  "all": {
+    "trade_references": 20828,
+    "distinct_trades": 10930,
+    "checked_crossings": 2032,
+    "outcomes": 1524,
+    "distinct_end_trades": 1196
+  },
+  "studies": {
+    "main": {
+      "issued": 254,
+      "outcomes": 762,
+      "extra": 1016,
+      "extra_missing": 0,
+      "distinct_end_trades": 605
+    },
+    "later": {
+      "issued": 206,
+      "outcomes": 618,
+      "extra": 824,
+      "extra_missing": 0,
+      "distinct_end_trades": 519
+    },
+    "common": {
+      "issued": 48,
+      "outcomes": 144,
+      "extra": 192,
+      "extra_missing": 0,
+      "distinct_end_trades": 116
+    }
+  },
+  "clocks": {
+    "30": {
+      "same_start": 71,
+      "same_end": 12,
+      "changed_actual": 3,
+      "d2_original": 94,
+      "d2_later": 95,
+      "d3_later": 137,
+      "clock": 1,
+      "direction": 42,
+      "verified_both": 206,
+      "issued_both": 206,
+      "clock_rescued": 2,
+      "clock_broken": 1,
+      "direction_rescued": 76,
+      "direction_broken": 34,
+      "abs_start_max": 25.3,
+      "abs_start_median": 0.1,
+      "abs_end_max": 23.4,
+      "abs_end_median": 0.1,
+      "delay_ms_max": 3154.0,
+      "delay_ms_median": 532.0
+    },
+    "45": {
+      "same_start": 71,
+      "same_end": 11,
+      "changed_actual": 1,
+      "d2_original": 91,
+      "d2_later": 90,
+      "d3_later": 133,
+      "clock": -1,
+      "direction": 43,
+      "verified_both": 206,
+      "issued_both": 206,
+      "clock_rescued": 0,
+      "clock_broken": 1,
+      "direction_rescued": 73,
+      "direction_broken": 30,
+      "abs_start_max": 25.3,
+      "abs_start_median": 0.1,
+      "abs_end_max": 35.5,
+      "abs_end_median": 0.1,
+      "delay_ms_max": 3154.0,
+      "delay_ms_median": 532.0
+    },
+    "60": {
+      "same_start": 71,
+      "same_end": 19,
+      "changed_actual": 1,
+      "d2_original": 84,
+      "d2_later": 85,
+      "d3_later": 122,
+      "clock": 1,
+      "direction": 37,
+      "verified_both": 206,
+      "issued_both": 206,
+      "clock_rescued": 1,
+      "clock_broken": 0,
+      "direction_rescued": 69,
+      "direction_broken": 32,
+      "abs_start_max": 25.3,
+      "abs_start_median": 0.1,
+      "abs_end_max": 26.3,
+      "abs_end_median": 0.1,
+      "delay_ms_max": 3154.0,
+      "delay_ms_median": 532.0
+    }
+  }
+}
