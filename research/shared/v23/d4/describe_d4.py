@@ -1,0 +1,110 @@
+"""Build a dated Chinese summary from already verified results, without fitting or collecting."""
+import argparse
+import csv
+import json
+from pathlib import Path
+
+from verify_d4 import H,verify,check
+from export_d4 import fmt,hits,pct,SIDE
+
+
+def diff(value):
+    return '—' if value is None else f'{value*100:+.2f}'
+
+
+def describe(folder):
+    verified=verify(folder)
+    audit=json.loads((folder/'audit.json').read_text())
+    check(all(audit[k]==v for k,v in verified.items()),'audit mismatch')
+    payload=json.loads((folder/'summary.json').read_text())
+    q=payload['results']
+    full=q['60']
+    head=audit['head']
+    with (folder/'comparison.csv').open() as f:
+        data=[r for r in csv.DictReader(f) if r['state']!='upcoming']
+    issued=[r for r in data if r.get('issued') and r['horizon']=='60']
+    check(issued,'nothing signed')
+    checks=[r for r in issued if r.get('confirmed')]
+    margin=min((int(r['readback_lead_ms']) for r in checks),default=0)
+    events=audit['events']
+    extras=audit['extra']
+    result=[]
+    def paragraph(text):
+        result.extend([text,''])
+    def table(cols,rows):
+        def line(items):
+            return '| '+' | '.join(str(k) for k in items)+' |'
+        result.append(line(cols))
+        result.append(line(['---']+['---:']*(len(cols)-1)))
+        result.extend(line(r) for r in rows)
+        result.append('')
+    def each(func):
+        return [[f'{h} 分钟']+func(q[str(h)]) for h in H]
+    status='结束核验' if payload['finished'] else '阶段核验'
+    paragraph(f'# V23 D4 · OKX BTC 永续方向{status}')
+    paragraph(f"截至北京时间 **{fmt(payload['asof'])}**，共签发 **{full['issued']}** 组，"
+              f"漏发 {full['missed']} 组，未开始 {full['upcoming']} 组。"
+              f"首条签发 {fmt(issued[0]['issued'])}，本表最后一条签发 {fmt(issued[-1]['issued'])}。")
+    paragraph('[离线核验页](V23-D4.html?raw=true) · [Excel](V23-D4.xlsx?raw=true) · '
+              '[逐条 CSV](V23-D4.csv?raw=true) · [核验补充数据](supplement) · '
+              f'[本批截止原件](https://github.com/sin199/btc-v18/tree/{head}/research/shared/v23/d4/window) · '
+              '[提前登记的规则](../PLAN.md)')
+    table(['期限','D4 对 / 已核验','准确率','待核验','到期缺测','强信号对 / 总','强信号准确率','强信号覆盖'],
+          each(lambda r:[hits(r['d4']),pct(r['d4']['accuracy']),r['pending'],r['missing'],
+                         hits(r['strong']),pct(r['strong']['accuracy']),pct(r['strong_verified_share'])]))
+    if not payload['finished']:
+        paragraph('**观察期尚未结束，不判断达标。** 60 分钟是主项。连续五分钟签发的方向共享后续行情，三期限也相互重叠。强信号覆盖按已核验样本计算。空白分母用“—”表示。')
+    else:
+        paragraph('窗口结束。全量按预先登记的门槛逐项判定。强信号单列。三个期限和重叠样本不能合并计算独立试验次数。')
+        table(['期限','领先区间（百分点）','全量值得复验','强信号达到 70%'],
+              each(lambda r:[' 至 '.join(map(diff,r['interval'])) if r['interval'] else '—',
+                             '是' if r['worthy_of_replication'] else '否',
+                             '是' if r['strong_reaches_target'] else '否']))
+    paragraph('## 同一批成交上谁判对得更多')
+    table(['期限','已核验','D1','D2','D3','D4','固定涨','固定跌','顺势','逆势','与最强对照差（百分点）'],
+          each(lambda r:[r['verified']]+[r[k]['correct'] for k in ('d1','d2','d3','d4','up','down','trend','fade')]
+               +[diff(r['gain_rate'])]))
+    paragraph('上表中各模型与基准列均为正确数。起点、终点及分母一致。顺势以签发前最近一小时的收盘价变化为准，该小时平价时顺势和逆势均不得分。到期平价计错。')
+    table(['期限','已签发涨 / 跌','上涨对 / 实际涨','上涨识别率','下跌对 / 实际跌','下跌识别率','到期平价'],
+          each(lambda r:[f"{r['called_up']} / {r['called_down']}",hits(r['up_recall']),
+                         pct(r['up_recall']['accuracy']),hits(r['down_recall']),pct(r['down_recall']['accuracy']),r['flat']]))
+    table(['期限','非重叠对 / 总','非重叠准确率','提前存证对 / 总','延续时对 / 总','反转时对 / 总','D2/D3 分歧时 D4 对 / 总'],
+          each(lambda r:[hits(r['spaced']['d4']),pct(r['spaced']['d4']['accuracy']),hits(r['strict']['d4']),
+                         hits(r['regime']['continuation']['d4']),hits(r['regime']['reversal']['d4']),
+                         hits(r['disagreement']['d4'])]))
+    paragraph('非重叠样本先按签发时刻筛选，再核对结果。下一条不得早于上一条到期加 15 秒。延续和反转是对已核验行情的事后分类，平价不归入其中。')
+    paragraph('## 首条原件与证据')
+    original=issued[0]
+    paragraph(f"首条同所起点 **{float(original['price']):,.1f} USDT**，编号 {original['start_id']}，"
+              f"成交时间 {fmt(original['start_t'])}，签发时价龄 {original['quote_age_ms']} 毫秒。"
+              '按研究签发毫秒起算。无法由此证明用户在同一时刻已经看到页面。')
+    rows=[]
+    for r in data:
+        if r['slot']!=original['slot']:
+            continue
+        v=r['state']=='verified'
+        rows.append([r['horizon']+' 分钟',SIDE[int(r['d4'])],fmt(r['due'])[11:],
+                     fmt(r['end_t'])[11:] if v else '—',r.get('end_price') or '—',
+                     f"{r['previous_id']} → {r['end_id']}" if v else '—',
+                     ('对' if int(r['hit_d4']) else '错') if v else '待核验' if r['state']=='pending' else '到期缺测'])
+    table(['期限','D4','到期','到期首笔','到期价','相邻成交编号','结果'],rows)
+    paragraph(f"共 {audit['batches']} 批，核对 {audit['published']} 份首次提交原件。"
+              f"其中 {audit['early']} 份的 Git 时间、远端回读、HTTP 日期三项均在 30 分钟到期前。"
+              f"远端回读相对到期最小余量 {margin/1000:.3f} 秒。上述时间是核查线索，不能独立证明实际发布时间。")
+    paragraph(f"初次取数受阻 {events['affected_bars']} 个位置，90 秒内恢复 {events['recovered']} 个。"
+              f"额外按成交编号复查 {extras['verified_pages']} 个成交页，未取得 {len(extras['missing_pages'])} 个。"
+              '签发后首笔起价的敏感性检查只计取得该成交的记录，不改主表。')
+    table(['期限','可重核','原起点正确','签发后首价正确','改变对错'],
+          [[f'{h} 分钟']+[extras['post_issue'][str(h)][k] for k in ('n','correct','post_issue_correct','changed')] for h in H])
+    paragraph('本次记录只用于研究方向准确性。未接入账户，未切换生产页面。'
+              '核验口径和离线复算方法见[说明](../README.md)。')
+    return '\n'.join(result)
+
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser()
+    ap.add_argument('folder',type=Path)
+    ap.add_argument('out',type=Path)
+    opts=ap.parse_args()
+    with opts.out.open('x',encoding='utf-8') as f:
+        f.write(describe(opts.folder))

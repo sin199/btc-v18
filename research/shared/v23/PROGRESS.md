@@ -4,6 +4,8 @@
 
 ## 直接看未来方向
 
+[D4 四版本同刻核验](d4/README.md)从北京时间 2026-12-25 20:30 开始，计划观察 14 日。登记 5432a04，权重和签发程序 151ed51，计分 6e96fa6。首批原件 e8da606，后续按[专用原件分支](https://github.com/sin199/btc-v18/tree/research/v23-d4-ledger-5432a04/research/shared/v23/d4/window)清单逐批保留。
+
 2026-12-25 已完成三批 OKX 真实签发核验。先看[次日 48 组](paired/confirmation/README.md)和[离线对照表](paired/comparison/README.md)。D2 和 D3 的 60 分钟均未达到各自预先约定的改善条件。D3 的 30 分钟在较早的[206 组副批](paired/d3/README.md)对 137 组，次日对 19/48，优势未保持。早期主批和副批共用市场，逐段保留原始分母。
 
 * [D1 与 D2 同刻前瞻](paired/README.md)按 OKX 实际签发毫秒和同一笔起点成交比较 30、45、60 分钟，结果另存。查看[原件分支](https://github.com/sin199/btc-v18/tree/research/v23-d2-ledger-118cb2b/research/shared/v23/paired/window)。
