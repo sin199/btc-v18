@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from verify_d4 import H,verify,check
+from bias_d4 import analyze
 from export_d4 import fmt,hits,pct,SIDE
 
 
@@ -97,6 +98,26 @@ def describe(folder):
                          hits(r['regime']['continuation']['d4']),hits(r['regime']['reversal']['d4']),
                          hits(r['disagreement']['d4'])]))
     paragraph('非重叠样本先按签发时刻筛选，再核对结果。下一条不得早于上一条到期加 15 秒。延续和反转是对已核验行情的事后分类，平价不归入其中。')
+    paragraph('## 方向偏向检查')
+    bias=analyze(folder,q)
+    paragraph('以下是补充诊断，只解释已发生的偏差，不改变评分或筛选规则。上小时走势按签发前的收盘价变化划分。分组只含已核验终点。')
+    by_side=[]
+    by_run=[]
+    for h,r in bias.items():
+        for k,name in (('up','涨'),('down','跌'),('flat','平')):
+            g=r[k]
+            if g['n']:
+                by_side.append([f'{h} 分钟',name,g['n'],g['up'],g['actual_up'],g['wrong_up'],
+                                g['wrong_down'],g['flat'],g['right']])
+            if k=='flat':
+                continue
+            z=r['streak_'+k]
+            if z['n']:
+                by_run.append([f'{h} 分钟',name,z['n'],z['start'][5:16],z['end'][5:16],
+                               f"{z['correct']}/{z['verified']}" if z['verified'] else '—'])
+    table(['期限','上小时','已核验','判涨','实涨','判涨实跌','判跌实涨','到期平价','正确'],by_side)
+    paragraph('再按签发时刻查看连续同向的最长一段。每个位置都是独立写入的新原件，漏发会中断连续计数。同长度只列最早一段。这些结果高度重叠，不能当作多次独立试验。')
+    table(['期限','方向','连续签发','首次（北京）','末次（北京）','对 / 已核验'],by_run)
     paragraph('## 首条原件与证据')
     original=issued[0]
     paragraph(f"首条同所起点 **{float(original['price']):,.1f} USDT**，编号 {original['start_id']}，"
