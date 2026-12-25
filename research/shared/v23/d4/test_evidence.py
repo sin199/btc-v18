@@ -57,6 +57,18 @@ def snapshot_fixture(case):
 
 
 class RoundTrip(unittest.TestCase):
+    def test_feed_classification(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            f=Path(tmp)/'collector.log'
+            f.write_text(f'{T+5} issue error {T} taker total does not match fixed BTC volume\n'
+                         f'{T+6} issue error {T} private text\n'
+                         f'{T+7} issue error {T} duplicate flow\n')
+            events=list(e.public_events(f,T+6))
+            self.assertEqual([r[4] for r in events],['taker_volume_mismatch','other_rejected'])
+            self.assertNotIn('private',str(events))
+
     def test_restore(self):
         dest=snapshot_fixture(self)
         folder=dest.parent

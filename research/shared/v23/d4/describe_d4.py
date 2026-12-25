@@ -60,6 +60,30 @@ def describe(folder):
               each(lambda r:[' 至 '.join(map(diff,r['interval'])) if r['interval'] else '—',
                              '是' if r['worthy_of_replication'] else '否',
                              '是' if r['strong_reaches_target'] else '否']))
+    if full['missed']:
+        issues={}
+        with (folder/'events.csv').open() as f:
+            for event in csv.DictReader(f):
+                if event['phase']=='issue' and event['event'] not in ('written','skipped'):
+                    issues.setdefault(event['bar'],[]).append(event)
+        labels={'taker_volume_mismatch':'主动买卖合计量与同所成交量不符','taker_gap':'主动成交缺行',
+                'taker_duplicate':'主动成交重复','taker_offset':'成交时间不符','taker_precision':'合约数量精度不符',
+                'stale_or_future':'起价过期或时间超前','clock':'时钟异常','http':'行情接口异常',
+                'other_rejected':'其他输入校验失败'}
+        for k,label in [('index','指数'),('mark','标记价格'),('swap','永续')]:
+            labels[k+'_duplicate_or_unconfirmed']=label+'行情重复或未确认'
+            labels[k+'_gap']=label+'行情缺行'
+        gaps=[]
+        for r in data:
+            if r['horizon']=='60' and r['state']=='missed':
+                errors=issues.get(r['bar'],[])
+                last=errors[-1] if errors else None
+                gaps.append([fmt(r['bar'])[:16],len(errors),
+                             fmt(last['timestamp'])[11:] if last else '—',
+                             labels.get(last['event'],'未分类') if last else '未记录拒绝原因'])
+        paragraph('## 未签发位置')
+        table(['北京时间','取数被拒次数','最后被拒时间','最后记录的原因'],gaps)
+        paragraph('错过签发后不补发。若缺口集中在剧烈行情中，已核验样本可能低估困难时段的影响。')
     paragraph('## 同一批成交上谁判对得更多')
     table(['期限','已核验','D1','D2','D3','D4','固定涨','固定跌','顺势','逆势','与最强对照差（百分点）'],
           each(lambda r:[r['verified']]+[r[k]['correct'] for k in ('d1','d2','d3','d4','up','down','trend','fade')]

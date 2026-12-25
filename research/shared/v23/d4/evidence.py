@@ -67,6 +67,24 @@ def pages(folder,cache):
     return dict(verified_pages=len(data),missing_pages=missing,post_issue=check)
 
 
+def public_events(log,at):
+    """Expose the reason for rejected flow rows without publishing arbitrary error text."""
+    labels={'taker total does not match fixed BTC volume':'taker_volume_mismatch',
+            'incomplete taker history':'taker_gap','duplicate flow':'taker_duplicate',
+            'taker timestamp offset':'taker_offset','contract precision':'taker_precision'}
+    found={}
+    for line in log.read_text().splitlines():
+        parts=line.split(' ',4)
+        if len(parts)==5 and parts[1:3]==['issue','error'] and parts[4] in labels:
+            found[int(parts[0]),int(parts[3])]=labels[parts[4]]
+    for row in event_times.scrub(log):
+        if row[0]>at:
+            continue
+        if row[1]=='issue' and row[4]=='other_rejected':
+            row[4]=found.get((row[0],row[2]),row[4])
+        yield row
+
+
 def snapshot(folder,receipts,log,cache,dest,asof=None,replay=False):
     """Read the writer's ledger into a new immutable view, without changing its files."""
     at=observe.now() if asof is None else asof
@@ -99,7 +117,7 @@ def snapshot(folder,receipts,log,cache,dest,asof=None,replay=False):
     with (dest/'events.csv').open('x',newline='') as f:
         w=csv.writer(f,lineterminator='\n')
         w.writerow(event_times.KEYS)
-        w.writerows(row for row in event_times.scrub(log) if row[0]<=at)
+        w.writerows(public_events(log,at))
     audit['events']=event_times.verify(dest,dest/'events.csv',s.originals,s.SLOTS)
     audit['extra']=pages(dest,cache)
     audit['asof']=at
