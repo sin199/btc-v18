@@ -147,7 +147,7 @@ th{font-size:12px}
 <section class="card"><h2>到期情况</h2><div id="coverage" class="table"></div>
 <p id="count"></p></section>
 <section class="card"><h2>强信号表现</h2><div id="strong" class="table"></div>
-<p>覆盖按已核验的强信号占比计算。分界在签发前固定，分数高不代表实际胜率高。</p></section>
+<p>已发包含待到期的强信号。覆盖为已核验强信号占全部已核验的比例。分界已提前固定。</p></section>
 </div>
 <div class="spread focal">
 <h2>同批方向比较</h2>
@@ -240,7 +240,7 @@ put('hero','<div class="spread"><h2>已核验方向准确率</h2><span class="to
 '<p class="foot">签发 '+base.issued+' 组，提前存证 '+base.early+' 组。相邻预测和不同期限共享行情，不能相加当作独立样本。</p>')
 put('coverage',table(['期限','已核验','待核验','到期缺测','漏发'],terms.map(h=>{const d=stats[h];return [label(h),d.verified,d.pending,d.missing,d.missed]})))
 by('count').textContent='计划 4,032 组，尚未开始 '+base.upcoming+' 组。平价计错，漏发和缺测均单列。'
-put('strong',table(['期限','对 / 已核验','准确率','覆盖'],terms.map(h=>{const d=stats[h];return [label(h),hits(d.strong),pct(d.strong.accuracy),pct(d.strong_verified_share)]})))
+put('strong',table(['期限','已发','对 / 已核验','准确率','覆盖'],terms.map(h=>{const d=stats[h];return [label(h),d.strong_issued,hits(d.strong),pct(d.strong.accuracy),pct(d.strong_verified_share)]})))
 by('note').textContent='原件共 '+data.batches+' 批。数据截止后产生的到期成交不在本快照中。全部判断都按签发时的方向核对。'
 function show(){
  const d=stats[horizon]

@@ -50,11 +50,11 @@ def describe(folder,components=False):
               '[逐条 CSV](V23-D4.csv?raw=true) · [核验补充数据](supplement) · '
               f'[本批截止原件](https://github.com/sin199/btc-v18/tree/{head}/research/shared/v23/d4/window) · '
               '[提前登记的规则](../PLAN.md)')
-    table(['期限','D4 对 / 已核验','准确率','待核验','到期缺测','强信号对 / 总','强信号准确率','强信号覆盖'],
+    table(['期限','D4 对 / 已核验','准确率','待核验','到期缺测','强信号已发','强信号对 / 已核验','强信号准确率','强信号覆盖'],
           each(lambda r:[hits(r['d4']),pct(r['d4']['accuracy']),r['pending'],r['missing'],
-                         hits(r['strong']),pct(r['strong']['accuracy']),pct(r['strong_verified_share'])]))
+                         r['strong_issued'],hits(r['strong']),pct(r['strong']['accuracy']),pct(r['strong_verified_share'])]))
     if not payload['finished']:
-        paragraph('**观察期尚未结束，不判断达标。** 60 分钟是主项。连续五分钟签发的方向共享后续行情，三期限也相互重叠。强信号覆盖按已核验样本计算。空白分母用“—”表示。')
+        paragraph('**观察期尚未结束，不判断达标。** 60 分钟是主项。连续五分钟签发的方向共享后续行情，三期限也相互重叠。强信号已发数包括未到期记录，覆盖按已核验样本计算。空白分母用“—”表示。')
     else:
         paragraph('窗口结束。全量按预先登记的门槛逐项判定。强信号单列。三个期限和重叠样本不能合并计算独立试验次数。')
         table(['期限','领先区间（百分点）','全量值得复验','强信号达到 70%'],

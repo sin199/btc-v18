@@ -16,6 +16,18 @@ class Display(unittest.TestCase):
         self.assertEqual(export_d4.pct(0),'0.00%')
         self.assertEqual(export_d4.fmt(v.START+6),'2026-12-25 20:30:00.006')
 
+    def test_pending_strong_is_not_zero_accuracy(self):
+        from export_d4 import compact
+        folder=test_evidence.snapshot_fixture(self)
+        payload=json.loads((folder/'summary.json').read_text())
+        audit=json.loads((folder/'audit.json').read_text())
+        # Exercise the empty denominator and signed count independently of model calibration.
+        payload['results']['60']['strong_issued']=1
+        result=compact(payload,audit,[])['stats']['60']
+        self.assertEqual(result['strong_issued'],1)
+        self.assertEqual(result['strong']['n'],0)
+        self.assertIsNone(result['strong']['accuracy'])
+
     def test_interim(self):
         folder=test_evidence.snapshot_fixture(self)
         out=folder.parent/'offline'
