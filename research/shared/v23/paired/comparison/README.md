@@ -54,3 +54,13 @@ python -B comparison/direction_check.py "$main_ledger" "$d3_ledger" "$tmp/side" 
 ```bash
 python -B comparison/short_check.py d3/report confirmation/report "$tmp/short"
 ```
+
+## 中文明细与原件核对包
+
+在得到上述三个完整账本、结果及比较报告后，从 paired 目录运行以下命令。原始证据应来自相应 Git 分支且无未提交修改。用三个账本中不同的文件路径指向各自的 window 文件夹。
+
+```bash
+python -B comparison/pack.py "$tmp/files" "$main_ledger" "$d3_ledger" "$common_ledger" "$tmp/V23-evidence.zip"
+```
+
+解压后可直接阅读中文网页、CSV 和工作簿。另有仅用 Python 标准库的 `python -B check_export.py` 核对工具。它会逐条检查原件摘要、起点、相邻成交、扩展回查、真实方向与 CSV 分数。文件清单用于识别损坏或改动。要核对首次提交的历史，仍需使用[主批](../REPRODUCE.md)、[副批](../d3/README.md)和[次日复核](../confirmation/README.md)的 Git 核查步骤。
