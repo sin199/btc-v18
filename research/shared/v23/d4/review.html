@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>V23 D4 · BTC 永续方向核验</title>
+<style>
+:root{--bg:#f2f5f4;--ink:#102e36;--dim:#546b71;--edge:#d9e4e2;--navy:#123940;--teal:#006c60;--mint:#e1f3ee;--rust:#9c4725;--clay:#fbede5}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-underline-offset:3px}
+main{width:min(1112px,100%);margin:auto;padding:0 22px 34px}
+header{padding:27px 0 18px}
+.brand,.row,.spread,.switch,.tags,.ledgerbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread,.ledgerbar{justify-content:space-between}
+.brand{gap:12px;color:var(--dim);font-size:13px}
+.logo{padding:4px 10px;background:var(--navy);color:#fff;letter-spacing:.8px;font-weight:750;border-radius:6px}
+#stamp{font-size:13px;color:var(--dim)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,4vw,35px);line-height:1.3;margin:17px 0 5px;letter-spacing:-.7px}
+h2{font-size:18px;line-height:1.4}h3{font-size:15px}
+p,.sub{color:var(--dim);font-size:13px}
+small{font-weight:400;font-size:12px;color:var(--dim)}
+.card{background:white;border:1px solid var(--edge);border-radius:16px;padding:20px;min-width:0}
+#hero{background:var(--navy);color:white;border:none;padding:22px 24px}
+#hero>p,#hero small{color:#c3dcd8}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 16px}
+.metric{border-left:1px solid #456368;padding:0 22px}
+.metric:first-child{padding-left:0;border:0}
+.metric:last-child{padding-right:0}
+.duration{font-size:15px;font-weight:600}
+.metric .number{font-weight:650;line-height:1.25;font-size:clamp(24px,4.1vw,39px);letter-spacing:-1px;margin:4px 0}
+.metric small{display:block;font-size:14px}
+.token{display:inline-flex;align-items:center;font-size:12px;color:#b7f3d9;background:#235b59;border-radius:20px;padding:2px 8px}
+#hero .foot{border-top:1px solid #3c5e63;padding-top:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}
+.pad{margin-top:15px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right}
+tr+tr,thead+tbody tr{border-top:1px solid #e5ecea}
+th,td{padding:10px 6px}th{color:var(--dim);font-size:12px;font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+.table{overflow:auto}
+.table table{margin:9px 0 6px}
+.focus{background:var(--mint);color:var(--teal)}
+hr{border:0;border-top:1px solid var(--edge);margin:16px 0}
+button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border-radius:8px;background:#fff;border:1px solid var(--edge);padding:7px 13px;min-height:40px}
+button:hover:not(:disabled){border-color:var(--teal)}
+button:disabled{color:#718186;background:#f4f7f6;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #48a797;outline-offset:3px}
+.switch{gap:4px;padding:4px;background:#e2eae8;border-radius:11px}
+.switch button{border:1px solid transparent;font-size:14px;font-weight:650;background:transparent}
+.switch button[aria-pressed=true]{background:var(--navy);color:#fff}
+.focal{margin-top:26px}
+#callout{margin:12px 0 16px;line-height:1.65;font-size:15px}
+.bar{display:grid;grid-template-columns:78px minmax(72px,1fr) 87px 66px;gap:8px;align-items:center;min-height:34px;font-size:14px}
+.bar b,.bar .amount{text-align:right}
+.bar .amount{color:var(--dim);font-size:13px}
+.track{height:8px;border-radius:9px;background:#edf2f1;position:relative}
+.fill{background:#85a8a8;height:100%;border-radius:9px}
+.mine .fill{background:var(--teal)}
+.mine{color:var(--teal);font-weight:750}
+.mark{width:1px;height:16px;top:-4px;left:60%;background:#9e7853;position:absolute}
+.axis{display:flex;justify-content:space-between;margin:12px 0 0}
+.split{display:flex;border-radius:6px;overflow:hidden;height:10px;background:#edf2f1;margin:10px 0 6px}
+.split div:first-child{background:#22766e}.split div:last-child{background:#baa17e}
+.sides p{margin:8px 0}
+.num{font-size:24px;line-height:1.3;font-weight:650}
+.good,.off,.wait,.neutral{display:inline-block;border-radius:6px;padding:2px 7px;font-weight:600;font-size:13px;white-space:nowrap}
+.good{color:var(--teal);background:var(--mint)}
+.off{color:var(--rust);background:var(--clay)}
+.neutral,.wait{background:#edf1f0;color:#4e646a}
+.hint{padding:11px 14px;background:#f0f5f4;font-size:13px;border-radius:9px;color:#365962}
+details{border-top:1px solid var(--edge);padding:0}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:10px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;color:#607a7e;font-weight:400}
+details[open]>summary::after{content:"−"}
+details p{margin:6px 0 12px}
+#records details summary{justify-content:flex-start}
+#records details summary::after{margin-left:auto}
+.record{display:grid;grid-template-columns:1.65fr 1fr 1fr 1.1fr 1.1fr 1fr;align-items:center;gap:8px;width:100%;font-weight:500;font-size:14px}
+.cardbox{display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:0 0 16px}
+.facts{padding:12px 14px;border-radius:10px;background:#f4f8f7}
+.fact{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:5px 0;font-size:13px}
+.fact span:first-child{color:var(--dim)}
+.fact span:last-child{text-align:right}
+.facts h3{margin-bottom:8px}
+.ledgerbar{margin-bottom:12px}
+.pager{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:10px;border-top:1px solid var(--edge);padding-top:15px}
+.empty{padding:22px 0;text-align:center;color:var(--dim)}
+#note{margin-top:12px}
+footer{margin-top:18px}
+footer p{margin:8px 0;overflow-wrap:anywhere}
+@media(max-width:800px){
+.grid{grid-template-columns:1fr;gap:12px}
+.cardbox{grid-template-columns:1fr}
+main{padding:0 16px 24px}
+.metric{padding:0 12px}
+}
+@media(max-width:540px){
+main{padding:0 12px 20px}
+body{font-size:14px}
+header{padding:18px 3px 12px}
+.brand,#stamp{font-size:12px}
+h1{margin:12px 0 6px}
+h2{font-size:17px}
+.card,#hero{padding:14px;border-radius:13px}
+#hero h2{font-size:16px}
+.metric{padding:0 8px;min-width:0}
+.metric .number{font-size:clamp(20px,5.7vw,29px);letter-spacing:-.7px}
+.metric small{font-size:12px}
+.duration{font-size:13px}
+.metrics{margin:17px 0}
+.grid,.pad{margin-top:12px}
+table{font-size:13px}th,td{padding:9px 3px}
+th{font-size:12px}
+.switch{width:100%;flex-wrap:nowrap}
+.switch button{flex:1;padding:6px 3px}
+.bar{grid-template-columns:68px minmax(42px,1fr) 68px 55px;font-size:13px;gap:5px}
+.bar .amount{font-size:12px}
+.focal{margin:22px 2px 0}
+.num{font-size:20px}
+.record{grid-template-columns:1.55fr 1fr .95fr;gap:6px;font-size:13px}
+.record .subprice{font-size:12px;color:var(--dim)}
+.ledgerbar select{font-size:14px;max-width:100%}
+.facts{padding:10px}
+.fact{font-size:12px}
+}
+@media(max-width:360px){.metric small{font-size:11px}.metric{padding:0 5px}.card,#hero{padding:11px}.bar{grid-template-columns:64px minmax(30px,1fr) 62px 52px}.token{font-size:11px}th,td{font-size:12px}}
+@media print{body{background:#fff}.pager,.ledgerbar select{display:none}.card{break-inside:avoid}#hero{background:white;color:var(--ink);border:1px solid var(--edge)}#hero small,#hero>p{color:var(--dim)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="spread"><div class="brand"><span class="logo">V23 D4</span><span>OKX · BTC-USDT-SWAP</span></div><span id="stamp"></span></div>
+<h1>BTC 永续方向核验</h1>
+<p>先记录预测，再从研究签发时刻起算。四个版本使用同一笔 OKX 成交。</p>
+</header>
+<noscript>请用支持 JavaScript 的浏览器打开，或直接查看同包的电子表格。</noscript>
+<section class="card" id="hero" aria-label="已核验准确率"></section>
+<div class="grid">
+<section class="card"><h2>到期情况</h2><div id="coverage" class="table"></div>
+<p id="count"></p></section>
+<section class="card"><h2>强信号表现</h2><div id="strong" class="table"></div>
+<p>覆盖按已核验的强信号占比计算。分界在签发前固定，分数高不代表实际胜率高。</p></section>
+</div>
+<div class="spread focal">
+<h2>同批方向比较</h2>
+<div class="switch" role="group" aria-label="选择期限"><button data-h="30">30 分钟</button><button data-h="45">45 分钟</button><button data-h="60" aria-pressed="true">60 分钟</button></div>
+</div>
+<div class="grid" aria-live="polite">
+<section class="card">
+<div class="spread"><h2 id="benchmark"></h2><small>竖线为 60% 目标</small></div>
+<div id="callout"></div>
+<div id="bars"></div>
+<div id="bias" class="hint pad"></div>
+</section>
+<section class="card sides">
+<h2>多空判断是否失衡</h2>
+<div class="spread pad"><div><small>已签发判涨</small><div class="num" id="buys"></div></div><div style="text-align:right"><small>已签发判跌</small><div class="num" id="sells"></div></div></div>
+<div class="split" id="sidebar"></div>
+<div id="recall" class="table"></div>
+<p>识别率按实际涨跌计算，命中率按模型判涨或判跌计算。分母都只含已核验记录。</p>
+<hr><div id="regime" class="table"></div>
+<p>延续和反转按实际行情事后分类。两类平价另列。</p>
+</section>
+</div>
+<div class="grid">
+<section class="card">
+<h2>减少样本重叠后的结果</h2>
+<div id="checks" class="table"></div>
+<p>非重叠样本只按签发时间选取。提前存证要求三项时间凭据均早于首个 30 分钟到期。</p>
+<div class="hint pad" id="post"></div>
+</section>
+<section class="card">
+<h2>与旧版相比改对了几次</h2>
+<div id="paired" class="table"></div>
+<p>改对指旧版判断错而 D4 正确，改错指旧版正确而 D4 错。均按同一组起止成交计算。</p>
+<div class="hint pad" id="disagree"></div>
+</section>
+</div>
+<section class="card pad">
+<div class="ledgerbar"><div><h2 id="recordtitle">逐条核对</h2><p id="subcount"></p></div>
+<select id="filter" aria-label="筛选判定"><option value="verified">全部已核验</option><option value="wrong">判断错</option><option value="right">判断对</option><option value="high">强信号</option><option value="up">实际上涨</option><option value="down">实际下跌</option><option value="spaced">非重叠样本</option><option value="early">提前存证</option><option value="open">未核验与漏发</option></select></div>
+<div id="records"></div>
+<div class="pager"><button id="newer">上一页</button><small id="paging"></small><button id="older">下一页</button></div>
+</section>
+<section class="card pad">
+<h2>复核说明</h2>
+<p id="note"></p>
+<details class="pad"><summary>按 24 小时段查看当前期限</summary><div class="table" id="days"></div><p>从北京时间 12 月 25 日 20:30 起，每 24 小时为一段。最后一段可能还没结束。</p></details>
+<details><summary>如何核对时间、成交和缺测</summary>
+<p>所有时间均为北京时间。2026 年 12 月 25 日 20:30 至 2027 年 1 月 8 日 20:25，每 5 分钟一个位置，计划共 4,032 个。研究签发时间不能证明用户当时已在网页看到。</p>
+<p>起点为研究签发时保存的最近一笔成交，价龄不超过 5 秒。到期按签发毫秒加相应期限，取到期后 15 秒内首笔成交。前一笔须严格早于到期且两笔编号相邻。平价计错。漏发不补发，缺测不计入分母。</p>
+<p>原件首次提交、Git 远端回读、返回同一提交的 HTTP 日期均早于最短期限才计入提前存证子集。三项时间是复核依据，无法单独证明真实签发时间。</p>
+</details>
+<details><summary>怎样判断 D4 是否有优势</summary>
+<p>主项为 60 分钟，30、45 分钟各自单列。全量目标至少 60%，实际涨、跌两侧识别率都须高于 50%。强信号另看 70% 目标和实际覆盖。</p>
+<p>窗口结束后再检查签发和核验覆盖、全量与各对照同批差距、预先划定的 14 个整日配对重抽区间，以及提前存证和非重叠子集。即使符合条件，也只代表值得再验证。</p>
+<p id="decision"></p>
+</details>
+</section>
+<footer><p>离线研究快照 · 无自动刷新 · 不涉及实盘收益</p>
+<p><a href="https://github.com/sin199/btc-v18/blob/5432a04223e488e2319e48ed03d948f4393005e5/research/shared/v23/d4/PLAN.md">预先登记的方案</a>　<a id="source">核对原件</a></p></footer>
+</main>
+<script id="payload" type="application/json">__STUDY_PAYLOAD__</script>
+<script>
+'use strict'
+const by=id=>document.getElementById(id)
+const put=(id,html)=>{by(id).innerHTML=html}
+const data=JSON.parse(by('payload').textContent)
+const stats=data.stats
+const rows=data.rows.map(a=>Object.fromEntries(data.cols.map((k,i)=>[k,a[i]]))).reverse()
+const repo='https://github.com/sin199/btc-v18/'
+const root='/research/shared/v23/d4/window'
+const pct=x=>x==null?'—':(x*100).toFixed(2)+'%'
+const diff=x=>x==null?'—':(x>0?'+':'')+(100*x).toFixed(2)+' 个百分点'
+const ratio=(v,n)=>n?pct(v/n):'—'
+const hits=d=>d.n?d.correct+' / '+d.n:'—'
+const pn=d=>d.n?hits(d)+'（'+pct(d.accuracy)+'）':'暂无样本'
+const names=a=>a.map(k=>data.labels[k]).join('、')
+const table=(headers,values)=>'<table><thead><tr>'+headers.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+values.map(v=>'<tr>'+v.map((c,i)=>'<td>'+(i===0?'<b>'+c+'</b>':c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const terms=[30,45,60]
+const base=stats['60']
+let horizon=60,page=0
+const size=8
+const fmt=x=>x==null?'—':Number(x).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:2})
+const when=t=>t?t.slice(5):'—'
+const label=n=>n+' 分钟'
+const fact=(k,v)=>'<div class="fact"><span>'+k+'</span><span>'+(v==null?'—':v)+'</span></div>'
+by('stamp').textContent='截至 '+data.asof.slice(0,19)+' 北京时间'
+by('source').href=repo+'tree/'+data.tip+root
+put('hero','<div class="spread"><h2>已核验方向准确率</h2><span class="token">'+(data.finished?'观察窗口结束':'阶段记录')+'</span></div>'+
+'<div class="metrics">'+terms.map(h=>{const d=stats[h].d4;return '<div class="metric"><div class="duration">'+label(h)+(h===60?' · 主项':'')+'</div><div class="number">'+pct(d.accuracy)+'</div><small>'+(d.n?d.correct+' 对 / '+d.n+' 条':'等待核验')+'</small></div>'}).join('')+'</div>'+
+'<p class="foot">签发 '+base.issued+' 组，提前存证 '+base.early+' 组。相邻预测和不同期限共享行情，不能相加当作独立样本。</p>')
+put('coverage',table(['期限','已核验','待核验','到期缺测','漏发'],terms.map(h=>{const d=stats[h];return [label(h),d.verified,d.pending,d.missing,d.missed]})))
+by('count').textContent='计划 4,032 组，尚未开始 '+base.upcoming+' 组。平价计错，漏发和缺测均单列。'
+put('strong',table(['期限','对 / 已核验','准确率','覆盖'],terms.map(h=>{const d=stats[h];return [label(h),hits(d.strong),pct(d.strong.accuracy),pct(d.strong_verified_share)]})))
+by('note').textContent='原件共 '+data.batches+' 批。数据截止后产生的到期成交不在本快照中。全部判断都按签发时的方向核对。'
+function show(){
+ const d=stats[horizon]
+ document.querySelectorAll('[data-h]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.h)===horizon?'true':'false'))
+ by('benchmark').textContent=label(horizon)+' · '+d.verified+' 条已核验'
+ by('callout').textContent=d.verified?'D4 与最强对照相比'+(d.gain===0?'成绩持平。':d.gain>0?'多对 '+d.gain+' 次。':'少对 '+(-d.gain)+' 次。')+'最强对照为'+names(d.best)+'。':'本期限暂时没有已核验样本。'
+ put('bars',['d4','d1','d2','d3','up','down','trend','fade'].map(k=>{
+   const r=d[k]
+   return '<div class="bar '+(k==='d4'?'mine':'')+'"><span>'+data.labels[k]+'</span><div class="track"><div class="fill" style="width:'+((r.accuracy||0)*100)+'%"></div><i class="mark"></i></div><span class="amount">'+hits(r)+'</span><b>'+pct(r.accuracy)+'</b></div>'
+ }).join(''))
+ by('bias').textContent='同批实际上涨 '+d.up.correct+' 次，下跌 '+d.down.correct+' 次，平价 '+d.flat+' 次。'+(d.verified?'准确率差按同批最强对照计算，D4 为 '+diff(d.gain_rate)+'。':'')
+ by('buys').textContent=d.called_up+' 次 · '+ratio(d.called_up,d.issued)
+ by('sells').textContent=d.called_down+' 次 · '+ratio(d.called_down,d.issued)
+ put('sidebar','<div style="width:'+(100*d.called_up/(d.issued||1))+'%"></div><div style="width:'+(100*d.called_down/(d.issued||1))+'%"></div>')
+ put('recall',table(['方向','对 / 实际','识别率','判该方向命中率'],['up','down'].map(k=>[k==='up'?'上涨':'下跌',hits(d[k+'_recall']),pct(d[k+'_recall'].accuracy),pct(d[k+'_precision'].accuracy)])))
+ put('regime',table(['行情','D4 对 / 总','准确率'],['continuation','reversal'].map(k=>[k==='continuation'?'延续':'反转',hits(d.regime[k].d4),pct(d.regime[k].d4.accuracy)]))+'<p>上小时平价 '+d.regime.flat_hour.d4.n+' 条，到期平价 '+d.regime.flat_end.d4.n+' 条。两者同时平价计入到期平价。</p>')
+ put('checks',table(['样本','对 / 总','准确率','净增正确'],[['全量',d],['非重叠',d.spaced],['提前存证',d.strict]].map(([k,x])=>[k,hits(x.d4),pct(x.d4.accuracy),x.verified?(x.gain>0?'+':'')+x.gain:'—']))+'<p>净增正确按每组中最强对照计算。</p>')
+ by('post').textContent=d.post.n?'另查 '+d.post.n+' 条，起点改为签发后第一笔成交，正确数从 '+d.post.correct+' 变为 '+d.post.post_issue_correct+'，共 '+d.post.changed+' 条改变对错。':'暂时没有签发后首笔成交的补充核验。'
+ put('paired',table(['与谁比','改对','改错','净增正确'],['d1','d2','d3'].map(k=>{const v=d.changes[k];return [data.labels[k],v.rescued,v.broken,v.rescued-v.broken]})))
+ const u=d.disagreement
+ by('disagree').textContent=u.d4.n?'D2 与 D3 判断相反的 '+u.d4.n+' 次里，D4 对 '+u.d4.correct+' 次，D2 对 '+u.d2.correct+' 次，D3 对 '+u.d3.correct+' 次。':'尚无已核验的 D2 与 D3 分歧样本。'
+ put('days',table(['时段','D4 对 / 总','准确率','净增正确'],d.days.map(x=>['第 '+x.day+' 日',hits(x.d4),pct(x.d4.accuracy),x.verified?x.gain:'—'])))
+ by('decision').textContent=data.finished?label(horizon)+(d.worthy_of_replication?'符合进一步复验条件。':'未满足进一步复验条件。')+(d.interval?'相对最强对照的重抽区间为 '+diff(d.interval[0])+' 至 '+diff(d.interval[1])+'。':''):'窗口未结束，目前不作通过判断。'
+ page=0
+ records()
+}
+function card(r){
+ const v=r.state==='已核验'
+ const badge=v?'<span class="'+(r.hit_d4?'good':'off')+'">'+(r.hit_d4?'正确':'错误')+'</span>':'<span class="wait">'+r.state+'</span>'
+ const t=r.issued||r.bar
+ const title='<div class="record"><span>'+t.slice(5,16)+'</span><span>'+(r.d4?'判'+r.d4:'漏发')+(r.strong==='是'?' · 强':'')+'</span><span>'+badge+'</span><span class="subprice">起 '+fmt(r.price)+'</span><span class="subprice">止 '+fmt(r.end_price)+'</span><span class="subprice">实际'+(r.actual||'—')+'</span></div>'
+ if(!r.issued)return '<details><summary>'+title+'</summary><p>本位置没有预测原件，不计入准确率。</p></details>'
+ const start=fact('研究签发',when(r.issued))+fact('行情到齐',when(r.feed_last))+fact('起点成交',when(r.start_t))+fact('起点价 / 编号',fmt(r.price)+' / '+r.start_id)+fact('签发时价龄',r.quote_age_ms+' 毫秒')+
+ fact('D1 · D2 · D3 · D4',[r.d1,r.d2,r.d3,r.d4].join(' · '))+fact('非重叠 / 提前存证',r.spaced+' / '+r.before_30)+fact('远端回读',when(r.confirmed))
+ const last=fact('到期',when(r.due))+(v?fact('到期前一笔',when(r.previous_t))+fact('前价 / 编号',fmt(r.previous_price)+' / '+r.previous_id)+fact('到期首笔',when(r.end_t))+fact('首价 / 编号',fmt(r.end_price)+' / '+r.end_id)+fact('到期延时',r.end_delay_ms+' 毫秒')+fact('核验完成',when(r.checked))+fact('签发后首价',fmt(r.post_first)):'<p>本快照尚无可计分的到期成交。</p>')
+ return '<details><summary>'+title+'</summary><div class="cardbox"><div class="facts"><h3>原件 #'+r.slot+'</h3>'+start+'</div><div class="facts"><h3>相邻成交</h3>'+last+'</div></div>'+
+ (r.commit?'<p><a href="'+repo+'commit/'+r.commit+'">核对首版提交 '+r.commit.slice(0,9)+'</a></p>':'')+'</details>'
+}
+function records(){
+ const mode=by('filter').value
+ const chosen=rows.filter(r=>r.horizon===horizon && (mode==='open'?r.state!=='已核验':r.state==='已核验' &&
+   ({verified:true,wrong:!r.hit_d4,right:!!r.hit_d4,high:r.strong==='是',up:r.actual==='涨',down:r.actual==='跌',spaced:r.spaced==='是',early:r.before_30==='是'})[mode]))
+ const pages=Math.ceil(chosen.length/size)
+ page=Math.max(0,Math.min(page,pages-1))
+ by('recordtitle').textContent=label(horizon)+' · 逐条核对'
+ by('subcount').textContent='共 '+chosen.length+' 条，按时间倒序。展开查看毫秒与成交编号。'
+ put('records',chosen.length?chosen.slice(page*size,(page+1)*size).map(card).join(''):'<div class="empty">此筛选下暂无记录</div>')
+ by('paging').textContent=pages?(page+1)+' / '+pages:'—'
+ by('newer').disabled=page===0
+ by('older').disabled=page+1>=pages
+}
+document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{horizon=+b.dataset.h;show()}))
+by('filter').addEventListener('change',()=>{page=0;records()})
+for(const [id,step] of [['newer',-1],['older',1]])by(id).addEventListener('click',()=>{
+ page+=step;records();by('recordtitle').scrollIntoView({block:'start'})
+})
+show()
+</script>
+</body>
+</html>

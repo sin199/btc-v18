@@ -46,3 +46,9 @@ python -B verify_d4.py "$NEW_FOLDER"
 ```
 
 `SUPPLEMENT` 为阶段报告附带的补充目录。`LEDGER` 须含该阶段及之前的清单与原件，`NEW_FOLDER` 必须是新路径。若要仅重查未缓存的公开成交编号，可使用 `python -B evidence.py fetch "$LEDGER" "$CACHE"`。此命令不签发预测、不补写账本。额外按编号查询使用偏移后的较宽成交页，查不到的单列。另将起点替换成签发后首笔成交做敏感性检查，主表仍使用实际签发时保存的成交价。
+
+## 离线阅读
+
+用已核验的完整证据目录执行 `python -B export_d4.py "$SNAPSHOT" "$OUTPUT"` 可生成中文 HTML、Excel 和 UTF-8 CSV。导出需要 XlsxWriter，表格回读测试另需 openpyxl。若运行 `python -B -m unittest discover`，所有测试都使用临时数据，不会连接交易所或修改原件。
+
+手机页可按期限切换，展开任一记录查看签发时刻、起点及到期相邻成交。电子表格保留逐条计算依据。未核验时准确率留空，真实的零命中显示为 0%。展示文件为离线快照，不能用于实时交易。

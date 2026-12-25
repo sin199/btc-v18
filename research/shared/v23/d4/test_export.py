@@ -1,0 +1,48 @@
+"""The temporary fixtures never leave the test directory."""
+import csv
+import json
+import unittest
+from unittest.mock import patch
+
+import openpyxl
+import export_d4
+import test_evidence
+import verify_d4 as v
+
+
+class Display(unittest.TestCase):
+    def test_zeroes(self):
+        self.assertEqual(export_d4.pct(None),'—')
+        self.assertEqual(export_d4.pct(0),'0.00%')
+        self.assertEqual(export_d4.fmt(v.START+6),'2026-12-25 20:30:00.006')
+
+    def test_interim(self):
+        folder=test_evidence.snapshot_fixture(self)
+        out=folder.parent/'offline'
+        with patch('builtins.print'):
+            export_d4.export(folder,out)
+        first=openpyxl.load_workbook(out/'V23-D4.xlsx',read_only=True,data_only=True)
+        try:
+            self.assertEqual(len(first.worksheets),5)
+            sh=first['方向核验']
+            self.assertEqual(sh['C4'].value,1)
+            self.assertEqual(sh['C5'].value,1)
+            self.assertEqual(sh['C6'].value,0)
+            self.assertIn(sh['D6'].value,(None,''))
+            self.assertEqual(sh['E6'].value,1)
+            self.assertEqual(first['逐条']['E4'].value,'2026-12-25 20:30:04.600')
+        finally:
+            first.close()
+        with (out/'V23-D4.csv').open(encoding='utf-8-sig') as f:
+            lines=list(csv.reader(f))
+        self.assertEqual(len(lines),31)
+        self.assertEqual(lines[2][2:4],['45','已核验'])
+        self.assertEqual(lines[3][2:4],['60','待核验'])
+        html=(out/'V23-D4.html').read_text()
+        data=json.loads(html.split('type="application/json">')[1].split('</script>')[0])
+        self.assertIsNone(data['stats']['60']['d4']['accuracy'])
+        self.assertEqual(data['rows'][2][3],'待核验')
+
+
+if __name__=='__main__':
+    unittest.main()
