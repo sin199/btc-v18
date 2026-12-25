@@ -2,6 +2,12 @@
 
 [GitHub 接续索引 · 38 条原研究分支与每轮提交](PROGRESS.md)
 
+## 最新前瞻结果
+
+**V23 D3 尚无可依赖的未来方向优势。** 北京时间 2026-12-25 09:10 至 13:05 签发的 48 组 OKX BTC 永续判断全部在到期前存证，144 个终点均已核验。D3 在 30、45、60 分钟分别为 19/48、23/48、20/48，全部低于同一笔起点的 D1、D2。较早的 30 分钟领先没有保持。重叠窗口不能当独立样本，不据此切换线上版本。
+
+[直接看三个版本的结果](paired/confirmation/README.md) · [离线核验页](paired/comparison/files/V23.html?raw=true) · [Excel](paired/comparison/files/V23.xlsx?raw=true) · [CSV](paired/comparison/files/V23.csv?raw=true) · [证据与口径](paired/EVIDENCE.md)
+
 **[V23 D2 与 D1 同刻前瞻](paired/README.md)** · 真实签发后 30、45、60 分钟同所逐笔验证。[12 月 21 日 D1 两组原件复核](d1-audit/README.md) · [15 分钟反转空头专题与验收](https://github.com/sin199/btc-v18/tree/bfaaa867da6cd04e816fbbd700320722f1a7c697/research/shared/v23/short-stability)。
 
 **[V23 D1 未来方向观察](forward/README.md)** · [前瞻看板](forward/V23-D1.html?raw=true) · 按实际发出后的 30、45、60 分钟方向计分，未到期单列。

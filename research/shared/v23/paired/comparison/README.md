@@ -1,5 +1,9 @@
 # V23 · 同所逐笔核验总表
 
+[下载离线页面](files/V23.html?raw=true) · [中文工作簿](files/V23.xlsx?raw=true) · [逐条 CSV](files/V23.csv?raw=true) · [次日三版本结果](../confirmation/README.md)
+
+截至北京时间 2026-12-25 14:05，三批签发的各期限均已核到相邻成交。D3 在修正副批的 30 分钟为 137/206（66.50%），次日复核为 19/48（39.58%）。该优势未能保持。60 分钟主项也未通过。研究程序的签发时钟不代表某人实际看到页面的时间。
+
 把已经核验的方向及成交证据做成可筛选的单文件页面、工作簿和 UTF-8 CSV。静态页面可以离线使用，只有点击原件链接才打开 GitHub。它不会请求报价、重算方向、发信或采集个人数据。
 
 * 主批按 D1、D2 共同签发时刻起算。D3 列留空。
@@ -54,6 +58,10 @@ python -B comparison/direction_check.py "$main_ledger" "$d3_ledger" "$tmp/side" 
 ```bash
 python -B comparison/short_check.py d3/report confirmation/report "$tmp/short"
 ```
+
+[逐段摘要](report/short/summary.csv) · [抽中时点及原件摘要](report/short/slots.csv) · [相邻两小时延续条件](report/directions/conditions.csv) · [分侧识别与分数排序](report/directions/discrimination.csv) · [时钟影响](report/clocks/combined.json)
+
+预先指定的 60 分钟延续假设未得到两段共同支持。次日复核时，前两小时都涨的 16 组中只有 5 组随后继续上涨。前一小时涨、再前一小时跌的 11 组中有 8 组继续上涨。相似地，连续两小时下跌后继续跌的为 1/7，先涨后跌再继续跌的为 6/14。这四组高度相关，不能据此直接把旧预测反过来用。
 
 ## 中文明细与原件核对包
 

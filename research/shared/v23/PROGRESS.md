@@ -4,6 +4,8 @@
 
 ## 直接看未来方向
 
+2026-12-25 已完成三批 OKX 真实签发核验。先看[次日 48 组](paired/confirmation/README.md)和[离线对照表](paired/comparison/README.md)。D2 和 D3 的 60 分钟均未达到各自预先约定的改善条件。D3 的 30 分钟在较早的[206 组副批](paired/d3/README.md)对 137 组，次日对 19/48，优势未保持。早期主批和副批共用市场，逐段保留原始分母。
+
 * [D1 与 D2 同刻前瞻](paired/README.md)按 OKX 实际签发毫秒和同一笔起点成交比较 30、45、60 分钟，结果另存。查看[原件分支](https://github.com/sin199/btc-v18/tree/research/v23-d2-ledger-118cb2b/research/shared/v23/paired/window)。
 * [D1 旧原件审计](d1-audit/README.md)接自 09e4238，仅计算 12 月 21 日在 Git 上提前提交的两份，现已核完六个终点。两组高度重叠。
 * [空头稳定性复核](https://github.com/sin199/btc-v18/tree/bfaaa867da6cd04e816fbbd700320722f1a7c697/research/shared/v23/short-stability)接自 dec22a7。主段 89 秒延迟时 307/509，15 秒时 295/509。收盘后计时与模拟收到后计时不同，这里用后者的 15 分钟方向。未达到原方案的升级条件。
