@@ -1,0 +1,5 @@
+day,kind,url,sha256,rows
+2025-12-01,aggTrades,https://data.binance.vision/data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-12-01.zip,6374ba4631ca4ade2a47145bf2e09456a37eed1338f397f7b513ab03102df131,3019996
+2025-12-01,trades,https://data.binance.vision/data/futures/um/daily/trades/BTCUSDT/BTCUSDT-trades-2025-12-01.zip,c445f6bb3d36d173290af31dce6fd342fa25383d2e7d8f1d3d929f0a73510d0a,6767987
+2026-10-27,aggTrades,https://data.binance.vision/data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-10-27.zip,788d7cbc3fd9baea3b6263a00da1ed4522025ab4d77fbb51d23128a421c88cf0,841722
+2026-10-27,trades,https://data.binance.vision/data/futures/um/daily/trades/BTCUSDT/BTCUSDT-trades-2026-10-27.zip,5f5d51ebe79bf9dd6287caa2498fdff21f6eafd31a5e053fdded029b8ead5130,2540264
