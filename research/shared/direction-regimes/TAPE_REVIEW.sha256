@@ -1,0 +1,3 @@
+68c36f46015ed72f5eda1d2abc56cc04c5cb5b0ef3cc210bf6e4bf5252e1fc60  tape/rebuild.py
+294f819f49f913e3bc9e96e9ba22297112a3d76b7f9c2f631c90ef1eff7e6c88  tape/check.py
+41334271bff40c10fcc640f156bca337a0d6e9c8f25c579e168c411b8e5e06a6  tape/test_audit.py
