@@ -1,0 +1,6 @@
+day,url,sha256,monthly_missing,daily_rows,daily_found,settlement_found
+2022-07-31,https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-07-31.zip,36cf465f70b01aa4128fc684ae678beb5a16ab544460cd617f9f712564cb1823,1440,1440,1440,3
+2022-10-02,https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-10-02.zip,1824ddc3736ebfe8f481e60529fa2f8870af7cabd8bd8fe660c229553a8a21f7,1440,1440,1440,3
+2023-02-24,https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2023-02-24.zip,ca3745ada0d946c65407cb010a2a5fcac37bf2e2cceebbb19dc9cb30ecd2473e,1440,1440,1440,3
+2024-08-12,https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2024-08-12.zip,139f800b758d844744b51a2d2fa1e0391447091faba2cccedb17028acb34d8cc,2,1438,0,0
+2026-06-29,https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2026-06-29.zip,200e2ef30a86e9f91c011dae30d864f73c8480fddecc73ea227958596f6cd11c,1440,1440,1440,3
