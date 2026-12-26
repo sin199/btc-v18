@@ -1,0 +1,4 @@
+rule,monthly,both_sides,hits,lift,stable
+P,True,True,False,False,False
+F,True,True,False,False,False
+S,False,True,False,False,False
