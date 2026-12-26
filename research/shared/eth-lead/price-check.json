@@ -1,0 +1,32 @@
+[
+  {
+    "alerts": 1101,
+    "ambiguous": 5,
+    "crossed_funding": 11101,
+    "delay": 1,
+    "max_error_bp": 5.006199899071362e-10,
+    "opportunities": 23413,
+    "raw_alerts": 1452,
+    "rows": 53368,
+    "strict_alerts": 239,
+    "tested_windows": 160104,
+    "unavailable_marks": 0,
+    "unavailable_paths": 4,
+    "unpriced_pairs": 5
+  },
+  {
+    "alerts": 1101,
+    "ambiguous": 11,
+    "crossed_funding": 11101,
+    "delay": 5,
+    "max_error_bp": 5.007905201637186e-10,
+    "opportunities": 21092,
+    "raw_alerts": 1452,
+    "rows": 53368,
+    "strict_alerts": 207,
+    "tested_windows": 160104,
+    "unavailable_marks": 0,
+    "unavailable_paths": 6,
+    "unpriced_pairs": 10
+  }
+]
