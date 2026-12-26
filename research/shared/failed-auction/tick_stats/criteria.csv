@@ -1,0 +1,7 @@
+rule,calls,annual,sides,both_delays,min_accuracy
+X,700,True,True,False,0.5264705882352941
+I,904,True,True,False,0.5311111111111111
+FA01,454,True,True,False,0.5432098765432098
+S,357,True,True,False,0.5275590551181102
+F,439,True,True,False,0.5647058823529412
+P,461,True,True,False,0.5
