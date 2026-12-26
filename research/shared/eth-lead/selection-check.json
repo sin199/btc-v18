@@ -1,0 +1,53 @@
+{
+  "calibration_candidates": {
+    "-1": 387,
+    "1": 451
+  },
+  "fields": [
+    "t",
+    "ready",
+    "quiet",
+    "side",
+    "candidate",
+    "eligible",
+    "alert",
+    "raw_alert"
+  ],
+  "max_score_error": 8.881784197001252e-15,
+  "missing_5m_utc_ms": {},
+  "ready_scores": 175267,
+  "rows": 175292,
+  "segments": {
+    "calibration": {
+      "candidate": 838,
+      "eligible": 576,
+      "long": 259,
+      "raw_alert": 734,
+      "ready": 70066,
+      "rows": 70080,
+      "short": 261
+    },
+    "gap": {
+      "candidate": 1,
+      "eligible": 1,
+      "long": 0,
+      "raw_alert": 0,
+      "ready": 96,
+      "rows": 96,
+      "short": 0
+    },
+    "test": {
+      "candidate": 1680,
+      "eligible": 1236,
+      "long": 566,
+      "raw_alert": 1452,
+      "ready": 105105,
+      "rows": 105116,
+      "short": 535
+    }
+  },
+  "thresholds": {
+    "-1": 1.0877309535726352,
+    "1": 1.1451415363952682
+  }
+}
