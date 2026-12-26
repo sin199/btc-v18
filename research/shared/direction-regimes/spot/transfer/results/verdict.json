@@ -1,0 +1,14 @@
+{
+  "at_least_20_per_month_on_average": false,
+  "count": 29,
+  "criteria": {
+    "both_at_least_70": false,
+    "far_both_positive": false,
+    "late_contrast_positive": false,
+    "primary_lower_positive": false
+  },
+  "eligible_for_followup": false,
+  "joint_goal": false,
+  "months_active": 13,
+  "per_month": 1.2083333333333333
+}
