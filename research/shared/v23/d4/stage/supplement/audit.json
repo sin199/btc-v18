@@ -1,49 +1,49 @@
 {
-  "asof": 1798267623997,
-  "batches": 44,
-  "early": 185,
+  "asof": 1798276622156,
+  "batches": 50,
+  "early": 215,
   "events": {
-    "affected_bars": 75,
+    "affected_bars": 87,
     "issue_problems": {
-      "index_duplicate_or_unconfirmed": 54,
-      "mark_duplicate_or_unconfirmed": 25,
+      "index_duplicate_or_unconfirmed": 63,
+      "mark_duplicate_or_unconfirmed": 31,
       "skipped": 3,
       "taker_volume_mismatch": 59
     },
-    "issues": 187,
+    "issues": 217,
     "max_signature_to_log_ms": 187,
-    "outcomes": 534,
+    "outcomes": 624,
     "postponed": {},
-    "recovered": 72
+    "recovered": 84
   },
   "extra": {
     "missing_pages": [],
     "post_issue": {
       "30": {
         "changed": 3,
-        "correct": 108,
-        "n": 181,
-        "post_issue_correct": 107
+        "correct": 130,
+        "n": 211,
+        "post_issue_correct": 129
       },
       "45": {
         "changed": 0,
-        "correct": 104,
-        "n": 178,
-        "post_issue_correct": 104
+        "correct": 125,
+        "n": 208,
+        "post_issue_correct": 125
       },
       "60": {
         "changed": 0,
-        "correct": 100,
-        "n": 175,
-        "post_issue_correct": 100
+        "correct": 124,
+        "n": 205,
+        "post_issue_correct": 124
       }
     },
-    "verified_pages": 721
+    "verified_pages": 841
   },
-  "head": "3315db3e7ed6fc0dbd2d94c0d6861c070ca8bc21",
-  "issues": 187,
+  "head": "b24b09fe9089d3e017eb111f2d4cfaafd9c89e67",
+  "issues": 217,
   "missed": 33,
-  "published": 187,
+  "published": 217,
   "replayed": true,
-  "verified": 534
+  "verified": 624
 }
