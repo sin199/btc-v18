@@ -1,0 +1,4 @@
+73824154c24c399c0faa4c94c1e7f2cb3e81dfd32eb5b73a07375a5fac9b9d0d  tape/symmetry/__init__.py
+e39d05edd0d1c7fd7fa2743a35f031f0db9a255aee1a69195c8be6e26b114efc  tape/symmetry/decompose.py
+f961798f842a784b0ca52c7755da61ebfd3f13ff160667c7eef1647e4c4c5f84  tape/symmetry/locked/directions.csv
+74a2c87c76a6dd0ca4f9c10eae6e83290b1889bb6299215342219153d7ef371e  tape/symmetry/locked/terms.json
