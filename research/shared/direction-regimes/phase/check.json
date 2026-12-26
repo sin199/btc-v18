@@ -1,0 +1,16 @@
+{
+  "features": 35352,
+  "intervals": 96,
+  "largest_weight_gap": 8.59234297628797e-07,
+  "max_difference": 4.6074255521944e-12,
+  "phase0": {
+    "price_checks": 22876,
+    "scored": 31667
+  },
+  "phase15": {
+    "price_checks": 22372,
+    "scored": 29687
+  },
+  "refits": 32,
+  "slots": 101855
+}
