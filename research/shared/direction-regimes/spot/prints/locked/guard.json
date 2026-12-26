@@ -1,0 +1,111 @@
+{
+  "any_jump": 552,
+  "cutoffs": [
+    {
+      "earlier": 0,
+      "month": "2024-12"
+    },
+    {
+      "earlier": 9,
+      "month": "2025-01"
+    },
+    {
+      "earlier": 29,
+      "month": "2025-02"
+    },
+    {
+      "earlier": 54,
+      "month": "2025-03"
+    },
+    {
+      "earlier": 82,
+      "month": "2025-04"
+    },
+    {
+      "earlier": 113,
+      "month": "2025-05"
+    },
+    {
+      "earlier": 155,
+      "month": "2025-06"
+    },
+    {
+      "earlier": 188,
+      "month": "2025-07"
+    },
+    {
+      "earlier": 221,
+      "month": "2025-08"
+    },
+    {
+      "earlier": 259,
+      "month": "2025-09"
+    },
+    {
+      "earlier": 295,
+      "month": "2025-10"
+    },
+    {
+      "earlier": 309,
+      "month": "2025-11"
+    },
+    {
+      "earlier": 326,
+      "month": "2025-12"
+    },
+    {
+      "earlier": 342,
+      "month": "2026-01"
+    },
+    {
+      "earlier": 362,
+      "month": "2026-02"
+    },
+    {
+      "earlier": 382,
+      "month": "2026-03"
+    },
+    {
+      "earlier": 403,
+      "month": "2026-04"
+    },
+    {
+      "earlier": 433,
+      "month": "2026-05"
+    },
+    {
+      "earlier": 489,
+      "month": "2026-06"
+    },
+    {
+      "earlier": 518,
+      "month": "2026-07"
+    },
+    {
+      "earlier": 549,
+      "month": "2026-08"
+    },
+    {
+      "earlier": 563,
+      "month": "2026-09"
+    },
+    {
+      "earlier": 604,
+      "month": "2026-10"
+    },
+    {
+      "earlier": 646,
+      "month": "2026-11"
+    }
+  ],
+  "has_clock": 147,
+  "inputs_bytes_sha256": "ea8dd425d820bb03e6d14274cfb3d5d1ec8c2f96ee788edb3d6b9717eca5c76d",
+  "records": 3495221,
+  "usable": 428,
+  "valid_train": {
+    "A": 278,
+    "B": 278,
+    "N": 254
+  },
+  "windows": 980
+}
