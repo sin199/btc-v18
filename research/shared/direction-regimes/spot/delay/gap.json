@@ -1,0 +1,14 @@
+{
+  "alert_ms": 1791933300000,
+  "archive_records": 3476395,
+  "checked_pairs": 114211,
+  "end_exclusive": 1791935370000,
+  "lag": 260,
+  "last_before_ms": 1791935359099,
+  "leg": "finish",
+  "missing_windows": 1,
+  "next_after_ms": 1791935370198,
+  "records": 0,
+  "sha256": "2797f3c718bb2d6bcaa1964ff3c8524a75a167462992baaf8a613ba87dcd0148",
+  "start_inclusive": 1791935360000
+}
