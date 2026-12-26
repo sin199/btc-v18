@@ -1,0 +1,17 @@
+key,period,n,released,alternate_added,alternate_lost,alternate_flips,alternate_alert_flips,max_score_error
+G,primary,23033,980,0,0,0,0,65
+G,early,8634,350,0,0,0,0,42
+R,primary,23033,967,0,0,0,0,53
+R,early,8634,332,0,0,0,0,33
+J,primary,23033,955,0,0,0,0,96
+J,early,8634,380,0,0,0,0,39
+U,primary,23033,907,0,0,0,0,60
+U,early,8634,384,0,0,0,0,39
+A,primary,23033,984,0,0,0,0,53
+A,early,8634,368,0,0,0,0,41
+V,primary,27397,977,0,0,0,0,61
+V,early,11213,371,0,0,0,0,55
+N,primary,27397,976,0,0,0,0,55
+N,early,11213,385,0,0,0,0,62
+rare,primary,23033,251,0,0,0,0,53
+rare,early,8634,106,0,0,0,0,33

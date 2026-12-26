@@ -1,0 +1,15 @@
+{
+  "matches": {
+    "extended": {
+      "columns": 24,
+      "max_error": 3.848754648316799e-12,
+      "rows": 45131
+    },
+    "features": {
+      "columns": 31,
+      "max_error": 4.256150987203e-12,
+      "rows": 37732
+    }
+  },
+  "slots": 101855
+}
