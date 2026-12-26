@@ -1,0 +1,22 @@
+{
+  "coverage_rows": 72,
+  "intervals": 21,
+  "max_weight_error": 6.313539601607299e-07,
+  "models": 72,
+  "newton": {
+    "B0": {
+      "action_changes": 0,
+      "sign_changes": 0
+    },
+    "D": {
+      "action_changes": 0,
+      "sign_changes": 0
+    },
+    "Y": {
+      "action_changes": 0,
+      "sign_changes": 0
+    }
+  },
+  "pairs": 270,
+  "summary": 198
+}
