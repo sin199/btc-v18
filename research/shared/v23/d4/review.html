@@ -147,7 +147,13 @@ th{font-size:12px}
 <section class="card"><h2>到期情况</h2><div id="coverage" class="table"></div>
 <p id="count"></p></section>
 <section class="card"><h2>强信号表现</h2><div id="strong" class="table"></div>
-<p>已发包含待到期的强信号。覆盖为已核验强信号占全部已核验的比例。分界已提前固定。</p></section>
+<p>已发包含待到期的强信号。覆盖为已核验强信号占全部已核验的比例。分界已提前固定。</p>
+<details id="strongDetails" class="pad"><summary>强信号与同一批对照相比如何</summary>
+<div id="strongMatch" class="table"></div>
+<p>上表列出 D4 判对次数与已核验数。下表用完全相同的强信号时点比较 D4 和各对照的正确数。</p>
+<div id="strongControls" class="table"></div>
+<p>净增正确为 D4 正确数减去最强对照正确数。提前存证和非重叠均先按全部签发记录筛选，再查看其中的强信号。</p>
+</details></section>
 </div>
 <div class="spread focal">
 <h2>同批方向比较</h2>
@@ -248,6 +254,16 @@ if(base.early!==base.issued){
 }
 by('count').textContent='计划 4,032 组，尚未开始 '+base.upcoming+' 组。平价计错，漏发和缺测均单列。'
 put('strong',table(['期限','已发','对 / 已核验','准确率','覆盖'],terms.map(h=>{const d=stats[h];return [label(h),d.strong_issued,hits(d.strong),pct(d.strong.accuracy),pct(d.strong_verified_share)]})))
+put('strongMatch',table(['期限','D4 对 / 总','提前存证','非重叠'],terms.map(h=>{
+ const d=stats[h]
+ return [label(h),hits(d.strong),hits(d.strict.strong),hits(d.spaced.strong)]
+})))
+const controls=['d1','d2','d3','up','down','trend','fade']
+put('strongControls',table(['正确数',...terms.map(label)],
+ ['d4',...controls].map(k=>[data.labels[k],...terms.map(h=>{
+  const d=stats[h]
+  return d.strong.n?(k==='d4'?d.strong:d.strong_controls[k]).correct:'—'
+ })]).concat([['净增正确',...terms.map(h=>stats[h].strong_comparison.gain??'—')]])))
 by('note').textContent='原件共 '+data.batches+' 批。数据截止后产生的到期成交不在本快照中。全部判断都按签发时的方向核对。'
 function show(){
  const d=stats[horizon]

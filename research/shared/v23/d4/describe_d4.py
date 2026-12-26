@@ -4,9 +4,9 @@ import csv
 import json
 from pathlib import Path
 
-from verify_d4 import H,verify,check
+from verify_d4 import H,CONTROLS,verify,check
 from bias_d4 import analyze
-from export_d4 import fmt,hits,pct,SIDE,LABELS
+from export_d4 import fmt,hits,pct,SIDE,LABELS,strong_comparison
 
 
 def diff(value):
@@ -17,6 +17,13 @@ def strict_summary(r):
     names='、'.join(LABELS[k] for k in r['best']) or '—'
     return [hits(r['d4']),pct(r['d4']['accuracy']),r['d1']['correct'],r['d2']['correct'],
             r['d3']['correct'],names,r['d4']['correct']-r['gain']]
+
+
+def strong_summary(r):
+    compare=strong_comparison(r)
+    counts=[r['strong_controls'][k]['correct'] if r['strong']['n'] else '—' for k in CONTROLS]
+    return [hits(r['strong'])]+counts+[compare['gain'] if compare['best'] else '—',
+                                      hits(r['strict']['strong']),hits(r['spaced']['strong'])]
 
 
 def describe(folder,components=False):
@@ -125,6 +132,10 @@ def describe(folder,components=False):
                          hits(r['regime']['continuation']['d4']),hits(r['regime']['reversal']['d4']),
                          hits(r['disagreement']['d4'])]))
     paragraph('非重叠样本先按签发时刻筛选，再核对结果。下一条不得早于上一条到期加 15 秒。延续和反转是对已核验行情的事后分类，平价不归入其中。')
+    paragraph('## D4 发出强信号时，同一批对照判对多少')
+    table(['期限','D4 对 / 已核验']+[LABELS[k] for k in CONTROLS]+['净增正确','提前存证对 / 总','非重叠对 / 总'],
+          each(strong_summary))
+    paragraph('只取签发时已标为 D4 强信号并且已核验的时点。各对照列为正确数，净增正确为 D4 正确数减去其中最高值。最后两列分别是 D4 强信号与提前存证、非重叠样本的交集。先按全部签发时间选出非重叠样本，再查看其中的强信号。')
     paragraph('## 方向偏向检查')
     if components:
         paragraph('[查看这批原始分数如何形成](components.md) · [各签发位置的分项](direction-components.csv?raw=true)')

@@ -27,6 +27,23 @@ class Display(unittest.TestCase):
         self.assertEqual(result['strong_issued'],1)
         self.assertEqual(result['strong']['n'],0)
         self.assertIsNone(result['strong']['accuracy'])
+        self.assertEqual(result['strong_comparison'],dict(best=[],gain=None))
+
+    def test_matched_controls_and_subsets(self):
+        from describe_d4 import strong_summary
+        from export_d4 import strong_comparison
+        def rate(n,k):
+            return dict(n=n,correct=k,accuracy=k/n if n else None)
+        counts=[4,5,7,6,2,1,7]
+        q=dict(strong=rate(8,6),strict={'strong':rate(7,5)},spaced={'strong':rate(1,0)},
+               strong_controls={k:rate(8,n) for k,n in zip(v.CONTROLS,counts,strict=True)})
+        self.assertEqual(strong_comparison(q),dict(best=['d3','fade'],gain=-1))
+        self.assertEqual(strong_summary(q),['6/8']+counts+[-1,'5/7','0/1'])
+        q['strong']=rate(8,7)
+        self.assertEqual(strong_summary(q)[-3],0)
+        q['strong_controls']['d2']=rate(9,5)
+        with self.assertRaisesRegex(ValueError,'strong control denominator'):
+            strong_comparison(q)
 
     def test_interim(self):
         folder=test_evidence.snapshot_fixture(self)
@@ -42,6 +59,10 @@ class Display(unittest.TestCase):
             self.assertEqual(sh['C6'].value,0)
             self.assertIn(sh['D6'].value,(None,''))
             self.assertEqual(sh['E6'].value,1)
+            self.assertEqual(sh['A28'].value,60)
+            self.assertEqual(sh['B28'].value,'—')
+            self.assertIsNone(sh['J28'].value)
+            self.assertEqual(sh['C33'].value,'—')
             self.assertEqual(first['逐条']['E4'].value,'2026-12-25 20:30:04.600')
         finally:
             first.close()

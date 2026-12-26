@@ -78,6 +78,18 @@ def hits(data):
     return f"{data['correct']}/{data['n']}" if data['n'] else '—'
 
 
+def strong_comparison(q):
+    """Keep the strong subset fixed to the signed D4 flags for every comparator."""
+    d=q['strong']
+    controls=q['strong_controls']
+    check(all(controls[k]['n']==d['n'] for k in CONTROLS),'strong control denominator')
+    if not d['n']:
+        return dict(best=[],gain=None)
+    top=max(controls[k]['correct'] for k in CONTROLS)
+    return dict(best=[k for k in CONTROLS if controls[k]['correct']==top],
+                gain=d['correct']-top)
+
+
 def compact(payload,audit,rows):
     wanted=('slot','bar','horizon','state','issued','price','d4','strong','due','end_price','actual',
             'hit_d4','d1','d2','d3','trend','before_30','spaced','start_id','start_t','quote_age_ms',
@@ -92,8 +104,9 @@ def compact(payload,audit,rows):
     stats={}
     for h,q in payload['results'].items():
         r={k:q[k] for k in fields if k in q}
+        r['strong_comparison']=strong_comparison(q)
         for k in ('strict','spaced'):
-            r[k]={z:q[k][z] for z in ('d4','best','gain','gain_rate','verified')}
+            r[k]={z:q[k][z] for z in ('d4','best','gain','gain_rate','verified','strong')}
         r['days']=[dict(day=i+1,**{z:v[z] for z in ('d4','verified','gain','gain_rate','best')})
                    for i,v in enumerate(q['days']) if v['issued'] or v['missed']]
         r['post']=audit['extra']['post_issue'][h]
@@ -198,6 +211,11 @@ def workbook(path,data,rows):
     summary.set_column(8,9,19)
     header(summary,8,['期限（分）','D4','D1','D2','D3','固定涨','固定跌','沿上小时','逆上小时','领先最强对照'])
     header(summary,14,['期限（分）','强信号正确','强信号核验','强信号准确率','强信号签发','占已签发','占已核验','签发后重核','重核分母','改变对错'])
+    summary.merge_range(23,0,23,9,'仅看 D4 强信号    /    各对照均取相同时点，表内为正确数',band)
+    header(summary,24,['期限（分）','D4 对/总']+[LABELS[k] for k in CONTROLS]+['净增正确'])
+    header(summary,29,['期限（分）','提前存证对/总','非重叠对/总'])
+    summary.set_column(1,3,17)
+    summary.merge_range(29,3,29,9,'同批最强对照（并列全部显示）',hd)
     top(sides,'D4 的多空偏向与分歧',10)
     header(sides,2,['期限（分）','判涨','判跌','实际涨','涨时判对','涨识别率','实际跌','跌时判对','跌识别率','平价'])
     header(sides,8,['期限（分）','判涨命中率','判跌命中率','D2/D3分歧','D4分歧判对','D2分歧判对','D3分歧判对',
@@ -220,6 +238,12 @@ def workbook(path,data,rows):
              formula={1:counts(h,('H','是'),('L',1)),2:counts(h,('H','是'),('D','已核验')),
                       3:f'=IFERROR(B{r}/C{r},"")',4:counts(h,('H','是')),
                       5:f'=IFERROR(E{r}/E{r-12},"")',6:f'=IFERROR(C{r}/C{r-12},"")'})
+        compare=d['strong_comparison']
+        correct=[d['strong_controls'][k]['correct'] if a['n'] else None for k in CONTROLS]
+        line(summary,i+25,[h,hits(a)]+correct+[compare['gain']])
+        line(summary,i+30,[h,hits(d['strict']['strong']),hits(d['spaced']['strong'])])
+        summary.merge_range(i+30,3,i+30,9,'、'.join(LABELS[k] for k in compare['best']) or '—',
+                            formats[i%2,'normal'])
         up,down=d['up_recall'],d['down_recall']
         line(sides,i+3,[h,d['called_up'],d['called_down'],up['n'],up['correct'],up['accuracy'],
                          down['n'],down['correct'],down['accuracy'],d['flat']],(5,8))
@@ -239,6 +263,8 @@ def workbook(path,data,rows):
         for i,txt in enumerate(notes,20):
             sh.merge_range(i,0,i,9,txt,note)
             sh.set_row(i,36)
+    summary.merge_range(34,0,34,9,'净增正确为 D4 正确数减去同批最强对照正确数。提前存证和非重叠分别与强信号取交集。非重叠样本先按全部签发时刻选定，再查看强信号。',note)
+    summary.set_row(34,36)
     top(day,'按预先划定的 24 小时段查看表现',8)
     header(day,2,['第几日','期限（分）','正确','已核验','准确率','最强对照','净增正确','准确率差'])
     day.set_column(5,5,36)
