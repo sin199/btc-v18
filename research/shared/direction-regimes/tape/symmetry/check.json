@@ -1,0 +1,13 @@
+{
+  "changed_sign_errors": 0,
+  "changes": 48,
+  "directions": 1330,
+  "intervals": 16,
+  "max_odd_error": {
+    "C": 1.34781075189494e-13,
+    "F": 1.3877787807814457e-13
+  },
+  "months": 240,
+  "recall": 60,
+  "summaries": 30
+}
