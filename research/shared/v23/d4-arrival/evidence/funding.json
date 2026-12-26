@@ -1,0 +1,89 @@
+{
+  "events": [
+    {
+      "history": [
+        [
+          "1798243140000",
+          "49857.5",
+          "49882.8",
+          "49857.5",
+          "49882.8",
+          "1"
+        ],
+        [
+          "1798243080000",
+          "49880.6",
+          "49880.6",
+          "49859",
+          "49859",
+          "1"
+        ]
+      ],
+      "rate": "0.0000416300871689",
+      "until": 1798243200000,
+      "url": "https://www.okx.com/api/v5/market/history-mark-price-candles?instId=BTC-USDT-SWAP&bar=1m&after=1798243200000&limit=2"
+    },
+    {
+      "history": [
+        [
+          "1798214340000",
+          "49430.8",
+          "49461.5",
+          "49423.9",
+          "49441.5",
+          "1"
+        ],
+        [
+          "1798214280000",
+          "49358.7",
+          "49442.8",
+          "49357.9",
+          "49430.9",
+          "1"
+        ]
+      ],
+      "rate": "0.0000256334731782",
+      "until": 1798214400000,
+      "url": "https://www.okx.com/api/v5/market/history-mark-price-candles?instId=BTC-USDT-SWAP&bar=1m&after=1798214400000&limit=2"
+    }
+  ],
+  "history": [
+    {
+      "formulaType": "withRate",
+      "fundingRate": "0.0000416300871689",
+      "fundingTime": "1798243200000",
+      "instId": "BTC-USDT-SWAP",
+      "instType": "SWAP",
+      "method": "current_period",
+      "realizedRate": "0.0000416300871689"
+    },
+    {
+      "formulaType": "withRate",
+      "fundingRate": "0.0000256334731782",
+      "fundingTime": "1798214400000",
+      "instId": "BTC-USDT-SWAP",
+      "instType": "SWAP",
+      "method": "current_period",
+      "realizedRate": "0.0000256334731782"
+    },
+    {
+      "formulaType": "withRate",
+      "fundingRate": "-0.0000221069988272",
+      "fundingTime": "1798185600000",
+      "instId": "BTC-USDT-SWAP",
+      "instType": "SWAP",
+      "method": "current_period",
+      "realizedRate": "-0.0000221069988272"
+    },
+    {
+      "formulaType": "withRate",
+      "fundingRate": "0.0000210254008487",
+      "fundingTime": "1798156800000",
+      "instId": "BTC-USDT-SWAP",
+      "instType": "SWAP",
+      "method": "current_period",
+      "realizedRate": "0.0000210254008487"
+    }
+  ],
+  "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&after=1798245122513&limit=4"
+}
