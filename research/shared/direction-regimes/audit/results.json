@@ -1,0 +1,13 @@
+{
+  "delivery_windows": 115830,
+  "entries": {
+    "monthly": 1152,
+    "summary": 144
+  },
+  "intervals": 72,
+  "method_lag_wave_checks": 486264,
+  "waves": {
+    "early": 4364,
+    "primary": 15897
+  }
+}
