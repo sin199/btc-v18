@@ -1,0 +1,3 @@
+rule,n,mean_n,months20,months_both,quantity,sides,direction,increment,delayed
+FA01,1306,36.27777777777778,36,1,True,True,False,False,False
+S,1155,32.083333333333336,36,2,True,True,False,False,False
