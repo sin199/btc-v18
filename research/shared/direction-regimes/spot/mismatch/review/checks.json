@@ -1,0 +1,16 @@
+{
+  "changes": 144,
+  "complete_tail_rechecks": 22,
+  "daily_bars": 20160,
+  "daily_difference_rows": 2933,
+  "full_inputs": 35280,
+  "monthly_bars": 1578240,
+  "previous_ten_or_two_inputs_on_changed_minutes": 0,
+  "price_changes": 110,
+  "sensitivity_rows": 432,
+  "short_tails": 980,
+  "substituted_count": 10314,
+  "test_wave_count": 10314,
+  "wave_changes": 2,
+  "zero_to_live": 17
+}
