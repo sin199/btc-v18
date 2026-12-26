@@ -1,0 +1,24 @@
+{
+  "aggregate": {
+    "calendar": 144,
+    "direction_and_coverage": 72,
+    "summary": 36
+  },
+  "budget_minutes": {
+    "contrasts": 18,
+    "monthly": 360,
+    "summary": 54
+  },
+  "budget_rows": 3369,
+  "budget_ticks": {
+    "contrasts": 18,
+    "monthly": 144,
+    "summary": 54
+  },
+  "individual": {
+    "calendar": 240,
+    "direction_and_coverage": 48,
+    "summary": 60
+  },
+  "latency": 60
+}

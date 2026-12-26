@@ -1,0 +1,51 @@
+{
+  "agg": {
+    "daily_archives": 365,
+    "differences": 27666,
+    "funding": 524,
+    "raw_rows": 572280820,
+    "rows": 9222,
+    "saved": 92644300,
+    "targets": {
+      "late": 1,
+      "ok": 18339,
+      "unbracketed": 2
+    },
+    "unknown": 3,
+    "windows": 4611
+  },
+  "constituent_samples": [
+    {
+      "day": "2025-12-01",
+      "gaps": 8689,
+      "scanned": 6767987,
+      "selected": 697909
+    },
+    {
+      "day": "2026-10-27",
+      "gaps": 9535,
+      "scanned": 2540264,
+      "selected": 326681
+    }
+  ],
+  "raw": {
+    "daily_archives": 365,
+    "differences": 27666,
+    "funding": 505,
+    "raw_rows": 1406139177,
+    "rows": 9222,
+    "saved": 231210743,
+    "targets": {
+      "gap": 476,
+      "ok": 17866
+    },
+    "unknown": 469,
+    "windows": 4611
+  },
+  "selection": {
+    "BI": 1546,
+    "BX": 1309,
+    "RI": 18,
+    "RX": 14
+  }
+}
