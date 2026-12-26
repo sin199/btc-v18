@@ -1,0 +1,14 @@
+{
+  "checked_rows": {
+    "calendar": 144,
+    "checks": 5,
+    "intervals": 12,
+    "lead": 12,
+    "skipped": 36,
+    "summary": 180
+  },
+  "draws": 10000,
+  "ledger_rows": 106736,
+  "seed": 261226,
+  "weeks": 157
+}

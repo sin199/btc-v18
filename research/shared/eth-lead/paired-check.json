@@ -1,0 +1,8 @@
+{
+  "absolute_tolerance": 1e-07,
+  "controls": 4222,
+  "observations": 4372,
+  "resamples": 10000,
+  "seed": 261227,
+  "summary_rows": 48
+}

@@ -1,0 +1,19 @@
+{
+  "matched": 2111,
+  "rows": 2186,
+  "segments": {
+    "early": {
+      "alerts": 734,
+      "flat": 1,
+      "matched_long": 315,
+      "matched_short": 386,
+      "unmatched": 32
+    },
+    "main": {
+      "alerts": 1452,
+      "matched_long": 684,
+      "matched_short": 726,
+      "unmatched": 42
+    }
+  }
+}
