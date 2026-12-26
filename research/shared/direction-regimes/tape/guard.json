@@ -1,0 +1,8 @@
+{
+  "earlier_decisions_rechecked_with_repetitions": 7331,
+  "embargoed_and_test_windows": 668,
+  "future_input_mutations": 24,
+  "hidden_seconds_per_window": 2070,
+  "predictions_unchanged": 665,
+  "training_labels_unchanged": 312
+}
