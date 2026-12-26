@@ -1,0 +1,126 @@
+{
+  "decisions": "fa55b59353ad174e89c79c6f742f34be53c3a43c00607711de3a3965b9e52c11",
+  "embargo_fit_invariant": true,
+  "monthly": [
+    {
+      "checked": 0,
+      "later_changed": 665,
+      "utc": "2024-12"
+    },
+    {
+      "checked": 9,
+      "later_changed": 656,
+      "utc": "2025-01"
+    },
+    {
+      "checked": 29,
+      "later_changed": 636,
+      "utc": "2025-02"
+    },
+    {
+      "checked": 54,
+      "later_changed": 611,
+      "utc": "2025-03"
+    },
+    {
+      "checked": 82,
+      "later_changed": 583,
+      "utc": "2025-04"
+    },
+    {
+      "checked": 113,
+      "later_changed": 552,
+      "utc": "2025-05"
+    },
+    {
+      "checked": 155,
+      "later_changed": 510,
+      "utc": "2025-06"
+    },
+    {
+      "checked": 188,
+      "later_changed": 477,
+      "utc": "2025-07"
+    },
+    {
+      "checked": 221,
+      "later_changed": 444,
+      "utc": "2025-08"
+    },
+    {
+      "checked": 259,
+      "later_changed": 406,
+      "utc": "2025-09"
+    },
+    {
+      "checked": 295,
+      "later_changed": 370,
+      "utc": "2025-10"
+    },
+    {
+      "checked": 309,
+      "later_changed": 356,
+      "utc": "2025-11"
+    },
+    {
+      "checked": 326,
+      "later_changed": 339,
+      "utc": "2025-12"
+    },
+    {
+      "checked": 342,
+      "later_changed": 323,
+      "utc": "2026-01"
+    },
+    {
+      "checked": 362,
+      "later_changed": 303,
+      "utc": "2026-02"
+    },
+    {
+      "checked": 382,
+      "later_changed": 283,
+      "utc": "2026-03"
+    },
+    {
+      "checked": 403,
+      "later_changed": 262,
+      "utc": "2026-04"
+    },
+    {
+      "checked": 433,
+      "later_changed": 232,
+      "utc": "2026-05"
+    },
+    {
+      "checked": 489,
+      "later_changed": 176,
+      "utc": "2026-06"
+    },
+    {
+      "checked": 518,
+      "later_changed": 147,
+      "utc": "2026-07"
+    },
+    {
+      "checked": 549,
+      "later_changed": 116,
+      "utc": "2026-08"
+    },
+    {
+      "checked": 563,
+      "later_changed": 102,
+      "utc": "2026-09"
+    },
+    {
+      "checked": 604,
+      "later_changed": 61,
+      "utc": "2026-10"
+    },
+    {
+      "checked": 646,
+      "later_changed": 19,
+      "utc": "2026-11"
+    }
+  ]
+}
