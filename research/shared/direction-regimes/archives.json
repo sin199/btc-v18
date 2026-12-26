@@ -1,0 +1,37 @@
+{
+  "coin": {
+    "absent": 5760,
+    "archives": 71,
+    "partial": 0,
+    "rows": 3104640,
+    "zero": 11002
+  },
+  "fee": {
+    "absent": 0,
+    "archives": 71,
+    "partial": 0,
+    "rows": 6480,
+    "zero": 0
+  },
+  "mark": {
+    "absent": 12962,
+    "archives": 71,
+    "partial": 0,
+    "rows": 3097438,
+    "zero": 0
+  },
+  "perp": {
+    "absent": 0,
+    "archives": 71,
+    "partial": 0,
+    "rows": 3110400,
+    "zero": 367
+  },
+  "spot": {
+    "absent": 1073,
+    "archives": 71,
+    "partial": 5,
+    "rows": 3109327,
+    "zero": 161
+  }
+}

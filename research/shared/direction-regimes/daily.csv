@@ -1,0 +1,8 @@
+tag,day,url,sha256,minutes,valid
+coin,2023-08-28,https://data.binance.vision/data/futures/cm/daily/klines/BTCUSD_PERP/1m/BTCUSD_PERP-1m-2023-08-28.zip,2f60d155607d20e67cf17258a891d56412363909ff187c5c99f298eec2d63963,1440,1435
+coin,2023-08-29,https://data.binance.vision/data/futures/cm/daily/klines/BTCUSD_PERP/1m/BTCUSD_PERP-1m-2023-08-29.zip,d814141d4ace43b6bc8565b19143527f44f6e1f0be9945b1b481688320cd29bf,1440,1427
+coin,2023-08-30,https://data.binance.vision/data/futures/cm/daily/klines/BTCUSD_PERP/1m/BTCUSD_PERP-1m-2023-08-30.zip,d02081163a908b4c79b8f60593b853c3619b07903a6898c54919d4b8260f1c0b,1440,1437
+coin,2023-08-31,https://data.binance.vision/data/futures/cm/daily/klines/BTCUSD_PERP/1m/BTCUSD_PERP-1m-2023-08-31.zip,4ee173643fa72fafe5aa3be68fb8f4d80c13cdfb5c4e6e1aeebd916c8a050b41,1440,1431
+mark,2023-02-24,https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2023-02-24.zip,ca3745ada0d946c65407cb010a2a5fcac37bf2e2cceebbb19dc9cb30ecd2473e,1440,1440
+mark,2024-08-12,https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2024-08-12.zip,139f800b758d844744b51a2d2fa1e0391447091faba2cccedb17028acb34d8cc,1438,1438
+mark,2026-06-29,https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2026-06-29.zip,200e2ef30a86e9f91c011dae30d864f73c8480fddecc73ea227958596f6cd11c,1440,1440
