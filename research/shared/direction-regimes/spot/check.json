@@ -1,0 +1,26 @@
+{
+  "agg_prints": 24992409,
+  "changed_directions": 0,
+  "filters": 32,
+  "fitted_directions": 5320,
+  "futures_minute_grid": 1578240,
+  "interval_checks": 32,
+  "ledger": 39900,
+  "max_absolute_coefficient_error": {
+    "P": 3.3331657228741207e-07,
+    "U": 2.624925105054743e-07,
+    "X": 8.732988737714109e-08,
+    "Z": 1.1290197751701037e-07,
+    "broad_cash": 6.042936090758233e-09,
+    "broad_um": 7.401006793528175e-09,
+    "small_cash": 5.196451083322451e-08,
+    "small_um": 8.522949290767912e-09
+  },
+  "months": 1440,
+  "pair_rows": 420,
+  "quote_pairs": 3920,
+  "recall_rows": 360,
+  "spot_seconds": 88200,
+  "spot_windows": 980,
+  "wave_count": 10314
+}
