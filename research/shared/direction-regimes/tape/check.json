@@ -1,0 +1,28 @@
+{
+  "changes": 30,
+  "comparisons": 36,
+  "individual_rows": 12258,
+  "intervals": 6,
+  "monthly_rows": 480,
+  "price_discrepancies": 155,
+  "price_rows": 3920,
+  "recall_rows": 108,
+  "second_cells": 2116800,
+  "summaries": 54,
+  "training": {
+    "fits": 4,
+    "newton": {
+      "C": {
+        "max_coefficient_gap": 1.1195932986263202e-08,
+        "sign_changes": 0
+      },
+      "F": {
+        "max_coefficient_gap": 2.624925105054743e-07,
+        "sign_changes": 0
+      }
+    },
+    "test": 665,
+    "train": 312
+  },
+  "windows": 980
+}
