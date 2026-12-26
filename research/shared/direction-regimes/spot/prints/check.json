@@ -1,0 +1,21 @@
+{
+  "bound_rows": 24,
+  "changed_directions": 0,
+  "coverage_rows": 864,
+  "executions_in_windows": 65610870,
+  "flips": 528,
+  "intervals": 22,
+  "ledger_rows": 95760,
+  "market_waves": 10314,
+  "max_abs_weight_error": {
+    "A": 9.215435331499933e-09,
+    "B": 1.1715924119748422e-07,
+    "N": 7.026441162238939e-08
+  },
+  "model_direction_checks": 1995,
+  "monthly": 3456,
+  "quote_pairs": 5880,
+  "sample_archives": 72,
+  "seconds": 2126600,
+  "spot_input_disagreements": []
+}
