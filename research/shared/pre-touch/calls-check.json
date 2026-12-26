@@ -1,0 +1,19 @@
+{
+  "issued": {
+    "C": 960,
+    "CP": 936,
+    "D": 996,
+    "F": 981,
+    "G": 969,
+    "M": 987,
+    "M30": 988,
+    "P": 916,
+    "all": 8247,
+    "rare": 238
+  },
+  "max_abs_penalized_mean_gradient": 1.032e-07,
+  "models": 18,
+  "reference": 1436,
+  "test": 10970,
+  "training": 4430
+}
