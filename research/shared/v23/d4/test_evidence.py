@@ -77,6 +77,20 @@ class RoundTrip(unittest.TestCase):
         self.assertNotIn('只看提前存证原件',text)
         self.assertIn('强信号已发',text)
         self.assertIn('提前存证子集的远端回读',text)
+        self.assertNotIn('已全部到期的 24 小时段',text)
+
+    def test_day_cutoff_and_missing_records(self):
+        from describe_d4 import closed_days
+        deadline=T+287*300000+90000+3600000+15000
+        self.assertEqual(closed_days(deadline-1,[],{}),[])
+        rows=[dict(bar=str(t),horizon=str(h),state='missed') for t in s.SLOTS[:288] for h in s.H]
+        day=d4score.group([dict(state='missed')]*288)
+        stats={str(h):dict(days=[day]) for h in s.H}
+        detail=closed_days(deadline,rows,stats)
+        self.assertEqual(len(detail),3)
+        self.assertEqual(detail[-1],['2026-12-25',60]+['—']*6+[288,0])
+        with self.assertRaisesRegex(ValueError,'day grid'):
+            closed_days(deadline,rows[1:],stats)
 
     def test_restore(self):
         dest=snapshot_fixture(self)

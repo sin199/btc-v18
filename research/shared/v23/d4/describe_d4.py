@@ -4,7 +4,7 @@ import csv
 import json
 from pathlib import Path
 
-from verify_d4 import H,CONTROLS,verify,check
+from verify_d4 import H,CONTROLS,START,STEP,verify,check
 from bias_d4 import analyze
 from export_d4 import fmt,hits,pct,SIDE,LABELS,strong_comparison
 
@@ -24,6 +24,34 @@ def strong_summary(r):
     counts=[r['strong_controls'][k]['correct'] if r['strong']['n'] else '—' for k in CONTROLS]
     return [hits(r['strong'])]+counts+[compare['gain'] if compare['best'] else '—',
                                       hits(r['strict']['strong']),hits(r['spaced']['strong'])]
+
+
+def closed_days(asof,data,results):
+    """Wait out even the final slot's maximum issuance and settlement delays."""
+    size=86400000//STEP
+    rows=[]
+    for index in range(14):
+        start=START+index*86400000
+        end=start+(size-1)*STEP
+        if asof<end+90000+max(H)*60000+15000:
+            break
+        day=[r for r in data if start<=int(r['bar'])<=end]
+        for h in H:
+            g=[r for r in day if r['horizon']==str(h)]
+            q=results[str(h)]['days'][index]
+            check([int(r['bar']) for r in g]==list(range(start,end+1,STEP)),'day grid')
+            check(all(r['state'] in ('missed','missing','verified') for r in g),'open day')
+            for k in ('missed','missing','verified'):
+                check(q[k]==sum(r['state']==k for r in g),'day totals')
+            early=[r for r in g if r['state']=='verified' and r['before_30']=='True']
+            passed=sum(int(r['hit_d4']) for r in early)
+            high=max(q[k]['correct'] for k in CONTROLS)
+            best='、'.join(LABELS[k] for k in CONTROLS if q[k]['correct']==high)
+            rows.append([fmt(start)[:10],h,hits(q['d4']),pct(q['d4']['accuracy']),
+                         f"{passed}/{len(early)}" if early else '—',hits(q['strong']),
+                         best if q['verified'] else '—',q['gain'] if q['verified'] else '—',
+                         q['missed'],q['missing']])
+    return rows
 
 
 def describe(folder,components=False):
@@ -136,6 +164,11 @@ def describe(folder,components=False):
     table(['期限','D4 对 / 已核验']+[LABELS[k] for k in CONTROLS]+['净增正确','提前存证对 / 总','非重叠对 / 总'],
           each(strong_summary))
     paragraph('只取签发时已标为 D4 强信号并且已核验的时点。各对照列为正确数，净增正确为 D4 正确数减去其中最高值。最后两列分别是 D4 强信号与提前存证、非重叠样本的交集。先按全部签发时间选出非重叠样本，再查看其中的强信号。')
+    days=closed_days(payload['asof'],data,q)
+    if days:
+        paragraph('## 已全部到期的 24 小时段')
+        paragraph('每段含北京时间当日 20:30 至次日 20:25 的 288 个位置，最后一个位置的 60 分钟核验时限结束后列入。净增正确按该日全部已核验样本与当天最强对照计算。总表使用截至快照时的累计正确数除以累计已核验数，包含尚未走完整段的已核验记录。')
+        table(['起始日期','分钟','D4 对 / 总','准确率','提前存证对 / 总','强信号对 / 总','当日最强对照','净增正确','漏发','到期缺测'],days)
     paragraph('## 方向偏向检查')
     if components:
         paragraph('[查看这批原始分数如何形成](components.md) · [各签发位置的分项](direction-components.csv?raw=true)')
