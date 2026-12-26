@@ -1,0 +1,21 @@
+{
+  "reps": 10000,
+  "rows": 1664,
+  "tables": {
+    "bounds": 12,
+    "calendar": 648,
+    "checks": 2,
+    "intervals": 24,
+    "lead": 54,
+    "omissions": 216,
+    "pairs": 12,
+    "parts": 24,
+    "raw_reclaims": 24,
+    "same_clock": 96,
+    "summary": 492,
+    "timing": 6,
+    "waves": 54
+  },
+  "timing_pairs": 683,
+  "weeks": 157
+}
