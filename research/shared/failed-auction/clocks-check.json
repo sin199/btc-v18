@@ -1,0 +1,15 @@
+{
+  "brackets": 9240,
+  "calendar": 72,
+  "complete": 4511,
+  "criteria": 6,
+  "funded": 268,
+  "ledger": 4620,
+  "minute_mismatches": [],
+  "paired_and_robust": 27,
+  "status": {
+    "gap": 110,
+    "ok": 9130
+  },
+  "summary": 54
+}
