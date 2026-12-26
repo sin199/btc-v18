@@ -1,0 +1,30 @@
+{
+  "fee": {
+    "absent": 0,
+    "archives": 61,
+    "partial": 0,
+    "rows": 5568,
+    "zero": 0
+  },
+  "mark": {
+    "absent": 5762,
+    "archives": 61,
+    "partial": 0,
+    "rows": 2666878,
+    "zero": 0
+  },
+  "perp": {
+    "absent": 0,
+    "archives": 61,
+    "partial": 0,
+    "rows": 2672640,
+    "zero": 308
+  },
+  "spot": {
+    "absent": 80,
+    "archives": 61,
+    "partial": 2,
+    "rows": 2672560,
+    "zero": 72
+  }
+}

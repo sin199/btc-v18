@@ -1,0 +1,43 @@
+{
+  "events": 22628,
+  "matches": 1045,
+  "models": [
+    {
+      "gradient": 2.2071552839611357e-08,
+      "max_score_delta": 3.608224830031759e-15,
+      "model": "F",
+      "side": "long"
+    },
+    {
+      "gradient": 5.941567861252654e-08,
+      "max_score_delta": 4.052314039881821e-15,
+      "model": "F",
+      "side": "short"
+    },
+    {
+      "gradient": 1.9087896553663442e-08,
+      "max_score_delta": 1.7208456881689926e-15,
+      "model": "P",
+      "side": "long"
+    },
+    {
+      "gradient": 1.758888892311791e-08,
+      "max_score_delta": 2.9976021664879227e-15,
+      "model": "P",
+      "side": "short"
+    },
+    {
+      "gradient": 4.6817366392620496e-08,
+      "max_score_delta": 3.9968028886505635e-14,
+      "model": "S",
+      "side": "long"
+    },
+    {
+      "gradient": 2.9270583060328956e-08,
+      "max_score_delta": 4.007905118896815e-14,
+      "model": "S",
+      "side": "short"
+    }
+  ],
+  "test": 13889
+}
