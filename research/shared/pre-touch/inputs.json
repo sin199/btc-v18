@@ -1,0 +1,28 @@
+{
+  "archives": {
+    "metrics": {
+      "bad_data": 643,
+      "duplicate_slots": 0,
+      "off_grid": 0,
+      "rows": 517095,
+      "unsorted": 1012,
+      "usable": 516452,
+      "zips": 1796
+    },
+    "premium": {
+      "rows": 2625054,
+      "usable": 2625054,
+      "zips": 60
+    }
+  },
+  "grids": {
+    "positions": "9798470af3654570f3a49106ced67ff9159c0a7d17e6478ba1f195bf8a83676d",
+    "premium": "9aa99f5eb8d431ae508af6a3ca721f50c31e4be623625d9c31bd17484857fb51"
+  },
+  "public_months": {
+    "fee": 61,
+    "mark": 61,
+    "perp": 61,
+    "spot": 61
+  }
+}
