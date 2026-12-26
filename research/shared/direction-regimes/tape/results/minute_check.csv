@@ -1,0 +1,5 @@
+lag,phase,n,changed,incomplete,max_abs_cents
+120,entry,980,41,0,60
+120,end,980,37,0,50
+300,entry,980,38,0,110
+300,end,980,39,0,100
