@@ -89,6 +89,10 @@ def describe(folder,components=False):
     paragraph(f"截至北京时间 **{fmt(payload['asof'])}**，共签发 **{full['issued']}** 组，"
               f"漏发 {full['missed']} 组，未开始 {full['upcoming']} 组。"
               f"首条签发 {fmt(issued[0]['issued'])}，本表最后一条签发 {fmt(issued[-1]['issued'])}。")
+    elapsed=full['issued']+full['missed']
+    paragraph(f"已签发或已错过的 {elapsed} 个位置中，签发覆盖率为 **{pct(full['issued']/elapsed)}**。"
+              f"其中 {len(early)} 组通过提前存证检查，占这 {elapsed} 个位置的 {pct(len(early)/elapsed)}。"
+              "漏发不计入准确率。完整窗口的签发覆盖率目标为至少 95%。")
     paragraph('[离线核验页](V23-D4.html?raw=true) · [Excel](V23-D4.xlsx?raw=true) · '
               '[逐条 CSV](V23-D4.csv?raw=true) · [核验补充数据](supplement) · '
               f'[本批截止原件](https://github.com/sin199/btc-v18/tree/{head}/research/shared/v23/d4/window) · '
