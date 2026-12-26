@@ -1,0 +1,7 @@
+period,side,candidate,eligible,alert,raw_alert
+calibration,-1,387,288,261,336
+calibration,0,0,0,0,0
+calibration,1,451,288,259,398
+evaluation,-1,777,607,535,669
+evaluation,0,0,0,0,0
+evaluation,1,903,629,566,783
