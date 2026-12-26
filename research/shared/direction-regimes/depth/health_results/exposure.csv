@@ -1,0 +1,16 @@
+clock,type,n,today,previous,either
+G_full,raw,980,6,6,7
+G_full,structural,980,11,7,12
+G_full,used,980,0,0,0
+G_missing,raw,53,6,6,7
+G_missing,structural,53,7,7,8
+G_missing,used,53,0,0,0
+G_fixed,raw,927,0,0,0
+G_fixed,structural,927,4,0,4
+G_fixed,used,927,0,0,0
+D_own,raw,996,0,0,0
+D_own,structural,996,0,0,0
+D_own,used,996,0,0,0
+eligible,raw,21454,0,0,0
+eligible,structural,21454,66,76,139
+eligible,used,21454,0,0,0
