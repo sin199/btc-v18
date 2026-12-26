@@ -1,0 +1,18 @@
+{
+  "accounts": 3990,
+  "all_day_count_disagreements": 7,
+  "all_day_minutes": 852480,
+  "all_day_record_count": 1842455972,
+  "boundaries": 12,
+  "days": 592,
+  "directions_checked": 1330,
+  "groups": 168,
+  "jumps_in_all_days": 2142191,
+  "minutes_of_alerts": 1960,
+  "months": 1344,
+  "recalls": 168,
+  "resampled_intervals": 10,
+  "revisions": 120,
+  "usable_after": 665,
+  "usable_before": 147
+}
