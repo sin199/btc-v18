@@ -1,0 +1,11 @@
+rule,n,long_n,short_n,quantity,sides,direction
+X,700,360,340,True,True,False
+I,904,454,450,True,True,False
+FA01,454,211,243,True,True,False
+S,357,127,230,True,True,False
+F,439,170,269,True,True,False
+P,461,267,194,True,True,False
+RX,14,7,7,False,False,False
+RI,18,9,9,False,False,False
+BX,1309,671,638,True,True,False
+BI,1546,793,753,True,True,False
