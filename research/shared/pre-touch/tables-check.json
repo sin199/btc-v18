@@ -1,0 +1,20 @@
+{
+  "confirm-results/controls.csv": 36,
+  "confirm-results/losses.csv": 18,
+  "confirm-results/monthly.csv": 108,
+  "confirm-results/summary.csv": 108,
+  "confirm-results/waves.csv": 27,
+  "cross-results/controls.csv": 36,
+  "cross-results/losses.csv": 432,
+  "cross-results/monthly.csv": 144,
+  "cross-results/summary.csv": 144,
+  "cross-results/waves.csv": 36,
+  "results/controls.csv": 36,
+  "results/excluded.csv": 51,
+  "results/monthly.csv": 216,
+  "results/sources.csv": 9,
+  "results/summary.csv": 216,
+  "results/waves.csv": 54,
+  "rows": 1671,
+  "values": 23646
+}
