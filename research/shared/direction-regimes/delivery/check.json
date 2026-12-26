@@ -1,0 +1,7 @@
+{
+  "fixed_direction_cases": 18,
+  "limits": 64,
+  "milp_optima": 137,
+  "month_cells": 108,
+  "published_oracle_decisions": 0
+}
