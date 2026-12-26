@@ -1,0 +1,6 @@
+test,passed
+at_least_720,True
+both_at_least_100,True
+all_at_least_70pct,False
+over_best_low_positive,False
+over_best_after_5m,False
