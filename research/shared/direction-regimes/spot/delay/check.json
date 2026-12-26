@@ -1,0 +1,18 @@
+{
+  "hour": {
+    "alerts": 665,
+    "detail": 6990,
+    "groups": 40,
+    "price_pairs": 361095,
+    "seconds_per_alert": 181,
+    "trace_rows": 2534
+  },
+  "quarter": {
+    "alerts": 631,
+    "detail": 4416,
+    "groups": 26,
+    "price_pairs": 342633,
+    "seconds_per_alert": 181,
+    "trace_rows": 1810
+  }
+}
