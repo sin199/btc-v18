@@ -1,0 +1,7 @@
+span,group,frequency,both_n,precision,best_possible,measured_change
+prior,all,True,True,False,False,-0.0280970625798212
+prior,kept,True,True,False,False,0.007048159833053676
+published_year,all,True,True,False,False,-0.04953560371517028
+published_year,kept,True,True,False,False,0.02267309631528135
+full,all,True,True,False,False,-0.034358047016274866
+full,kept,True,True,False,False,0.012082487428081773
