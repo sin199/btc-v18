@@ -186,7 +186,7 @@ th{font-size:12px}
 </div>
 <section class="card pad">
 <div class="ledgerbar"><div><h2 id="recordtitle">逐条核对</h2><p id="subcount"></p></div>
-<select id="filter" aria-label="筛选判定"><option value="verified">全部已核验</option><option value="wrong">判断错</option><option value="right">判断对</option><option value="high">强信号</option><option value="up">实际上涨</option><option value="down">实际下跌</option><option value="spaced">非重叠样本</option><option value="early">提前存证</option><option value="open">未核验与漏发</option></select></div>
+<select id="filter" aria-label="筛选判定"><option value="verified">全部已核验</option><option value="wrong">判断错</option><option value="right">判断对</option><option value="high">强信号</option><option value="up">实际上涨</option><option value="down">实际下跌</option><option value="spaced">非重叠样本</option><option value="early">提前存证</option><option value="late">未通过提前存证检查</option><option value="open">未核验与漏发</option></select></div>
 <div id="records"></div>
 <div class="pager"><button id="newer">上一页</button><small id="paging"></small><button id="older">下一页</button></div>
 </section>
@@ -239,6 +239,13 @@ put('hero','<div class="spread"><h2>已核验方向准确率</h2><span class="to
 '<div class="metrics">'+terms.map(h=>{const d=stats[h].d4;return '<div class="metric"><div class="duration">'+label(h)+(h===60?' · 主项':'')+'</div><div class="number">'+pct(d.accuracy)+'</div><small>'+(d.n?d.correct+' 对 / '+d.n+' 条':'等待核验')+'</small></div>'}).join('')+'</div>'+
 '<p class="foot">签发 '+base.issued+' 组，提前存证 '+base.early+' 组。相邻预测和不同期限共享行情，不能相加当作独立样本。</p>')
 put('coverage',table(['期限','已核验','待核验','到期缺测','漏发'],terms.map(h=>{const d=stats[h];return [label(h),d.verified,d.pending,d.missing,d.missed]})))
+if(base.early!==base.issued){
+ const count=base.issued-base.early
+ const box=document.createElement('p')
+ box.style.marginTop='9px'
+ box.textContent='全量含 '+count+' 组未通过提前存证检查的原件。仅看提前存证，'+terms.map(h=>h+' 分钟 '+pn(stats[h].strict.d4)).join('，')+'。'
+ by('hero').appendChild(box)
+}
 by('count').textContent='计划 4,032 组，尚未开始 '+base.upcoming+' 组。平价计错，漏发和缺测均单列。'
 put('strong',table(['期限','已发','对 / 已核验','准确率','覆盖'],terms.map(h=>{const d=stats[h];return [label(h),d.strong_issued,hits(d.strong),pct(d.strong.accuracy),pct(d.strong_verified_share)]})))
 by('note').textContent='原件共 '+data.batches+' 批。数据截止后产生的到期成交不在本快照中。全部判断都按签发时的方向核对。'
@@ -282,7 +289,7 @@ function card(r){
 function records(){
  const mode=by('filter').value
  const chosen=rows.filter(r=>r.horizon===horizon && (mode==='open'?r.state!=='已核验':r.state==='已核验' &&
-   ({verified:true,wrong:!r.hit_d4,right:!!r.hit_d4,high:r.strong==='是',up:r.actual==='涨',down:r.actual==='跌',spaced:r.spaced==='是',early:r.before_30==='是'})[mode]))
+   ({verified:true,wrong:!r.hit_d4,right:!!r.hit_d4,high:r.strong==='是',up:r.actual==='涨',down:r.actual==='跌',spaced:r.spaced==='是',early:r.before_30==='是',late:r.before_30==='否'})[mode]))
  const pages=Math.ceil(chosen.length/size)
  page=Math.max(0,Math.min(page,pages-1))
  by('recordtitle').textContent=label(horizon)+' · 逐条核对'

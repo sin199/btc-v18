@@ -6,11 +6,17 @@ from pathlib import Path
 
 from verify_d4 import H,verify,check
 from bias_d4 import analyze
-from export_d4 import fmt,hits,pct,SIDE
+from export_d4 import fmt,hits,pct,SIDE,LABELS
 
 
 def diff(value):
     return '—' if value is None else f'{value*100:+.2f}'
+
+
+def strict_summary(r):
+    names='、'.join(LABELS[k] for k in r['best']) or '—'
+    return [hits(r['d4']),pct(r['d4']['accuracy']),r['d1']['correct'],r['d2']['correct'],
+            r['d3']['correct'],names,r['d4']['correct']-r['gain']]
 
 
 def describe(folder,components=False):
@@ -26,7 +32,9 @@ def describe(folder,components=False):
     issued=[r for r in data if r.get('issued') and r['horizon']=='60']
     check(issued,'nothing signed')
     checks=[r for r in issued if r.get('confirmed')]
-    margin=min((int(r['readback_lead_ms']) for r in checks),default=0)
+    early=[r for r in checks if r['before_30']=='True']
+    delay=[r for r in checks if r['before_30']!='True']
+    margin=min((int(r['readback_lead_ms']) for r in early),default=None)
     events=audit['events']
     extras=audit['extra']
     result=[]
@@ -76,15 +84,34 @@ def describe(folder,components=False):
             labels[k+'_gap']=label+'行情缺行'
         gaps=[]
         for r in data:
-            if r['horizon']=='60' and r['state']=='missed':
-                errors=issues.get(r['bar'],[])
-                last=errors[-1] if errors else None
-                gaps.append([fmt(r['bar'])[:16],len(errors),
-                             fmt(last['timestamp'])[11:] if last else '—',
-                             labels.get(last['event'],'未分类') if last else '未记录拒绝原因'])
+            if r['horizon']!='60' or r['state']!='missed':
+                continue
+            errors=issues.get(r['bar'],[])
+            bar=int(r['bar'])
+            if errors:
+                last=errors[-1]
+                gaps.append([bar,bar,1,len(errors),fmt(last['timestamp'])[11:],
+                             labels.get(last['event'],'未分类')])
+            elif gaps and gaps[-1][3]==0 and gaps[-1][1]+300000==bar:
+                gaps[-1][1]=bar
+                gaps[-1][2]+=1
+            else:
+                gaps.append([bar,bar,1,0,'—','无签发原件，未记录取数尝试'])
         paragraph('## 未签发位置')
-        table(['北京时间','取数被拒次数','最后被拒时间','最后记录的原因'],gaps)
+        table(['北京时间起止','位置数','取数被拒次数','最后被拒时间','最后记录的原因'],
+              [[fmt(a)[:16]+(' 至 '+fmt(b)[:16] if a!=b else ''),n,errors,ts,label]
+               for a,b,n,errors,ts,label in gaps])
         paragraph('错过签发后不补发。若缺口集中在剧烈行情中，已核验样本可能低估困难时段的影响。')
+    if delay:
+        paragraph('## 只看提前存证原件')
+        paragraph(f'全量另含 {len(delay)} 份未通过提前存证检查的原件。下表将其全部剔除，'
+                  '各对照也使用相同的剩余时点。下方全量表仍按预先登记保留全部签发记录。')
+        table(['期限','D4 对 / 已核验','准确率','D1 对','D2 对','D3 对','同批最强对照','对照正确'],
+              each(lambda q:strict_summary(q['strict'])))
+        table(['签发（北京）','批次','远端回读（北京）','迟于 30 分钟到期（秒）','缺 HTTP 凭据'],
+              [[fmt(r['issued']),r['batch'],fmt(r['confirmed']),
+                f"{-int(r['readback_lead_ms'])/1000:.3f}" if int(r['readback_lead_ms'])<=0 else '未迟到',
+                '否' if r['http_date'] else '是'] for r in delay])
     paragraph('## 同一批成交上谁判对得更多')
     table(['期限','已核验','D1','D2','D3','D4','固定涨','固定跌','顺势','逆势','与最强对照差（百分点）'],
           each(lambda r:[r['verified']]+[r[k]['correct'] for k in ('d1','d2','d3','d4','up','down','trend','fade')]
@@ -137,7 +164,8 @@ def describe(folder,components=False):
     table(['期限','D4','到期','到期首笔','到期价','相邻成交编号','结果'],rows)
     paragraph(f"共 {audit['batches']} 批，核对 {audit['published']} 份首次提交原件。"
               f"其中 {audit['early']} 份的 Git 时间、远端回读、HTTP 日期三项均在 30 分钟到期前。"
-              f"远端回读相对到期最小余量 {margin/1000:.3f} 秒。上述时间是核查线索，不能独立证明实际发布时间。")
+              + (f"提前存证子集的远端回读最少提前 {margin/1000:.3f} 秒。" if margin is not None else '')
+              + '上述时间是核查线索，不能独立证明实际发布时间。')
     paragraph(f"初次取数受阻 {events['affected_bars']} 个位置，90 秒内恢复 {events['recovered']} 个。"
               f"额外按成交编号复查 {extras['verified_pages']} 个成交页，未取得 {len(extras['missing_pages'])} 个。"
               '签发后首笔起价的敏感性检查只计取得该成交的记录，不改主表。')

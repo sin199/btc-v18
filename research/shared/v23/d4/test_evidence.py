@@ -69,6 +69,15 @@ class RoundTrip(unittest.TestCase):
             self.assertEqual([r[4] for r in events],['taker_volume_mismatch','other_rejected'])
             self.assertNotIn('private',str(events))
 
+    def test_description(self):
+        from describe_d4 import describe
+        folder=snapshot_fixture(self)
+        text=describe(folder)
+        self.assertIn('无签发原件，未记录取数尝试',text)
+        self.assertNotIn('只看提前存证原件',text)
+        self.assertIn('强信号已发',text)
+        self.assertIn('提前存证子集的远端回读',text)
+
     def test_restore(self):
         dest=snapshot_fixture(self)
         folder=dest.parent
