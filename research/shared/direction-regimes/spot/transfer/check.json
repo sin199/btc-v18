@@ -1,0 +1,19 @@
+{
+  "alarms": 631,
+  "directions": 1262,
+  "far": 447,
+  "fee_occurrences": 80,
+  "groups": 504,
+  "ledger": 6310,
+  "mismatched": 0,
+  "monthly": 1536,
+  "no_quote": 0,
+  "quotes": 1262,
+  "recall": 336,
+  "reparsed_dates": 51,
+  "reparsed_records": 165965223,
+  "reparsed_seconds": 202020,
+  "verified_intervals": 8,
+  "wave_count": 10314,
+  "windows": 23347
+}
