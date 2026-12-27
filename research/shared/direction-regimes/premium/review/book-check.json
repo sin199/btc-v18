@@ -1,0 +1,21 @@
+{
+  "clickable_external_links": 0,
+  "formulas": 0,
+  "individual_prices": 28852,
+  "month_rows": 576,
+  "price_pairs": 14426,
+  "sheet_heights": {
+    "先往哪边": 94,
+    "同刻比较": 36,
+    "启动漏报": 184,
+    "定义": 16,
+    "方向与成本": 352,
+    "月包核对": 30,
+    "目标缺口": 12,
+    "补发与挤出": 684,
+    "读数": 24,
+    "逐月": 580,
+    "逐条方向": 7217
+  },
+  "worksheets": 11
+}
