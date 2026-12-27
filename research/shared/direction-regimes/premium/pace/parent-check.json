@@ -1,0 +1,16 @@
+{
+  "common_archive_digests": 482,
+  "days_with_id_gaps": 591,
+  "different_from_minute_open": 0,
+  "fee_missing": 0,
+  "funding": 41,
+  "h": 737,
+  "matching_public_seconds": 2126600,
+  "minute_open_checks": 2948,
+  "minute_unavailable": 0,
+  "original_independent_sample_days": 36,
+  "path_with_id_gap": 1125,
+  "price_pairs": 1474,
+  "prices_missing": 0,
+  "public_perp_archives": 592
+}
