@@ -1,0 +1,11 @@
+{
+  "all_signs_identical": true,
+  "compared_sides": 64,
+  "inference_rows": 2302,
+  "max_input_abs_error": 1.5845103007450234e-12,
+  "max_integer_score_difference": 736,
+  "max_parameter_abs_error": 2.253816390948571e-07,
+  "raw_minutes": 2849760,
+  "training_ambiguous_starts": 24,
+  "training_rows": 65752
+}
