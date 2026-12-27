@@ -1,0 +1,11 @@
+{
+  "groups": {
+    ".csv": 49,
+    ".gz": 19,
+    ".json": 17,
+    ".png": 1,
+    ".xlsx": 1
+  },
+  "index_sha256": "7fb39589e13abdb358e26d1337e9fde70c316c01e94cb35a757c09428ee5482b",
+  "unique_data_files": 87
+}
