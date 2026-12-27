@@ -1,0 +1,19 @@
+{
+  "decisions": 1720,
+  "training_blocks": 12,
+  "price_pairs": 3440,
+  "joint_integer_optima": 8,
+  "summary_rows": 256,
+  "monthly_rows": 576,
+  "control_rows": 48,
+  "wave_rows": 192,
+  "resamples": 20000,
+  "paired_intervals": 8,
+  "decision": {
+    "sample": true,
+    "accuracy": false,
+    "intervals": false,
+    "slower": false,
+    "pass": false
+  }
+}
