@@ -1,0 +1,19 @@
+{
+  "absent_mark_minutes": 12962,
+  "alert_union": 2828,
+  "distinct_minutes": 103160,
+  "first_minute_mismatch": 5,
+  "minutes_including_repeats": 104636,
+  "missing": 20,
+  "missing_fee": 0,
+  "prior_price_checks": 1574,
+  "quote_pairs": 11312,
+  "settlements": 159,
+  "unique_fee_times": 155,
+  "unmatched": 187,
+  "waves": {
+    "early": 9880,
+    "primary": 13418,
+    "recent": 2479
+  }
+}
