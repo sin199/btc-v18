@@ -1,0 +1,3 @@
+method,common_lags,min_delta,max_delta,mean_delta,mean_pp,improved,tied,worse,d180,d360,always_saved,always_broke,variable,independent_min,independent_max,old_missing,new_missing
+first,180001,-19,-9,-13.848156399131,-2.296543349773,0,0,180001,-15,-15,10,20,13,-23,3,0,0
+aggressor,180001,-19,-9,-13.854406364409,-2.2975798282602,0,0,180001,-15,-15,10,20,13,-23,2,0,0
