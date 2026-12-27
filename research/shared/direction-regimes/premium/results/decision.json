@@ -1,0 +1,16 @@
+{
+  "F": {
+    "intervals_clear_zero": false,
+    "passed": false,
+    "side_and_total_70": false,
+    "slower_both_positive": true,
+    "target_count": true
+  },
+  "R": {
+    "intervals_clear_zero": false,
+    "passed": false,
+    "side_and_total_70": false,
+    "slower_both_positive": false,
+    "target_count": true
+  }
+}
