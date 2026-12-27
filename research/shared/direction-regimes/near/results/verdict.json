@@ -1,0 +1,29 @@
+{
+  "hour": {
+    "checks": {
+      "count": true,
+      "primary_bounds": false,
+      "rate": false,
+      "sides": true,
+      "stress": false,
+      "transfer": false
+    },
+    "count": 164,
+    "passed": false,
+    "per_month": 27.333333333333332,
+    "rate": 0.6036585365853658
+  },
+  "offset": {
+    "checks": {
+      "count": true,
+      "primary_bounds": false,
+      "rate": false,
+      "sides": true,
+      "stress": false
+    },
+    "count": 142,
+    "passed": false,
+    "per_month": 23.666666666666668,
+    "rate": 0.5563380281690141
+  }
+}
