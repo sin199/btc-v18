@@ -1,0 +1,3 @@
+method,partitions,tie_ms,positive_ms,affected_events,affected_lags,event_milliseconds,max_at_risk,low_if_flagged,high_if_flagged
+aggressor,950,66448,66625,26,170155,455532,10,-25,-1
+first,1015,66448,66448,26,142861,272840,6,-23,-1
