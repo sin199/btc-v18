@@ -1,0 +1,4 @@
+source,date,url,sha256,status,bytes,expanded
+klines,2024-07-11,https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2024-07-11.zip,97bd95bcdc47af333e845d2a4d082601aacde639631a0de33ece1c4345aaa886,ok,62791,163976
+aggTrades,2024-07-11,https://data.binance.vision/data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-07-11.zip,25053029ae54eb2b8ecabb84dc93db47b55867411082cc097c13f7baaff46c58,ok,17374566,88826381
+trades,2024-07-11,https://data.binance.vision/data/futures/um/daily/trades/BTCUSDT/BTCUSDT-trades-2024-07-11.zip,d1fd1d516c6ad492efb615c056103a654abfe787f7353252ebc3bb893a8e725c,ok,30562973,186507838
