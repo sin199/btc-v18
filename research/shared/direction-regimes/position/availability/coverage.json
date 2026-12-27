@@ -1,0 +1,22 @@
+{
+  "days": 1220,
+  "duplicates": 0,
+  "expected": 351360,
+  "invalid": 395,
+  "inversions": 44098,
+  "missing": 151,
+  "rows": 351209,
+  "taker_time": {
+    "comparable": 351168,
+    "equal": 0,
+    "following_closer": 2376,
+    "following_within_1e_6": 2,
+    "median_abs_following": 0.43646478857700505,
+    "median_abs_prior": 0.00036628260011278835,
+    "prior_closer": 348792,
+    "prior_within_1e_6": 32437
+  },
+  "unordered": 1004,
+  "valid": 350814,
+  "with_gap": 6
+}
