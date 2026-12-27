@@ -1,0 +1,21 @@
+{
+  "checks_by_method": {
+    "J": [
+      404,
+      400
+    ],
+    "P": [
+      410,
+      408
+    ],
+    "Q": [
+      337,
+      342
+    ]
+  },
+  "months": 30,
+  "price_cells": 3168,
+  "revisions": 14,
+  "sheets": 7,
+  "unique_clocks": 792
+}
