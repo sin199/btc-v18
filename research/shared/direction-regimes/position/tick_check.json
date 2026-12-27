@@ -1,0 +1,14 @@
+{
+  "affected_slice_id_jumps": 3242,
+  "changes": 43,
+  "checked_trades": 3229707,
+  "conventions": 2,
+  "daily_trades": 126929403,
+  "days": 41,
+  "first_touch_checks": 86,
+  "paired_ms": 15480086,
+  "receipts": 7740043,
+  "same_second_ties": 0,
+  "threshold_checks": 8,
+  "widths": 20
+}
