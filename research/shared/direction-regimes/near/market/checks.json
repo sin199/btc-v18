@@ -1,0 +1,14 @@
+{
+  "anchors": 698,
+  "boundary_count": 39,
+  "minute_differences": 0,
+  "minute_windows": 25826,
+  "missing_anchor": 0,
+  "missing_points": 1,
+  "points": 126338,
+  "prior_rows": {
+    "0": 352,
+    "15": 336
+  },
+  "waves": 2479
+}
