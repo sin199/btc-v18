@@ -10,6 +10,13 @@ import case_1227 as c
 
 
 class Volumes(unittest.TestCase):
+    def test_each_signed_horizon_is_independent(self):
+        r={k:dict(directions=[-1,1,1]) for k in ('d1','d2','d3','d4')}
+        self.assertEqual(c.direction_fields(r,0,1)['D3方向'],'跌')
+        self.assertEqual(c.direction_fields(r,0,1)['D3正确'],0)
+        self.assertEqual(c.direction_fields(r,1,1)['D3正确'],1)
+        self.assertEqual(c.direction_fields(r,2,0)['D4正确'],0)
+
     def extract(self,rows):
         with tempfile.TemporaryDirectory() as work:
             p=Path(work)/'ticks.csv.gz'

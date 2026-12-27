@@ -81,6 +81,15 @@ def signed_flows(record,chunks):
     return totals['buy']/sum(totals.values())
 
 
+def direction_fields(r,index,actual):
+    values={}
+    for k in ('d4','d1','d2','d3'):
+        side=r[k]['directions'][index]
+        values[k.upper()+'方向']={1:'涨',-1:'跌'}[side]
+        values[k.upper()+'正确']=int(actual*side>0)
+    return values
+
+
 def case(folder,trades):
     v.verify(folder)
     at=v.read(folder/'summary.json')['asof']
@@ -115,16 +124,18 @@ def case(folder,trades):
         for j,h in enumerate(H):
             a=data[t,h]
             check(a['before_30']=='True' and a['state']=='verified','requires all 51 settled, early calls')
-            check(r['d4']['directions'][j]==-1 and r['d3']['directions'][j]==1,'unexpected side')
+            check(r['d4']['directions'][j]==-1,'unexpected case')
             y=v.terminal(folder/'answers'/f'okx-{t}-{h}.json',r,h,v.digest(path),at)
             actual=v.sign(y['price'],q['price'])
+            calls=direction_fields(r,j,actual)
+            check(all(calls[k.upper()+'正确']==int(a['hit_'+k]) for k in v.MODELS),'hit mismatch')
             rec={'位置':int(a['slot']),'期限（分钟）':h,'研究签发时间':fmt(r['issued']),
                  '收盘时间':fmt(t),'永续收到':fmt(feeds['swap']),'指数收到':fmt(feeds['index']),
                  '标记收到':fmt(feeds['mark']),'主动量收到':fmt(feeds['taker']),'行情到齐':fmt(max(feeds.values())),
                  '价格过去一小时涨跌（%）':f'{change:.5f}','主动量截止':fmt(t-STEP),
                  '近一小时主动买入占比（%）':f'{100*share:.5f}',
                  '起点成交时间':fmt(q['t']),'起点成交编号':q['trade_id'],'起点价':q['price'],
-                 '签发时价龄（毫秒）':r['issued']-q['t'],'D4方向':'跌',
+                 '签发时价龄（毫秒）':r['issued']-q['t'],
                  '线性延续分':r['d4']['linear'][j],'树延续分':r['d4']['tree'][j],
                  '合并延续分':r['d4']['continuation_logits'][j],
                  '强信号':'是' if r['d4']['strong'][j] else '否',
@@ -132,7 +143,7 @@ def case(folder,trades):
                  '到期':fmt(int(a['due'])),'前一笔编号':y['previous_trade_id'],'前一笔时间':fmt(y['previous_t']),
                  '前一笔价格':y['previous_price'],'到期首笔编号':y['trade_id'],'到期首笔时间':fmt(y['t']),
                  '到期首笔价格':y['price'],'实际':{1:'涨',-1:'跌',0:'平'}[actual],
-                 'D4正确':int(actual==-1),'D3方向':'涨','D3正确':int(actual==1),
+                 **calls,
                  '原件提交':a['commit'],'远端回读':fmt(int(a['confirmed'])),'原件摘要':v.digest(path)}
             result.append(rec)
     for k in ('研究签发时间','起点成交编号','行情到齐','原件摘要'):
