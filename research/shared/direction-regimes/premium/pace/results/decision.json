@@ -1,0 +1,16 @@
+{
+  "count": true,
+  "fewer_short_months": true,
+  "intervals_positive": false,
+  "no_loss_of_matching_waves": true,
+  "passed": false,
+  "seventy": false,
+  "short_months": {
+    "H": 15,
+    "K_P": 5,
+    "K_R": 5,
+    "U_P": 0,
+    "U_R": 0
+  },
+  "slower_leads": false
+}
