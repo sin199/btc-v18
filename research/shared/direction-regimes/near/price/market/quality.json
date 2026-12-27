@@ -1,0 +1,15 @@
+{
+  "funding": 40,
+  "input_unmatched": 1,
+  "lag_missing": 0,
+  "lag_rows": 143352,
+  "mark_gaps": 2,
+  "minute_checks": 29304,
+  "missing": 0,
+  "quotes": 3168,
+  "required_mark_gaps": 0,
+  "stamps": 792,
+  "unique_minutes": 29254,
+  "unmatched": 1,
+  "waves": 13418
+}
