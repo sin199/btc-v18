@@ -1,0 +1,19 @@
+{
+  "ref": "b59f47b8dd78d32c115b842323f43fc5ed6e2718",
+  "files": 30,
+  "environment": "ECMAScript V8 with in-memory inputs",
+  "matched": 17,
+  "checks": {
+    "exhaustive_pairs": 2916,
+    "exhaustive_octets": 128,
+    "unchanged_after_mutation": 1720,
+    "edge_cases": "pass"
+  },
+  "decision": {
+    "sample": true,
+    "accuracy": false,
+    "intervals": false,
+    "slower": false,
+    "pass": false
+  }
+}
