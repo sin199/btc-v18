@@ -1,0 +1,7 @@
+{
+  "fold_rows": 300,
+  "ledger_rows": 15494,
+  "monthly_rows": 1800,
+  "recall_rows": 120,
+  "summary_rows": 120
+}
