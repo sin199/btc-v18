@@ -1,0 +1,9 @@
+window,mode,candidates,changed_hist,changed_reason,send,same_send,extra,miss,under20
+primary,empty,1390,1326,542,1186,668,518,14,1054
+primary,every_row,1390,0,0,682,682,0,0,40
+primary,full,1390,0,0,682,682,0,0,40
+primary,sent_only,1390,1326,295,438,417,21,265,73
+recent,empty,330,330,110,259,162,97,6,225
+recent,every_row,330,0,0,168,168,0,0,0
+recent,full,330,0,0,168,168,0,0,0
+recent,sent_only,330,330,98,77,74,3,94,0
