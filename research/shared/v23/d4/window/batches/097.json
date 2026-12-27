@@ -1,0 +1,34 @@
+{
+  "batch": 97,
+  "forecasts": [
+    {
+      "bar": 1798345800000,
+      "missing": true
+    },
+    {
+      "bar": 1798346100000,
+      "missing": true
+    },
+    {
+      "bar": 1798346400000,
+      "missing": true
+    },
+    {
+      "bar": 1798346700000,
+      "missing": true
+    },
+    {
+      "bar": 1798347000000,
+      "missing": true
+    }
+  ],
+  "lock": "74cad2c8ad94f90244c07dbfbb32684badc3aba853441c017e059c72acc61348",
+  "previous": {
+    "batch": 96,
+    "commit": "64a9d022429dcac3faecb027d8f2718684b0ed7a",
+    "confirmed_ms": 1798355649173,
+    "count": 0,
+    "git_ms": 1798355647000,
+    "http_date_ms": 1798355649000
+  }
+}
