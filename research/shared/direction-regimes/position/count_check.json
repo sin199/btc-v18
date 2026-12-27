@@ -1,0 +1,18 @@
+{
+  "blocks": 144,
+  "changes": 216,
+  "decision": {
+    "accuracy": false,
+    "count": true,
+    "lower_bounds": false,
+    "pass_all": false,
+    "slow": false
+  },
+  "directions_and_controls": 55040,
+  "ledger": 20640,
+  "monthly": 2304,
+  "pairs": 8,
+  "replicates": 20000,
+  "signs": 17200,
+  "summary": 368
+}
