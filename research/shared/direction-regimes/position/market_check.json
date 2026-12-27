@@ -1,0 +1,13 @@
+{
+  "anchors": 1720,
+  "delays": 4344,
+  "max_bp_error": 5.7980287238024175e-12,
+  "price_paths": 311320,
+  "recall_rows": 288,
+  "rows": 20640,
+  "settled": 184,
+  "waves": {
+    "primary": 13418,
+    "recent": 2479
+  }
+}
