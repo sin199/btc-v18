@@ -1,0 +1,32 @@
+{
+  "J": {
+    "criteria": {
+      "accuracy": false,
+      "count": true,
+      "directions": true,
+      "main": false,
+      "slower": false
+    },
+    "passed": false
+  },
+  "P": {
+    "criteria": {
+      "accuracy": false,
+      "count": true,
+      "directions": true,
+      "main": false,
+      "slower": false
+    },
+    "passed": false
+  },
+  "Q": {
+    "criteria": {
+      "accuracy": false,
+      "count": true,
+      "directions": true,
+      "main": false,
+      "slower": false
+    },
+    "passed": false
+  }
+}
