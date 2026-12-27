@@ -1,0 +1,11 @@
+window,panel,n,flagged,opposite_flagged,metric,oracle,oracle_lo,oracle_hi,retain,need,pess_cap,pess_new,opt_cap,opt_new,certain_gain,certain_loss,uncertain
+early,P,582,8,3,end,427,423,431,480,336,480,0,480,0,0,181,0
+early,P,582,8,3,first,179,179,187,480,336,287,49,295,41,107,9,65
+primary,H,603,7,2,end,422,417,424,600,420,550,0,555,0,0,181,0
+primary,H,603,7,2,first,206,205,212,600,420,314,106,321,99,0,180,1
+primary,P,787,27,10,end,574,552,579,600,420,600,0,600,0,0,0,181
+primary,P,787,27,10,first,304,286,313,600,420,432,0,459,0,95,0,86
+recent,H,134,0,0,end,93,93,93,120,84,113,0,113,0,0,181,0
+recent,H,134,0,0,first,46,46,46,120,84,71,13,71,13,39,108,34
+recent,P,196,0,0,end,143,143,143,120,84,120,0,120,0,0,181,0
+recent,P,196,0,0,first,76,76,76,120,84,105,0,105,0,0,177,4
