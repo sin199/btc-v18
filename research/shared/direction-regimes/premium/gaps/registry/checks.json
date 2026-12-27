@@ -1,0 +1,14 @@
+{
+  "aggregate_has_rows": 185,
+  "aggregated_first_equals_minute_open": 176,
+  "agreed_day_but_disputed_minute": 0,
+  "both_endpoints_match": 9,
+  "check_minutes": 103160,
+  "day_difference": 28,
+  "days": 1241,
+  "days_longer": 23,
+  "days_shorter": 5,
+  "disputed_days": 4,
+  "minutes_without_prints": 185,
+  "quote_pairs": 10
+}
