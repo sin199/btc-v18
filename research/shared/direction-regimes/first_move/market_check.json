@@ -1,0 +1,13 @@
+{
+  "charge_pairs": 258,
+  "graded_rows": 41436,
+  "max_abs_error_bp": {
+    "funding_bp": 4.907185768843192e-14,
+    "gross_bp": 5.7696070143720135e-12,
+    "net_bp": 5.243805389909539e-12,
+    "stress_bp": 5.7980287238024175e-12
+  },
+  "missing_pairs": 8,
+  "net_observations": 41144,
+  "price_pairs": 4604
+}
