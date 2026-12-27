@@ -1,0 +1,16 @@
+window,lag,match,n
+early,180,no_entry,5
+early,180,same_first,498
+early,180,same_none,390
+early,360,minute_ambiguous,1
+early,360,no_entry,5
+early,360,same_first,502
+early,360,same_none,385
+primary,180,same_first,1266
+primary,180,same_none,900
+primary,360,same_first,1273
+primary,360,same_none,893
+recent,180,same_first,282
+recent,180,same_none,224
+recent,360,same_first,276
+recent,360,same_none,230

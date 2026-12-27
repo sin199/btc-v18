@@ -1,0 +1,12 @@
+{
+  "all_direction_rows": 36692,
+  "counts": {
+    "minute_ambiguous": 1,
+    "no_entry": 10,
+    "same_first": 4097,
+    "same_none": 3022
+  },
+  "exclusions": 10,
+  "summary_checks": 204,
+  "unique_price_windows": 7130
+}
