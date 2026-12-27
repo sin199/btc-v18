@@ -1,0 +1,14 @@
+{
+  "blocks": 5,
+  "checked_clocks": 87646,
+  "decisions_changed": 0,
+  "different_rounded_including_warmups": 43,
+  "fee_free_training": true,
+  "individual_logit_fits": 20,
+  "input_rows": 99358,
+  "max_coefficient_difference": 3.52399498471101e-11,
+  "minutes": 1535040,
+  "selected": 792,
+  "train_rows": 28055,
+  "zero_volume": 244
+}
