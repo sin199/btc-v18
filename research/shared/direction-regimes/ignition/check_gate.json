@@ -1,0 +1,13 @@
+{
+  "candidates": 1720,
+  "changed_decisions": 0,
+  "changed_rank_counts": 0,
+  "fits": 24,
+  "max_input_error": 1.0996533544860299e-12,
+  "max_parameter_error": 1.5214003307867374e-07,
+  "max_score_difference": 40,
+  "methods": 6,
+  "raw_minutes": 2849760,
+  "reasons_checked": 10320,
+  "training": 51098
+}
