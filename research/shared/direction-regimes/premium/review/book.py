@@ -202,7 +202,7 @@ def detail(b):
     b.grid('逐条方向','逐条核对两次延迟下的方向',
            '时间为锚点 T。各列按 T 加 3、6 分钟起算。价格 USDT，“秒数”从名义收到到首次触及。净基点使用每端 7 基点。',
            [23,23,11,9,10,11]+[15,15,12,13,11,13,11]*2,header,
-           'time time key left left left'+' price price text text num bp text'*2,3,12)
+           'time time key left left left'+' price price text text num bp text'*2,rows,3,12)
 
 
 def replaced(b):
