@@ -1,0 +1,21 @@
+{
+  "main": {
+    "intervals": 8,
+    "maximum_absolute_error": 4.85722573273506e-16
+  },
+  "merged_insertions_or_removals": 4606,
+  "minutes": {
+    "ends_changed": 10,
+    "entries_changed": 10,
+    "grade_changes": 86,
+    "missing_minute": 0,
+    "missing_trade": 10,
+    "model_lag_anchors": 86532,
+    "unique_pairs": 7130
+  },
+  "pace": {
+    "intervals": 4,
+    "maximum_absolute_error": 4.440892098500626e-16
+  },
+  "transitions": 33876
+}

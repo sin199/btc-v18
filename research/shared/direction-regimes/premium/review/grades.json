@@ -1,0 +1,19 @@
+{
+  "combined_proposals": 6874,
+  "main": {
+    "block": 960,
+    "calls_and_controls": 149664,
+    "ledger": 49984,
+    "month": 5760,
+    "recall": 1728,
+    "summary": 864
+  },
+  "pace": {
+    "block": 60,
+    "calls_and_controls": 11700,
+    "ledger": 11700,
+    "month": 360,
+    "recall": 120,
+    "summary": 60
+  }
+}
