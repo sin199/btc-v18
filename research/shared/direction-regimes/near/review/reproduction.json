@@ -1,0 +1,17 @@
+{
+  "commit": "2acf5065f753f6a3bd431e2ae4ca89909fe44d4a",
+  "mode": "double",
+  "fresh_clone": true,
+  "network_redownload_all_in_clone": false,
+  "cache": "Validated archives, seconds and separate completed decoder reports from this run",
+  "days_by_window": {
+    "RG10_12": 168,
+    "RG13": 511
+  },
+  "tests_passed": 46,
+  "stage_checks": [
+    "MATCH quick: fitted calls, outcomes, resampling, costs, timing and recall",
+    "MATCH source: archives, book, minute features, trade paths and independent status",
+    "MATCH double: separate raw trade decoders"
+  ]
+}
