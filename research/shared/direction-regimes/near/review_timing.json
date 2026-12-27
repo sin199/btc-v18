@@ -1,0 +1,13 @@
+{
+  "contrasts": {
+    "bounds": 12,
+    "calendar_units": 27,
+    "draws_per_diff": 20000,
+    "flips": 234
+  },
+  "delivery": {
+    "groups": 542,
+    "per_call": 18348,
+    "per_second": 33666
+  }
+}
