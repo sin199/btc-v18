@@ -1,0 +1,11 @@
+{
+  "decisions": 175290,
+  "fits": 60,
+  "input_rows": 187006,
+  "label_rows": 47799,
+  "max_parameter_error": 8.176181953700734e-12,
+  "max_rounding_units": 1,
+  "rounded_differences": 66,
+  "same_direction_rank_and_cooldown": true,
+  "union": 2828
+}
