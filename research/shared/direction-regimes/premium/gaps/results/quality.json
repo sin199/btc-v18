@@ -1,0 +1,15 @@
+{
+  "affected_anchors": 7,
+  "all_anchors_on_days": 12,
+  "days": 4,
+  "different_seconds": 6582,
+  "endpoints_changed": 12,
+  "first_changes": 9,
+  "months_still_different": 76,
+  "no_records": 185,
+  "outcome_changes": 12,
+  "seconds_to_touch_changed": 9,
+  "suspect": 187,
+  "time_zero": 5,
+  "unique_minutes": 444
+}
