@@ -1,0 +1,13 @@
+{
+  "all_variants": 8600,
+  "direction_differences": 0,
+  "fits": 144,
+  "holds": 1720,
+  "max_coefficient_error": 1.6034565342160079e-10,
+  "max_input_error": 5.8406612879480235e-12,
+  "max_rounding_units": 1,
+  "minutes": 2849760,
+  "published_days": 1220,
+  "training": 51104,
+  "used": 48476
+}
