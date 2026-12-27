@@ -1,0 +1,26 @@
+{
+  "J": {
+    "at_600": 400,
+    "combinations": 1,
+    "pooled_limit": 571,
+    "side_limit": 570
+  },
+  "P": {
+    "at_600": 408,
+    "combinations": 1,
+    "pooled_limit": 582,
+    "side_limit": 581
+  },
+  "PJQ": {
+    "at_600": 411,
+    "combinations": 294912,
+    "pooled_limit": 587,
+    "side_limit": 585
+  },
+  "Q": {
+    "at_600": 337,
+    "combinations": 1,
+    "pooled_limit": 481,
+    "side_limit": 481
+  }
+}
