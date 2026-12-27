@@ -1,0 +1,83 @@
+{
+  "ref": "fc9292559f8eeb1e4ad6d211b8d4d1a5517b715b",
+  "environment": "V8 in memory, GitHub readback",
+  "files_a": 32,
+  "files_b": 31,
+  "inputs": [
+    [
+      "position/locked/votes.csv.gz",
+      "0013b2243eb18b0b90c4ccf31da610f77b5ec89a"
+    ],
+    [
+      "first_move/locked/votes.csv.gz",
+      "93499402042c3512c8d25d9a2814b71f54c0e8c5"
+    ],
+    [
+      "position/results/ledger.csv.gz",
+      "66a5f2000a40457f88f9e1218aa1b72dc2e7f4df"
+    ],
+    [
+      "premium/market/waves.csv.gz",
+      "951bc51f38e575240e7da75a1e803fddaad8c62f"
+    ],
+    [
+      "premium/market/quotes.csv.gz",
+      "a27059657bf611d247ca9852f84982fab3dab3eb"
+    ],
+    [
+      "spot/prints/results/quote.csv.gz",
+      "d9844950d8f0a48ff3be1b2a160d61d02cb1c65f"
+    ],
+    [
+      "tape/locked/inputs.csv",
+      "05ca18c66cf2a126ec192ea349c89c8a6b383f06"
+    ],
+    [
+      "spot/prints/locked/inputs.csv",
+      "04d2ed754d63662c3da93d74fc1a460f6e54fab4"
+    ],
+    [
+      "tape/results/quotes.csv.gz",
+      "10b5c79e77ab66280ed549d5a59bf84d770a4a38"
+    ],
+    [
+      "spot/features/minute.csv",
+      "fe14fd6f816059f61f2edbcf34b141c7e5af8c78"
+    ]
+  ],
+  "a": {
+    "matched": 17,
+    "checks": {
+      "exhaustive_pairs": 2916,
+      "exhaustive_octets": 128,
+      "unchanged_after_mutation": 1720,
+      "edge_cases": "pass"
+    },
+    "decision": {
+      "sample": true,
+      "accuracy": false,
+      "intervals": false,
+      "slower": false,
+      "pass": false
+    }
+  },
+  "b": {
+    "matched": 18,
+    "test": {
+      "time_invariant": 737,
+      "features_without_outcomes": 737,
+      "observation_edges": 4,
+      "purge_edges": 2,
+      "cold_start": true,
+      "fees": true,
+      "gates": true
+    },
+    "decision": {
+      "count": true,
+      "direction": false,
+      "fast": false,
+      "slow": false,
+      "pass": false
+    }
+  }
+}
