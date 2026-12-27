@@ -1,0 +1,16 @@
+{
+  "absent": [
+    [
+      1791933300000,
+      260,
+      "end"
+    ]
+  ],
+  "alerts": 698,
+  "checks": 8376,
+  "independent_daily_rows": 1440,
+  "missing_monthly_marks_used": 0,
+  "raw_sha256": "200e2ef30a86e9f91c011dae30d864f73c8480fddecc73ea227958596f6cd11c",
+  "settlements": 39,
+  "swept_prices": 252676
+}
