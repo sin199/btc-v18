@@ -1,0 +1,58 @@
+{
+  "sources": [
+    {
+      "window": "primary",
+      "n": 603,
+      "no_bar": 3,
+      "diff_buy": 52,
+      "diff_sell": 46,
+      "diff_first": 20,
+      "diff_time": 41,
+      "complete": 328,
+      "max_wait_ms": 4962,
+      "changed": 18,
+      "different_Q": 0,
+      "different_D": 0,
+      "changed_on_jump": 9
+    },
+    {
+      "window": "recent",
+      "n": 134,
+      "no_bar": 0,
+      "diff_buy": 7,
+      "diff_sell": 6,
+      "diff_first": 4,
+      "diff_time": 5,
+      "complete": 6,
+      "max_wait_ms": 3733,
+      "changed": 2,
+      "different_Q": 0,
+      "different_D": 0,
+      "changed_on_jump": 2
+    }
+  ],
+  "fitted": 50,
+  "cold": 10,
+  "prior_price_pairs": 1474,
+  "independent_qr_predictions": 3685,
+  "max_score_error_below_1e_8": true,
+  "summary": 320,
+  "block": 96,
+  "calendar": 144,
+  "ledger": 1474,
+  "controls": 36,
+  "scenarios": 40,
+  "priceChecks": 14740,
+  "unavailable": 0,
+  "waiting": 4,
+  "waves": 120,
+  "paired": 10,
+  "draws": 20000,
+  "decision": {
+    "count": true,
+    "direction": false,
+    "fast": false,
+    "slow": false,
+    "pass": false
+  }
+}
