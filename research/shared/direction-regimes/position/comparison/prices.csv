@@ -1,0 +1,17 @@
+panel,window,model,lag,n,minute,trades,mismatch
+H,primary,O,180,603,344,344,0
+H,recent,O,180,134,79,79,0
+P,primary,O,180,787,410,410,0
+P,recent,O,180,196,112,112,0
+H,primary,X,180,603,329,329,0
+H,recent,X,180,134,70,70,0
+P,primary,X,180,787,397,397,0
+P,recent,X,180,196,111,111,0
+H,primary,O,360,603,354,354,0
+H,recent,O,360,134,77,77,0
+P,primary,O,360,787,408,408,0
+P,recent,O,360,196,110,110,0
+H,primary,X,360,603,339,339,0
+H,recent,X,360,134,80,80,0
+P,primary,X,360,787,389,389,0
+P,recent,X,360,196,109,109,0
