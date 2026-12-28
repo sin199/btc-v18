@@ -1,0 +1,11 @@
+{
+  "anchors": 1097,
+  "audit_differences": 0,
+  "barrier_checks": 10970,
+  "cross_midnight": 29,
+  "days": 520,
+  "first_print_id_flags": 704,
+  "references": 32910,
+  "source_minute_differences": 0,
+  "unique_minutes": 38191
+}
