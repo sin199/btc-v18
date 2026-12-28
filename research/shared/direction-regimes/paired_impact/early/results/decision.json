@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "consistent": false,
+    "count": true,
+    "coverage": true,
+    "earlier": true,
+    "half_hour": false,
+    "strict": true
+  },
+  "comparisons": 12,
+  "lower_above_zero": 1,
+  "old_checks": 60,
+  "passed": false,
+  "simulation": true
+}

@@ -1,0 +1,13 @@
+window,method,lag,n,valid_kline,valid_trade,changed,minute_only,trade_only,direction_conflict,same_minute,opening_disagreement,after_ten_seconds,before_disagreement,proxy_hit,lead
+primary,F,180,688,687,687,0,0,0,0,0,0,0,0,180,180
+primary,F,360,688,687,687,0,0,0,0,0,0,0,0,152,152
+primary,O,180,697,697,697,0,0,0,0,0,0,0,0,138,138
+primary,O,360,697,697,697,0,0,0,0,0,0,0,0,101,101
+primary,S,180,732,732,732,0,0,0,0,0,0,0,0,175,175
+primary,S,360,732,732,732,0,0,0,0,0,0,0,0,143,143
+recent,F,180,130,130,130,0,0,0,0,0,0,0,0,34,34
+recent,F,360,130,130,130,0,0,0,0,0,0,0,0,27,27
+recent,O,180,138,138,138,0,0,0,0,0,0,0,0,19,19
+recent,O,360,138,138,138,0,0,0,0,0,0,0,0,15,15
+recent,S,180,131,131,131,0,0,0,0,0,0,0,0,30,30
+recent,S,360,131,131,131,0,0,0,0,0,0,0,0,23,23
