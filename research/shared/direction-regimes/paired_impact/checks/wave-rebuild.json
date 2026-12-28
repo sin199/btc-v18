@@ -1,0 +1,16 @@
+{
+  "primary": {
+    "down": 3946,
+    "mismatches": 0,
+    "original": 13418,
+    "retained": 7835,
+    "up": 3889
+  },
+  "recent": {
+    "down": 1288,
+    "mismatches": 0,
+    "original": 2479,
+    "retained": 2479,
+    "up": 1191
+  }
+}

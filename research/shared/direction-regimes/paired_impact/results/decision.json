@@ -1,0 +1,10 @@
+{
+  "checks": {
+    "direction": false,
+    "equal_wait": false,
+    "frequency": true,
+    "paired": false
+  },
+  "passes_all": false,
+  "simulation_only": true
+}
