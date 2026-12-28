@@ -1,0 +1,795 @@
+{
+  "anchor_differences": 0,
+  "bytes": 624705662,
+  "checked_prices": 1176,
+  "dates": [
+    {
+      "anchor_differences": 0,
+      "bytes": 27120261,
+      "checked_prices": 84,
+      "day": "2023-12-01",
+      "jumps": 7,
+      "main": [
+        {
+          "end": 3874780,
+          "end_ms": 1701462120425,
+          "entry": 3874880,
+          "entry_ms": 1701460320458,
+          "first_side": 0,
+          "hit_sec": -1,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1701460140000
+        },
+        {
+          "end": 3875450,
+          "end_ms": 1701462300225,
+          "entry": 3873310,
+          "entry_ms": 1701460500051,
+          "first_side": 0,
+          "hit_sec": -1,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1701460140000
+        },
+        {
+          "end": 3881350,
+          "end_ms": 1701465720507,
+          "entry": 3874410,
+          "entry_ms": 1701463920310,
+          "first_side": 1,
+          "hit_sec": 1016,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1701463740000
+        },
+        {
+          "end": 3879350,
+          "end_ms": 1701465900188,
+          "entry": 3876410,
+          "entry_ms": 1701464100147,
+          "first_side": 0,
+          "hit_sec": -1,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1701463740000
+        }
+      ],
+      "quotes": 14,
+      "records": 3053861,
+      "selected": 83791
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 53137185,
+      "checked_prices": 84,
+      "day": "2024-03-08",
+      "jumps": 1606,
+      "main": [
+        {
+          "end": 6923050,
+          "end_ms": 1709929320048,
+          "entry": 6875170,
+          "entry_ms": 1709927520299,
+          "first_side": 1,
+          "hit_sec": 465,
+          "lag": 180,
+          "pre_sec": 175,
+          "t": 1709927340000
+        },
+        {
+          "end": 6908360,
+          "end_ms": 1709929500017,
+          "entry": 6879200,
+          "entry_ms": 1709927700016,
+          "first_side": 1,
+          "hit_sec": 300,
+          "lag": 360,
+          "pre_sec": 175,
+          "t": 1709927340000
+        },
+        {
+          "end": 6878650,
+          "end_ms": 1709932920018,
+          "entry": 6913010,
+          "entry_ms": 1709931120054,
+          "first_side": -1,
+          "hit_sec": 409,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1709930940000
+        },
+        {
+          "end": 6866000,
+          "end_ms": 1709933100001,
+          "entry": 6904510,
+          "entry_ms": 1709931300045,
+          "first_side": 1,
+          "hit_sec": 461,
+          "lag": 360,
+          "pre_sec": 283,
+          "t": 1709930940000
+        }
+      ],
+      "quotes": 14,
+      "records": 5980692,
+      "selected": 381690
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 56751508,
+      "checked_prices": 84,
+      "day": "2024-03-11",
+      "jumps": 1095,
+      "main": [
+        {
+          "end": 7258680,
+          "end_ms": 1710184920017,
+          "entry": 7242790,
+          "entry_ms": 1710183120215,
+          "first_side": 1,
+          "hit_sec": 687,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1710182940000
+        },
+        {
+          "end": 7256990,
+          "end_ms": 1710185100056,
+          "entry": 7247330,
+          "entry_ms": 1710183300023,
+          "first_side": 1,
+          "hit_sec": 573,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1710182940000
+        },
+        {
+          "end": 7218890,
+          "end_ms": 1710188520018,
+          "entry": 7207210,
+          "entry_ms": 1710186720018,
+          "first_side": -1,
+          "hit_sec": 395,
+          "lag": 180,
+          "pre_sec": 75,
+          "t": 1710186540000
+        },
+        {
+          "end": 7216990,
+          "end_ms": 1710188700447,
+          "entry": 7211480,
+          "entry_ms": 1710186900017,
+          "first_side": -1,
+          "hit_sec": 189,
+          "lag": 360,
+          "pre_sec": 75,
+          "t": 1710186540000
+        }
+      ],
+      "quotes": 14,
+      "records": 6424784,
+      "selected": 255354
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 38984698,
+      "checked_prices": 84,
+      "day": "2024-11-01",
+      "jumps": 811,
+      "main": [
+        {
+          "end": 6899390,
+          "end_ms": 1730488920098,
+          "entry": 6917760,
+          "entry_ms": 1730487120147,
+          "first_side": -1,
+          "hit_sec": 615,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1730486940000
+        },
+        {
+          "end": 6916820,
+          "end_ms": 1730489100018,
+          "entry": 6915390,
+          "entry_ms": 1730487300007,
+          "first_side": -1,
+          "hit_sec": 449,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1730486940000
+        },
+        {
+          "end": 6928690,
+          "end_ms": 1730492520291,
+          "entry": 6897500,
+          "entry_ms": 1730490720016,
+          "first_side": 1,
+          "hit_sec": 73,
+          "lag": 180,
+          "pre_sec": 91,
+          "t": 1730490540000
+        },
+        {
+          "end": 6939730,
+          "end_ms": 1730492700071,
+          "entry": 6921030,
+          "entry_ms": 1730490900017,
+          "first_side": 1,
+          "hit_sec": 264,
+          "lag": 360,
+          "pre_sec": 91,
+          "t": 1730490540000
+        }
+      ],
+      "quotes": 14,
+      "records": 4618190,
+      "selected": 274264
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 30551365,
+      "checked_prices": 84,
+      "day": "2024-11-04",
+      "jumps": 660,
+      "main": [
+        {
+          "end": 6758150,
+          "end_ms": 1730751720082,
+          "entry": 6783280,
+          "entry_ms": 1730749920247,
+          "first_side": -1,
+          "hit_sec": 872,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1730749740000
+        },
+        {
+          "end": 6769210,
+          "end_ms": 1730751900017,
+          "entry": 6782400,
+          "entry_ms": 1730750100287,
+          "first_side": -1,
+          "hit_sec": 710,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1730749740000
+        },
+        {
+          "end": 6753300,
+          "end_ms": 1730755320016,
+          "entry": 6751010,
+          "entry_ms": 1730753520123,
+          "first_side": -1,
+          "hit_sec": 343,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1730753340000
+        },
+        {
+          "end": 6717040,
+          "end_ms": 1730755500045,
+          "entry": 6745000,
+          "entry_ms": 1730753700045,
+          "first_side": -1,
+          "hit_sec": 278,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1730753340000
+        }
+      ],
+      "quotes": 14,
+      "records": 3684843,
+      "selected": 185438
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 72923262,
+      "checked_prices": 84,
+      "day": "2025-03-07",
+      "jumps": 1504,
+      "main": [
+        {
+          "end": 8775040,
+          "end_ms": 1741378920185,
+          "entry": 8761700,
+          "entry_ms": 1741377120022,
+          "first_side": 1,
+          "hit_sec": 247,
+          "lag": 180,
+          "pre_sec": 45,
+          "t": 1741376940000
+        },
+        {
+          "end": 8767510,
+          "end_ms": 1741379100015,
+          "entry": 8757360,
+          "entry_ms": 1741377300064,
+          "first_side": 1,
+          "hit_sec": 64,
+          "lag": 360,
+          "pre_sec": 45,
+          "t": 1741376940000
+        },
+        {
+          "end": 8670990,
+          "end_ms": 1741382520023,
+          "entry": 8786100,
+          "entry_ms": 1741380720023,
+          "first_side": 1,
+          "hit_sec": 14,
+          "lag": 180,
+          "pre_sec": 137,
+          "t": 1741380540000
+        },
+        {
+          "end": 8711080,
+          "end_ms": 1741382700006,
+          "entry": 8806620,
+          "entry_ms": 1741380900000,
+          "first_side": -1,
+          "hit_sec": 64,
+          "lag": 360,
+          "pre_sec": 137,
+          "t": 1741380540000
+        }
+      ],
+      "quotes": 14,
+      "records": 8215927,
+      "selected": 697188
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 66622333,
+      "checked_prices": 84,
+      "day": "2025-03-10",
+      "jumps": 1465,
+      "main": [
+        {
+          "end": 7826110,
+          "end_ms": 1741634520023,
+          "entry": 7820760,
+          "entry_ms": 1741632720092,
+          "first_side": -1,
+          "hit_sec": 80,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1741632540000
+        },
+        {
+          "end": 7864800,
+          "end_ms": 1741634700000,
+          "entry": 7780390,
+          "entry_ms": 1741632900003,
+          "first_side": -1,
+          "hit_sec": 46,
+          "lag": 360,
+          "pre_sec": 258,
+          "t": 1741632540000
+        },
+        {
+          "end": 7868630,
+          "end_ms": 1741638120066,
+          "entry": 7906600,
+          "entry_ms": 1741636320096,
+          "first_side": -1,
+          "hit_sec": 103,
+          "lag": 180,
+          "pre_sec": 60,
+          "t": 1741636140000
+        },
+        {
+          "end": 7887520,
+          "end_ms": 1741638300589,
+          "entry": 7892760,
+          "entry_ms": 1741636500057,
+          "first_side": 1,
+          "hit_sec": 55,
+          "lag": 360,
+          "pre_sec": 60,
+          "t": 1741636140000
+        }
+      ],
+      "quotes": 14,
+      "records": 7504986,
+      "selected": 527831
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 36195074,
+      "checked_prices": 84,
+      "day": "2025-10-31",
+      "jumps": 8909,
+      "main": [
+        {
+          "end": 10961720,
+          "end_ms": 1761938520039,
+          "entry": 10931010,
+          "entry_ms": 1761936720773,
+          "first_side": -1,
+          "hit_sec": 701,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1761936540000
+        },
+        {
+          "end": 10968600,
+          "end_ms": 1761938700178,
+          "entry": 10934790,
+          "entry_ms": 1761936900549,
+          "first_side": -1,
+          "hit_sec": 510,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1761936540000
+        },
+        {
+          "end": 10967850,
+          "end_ms": 1761942120020,
+          "entry": 11002830,
+          "entry_ms": 1761940320076,
+          "first_side": -1,
+          "hit_sec": 407,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1761940140000
+        },
+        {
+          "end": 10966450,
+          "end_ms": 1761942300157,
+          "entry": 10997090,
+          "entry_ms": 1761940500034,
+          "first_side": -1,
+          "hit_sec": 313,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1761940140000
+        }
+      ],
+      "quotes": 14,
+      "records": 4790937,
+      "selected": 176520
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 44132424,
+      "checked_prices": 84,
+      "day": "2025-11-03",
+      "jumps": 7915,
+      "main": [
+        {
+          "end": 10669450,
+          "end_ms": 1762201320047,
+          "entry": 10708820,
+          "entry_ms": 1762199520218,
+          "first_side": -1,
+          "hit_sec": 856,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1762199340000
+        },
+        {
+          "end": 10652890,
+          "end_ms": 1762201500076,
+          "entry": 10713100,
+          "entry_ms": 1762199700165,
+          "first_side": -1,
+          "hit_sec": 557,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1762199340000
+        },
+        {
+          "end": 10635150,
+          "end_ms": 1762204920088,
+          "entry": 10650670,
+          "entry_ms": 1762203120094,
+          "first_side": -1,
+          "hit_sec": 303,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1762202940000
+        },
+        {
+          "end": 10651320,
+          "end_ms": 1762205100060,
+          "entry": 10641530,
+          "entry_ms": 1762203300071,
+          "first_side": 1,
+          "hit_sec": 279,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1762202940000
+        }
+      ],
+      "quotes": 14,
+      "records": 5811945,
+      "selected": 299204
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 43970904,
+      "checked_prices": 84,
+      "day": "2026-03-06",
+      "jumps": 7630,
+      "main": [
+        {
+          "end": 6803870,
+          "end_ms": 1772828520198,
+          "entry": 6801760,
+          "entry_ms": 1772826720089,
+          "first_side": 1,
+          "hit_sec": 567,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1772826540000
+        },
+        {
+          "end": 6799880,
+          "end_ms": 1772828700000,
+          "entry": 6803000,
+          "entry_ms": 1772826900482,
+          "first_side": 1,
+          "hit_sec": 389,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1772826540000
+        },
+        {
+          "end": 6808040,
+          "end_ms": 1772832120519,
+          "entry": 6807550,
+          "entry_ms": 1772830320035,
+          "first_side": 0,
+          "hit_sec": -1,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1772830140000
+        },
+        {
+          "end": 6794430,
+          "end_ms": 1772832300004,
+          "entry": 6808930,
+          "entry_ms": 1772830500018,
+          "first_side": -1,
+          "hit_sec": 1796,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1772830140000
+        }
+      ],
+      "quotes": 14,
+      "records": 5538756,
+      "selected": 187820
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 49867162,
+      "checked_prices": 84,
+      "day": "2026-03-09",
+      "jumps": 5373,
+      "main": [
+        {
+          "end": 6876750,
+          "end_ms": 1773084120050,
+          "entry": 6839480,
+          "entry_ms": 1773082320182,
+          "first_side": 1,
+          "hit_sec": 1649,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1773082140000
+        },
+        {
+          "end": 6898020,
+          "end_ms": 1773084300025,
+          "entry": 6841650,
+          "entry_ms": 1773082500332,
+          "first_side": 1,
+          "hit_sec": 1471,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1773082140000
+        },
+        {
+          "end": 6889640,
+          "end_ms": 1773087720047,
+          "entry": 6884000,
+          "entry_ms": 1773085920008,
+          "first_side": 1,
+          "hit_sec": 298,
+          "lag": 180,
+          "pre_sec": 140,
+          "t": 1773085740000
+        },
+        {
+          "end": 6891740,
+          "end_ms": 1773087900544,
+          "entry": 6894980,
+          "entry_ms": 1773086100069,
+          "first_side": 1,
+          "hit_sec": 358,
+          "lag": 360,
+          "pre_sec": 140,
+          "t": 1773085740000
+        }
+      ],
+      "quotes": 14,
+      "records": 6402136,
+      "selected": 299885
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 41200400,
+      "checked_prices": 84,
+      "day": "2026-10-30",
+      "jumps": 12516,
+      "main": [
+        {
+          "end": 7635760,
+          "end_ms": 1793388120007,
+          "entry": 7655830,
+          "entry_ms": 1793386320008,
+          "first_side": -1,
+          "hit_sec": 22,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1793386140000
+        },
+        {
+          "end": 7655140,
+          "end_ms": 1793388300018,
+          "entry": 7662500,
+          "entry_ms": 1793386500000,
+          "first_side": 1,
+          "hit_sec": 114,
+          "lag": 360,
+          "pre_sec": 202,
+          "t": 1793386140000
+        },
+        {
+          "end": 7685850,
+          "end_ms": 1793391720009,
+          "entry": 7691560,
+          "entry_ms": 1793389920129,
+          "first_side": 1,
+          "hit_sec": 582,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1793389740000
+        },
+        {
+          "end": 7683020,
+          "end_ms": 1793391900000,
+          "entry": 7692630,
+          "entry_ms": 1793390100038,
+          "first_side": 1,
+          "hit_sec": 404,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1793389740000
+        }
+      ],
+      "quotes": 14,
+      "records": 5460608,
+      "selected": 333286
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 21285028,
+      "checked_prices": 84,
+      "day": "2026-11-02",
+      "jumps": 10186,
+      "main": [
+        {
+          "end": 7716330,
+          "end_ms": 1793650920044,
+          "entry": 7685490,
+          "entry_ms": 1793649120073,
+          "first_side": 1,
+          "hit_sec": 430,
+          "lag": 180,
+          "pre_sec": 178,
+          "t": 1793648940000
+        },
+        {
+          "end": 7718660,
+          "end_ms": 1793651100098,
+          "entry": 7691490,
+          "entry_ms": 1793649300330,
+          "first_side": 1,
+          "hit_sec": 283,
+          "lag": 360,
+          "pre_sec": 178,
+          "t": 1793648940000
+        },
+        {
+          "end": 7690000,
+          "end_ms": 1793654520025,
+          "entry": 7688370,
+          "entry_ms": 1793652720100,
+          "first_side": -1,
+          "hit_sec": 338,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1793652540000
+        },
+        {
+          "end": 7685410,
+          "end_ms": 1793654700259,
+          "entry": 7690950,
+          "entry_ms": 1793652900058,
+          "first_side": -1,
+          "hit_sec": 153,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1793652540000
+        }
+      ],
+      "quotes": 14,
+      "records": 2896620,
+      "selected": 186256
+    },
+    {
+      "anchor_differences": 0,
+      "bytes": 41964058,
+      "checked_prices": 84,
+      "day": "2026-11-30",
+      "jumps": 472,
+      "main": [
+        {
+          "end": 5804250,
+          "end_ms": 1796070120375,
+          "entry": 5811110,
+          "entry_ms": 1796068320061,
+          "first_side": -1,
+          "hit_sec": 1004,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1796068140000
+        },
+        {
+          "end": 5807340,
+          "end_ms": 1796070300116,
+          "entry": 5814780,
+          "entry_ms": 1796068500161,
+          "first_side": -1,
+          "hit_sec": 810,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1796068140000
+        },
+        {
+          "end": 5866270,
+          "end_ms": 1796073720066,
+          "entry": 5830990,
+          "entry_ms": 1796071920047,
+          "first_side": 1,
+          "hit_sec": 640,
+          "lag": 180,
+          "pre_sec": -1,
+          "t": 1796071740000
+        },
+        {
+          "end": 5864490,
+          "end_ms": 1796073900774,
+          "entry": 5833040,
+          "entry_ms": 1796072100034,
+          "first_side": 1,
+          "hit_sec": 498,
+          "lag": 360,
+          "pre_sec": -1,
+          "t": 1796071740000
+        }
+      ],
+      "quotes": 14,
+      "records": 5794888,
+      "selected": 330280
+    }
+  ],
+  "days": 14,
+  "quotes": 196,
+  "records": 76179173,
+  "selected": 4218807
+}
