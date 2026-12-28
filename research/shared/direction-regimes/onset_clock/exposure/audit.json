@@ -1,0 +1,45 @@
+{
+  "alternative": {
+    "by_clock": {
+      "C": 231918,
+      "K": 37349,
+      "V": 65515
+    },
+    "incomplete": 911,
+    "quiet_and_complete": 1155107,
+    "total": 2629440,
+    "union": 291891,
+    "warmup": 62
+  },
+  "both_empty": 15,
+  "changed_fields": {
+    "buy": 232,
+    "close": 137,
+    "high": 138,
+    "low": 124,
+    "open": 146,
+    "quantity": 232,
+    "trades": 232
+  },
+  "common_changed_inputs": 45,
+  "days": 38,
+  "old_days_checked": 10,
+  "only_raw_traded": 91,
+  "original": {
+    "by_clock": {
+      "C": 231895,
+      "K": 37346,
+      "V": 65510
+    },
+    "incomplete": 1182,
+    "quiet_and_complete": 1155000,
+    "total": 2629440,
+    "union": 291864,
+    "warmup": 62
+  },
+  "price_differences_on_active_raw": 186,
+  "quotes_covered": 91282,
+  "raw_bar_disagreements": 247,
+  "substitutions": 232,
+  "unique_minutes": 54720
+}
