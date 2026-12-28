@@ -1,0 +1,40 @@
+{
+  "day_sha": "200e2ef30a86e9f91c011dae30d864f73c8480fddecc73ea227958596f6cd11c",
+  "days_added": 1,
+  "fee_rows": 3288,
+  "hashes": {
+    "perp.npy": "4d377a1a0f8f8ae09cd4c144b419ad7413f9542fdbc63d942d1a5c46ff542d35",
+    "settlements.csv": "dd04e9310ef431e6487224628ad6ba4d8fa902b47357dae689378abd0935c25b",
+    "spot.npy": "a87f33dd432a12e550c2739701998c62538a8256a3bc747127d7338b83dd0608"
+  },
+  "missing_marks_after": 4322,
+  "months": 240,
+  "official_day": "https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2026-06-29.zip",
+  "recovered_fees": 3,
+  "stats": {
+    "fee": {
+      "absent": 0,
+      "partial": 0,
+      "rows": 5478,
+      "zero": 0
+    },
+    "mark": {
+      "absent": 5762,
+      "partial": 0,
+      "rows": 2623678,
+      "zero": 0
+    },
+    "perp": {
+      "absent": 0,
+      "partial": 0,
+      "rows": 2629440,
+      "zero": 308
+    },
+    "spot": {
+      "absent": 80,
+      "partial": 2,
+      "rows": 2629360,
+      "zero": 72
+    }
+  }
+}
