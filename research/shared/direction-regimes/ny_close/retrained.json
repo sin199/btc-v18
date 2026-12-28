@@ -1,0 +1,9 @@
+{
+  "clock_folds": 12,
+  "distinct_scores": 4692,
+  "errors": 0,
+  "matched_signs_two_optimizers": 9384,
+  "nonidentical_rounded_scores": 0,
+  "training_rows_with_reuse": 10166,
+  "unique_training_rows": 2345
+}
