@@ -1,0 +1,300 @@
+{
+  "calendar": 2608,
+  "changed_signs": 0,
+  "folds": [
+    {
+      "block": 1701388800000,
+      "checked": 131,
+      "clock": "14:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1701388800000,
+      "checked": 131,
+      "clock": "14:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1701388800000,
+      "checked": 131,
+      "clock": "14:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1717200000000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 1714
+    },
+    {
+      "block": 1717200000000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 1714
+    },
+    {
+      "block": 1717200000000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 1714
+    },
+    {
+      "block": 1733011200000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1733011200000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1733011200000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1748736000000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 1714
+    },
+    {
+      "block": 1748736000000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 1714
+    },
+    {
+      "block": 1748736000000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 1714
+    },
+    {
+      "block": 1764547200000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 3094
+    },
+    {
+      "block": 1764547200000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 3094
+    },
+    {
+      "block": 1764547200000,
+      "checked": 130,
+      "clock": "14:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 3094
+    },
+    {
+      "block": 1780272000000,
+      "checked": 131,
+      "clock": "14:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 3154
+    },
+    {
+      "block": 1780272000000,
+      "checked": 131,
+      "clock": "14:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 3154
+    },
+    {
+      "block": 1780272000000,
+      "checked": 131,
+      "clock": "14:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 3154
+    },
+    {
+      "block": 1701388800000,
+      "checked": 131,
+      "clock": "15:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 1594
+    },
+    {
+      "block": 1701388800000,
+      "checked": 131,
+      "clock": "15:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 1594
+    },
+    {
+      "block": 1701388800000,
+      "checked": 131,
+      "clock": "15:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 1594
+    },
+    {
+      "block": 1717200000000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1717200000000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1717200000000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1733011200000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 1594
+    },
+    {
+      "block": 1733011200000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 1594
+    },
+    {
+      "block": 1733011200000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 1594
+    },
+    {
+      "block": 1748736000000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1748736000000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1748736000000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 1654
+    },
+    {
+      "block": 1764547200000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 3034
+    },
+    {
+      "block": 1764547200000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 3034
+    },
+    {
+      "block": 1764547200000,
+      "checked": 130,
+      "clock": "15:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 3034
+    },
+    {
+      "block": 1780272000000,
+      "checked": 131,
+      "clock": "15:50",
+      "model": "W",
+      "one_unit": 0,
+      "purge_minutes": 3094
+    },
+    {
+      "block": 1780272000000,
+      "checked": 131,
+      "clock": "15:50",
+      "model": "R",
+      "one_unit": 0,
+      "purge_minutes": 3094
+    },
+    {
+      "block": 1780272000000,
+      "checked": 131,
+      "clock": "15:50",
+      "model": "P",
+      "one_unit": 0,
+      "purge_minutes": 3094
+    }
+  ],
+  "independent_heads": 48,
+  "minimum_purge": 1594,
+  "predictions": 1564,
+  "prefixes": 4172,
+  "quantization_differences": 0,
+  "score_checks": 4692
+}
