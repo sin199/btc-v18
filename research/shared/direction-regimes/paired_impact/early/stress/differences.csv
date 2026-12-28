@@ -1,0 +1,7 @@
+scope,window,old_candidates,copy_candidates,added,removed,common,score_changed,sign_changed,original_cooldown,copy_cooldown,reason_changed,old_n,copy_n,retained,dropped,new,flipped
+training,primary,19060,19060,0,0,19060,13569,63,56,55,13,732,737,728,4,9,0
+training,recent,6043,6043,0,0,6043,6042,34,18,19,6,131,130,128,3,2,0
+inputs,primary,19060,19063,3,0,19060,2,0,56,56,0,732,732,732,0,0,0
+inputs,recent,6043,6043,0,0,6043,0,0,18,18,0,131,131,131,0,0,0
+both,primary,19060,19063,3,0,19060,13570,63,56,55,13,732,737,728,4,9,0
+both,recent,6043,6043,0,0,6043,6042,34,18,19,6,131,130,128,3,2,0
