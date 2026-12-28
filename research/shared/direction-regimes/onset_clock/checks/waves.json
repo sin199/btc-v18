@@ -1,0 +1,15 @@
+{
+  "coverage.csv": 780,
+  "primary": {
+    "down": 6671,
+    "n": 13418,
+    "up": 6747
+  },
+  "recent": {
+    "down": 1288,
+    "n": 2479,
+    "up": 1191
+  },
+  "wave_changes.csv": 180,
+  "wave_ledger.csv.gz": 63588
+}
