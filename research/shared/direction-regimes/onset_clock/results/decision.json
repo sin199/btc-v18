@@ -1,0 +1,38 @@
+{
+  "accuracy": {
+    "longs_180": false,
+    "longs_360": false,
+    "n_180": false,
+    "n_360": false,
+    "shorts_180": false,
+    "shorts_360": false
+  },
+  "best_simple": {
+    "180": [
+      "counter5"
+    ],
+    "360": [
+      "fade15"
+    ]
+  },
+  "gates": {
+    "accuracy": false,
+    "intervals": false,
+    "sample": true,
+    "slower": false
+  },
+  "passed": false,
+  "previous_H": {
+    "max_bp_difference": 5.343281372915953e-12,
+    "quality_flag_changed": 0,
+    "verified": 1474
+  },
+  "quantile": 0.0035714285714285718,
+  "replications": 20000,
+  "sample": {
+    "longs": 344,
+    "n": 697,
+    "shorts": 353
+  },
+  "seed": 28122619
+}
