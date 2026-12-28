@@ -1,0 +1,19 @@
+{
+  "matched": 18,
+  "test": {
+    "time_invariant": 737,
+    "features_without_outcomes": 737,
+    "observation_edges": 4,
+    "purge_edges": 2,
+    "cold_start": true,
+    "fees": true,
+    "gates": true
+  },
+  "decision": {
+    "count": true,
+    "direction": false,
+    "fast": false,
+    "slow": false,
+    "pass": false
+  }
+}
