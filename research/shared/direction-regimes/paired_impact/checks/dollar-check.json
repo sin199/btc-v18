@@ -1,0 +1,12 @@
+{
+  "aggressive": 164895,
+  "groups": 3680,
+  "horizon_groups": 756,
+  "issued": 164895,
+  "ledger": 167840,
+  "mismatches": 0,
+  "months": 1536,
+  "paired_comparisons": 1456,
+  "probe_pairs": 67557,
+  "probe_points": 11718
+}
