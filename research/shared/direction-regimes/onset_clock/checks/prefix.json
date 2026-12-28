@@ -1,0 +1,53 @@
+{
+  "cuts": [
+    {
+      "block": 1701388800000,
+      "known_minutes": 1183995,
+      "last_t": 1709356440000,
+      "sends": 307,
+      "spot_last_t": 1709356320000,
+      "votes": 15224
+    },
+    {
+      "block": 1717200000000,
+      "known_minutes": 1446592,
+      "last_t": 1725112260000,
+      "sends": 825,
+      "spot_last_t": 1725112140000,
+      "votes": 40657
+    },
+    {
+      "block": 1733011200000,
+      "known_minutes": 1708267,
+      "last_t": 1740812760000,
+      "sends": 1358,
+      "spot_last_t": 1740812640000,
+      "votes": 69124
+    },
+    {
+      "block": 1748736000000,
+      "known_minutes": 1971687,
+      "last_t": 1756617960000,
+      "sends": 2035,
+      "spot_last_t": 1756617840000,
+      "votes": 110503
+    },
+    {
+      "block": 1764547200000,
+      "known_minutes": 2232256,
+      "last_t": 1772252100000,
+      "sends": 2385,
+      "spot_last_t": 1772251980000,
+      "votes": 148027
+    },
+    {
+      "block": 1780272000000,
+      "known_minutes": 2493181,
+      "last_t": 1787907600000,
+      "sends": 2951,
+      "spot_last_t": 1787907480000,
+      "votes": 188823
+    }
+  ],
+  "discrepancies": 0
+}

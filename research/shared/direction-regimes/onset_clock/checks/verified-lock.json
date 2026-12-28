@@ -1,0 +1,55 @@
+{
+  "ablation_rounding_changes": 6,
+  "blocks": [
+    {
+      "block": 1701388800000,
+      "rank_pool": 51809,
+      "train_label_to_first_rank_minutes": 1458,
+      "training": 76785
+    },
+    {
+      "block": 1717200000000,
+      "rank_pool": 40657,
+      "train_label_to_first_rank_minutes": 1449,
+      "training": 102801
+    },
+    {
+      "block": 1733011200000,
+      "rank_pool": 42415,
+      "train_label_to_first_rank_minutes": 2283,
+      "training": 95765
+    },
+    {
+      "block": 1748736000000,
+      "rank_pool": 57820,
+      "train_label_to_first_rank_minutes": 1443,
+      "training": 83653
+    },
+    {
+      "block": 1764547200000,
+      "rank_pool": 55589,
+      "train_label_to_first_rank_minutes": 1445,
+      "training": 79868
+    },
+    {
+      "block": 1780272000000,
+      "rank_pool": 55429,
+      "train_label_to_first_rank_minutes": 1664,
+      "training": 94147
+    }
+  ],
+  "by_clock": {
+    "C": 231895,
+    "K": 37346,
+    "V": 65510
+  },
+  "candidate_union": 291864,
+  "disposition_or_direction_mismatches": 0,
+  "examined_rows": 211448,
+  "heads": 24,
+  "max_abs_coefficient_error": 3.4977576390815557e-13,
+  "max_abs_gradient": 2.3084090194913642e-10,
+  "score_rounding_changes": 0,
+  "verified_cooldown": 359,
+  "verified_sends": 3203
+}

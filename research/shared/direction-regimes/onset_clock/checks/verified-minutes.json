@@ -1,0 +1,33 @@
+{
+  "archives": 241,
+  "fee": {
+    "microsecond_rows": 0,
+    "partial": 0,
+    "records": 5478
+  },
+  "mark": {
+    "microsecond_rows": 0,
+    "partial": 0,
+    "records": 2623678
+  },
+  "max_abs_offset_ms": 26,
+  "perp": {
+    "absent": 0,
+    "compared_slots": 2629440,
+    "microsecond_rows": 0,
+    "partial": 0,
+    "records": 2629440,
+    "zero": 308
+  },
+  "recovered": 3,
+  "settlements": 3288,
+  "settlements_off_boundary": 1177,
+  "spot": {
+    "absent": 80,
+    "compared_slots": 2629440,
+    "microsecond_rows": 1006560,
+    "partial": 2,
+    "records": 2629360,
+    "zero": 71
+  }
+}
