@@ -1,0 +1,12 @@
+{
+  "after_commit": 73,
+  "before_commit": 74,
+  "distinct_times": 2256,
+  "duplicate_or_older": 4494,
+  "empty": 313402,
+  "inserted": 2516,
+  "multiple": 255,
+  "new_day": 1096,
+  "reconciliation_errors": 0,
+  "scans": 315648
+}
