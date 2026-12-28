@@ -1,0 +1,113 @@
+{
+  "aggressive": 53590,
+  "changed_fee_timing": {
+    "aggressive": 0,
+    "first": 1,
+    "wait": 0
+  },
+  "count_ablation": {
+    "primary/C/cooldown": {
+      "direction_changed": 0,
+      "n": 120,
+      "score_changed": 120
+    },
+    "primary/C/rank": {
+      "direction_changed": 2986,
+      "n": 114924,
+      "score_changed": 114924
+    },
+    "primary/C/send": {
+      "direction_changed": 0,
+      "n": 661,
+      "score_changed": 661
+    },
+    "primary/K/cooldown": {
+      "direction_changed": 0,
+      "n": 93,
+      "score_changed": 93
+    },
+    "primary/K/rank": {
+      "direction_changed": 529,
+      "n": 18270,
+      "score_changed": 18270
+    },
+    "primary/K/send": {
+      "direction_changed": 0,
+      "n": 697,
+      "score_changed": 697
+    },
+    "primary/V/cooldown": {
+      "direction_changed": 0,
+      "n": 78,
+      "score_changed": 78
+    },
+    "primary/V/rank": {
+      "direction_changed": 964,
+      "n": 32334,
+      "score_changed": 32334
+    },
+    "primary/V/send": {
+      "direction_changed": 0,
+      "n": 710,
+      "score_changed": 710
+    },
+    "recent/C/cooldown": {
+      "direction_changed": 0,
+      "n": 21,
+      "score_changed": 21
+    },
+    "recent/C/rank": {
+      "direction_changed": 596,
+      "n": 28158,
+      "score_changed": 28158
+    },
+    "recent/C/send": {
+      "direction_changed": 0,
+      "n": 126,
+      "score_changed": 126
+    },
+    "recent/K/cooldown": {
+      "direction_changed": 0,
+      "n": 24,
+      "score_changed": 24
+    },
+    "recent/K/rank": {
+      "direction_changed": 166,
+      "n": 5881,
+      "score_changed": 5881
+    },
+    "recent/K/send": {
+      "direction_changed": 0,
+      "n": 138,
+      "score_changed": 138
+    },
+    "recent/V/cooldown": {
+      "direction_changed": 0,
+      "n": 23,
+      "score_changed": 23
+    },
+    "recent/V/rank": {
+      "direction_changed": 210,
+      "n": 9056,
+      "score_changed": 9056
+    },
+    "recent/V/send": {
+      "direction_changed": 0,
+      "n": 134,
+      "score_changed": 134
+    }
+  },
+  "first": 55385,
+  "max_bp_error": 5.115907697472721e-13,
+  "missing": {
+    "aggressive": 14,
+    "first": 0,
+    "wait": 0
+  },
+  "tied": {
+    "aggressive": 0,
+    "first": 0,
+    "wait": 0
+  },
+  "wait": 1670
+}

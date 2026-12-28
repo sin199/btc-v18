@@ -1,0 +1,15 @@
+{
+  "gates": {
+    "accuracy": false,
+    "intervals": false,
+    "sample": true,
+    "slower": false
+  },
+  "intervals": 7,
+  "max_interval_error": 2.914335439641036e-16,
+  "monthly_rows": 468,
+  "paired_alerts": 11077,
+  "passed": false,
+  "resamples": 20000,
+  "summary_rows": 870
+}

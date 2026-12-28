@@ -1,0 +1,12 @@
+{
+  "audit_errors": 0,
+  "checked_quotes": 93792,
+  "days_with_count_difference": 19,
+  "distinct_minutes": 91282,
+  "pre_and_post_checks": 29310,
+  "raw_vs_official_mismatch_minutes": 1,
+  "receipt_pairs": 14655,
+  "unique_times": 2931,
+  "utc_crossings": 94,
+  "whole_days": 903
+}

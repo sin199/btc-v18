@@ -1,0 +1,9 @@
+{
+  "alert_lag_pairs": 1060193,
+  "lag_count": 331,
+  "main_lags_verified": 5,
+  "max_mean_bp_error": 6.750155989720952e-14,
+  "summary_rows": 7944,
+  "switched_leg_rows": 192,
+  "unique_alerts": 3203
+}
