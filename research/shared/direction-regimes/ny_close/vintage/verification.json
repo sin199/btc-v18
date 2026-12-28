@@ -1,0 +1,12 @@
+{
+  "date_lags": 24420,
+  "exceptions": 68,
+  "issued": 4884,
+  "metrics": 612,
+  "policies": 6,
+  "primary_adjusted_gap": 0,
+  "raw_exceeded": 0,
+  "remaining_violations": 0,
+  "times": 4075,
+  "unique_quotes": 20375
+}
