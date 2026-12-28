@@ -1,0 +1,18 @@
+{
+  "backwards": 0,
+  "bytes": 26961504929,
+  "day_count_differences": 22,
+  "days": 782,
+  "first_id_jumps": 3135317,
+  "flagged": 44,
+  "local_mismatches": 27,
+  "minutes": 57868,
+  "no_pair": 0,
+  "number_gap_paths": 1240,
+  "paths": 1564,
+  "quotes": 10948,
+  "records": 3326782316,
+  "seconds": 3472080,
+  "selected": 176314590,
+  "trigger_mismatches": 0
+}
