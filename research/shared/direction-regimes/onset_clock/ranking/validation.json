@@ -1,0 +1,12 @@
+{
+  "alternative": {
+    "clocked": 211479,
+    "rows_sha256": "5bdf1882bc48fe0c60d21da5331f97d1c02a487ea6f33ffad7da5b31adef4fce",
+    "scores_with_history": 303756
+  },
+  "original": {
+    "clocked": 211448,
+    "rows_sha256": "bf7708341a92942da21fa91b1d1860c2d0723a59fd0a648776940c038a387137",
+    "scores_with_history": 303719
+  }
+}

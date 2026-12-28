@@ -1,0 +1,7 @@
+window,clock,old_eligible,new_eligible,common,sent,alt_sent,removed,first_added,reversed,selection_changed,score_diff,direction_diff,prior_diff,ge_diff,reason_diff,any_diff,sent_score_diff,sent_direction_diff,sent_prior_diff,sent_ge_diff,sent_reason_diff,sent_any_diff
+primary,C,115705,115728,115705,661,661,2,2,0,3,40,0,23156,19842,3,23243,1,0,157,16,2,158
+primary,K,19060,19063,19060,697,697,0,0,0,0,2,0,1866,1222,0,1871,0,0,108,0,0,108
+primary,V,33122,33127,33122,710,708,3,1,0,4,7,0,5163,4087,3,5178,0,0,148,36,3,148
+recent,C,28305,28305,28305,126,126,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+recent,K,6043,6043,6043,138,138,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+recent,V,9213,9213,9213,134,134,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
