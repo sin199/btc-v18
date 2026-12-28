@@ -78,7 +78,7 @@ def raw(ledger):
     out = fast.index.to_frame(index=False).rename(columns={"method":"clock"})
     for name,g in [("fast",fast),("slow",slow)]:
         out[name] = g.right.values
-        out[name+"_opp"] = (g.direction*g.return_side<0).values
+        out[name+"_opp"] = out.direction.values*g.return_side.values<0
     return out
 
 
