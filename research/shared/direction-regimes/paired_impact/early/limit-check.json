@@ -1,0 +1,493 @@
+{
+  "cases": 54,
+  "checks": [
+    {
+      "bound": 217,
+      "method": "F",
+      "proved": true,
+      "target": "advance",
+      "task": "overall",
+      "window": "primary",
+      "witness": 217
+    },
+    {
+      "bound": null,
+      "method": "F",
+      "proved": true,
+      "target": "advance",
+      "task": "split",
+      "window": "primary",
+      "witness": null
+    },
+    {
+      "bound": null,
+      "method": "F",
+      "proved": true,
+      "target": "advance",
+      "task": "repair",
+      "window": "primary",
+      "witness": null
+    },
+    {
+      "bound": 302,
+      "method": "F",
+      "proved": true,
+      "target": "initial",
+      "task": "overall",
+      "window": "primary",
+      "witness": 302
+    },
+    {
+      "bound": 294,
+      "method": "F",
+      "proved": true,
+      "target": "initial",
+      "task": "split",
+      "window": "primary",
+      "witness": 294
+    },
+    {
+      "bound": null,
+      "method": "F",
+      "proved": true,
+      "target": "initial",
+      "task": "repair",
+      "window": "primary",
+      "witness": null
+    },
+    {
+      "bound": 530,
+      "method": "F",
+      "proved": true,
+      "target": "terminal",
+      "task": "overall",
+      "window": "primary",
+      "witness": 530
+    },
+    {
+      "bound": 529,
+      "method": "F",
+      "proved": true,
+      "target": "terminal",
+      "task": "split",
+      "window": "primary",
+      "witness": 529
+    },
+    {
+      "bound": 49,
+      "method": "F",
+      "proved": true,
+      "target": "terminal",
+      "task": "repair",
+      "window": "primary",
+      "witness": 49
+    },
+    {
+      "bound": 144,
+      "method": "O",
+      "proved": true,
+      "target": "advance",
+      "task": "overall",
+      "window": "primary",
+      "witness": 144
+    },
+    {
+      "bound": null,
+      "method": "O",
+      "proved": true,
+      "target": "advance",
+      "task": "split",
+      "window": "primary",
+      "witness": null
+    },
+    {
+      "bound": null,
+      "method": "O",
+      "proved": true,
+      "target": "advance",
+      "task": "repair",
+      "window": "primary",
+      "witness": null
+    },
+    {
+      "bound": 241,
+      "method": "O",
+      "proved": true,
+      "target": "initial",
+      "task": "overall",
+      "window": "primary",
+      "witness": 241
+    },
+    {
+      "bound": 240,
+      "method": "O",
+      "proved": true,
+      "target": "initial",
+      "task": "split",
+      "window": "primary",
+      "witness": 240
+    },
+    {
+      "bound": null,
+      "method": "O",
+      "proved": true,
+      "target": "initial",
+      "task": "repair",
+      "window": "primary",
+      "witness": null
+    },
+    {
+      "bound": 525,
+      "method": "O",
+      "proved": true,
+      "target": "terminal",
+      "task": "overall",
+      "window": "primary",
+      "witness": 525
+    },
+    {
+      "bound": 518,
+      "method": "O",
+      "proved": true,
+      "target": "terminal",
+      "task": "split",
+      "window": "primary",
+      "witness": 518
+    },
+    {
+      "bound": 57,
+      "method": "O",
+      "proved": true,
+      "target": "terminal",
+      "task": "repair",
+      "window": "primary",
+      "witness": 57
+    },
+    {
+      "bound": 204,
+      "method": "S",
+      "proved": true,
+      "target": "advance",
+      "task": "overall",
+      "window": "primary",
+      "witness": 204
+    },
+    {
+      "bound": null,
+      "method": "S",
+      "proved": true,
+      "target": "advance",
+      "task": "split",
+      "window": "primary",
+      "witness": null
+    },
+    {
+      "bound": null,
+      "method": "S",
+      "proved": true,
+      "target": "advance",
+      "task": "repair",
+      "window": "primary",
+      "witness": null
+    },
+    {
+      "bound": 292,
+      "method": "S",
+      "proved": true,
+      "target": "initial",
+      "task": "overall",
+      "window": "primary",
+      "witness": 292
+    },
+    {
+      "bound": 292,
+      "method": "S",
+      "proved": true,
+      "target": "initial",
+      "task": "split",
+      "window": "primary",
+      "witness": 292
+    },
+    {
+      "bound": null,
+      "method": "S",
+      "proved": true,
+      "target": "initial",
+      "task": "repair",
+      "window": "primary",
+      "witness": null
+    },
+    {
+      "bound": 517,
+      "method": "S",
+      "proved": true,
+      "target": "terminal",
+      "task": "overall",
+      "window": "primary",
+      "witness": 517
+    },
+    {
+      "bound": 511,
+      "method": "S",
+      "proved": true,
+      "target": "terminal",
+      "task": "split",
+      "window": "primary",
+      "witness": 511
+    },
+    {
+      "bound": 62,
+      "method": "S",
+      "proved": true,
+      "target": "terminal",
+      "task": "repair",
+      "window": "primary",
+      "witness": 62
+    },
+    {
+      "bound": 38,
+      "method": "F",
+      "proved": true,
+      "target": "advance",
+      "task": "overall",
+      "window": "recent",
+      "witness": 38
+    },
+    {
+      "bound": null,
+      "method": "F",
+      "proved": true,
+      "target": "advance",
+      "task": "split",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": null,
+      "method": "F",
+      "proved": true,
+      "target": "advance",
+      "task": "repair",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": 58,
+      "method": "F",
+      "proved": true,
+      "target": "initial",
+      "task": "overall",
+      "window": "recent",
+      "witness": 58
+    },
+    {
+      "bound": 58,
+      "method": "F",
+      "proved": true,
+      "target": "initial",
+      "task": "split",
+      "window": "recent",
+      "witness": 58
+    },
+    {
+      "bound": null,
+      "method": "F",
+      "proved": true,
+      "target": "initial",
+      "task": "repair",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": 94,
+      "method": "F",
+      "proved": true,
+      "target": "terminal",
+      "task": "overall",
+      "window": "recent",
+      "witness": 94
+    },
+    {
+      "bound": 94,
+      "method": "F",
+      "proved": true,
+      "target": "terminal",
+      "task": "split",
+      "window": "recent",
+      "witness": 94
+    },
+    {
+      "bound": 18,
+      "method": "F",
+      "proved": true,
+      "target": "terminal",
+      "task": "repair",
+      "window": "recent",
+      "witness": 18
+    },
+    {
+      "bound": 21,
+      "method": "O",
+      "proved": true,
+      "target": "advance",
+      "task": "overall",
+      "window": "recent",
+      "witness": 21
+    },
+    {
+      "bound": null,
+      "method": "O",
+      "proved": true,
+      "target": "advance",
+      "task": "split",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": null,
+      "method": "O",
+      "proved": true,
+      "target": "advance",
+      "task": "repair",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": 37,
+      "method": "O",
+      "proved": true,
+      "target": "initial",
+      "task": "overall",
+      "window": "recent",
+      "witness": 37
+    },
+    {
+      "bound": null,
+      "method": "O",
+      "proved": true,
+      "target": "initial",
+      "task": "split",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": null,
+      "method": "O",
+      "proved": true,
+      "target": "initial",
+      "task": "repair",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": 97,
+      "method": "O",
+      "proved": true,
+      "target": "terminal",
+      "task": "overall",
+      "window": "recent",
+      "witness": 97
+    },
+    {
+      "bound": 97,
+      "method": "O",
+      "proved": true,
+      "target": "terminal",
+      "task": "split",
+      "window": "recent",
+      "witness": 97
+    },
+    {
+      "bound": 16,
+      "method": "O",
+      "proved": true,
+      "target": "terminal",
+      "task": "repair",
+      "window": "recent",
+      "witness": 16
+    },
+    {
+      "bound": 32,
+      "method": "S",
+      "proved": true,
+      "target": "advance",
+      "task": "overall",
+      "window": "recent",
+      "witness": 32
+    },
+    {
+      "bound": null,
+      "method": "S",
+      "proved": true,
+      "target": "advance",
+      "task": "split",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": null,
+      "method": "S",
+      "proved": true,
+      "target": "advance",
+      "task": "repair",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": 55,
+      "method": "S",
+      "proved": true,
+      "target": "initial",
+      "task": "overall",
+      "window": "recent",
+      "witness": 55
+    },
+    {
+      "bound": null,
+      "method": "S",
+      "proved": true,
+      "target": "initial",
+      "task": "split",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": null,
+      "method": "S",
+      "proved": true,
+      "target": "initial",
+      "task": "repair",
+      "window": "recent",
+      "witness": null
+    },
+    {
+      "bound": 102,
+      "method": "S",
+      "proved": true,
+      "target": "terminal",
+      "task": "overall",
+      "window": "recent",
+      "witness": 102
+    },
+    {
+      "bound": 102,
+      "method": "S",
+      "proved": true,
+      "target": "terminal",
+      "task": "split",
+      "window": "recent",
+      "witness": 102
+    },
+    {
+      "bound": 12,
+      "method": "S",
+      "proved": true,
+      "target": "terminal",
+      "task": "repair",
+      "window": "recent",
+      "witness": 12
+    }
+  ],
+  "proved": 54,
+  "unresolved": []
+}
