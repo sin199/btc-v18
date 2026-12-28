@@ -1,0 +1,23 @@
+{
+  "bytes": 16072884754,
+  "days": 585,
+  "different_days": 3,
+  "different_minutes": 22,
+  "flagged": 7,
+  "jump_count": 3039237,
+  "missing": 5,
+  "missing_by_side": {
+    "end_buy": 0,
+    "end_sell": 0,
+    "entry_buy": 5,
+    "entry_sell": 5
+  },
+  "overlap_quotes": 60,
+  "paths_with_jump": 1255,
+  "raw_trades": 2052526441,
+  "receipts": 6330,
+  "seconds": 2742000,
+  "selected_trades": 121651725,
+  "times": 1266,
+  "trigger_minutes": 0
+}

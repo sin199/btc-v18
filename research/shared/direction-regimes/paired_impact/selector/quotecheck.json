@@ -1,0 +1,12 @@
+{
+  "audit_mismatches": 0,
+  "barriers": 12660,
+  "checked_minutes": 45700,
+  "cross_midnight": 25,
+  "days": 585,
+  "main_print_jump_flags": 853,
+  "no_price": 5,
+  "references": 37980,
+  "source_minute_discrepancies": 22,
+  "times": 1266
+}

@@ -1,0 +1,15 @@
+{
+  "compared": 11684,
+  "discrepancies": [
+    {
+      "endpoint": "entry",
+      "lag": 180,
+      "open_cents": 0,
+      "print_cents": 9676100,
+      "t": 1736861400000
+    }
+  ],
+  "no_monthly_price": 3,
+  "no_print_in_ten_seconds": 2,
+  "unique_opens": 11567
+}

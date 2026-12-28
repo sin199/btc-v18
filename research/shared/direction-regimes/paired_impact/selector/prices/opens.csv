@@ -1,0 +1,5 @@
+lag,endpoint,n,missing_print,no_trades,matched,different
+180,entry,1266,1,2,1264,0
+180,end,1266,0,0,1266,0
+360,entry,1266,1,1,1265,0
+360,end,1266,0,0,1266,0
