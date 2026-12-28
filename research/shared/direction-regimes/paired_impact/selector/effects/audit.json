@@ -1,0 +1,10 @@
+{
+  "audit_mismatches": 0,
+  "differing_ends": 0,
+  "differing_entries": 1,
+  "distinct_pairs": 5842,
+  "event_count_changed": 9,
+  "independent_amount_checks": 39660,
+  "missing_kline": 3,
+  "missing_raw": 2
+}

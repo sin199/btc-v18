@@ -1,0 +1,16 @@
+{
+  "consistent_selection": false,
+  "overlap_ledger_checks": 16550,
+  "positive_lower": 0,
+  "simulation_only": true,
+  "targets": {
+    "FF": {
+      "direction": false,
+      "volume": true
+    },
+    "MM": {
+      "direction": false,
+      "volume": true
+    }
+  }
+}
