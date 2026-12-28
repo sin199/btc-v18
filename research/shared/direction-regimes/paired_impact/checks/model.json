@@ -1,0 +1,35 @@
+{
+  "blocks": [
+    {
+      "gap_minutes": 2648,
+      "n": 935,
+      "start": 1733011200000,
+      "test_rows": 569
+    },
+    {
+      "gap_minutes": 2419,
+      "n": 1403,
+      "start": 1748736000000,
+      "test_rows": 532
+    },
+    {
+      "gap_minutes": 2214,
+      "n": 1847,
+      "start": 1764547200000,
+      "test_rows": 465
+    },
+    {
+      "gap_minutes": 1908,
+      "n": 2230,
+      "start": 1780272000000,
+      "test_rows": 532
+    }
+  ],
+  "features": 2667,
+  "integer_score_differences": 0,
+  "ranked_rows": 2098,
+  "regression_heads": 48,
+  "side_differences": 0,
+  "worst_coefficient_error": 4.016287302732735e-12,
+  "worst_gradient": 5.756506382681437e-14
+}
