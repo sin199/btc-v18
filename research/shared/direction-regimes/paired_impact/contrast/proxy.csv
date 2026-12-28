@@ -1,0 +1,13 @@
+window,method,lag,n,unavailable,comparable,changed,no_price
+primary,N,180,710,1,709,0,0
+primary,S,180,732,1,731,0,0
+primary,F,180,688,1,687,0,1
+recent,N,180,123,0,123,0,0
+recent,S,180,131,0,131,0,0
+recent,F,180,130,0,130,0,0
+primary,N,360,710,1,709,0,0
+primary,S,360,732,1,731,0,0
+primary,F,360,688,1,687,0,1
+recent,N,360,123,0,123,0,0
+recent,S,360,131,0,131,0,0
+recent,F,360,130,0,130,0,0
