@@ -1,0 +1,10 @@
+{
+  "anchors": 2921,
+  "calls": 3305,
+  "common": 384,
+  "difference_rows": 3258,
+  "distinct_price_pairs": 528701,
+  "group_rows": 6516,
+  "mismatches": 0,
+  "tested_scenarios": 598205
+}
