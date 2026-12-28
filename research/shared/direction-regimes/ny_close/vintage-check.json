@@ -1,0 +1,492 @@
+{
+  "affected": 68,
+  "checked_groups": 612,
+  "legacy": true,
+  "paired": [
+    {
+      "adjusted": 194,
+      "clock": "registered",
+      "flag_stress": 217,
+      "method": "C",
+      "metric": "advance",
+      "needed": 600,
+      "original": 192,
+      "window": "primary"
+    },
+    {
+      "adjusted": 507,
+      "clock": "registered",
+      "flag_stress": 522,
+      "method": "C",
+      "metric": "end",
+      "needed": 600,
+      "original": 505,
+      "window": "primary"
+    },
+    {
+      "adjusted": 597,
+      "clock": "registered",
+      "flag_stress": 611,
+      "method": "C",
+      "metric": "range_end",
+      "needed": 600,
+      "original": 595,
+      "window": "primary"
+    },
+    {
+      "adjusted": 331,
+      "clock": "registered",
+      "flag_stress": 348,
+      "method": "C",
+      "metric": "touch",
+      "needed": 600,
+      "original": 330,
+      "window": "primary"
+    },
+    {
+      "adjusted": 218,
+      "clock": "registered",
+      "flag_stress": 250,
+      "method": "F",
+      "metric": "advance",
+      "needed": 600,
+      "original": 218,
+      "window": "primary"
+    },
+    {
+      "adjusted": 531,
+      "clock": "registered",
+      "flag_stress": 548,
+      "method": "F",
+      "metric": "end",
+      "needed": 600,
+      "original": 531,
+      "window": "primary"
+    },
+    {
+      "adjusted": 628,
+      "clock": "registered",
+      "flag_stress": 641,
+      "method": "F",
+      "metric": "range_end",
+      "needed": 600,
+      "original": 628,
+      "window": "primary"
+    },
+    {
+      "adjusted": 304,
+      "clock": "registered",
+      "flag_stress": 327,
+      "method": "F",
+      "metric": "touch",
+      "needed": 600,
+      "original": 304,
+      "window": "primary"
+    },
+    {
+      "adjusted": 181,
+      "clock": "registered",
+      "flag_stress": 190,
+      "method": "H",
+      "metric": "advance",
+      "needed": 600,
+      "original": 181,
+      "window": "primary"
+    },
+    {
+      "adjusted": 491,
+      "clock": "registered",
+      "flag_stress": 498,
+      "method": "H",
+      "metric": "end",
+      "needed": 600,
+      "original": 491,
+      "window": "primary"
+    },
+    {
+      "adjusted": 582,
+      "clock": "registered",
+      "flag_stress": 585,
+      "method": "H",
+      "metric": "range_end",
+      "needed": 600,
+      "original": 582,
+      "window": "primary"
+    },
+    {
+      "adjusted": 245,
+      "clock": "registered",
+      "flag_stress": 254,
+      "method": "H",
+      "metric": "touch",
+      "needed": 600,
+      "original": 245,
+      "window": "primary"
+    },
+    {
+      "adjusted": 144,
+      "clock": "registered",
+      "flag_stress": 168,
+      "method": "K",
+      "metric": "advance",
+      "needed": 600,
+      "original": 144,
+      "window": "primary"
+    },
+    {
+      "adjusted": 525,
+      "clock": "registered",
+      "flag_stress": 540,
+      "method": "K",
+      "metric": "end",
+      "needed": 600,
+      "original": 525,
+      "window": "primary"
+    },
+    {
+      "adjusted": 630,
+      "clock": "registered",
+      "flag_stress": 641,
+      "method": "K",
+      "metric": "range_end",
+      "needed": 600,
+      "original": 630,
+      "window": "primary"
+    },
+    {
+      "adjusted": 241,
+      "clock": "registered",
+      "flag_stress": 260,
+      "method": "K",
+      "metric": "touch",
+      "needed": 600,
+      "original": 241,
+      "window": "primary"
+    },
+    {
+      "adjusted": 207,
+      "clock": "registered",
+      "flag_stress": 221,
+      "method": "S",
+      "metric": "advance",
+      "needed": 600,
+      "original": 205,
+      "window": "primary"
+    },
+    {
+      "adjusted": 518,
+      "clock": "registered",
+      "flag_stress": 525,
+      "method": "S",
+      "metric": "end",
+      "needed": 600,
+      "original": 518,
+      "window": "primary"
+    },
+    {
+      "adjusted": 605,
+      "clock": "registered",
+      "flag_stress": 608,
+      "method": "S",
+      "metric": "range_end",
+      "needed": 600,
+      "original": 605,
+      "window": "primary"
+    },
+    {
+      "adjusted": 292,
+      "clock": "registered",
+      "flag_stress": 304,
+      "method": "S",
+      "metric": "touch",
+      "needed": 600,
+      "original": 292,
+      "window": "primary"
+    },
+    {
+      "adjusted": 165,
+      "clock": "registered",
+      "flag_stress": 191,
+      "method": "V",
+      "metric": "advance",
+      "needed": 600,
+      "original": 165,
+      "window": "primary"
+    },
+    {
+      "adjusted": 521,
+      "clock": "registered",
+      "flag_stress": 538,
+      "method": "V",
+      "metric": "end",
+      "needed": 600,
+      "original": 521,
+      "window": "primary"
+    },
+    {
+      "adjusted": 637,
+      "clock": "registered",
+      "flag_stress": 647,
+      "method": "V",
+      "metric": "range_end",
+      "needed": 600,
+      "original": 637,
+      "window": "primary"
+    },
+    {
+      "adjusted": 275,
+      "clock": "registered",
+      "flag_stress": 298,
+      "method": "V",
+      "metric": "touch",
+      "needed": 600,
+      "original": 275,
+      "window": "primary"
+    },
+    {
+      "adjusted": 31,
+      "clock": "registered",
+      "flag_stress": 31,
+      "method": "C",
+      "metric": "advance",
+      "needed": 120,
+      "original": 31,
+      "window": "recent"
+    },
+    {
+      "adjusted": 101,
+      "clock": "registered",
+      "flag_stress": 101,
+      "method": "C",
+      "metric": "end",
+      "needed": 120,
+      "original": 101,
+      "window": "recent"
+    },
+    {
+      "adjusted": 112,
+      "clock": "registered",
+      "flag_stress": 112,
+      "method": "C",
+      "metric": "range_end",
+      "needed": 120,
+      "original": 112,
+      "window": "recent"
+    },
+    {
+      "adjusted": 42,
+      "clock": "registered",
+      "flag_stress": 42,
+      "method": "C",
+      "metric": "touch",
+      "needed": 120,
+      "original": 42,
+      "window": "recent"
+    },
+    {
+      "adjusted": 38,
+      "clock": "registered",
+      "flag_stress": 38,
+      "method": "F",
+      "metric": "advance",
+      "needed": 120,
+      "original": 38,
+      "window": "recent"
+    },
+    {
+      "adjusted": 94,
+      "clock": "registered",
+      "flag_stress": 94,
+      "method": "F",
+      "metric": "end",
+      "needed": 120,
+      "original": 94,
+      "window": "recent"
+    },
+    {
+      "adjusted": 115,
+      "clock": "registered",
+      "flag_stress": 115,
+      "method": "F",
+      "metric": "range_end",
+      "needed": 120,
+      "original": 115,
+      "window": "recent"
+    },
+    {
+      "adjusted": 58,
+      "clock": "registered",
+      "flag_stress": 58,
+      "method": "F",
+      "metric": "touch",
+      "needed": 120,
+      "original": 58,
+      "window": "recent"
+    },
+    {
+      "adjusted": 38,
+      "clock": "registered",
+      "flag_stress": 38,
+      "method": "H",
+      "metric": "advance",
+      "needed": 120,
+      "original": 38,
+      "window": "recent"
+    },
+    {
+      "adjusted": 110,
+      "clock": "registered",
+      "flag_stress": 110,
+      "method": "H",
+      "metric": "end",
+      "needed": 120,
+      "original": 110,
+      "window": "recent"
+    },
+    {
+      "adjusted": 127,
+      "clock": "registered",
+      "flag_stress": 127,
+      "method": "H",
+      "metric": "range_end",
+      "needed": 120,
+      "original": 127,
+      "window": "recent"
+    },
+    {
+      "adjusted": 52,
+      "clock": "registered",
+      "flag_stress": 52,
+      "method": "H",
+      "metric": "touch",
+      "needed": 120,
+      "original": 52,
+      "window": "recent"
+    },
+    {
+      "adjusted": 21,
+      "clock": "registered",
+      "flag_stress": 21,
+      "method": "K",
+      "metric": "advance",
+      "needed": 120,
+      "original": 21,
+      "window": "recent"
+    },
+    {
+      "adjusted": 97,
+      "clock": "registered",
+      "flag_stress": 97,
+      "method": "K",
+      "metric": "end",
+      "needed": 120,
+      "original": 97,
+      "window": "recent"
+    },
+    {
+      "adjusted": 115,
+      "clock": "registered",
+      "flag_stress": 115,
+      "method": "K",
+      "metric": "range_end",
+      "needed": 120,
+      "original": 115,
+      "window": "recent"
+    },
+    {
+      "adjusted": 37,
+      "clock": "registered",
+      "flag_stress": 37,
+      "method": "K",
+      "metric": "touch",
+      "needed": 120,
+      "original": 37,
+      "window": "recent"
+    },
+    {
+      "adjusted": 32,
+      "clock": "registered",
+      "flag_stress": 32,
+      "method": "S",
+      "metric": "advance",
+      "needed": 120,
+      "original": 32,
+      "window": "recent"
+    },
+    {
+      "adjusted": 102,
+      "clock": "registered",
+      "flag_stress": 102,
+      "method": "S",
+      "metric": "end",
+      "needed": 120,
+      "original": 102,
+      "window": "recent"
+    },
+    {
+      "adjusted": 117,
+      "clock": "registered",
+      "flag_stress": 117,
+      "method": "S",
+      "metric": "range_end",
+      "needed": 120,
+      "original": 117,
+      "window": "recent"
+    },
+    {
+      "adjusted": 55,
+      "clock": "registered",
+      "flag_stress": 55,
+      "method": "S",
+      "metric": "touch",
+      "needed": 120,
+      "original": 55,
+      "window": "recent"
+    },
+    {
+      "adjusted": 21,
+      "clock": "registered",
+      "flag_stress": 21,
+      "method": "V",
+      "metric": "advance",
+      "needed": 120,
+      "original": 21,
+      "window": "recent"
+    },
+    {
+      "adjusted": 92,
+      "clock": "registered",
+      "flag_stress": 92,
+      "method": "V",
+      "metric": "end",
+      "needed": 120,
+      "original": 92,
+      "window": "recent"
+    },
+    {
+      "adjusted": 111,
+      "clock": "registered",
+      "flag_stress": 111,
+      "method": "V",
+      "metric": "range_end",
+      "needed": 120,
+      "original": 111,
+      "window": "recent"
+    },
+    {
+      "adjusted": 37,
+      "clock": "registered",
+      "flag_stress": 37,
+      "method": "V",
+      "metric": "touch",
+      "needed": 120,
+      "original": 37,
+      "window": "recent"
+    }
+  ],
+  "raw_exceeded": 0,
+  "remaining_violations": 0,
+  "schedules": 24420,
+  "unique_receipts": 20375,
+  "votes": 4884
+}
