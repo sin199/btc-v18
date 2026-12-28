@@ -1,0 +1,24 @@
+{
+  "archive_hash": "c3db84e144d7099cd7a736b601cf50ad21164d8450c09b0372f110cd68659f0b",
+  "array_sha": "2f06dff9a9602d1da740fddb58c332fe02993dd14b7b9d633d26fa02e66fe6e1",
+  "compared": {
+    "perp_available": 2667,
+    "perp_count": 0,
+    "perp_px": 0,
+    "perp_volume": 0,
+    "spot_available": 2667,
+    "spot_count": 0,
+    "spot_px": 0,
+    "spot_volume": 0
+  },
+  "cross_midnight": 6,
+  "dates": 896,
+  "times": 2667,
+  "totals": {
+    "perp_prints": 8748521,
+    "seconds": 213360,
+    "seconds_missing": 0,
+    "spot_prints": 6779574,
+    "spot_rows": 77414400
+  }
+}
