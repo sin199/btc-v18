@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "accuracy": false,
+    "coverage": false,
+    "frequency": true,
+    "intervals": false,
+    "strict": false
+  },
+  "passed": false,
+  "positive_lowers": 0,
+  "simulation": true
+}
