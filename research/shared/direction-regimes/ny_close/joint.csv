@@ -1,0 +1,17 @@
+window,clock,goal,slots,side_min,need,fixed_max,free_max,min_changes
+primary,14:50,end,651,100,600,485,651,80
+primary,14:50,touch,651,100,600,411,651,132
+primary,14:50,joint,651,100,600,411,651,132
+primary,14:50,advance,651,100,600,,407,
+primary,15:50,end,651,100,600,493,651,74
+primary,15:50,touch,651,100,600,407,651,135
+primary,15:50,joint,651,100,600,407,651,135
+primary,15:50,advance,651,100,600,,290,
+recent,14:50,end,131,20,120,,131,19
+recent,14:50,touch,131,20,120,,117,
+recent,14:50,joint,131,20,120,,117,
+recent,14:50,advance,131,20,120,,81,
+recent,15:50,end,131,20,120,95,131,17
+recent,15:50,touch,131,20,120,60,122,43
+recent,15:50,joint,131,20,120,60,122,43
+recent,15:50,advance,131,20,120,,72,

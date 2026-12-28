@@ -1,0 +1,30 @@
+{
+  "all_count_targets_met": false,
+  "calendar_months": 30,
+  "clock": "15:50",
+  "end_correct": {
+    "180_long": 199,
+    "180_short": 151,
+    "360_long": 195,
+    "360_short": 154
+  },
+  "frequency_met": true,
+  "issued": {
+    "all": 651,
+    "long": 353,
+    "short": 298
+  },
+  "maximum": 23,
+  "method": "W",
+  "minimum": 20,
+  "monthly_mean": 21.7,
+  "months_at_twenty": 30,
+  "side_end_accuracy_met": false,
+  "side_size_met": true,
+  "slots": 651,
+  "touch_accuracy_met": false,
+  "touch_correct": {
+    "180": 292,
+    "360": 285
+  }
+}

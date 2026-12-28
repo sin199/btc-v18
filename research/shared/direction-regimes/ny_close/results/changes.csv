@@ -1,0 +1,5 @@
+window,clock,n,changed,fixed,broke,other,old_only_lead,new_only_lead,latest_only_misses,W_issued,W_right,W_first_correct,W_lead,W_reset_lead,W_positive,R_issued,R_right,R_first_correct,R_lead,R_reset_lead,R_positive
+primary,14:50,651,170,76,94,0,34,37,651,651,345,297,130,195,219,651,327,297,133,187,207
+primary,15:50,651,169,71,98,0,20,22,651,651,361,284,97,153,205,651,334,276,99,152,194
+recent,14:50,131,16,7,9,0,4,3,131,131,70,46,28,35,34,131,68,45,27,33,35
+recent,15:50,131,28,15,13,0,1,10,131,131,70,44,20,29,36,131,72,52,29,37,40
