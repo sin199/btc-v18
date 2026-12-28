@@ -1,0 +1,24 @@
+{
+  "absent": 0,
+  "aggressive_missing": {
+    "end_buy": 4,
+    "end_sell": 3,
+    "entry_buy": 0,
+    "entry_sell": 1
+  },
+  "all_prints": 2931679483,
+  "daily_count_differences": 19,
+  "days": 903,
+  "distinct_minutes": 91282,
+  "flagged": 59,
+  "id_gap_days": 902,
+  "id_gap_windows": 2286,
+  "local_mismatches": 1,
+  "new_archive_days": 50,
+  "quote_pairs": 14655,
+  "total_bytes": 23722723642,
+  "trigger_mismatches": 0,
+  "unique_seconds": 5476920,
+  "unique_times": 2931,
+  "window_prints": 166008144
+}
