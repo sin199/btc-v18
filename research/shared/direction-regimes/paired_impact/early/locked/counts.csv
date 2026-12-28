@@ -1,0 +1,7 @@
+window,method,n,long,short,candidates,cooldown,common_S,common_O,common_F,differ_O,differ_F
+primary,S,732,359,373,19060,56,732,48,35,430,353
+primary,O,697,344,353,19060,93,48,697,136,0,1
+primary,F,688,352,336,19060,55,35,136,688,6,0
+recent,S,131,67,64,6043,18,131,11,14,25,17
+recent,O,138,67,71,6043,24,11,138,29,0,0
+recent,F,130,67,63,6043,6,14,29,130,0,0
