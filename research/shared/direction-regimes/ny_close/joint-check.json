@@ -1,0 +1,9 @@
+{
+  "errors": 0,
+  "exhaustive_checks": 300,
+  "infeasible": 13,
+  "input_pairs": 1564,
+  "optima": 35,
+  "problems": 48,
+  "solver": "CP-SAT"
+}

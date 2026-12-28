@@ -1,0 +1,11 @@
+{
+  "checked_rows": 144,
+  "differences": 0,
+  "months_per_period": [
+    30,
+    6
+  ],
+  "paired_draws": 20000,
+  "seed": 21450,
+  "unit": "calendar slot"
+}
