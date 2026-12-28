@@ -1,0 +1,19 @@
+{
+  "columns": [
+    "entry",
+    "entry_ms",
+    "end",
+    "end_ms",
+    "pre_sec",
+    "hit_sec",
+    "first_side"
+  ],
+  "missing": 181,
+  "schedule_sha256": "96e4d8155683435124b264d181da95283dd8038d8096069a71f96f5ce122f132",
+  "sha256": "1033e262fab6dd9ad4980949ae479e0c0f0340417fb80eac51edaf649f2aa97d",
+  "shape": [
+    450,
+    181,
+    7
+  ]
+}

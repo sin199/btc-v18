@@ -1,0 +1,9 @@
+{
+  "anchors": 450,
+  "barrier_pairs": 81450,
+  "errors": 0,
+  "kind": "selector",
+  "missing_pairs": 181,
+  "price_checks": 162900,
+  "receipt_scenarios": 81450
+}
