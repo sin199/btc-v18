@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 import json
 from pathlib import Path
 
-from verify_d4 import verify, check, H, MODELS, CONTROLS
+from verify_d4 import verify, check, H, N, MODELS, CONTROLS
 
 HERE=Path(__file__).resolve().parent
 ZONE=timezone(timedelta(hours=8))
@@ -78,6 +78,36 @@ def hits(data):
     return f"{data['correct']}/{data['n']}" if data['n'] else '—'
 
 
+def coverage_note(missed):
+    # No extension or replacements. The numerator can grow only at remaining slots.
+    remaining=N*5//100-missed
+    if remaining<0:
+        return (f'累计漏发已超出上限 {-remaining} 组。即使余下位置全部签发，'
+                f'完整窗口的覆盖率最高也只有 {pct((N-missed)/N)}，无法达到 95%。')
+    if not remaining:
+        return '已经达到漏发上限。余下位置必须全部签发，才能达到 95% 的覆盖率。'
+    return f'要达到 95% 的签发覆盖率，余下位置最多还可漏发 {remaining} 组。'
+
+
+def paired_early(rows,h,key,strict):
+    """Compare two signed directions at identical, early, settled timestamps."""
+    g=[r for r in rows if r['horizon']==str(h) and r['state']=='verified' and r['before_30']=='True']
+    check(len(g)==strict['verified']==strict[key]['n']==strict['d4']['n'],'paired denominator')
+    changed=[r for r in g if r['d4']!=r[key]]
+    rescued=sum(int(r['actual'])*int(r['d4'])>0 for r in changed)
+    broken=sum(int(r['actual'])*int(r[key])>0 for r in changed)
+    net=rescued-broken
+    check(net==strict['d4']['correct']-strict[key]['correct'],'paired net')
+    high=sum(r['strong']=='True' for r in changed)
+    check(sum(r['strong']=='True' for r in g)==strict['strong']['n'],'paired strong')
+    return [f'{h} 分钟',LABELS[key],len(g),len(changed),rescued,broken,len(changed)-rescued-broken,
+            net if g else '—',f"{high}/{strict['strong']['n']}" if strict['strong']['n'] else '—']
+
+
+def pair_table(rows,results):
+    return [paired_early(rows,h,k,results[str(h)]['strict']) for k in ('fade','d1','d2','d3') for h in H]
+
+
 def strong_comparison(q):
     """Keep the strong subset fixed to the signed D4 flags for every comparator."""
     d=q['strong']
@@ -94,7 +124,7 @@ def compact(payload,audit,rows):
     wanted=('slot','bar','horizon','state','issued','price','d4','strong','due','end_price','actual',
             'hit_d4','d1','d2','d3','trend','before_30','spaced','start_id','start_t','quote_age_ms',
             'previous_id','previous_t','previous_price','end_id','end_t','end_delay_ms','checked',
-            'commit','confirmed','post_first','post_hit','feed_last')
+            'commit','confirmed','post_first','post_hit','feed_last','hit_fade')
     index={k:i for i,(k,_) in enumerate(COLUMNS)}
     fields=('issued','verified','missed','pending','missing','upcoming','early','published','called_up',
             'called_down','up_recall','down_recall','up_precision','down_precision','flat','strong',
@@ -265,6 +295,16 @@ def workbook(path,data,rows):
             sh.set_row(i,36)
     summary.merge_range(34,0,34,9,'净增正确为 D4 正确数减去同批最强对照正确数。提前存证和非重叠分别与强信号取交集。非重叠样本先按全部签发时刻选定，再查看强信号。',note)
     summary.set_row(34,36)
+    if data['coverage_note']:
+        summary.merge_range(36,0,36,9,data['coverage_note'],note)
+        summary.set_row(36,36)
+    sides.merge_range(23,0,23,9,'提前存证且已核验    /    D4 与同一组起止成交上的对照相比',band)
+    header(sides,24,['期限','对照','已核验','判断不同','改对','改错','分歧均错','净增正确','强信号分歧 / 总'])
+    sides.set_column(8,8,20)
+    for i,row in enumerate(data['pairs'],25):
+        line(sides,i,row)
+    sides.merge_range(38,0,38,9,'改对只计 D4 对而对照错，改错只计对照对而 D4 错。净增正确等于改对减改错。最后一列只看 D4 强信号。上小时平价时，逆势基准无方向且计错。',note)
+    sides.set_row(38,36)
     top(day,'按预先划定的 24 小时段查看表现',8)
     header(day,2,['第几日','期限（分）','正确','已核验','准确率','最强对照','净增正确','准确率差'])
     day.set_column(5,5,36)
@@ -306,6 +346,9 @@ def export(folder,out):
     check(len(rows)>0,'no observations')
     out.mkdir(parents=True,exist_ok=False)
     data=compact(payload,audit,rows)
+    with (folder/'comparison.csv').open() as f:
+        data['pairs']=pair_table(list(csv.DictReader(f)),payload['results'])
+    data['coverage_note']='' if data['finished'] else coverage_note(data['stats']['60']['missed'])
     with (out/'V23-D4.csv').open('x',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f,lineterminator='\n')
         w.writerow([name for _,name in COLUMNS])

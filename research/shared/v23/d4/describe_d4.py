@@ -6,7 +6,7 @@ from pathlib import Path
 
 from verify_d4 import H,CONTROLS,START,STEP,verify,check
 from bias_d4 import analyze
-from export_d4 import fmt,hits,pct,SIDE,LABELS,strong_comparison
+from export_d4 import fmt,hits,pct,SIDE,LABELS,strong_comparison,coverage_note,pair_table
 
 
 def diff(value):
@@ -92,7 +92,8 @@ def describe(folder,components=False):
     elapsed=full['issued']+full['missed']
     paragraph(f"已签发或已错过的 {elapsed} 个位置中，签发覆盖率为 **{pct(full['issued']/elapsed)}**。"
               f"其中 {len(early)} 组通过提前存证检查，占这 {elapsed} 个位置的 {pct(len(early)/elapsed)}。"
-              "漏发不计入准确率。完整窗口的签发覆盖率目标为至少 95%。")
+              "漏发不计入准确率。完整窗口的签发覆盖率目标为至少 95%。"
+              +(coverage_note(full['missed']) if not payload['finished'] else ''))
     paragraph('[离线核验页](V23-D4.html?raw=true) · [Excel](V23-D4.xlsx?raw=true) · '
               '[逐条 CSV](V23-D4.csv?raw=true) · [核验补充数据](supplement) · '
               f'[本批截止原件](https://github.com/sin199/btc-v18/tree/{head}/research/shared/v23/d4/window) · '
@@ -151,6 +152,12 @@ def describe(folder,components=False):
               [[fmt(r['issued']),r['batch'],fmt(r['confirmed']),
                 f"{-int(r['readback_lead_ms'])/1000:.3f}" if int(r['readback_lead_ms'])<=0 else '未迟到',
                 '否' if r['http_date'] else '是'] for r in delay])
+    paragraph('## 提前存证的判断中，D4 比对照多判对几次')
+    table(['期限','对照','已核验','判断不同','改对','改错','均错且判断不同','净增正确','强信号分歧 / 已核验强信号'],
+          pair_table(data,q))
+    paragraph('只比较提前存证且已核验的相同时点。改对指仅 D4 正确，改错指仅对照正确，净增正确等于改对减改错。'
+              '各方向均在签发时确定。上小时平价时逆势基准无方向，按预定规则计错，也记作与 D4 判断不同。'
+              '最后一列只统计签发时 D4 标为强信号的判断。')
     paragraph('## 同一批成交上谁判对得更多')
     table(['期限','已核验','D1','D2','D3','D4','固定涨','固定跌','顺势','逆势','与最强对照差（百分点）'],
           each(lambda r:[r['verified']]+[r[k]['correct'] for k in ('d1','d2','d3','d4','up','down','trend','fade')]

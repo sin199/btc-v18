@@ -184,15 +184,18 @@ th{font-size:12px}
 <div class="hint pad" id="post"></div>
 </section>
 <section class="card">
-<h2>与旧版相比改对了几次</h2>
+<h2>全量与旧版相比改对了几次</h2>
 <div id="paired" class="table"></div>
 <p>改对指旧版判断错而 D4 正确，改错指旧版正确而 D4 错。均按同一组起止成交计算。</p>
 <div class="hint pad" id="disagree"></div>
+<h3>仅看提前存证的判断</h3>
+<div id="earlyPairs" class="table"></div>
+<p id="pairNote"></p>
 </section>
 </div>
 <section class="card pad">
 <div class="ledgerbar"><div><h2 id="recordtitle">逐条核对</h2><p id="subcount"></p></div>
-<select id="filter" aria-label="筛选判定"><option value="verified">全部已核验</option><option value="wrong">判断错</option><option value="right">判断对</option><option value="high">强信号</option><option value="up">实际上涨</option><option value="down">实际下跌</option><option value="spaced">非重叠样本</option><option value="early">提前存证</option><option value="late">未通过提前存证检查</option><option value="open">未核验与漏发</option></select></div>
+<select id="filter" aria-label="筛选判定"><option value="verified">全部已核验</option><option value="wrong">判断错</option><option value="right">判断对</option><option value="high">强信号</option><option value="up">实际上涨</option><option value="down">实际下跌</option><option value="spaced">非重叠样本</option><option value="early">提前存证</option><option value="rescue">提前存证 · 比逆势改对</option><option value="break">提前存证 · 比逆势改错</option><option value="late">未通过提前存证检查</option><option value="open">未核验与漏发</option></select></div>
 <div id="records"></div>
 <div class="pager"><button id="newer">上一页</button><small id="paging"></small><button id="older">下一页</button></div>
 </section>
@@ -252,7 +255,7 @@ if(base.early!==base.issued){
  box.textContent='全量含 '+count+' 组未通过提前存证检查的原件。仅看提前存证，'+terms.map(h=>h+' 分钟 '+pn(stats[h].strict.d4)).join('，')+'。'
  by('hero').appendChild(box)
 }
-by('count').textContent='计划 4,032 组，尚未开始 '+base.upcoming+' 组。平价计错，漏发和缺测均单列。'
+by('count').textContent='计划 4,032 组，尚未开始 '+base.upcoming+' 组。平价计错，漏发和缺测均单列。'+data.coverage_note
 put('strong',table(['期限','已发','对 / 已核验','准确率','覆盖'],terms.map(h=>{const d=stats[h];return [label(h),d.strong_issued,hits(d.strong),pct(d.strong.accuracy),pct(d.strong_verified_share)]})))
 put('strongMatch',table(['期限','D4 对 / 总','提前存证','非重叠'],terms.map(h=>{
  const d=stats[h]
@@ -283,6 +286,10 @@ function show(){
  put('checks',table(['样本','对 / 总','准确率','净增正确'],[['全量',d],['非重叠',d.spaced],['提前存证',d.strict]].map(([k,x])=>[k,hits(x.d4),pct(x.d4.accuracy),x.verified?(x.gain>0?'+':'')+x.gain:'—']))+'<p>净增正确按每组中最强对照计算。</p>')
  by('post').textContent=d.post.n?'另查 '+d.post.n+' 条，起点改为签发后第一笔成交，正确数从 '+d.post.correct+' 变为 '+d.post.post_issue_correct+'，共 '+d.post.changed+' 条改变对错。':'暂时没有签发后首笔成交的补充核验。'
  put('paired',table(['与谁比','改对','改错','净增正确'],['d1','d2','d3'].map(k=>{const v=d.changes[k];return [data.labels[k],v.rescued,v.broken,v.rescued-v.broken]})))
+ const pairs=data.pairs.filter(r=>r[0]===label(horizon))
+ put('earlyPairs',table(['对照','改对','改错','净增正确'],pairs.map(r=>[r[1],r[4],r[5],r[7]])))
+ const fade=pairs[0]
+ by('pairNote').textContent=fade[2]?'提前存证且已核验 '+fade[2]+' 次。D4 与逆上小时判断不同 '+fade[3]+' 次，双方均错 '+fade[6]+' 次。强信号中判断不同的次数 / 总数为 '+fade[8]+'。可在逐条核对中筛选改对、改错。':'本期限还没有提前存证且已核验的记录。'
  const u=d.disagreement
  by('disagree').textContent=u.d4.n?'D2 与 D3 判断相反的 '+u.d4.n+' 次里，D4 对 '+u.d4.correct+' 次，D2 对 '+u.d2.correct+' 次，D3 对 '+u.d3.correct+' 次。':'尚无已核验的 D2 与 D3 分歧样本。'
  put('days',table(['时段','D4 对 / 总','准确率','净增正确'],d.days.map(x=>['第 '+x.day+' 日',hits(x.d4),pct(x.d4.accuracy),x.verified?x.gain:'—'])))
@@ -297,7 +304,7 @@ function card(r){
  const title='<div class="record"><span>'+t.slice(5,16)+'</span><span>'+(r.d4?'判'+r.d4:'漏发')+(r.strong==='是'?' · 强':'')+'</span><span>'+badge+'</span><span class="subprice">起 '+fmt(r.price)+'</span><span class="subprice">止 '+fmt(r.end_price)+'</span><span class="subprice">实际'+(r.actual||'—')+'</span></div>'
  if(!r.issued)return '<details><summary>'+title+'</summary><p>本位置没有预测原件，不计入准确率。</p></details>'
  const start=fact('研究签发',when(r.issued))+fact('行情到齐',when(r.feed_last))+fact('起点成交',when(r.start_t))+fact('起点价 / 编号',fmt(r.price)+' / '+r.start_id)+fact('签发时价龄',r.quote_age_ms+' 毫秒')+
- fact('D1 · D2 · D3 · D4',[r.d1,r.d2,r.d3,r.d4].join(' · '))+fact('非重叠 / 提前存证',r.spaced+' / '+r.before_30)+fact('远端回读',when(r.confirmed))
+ fact('D1 · D2 · D3 · D4',[r.d1,r.d2,r.d3,r.d4].join(' · '))+fact('上小时 / 逆势基准',r.trend+' / '+({涨:'跌',跌:'涨',平:'无方向'})[r.trend])+fact('非重叠 / 提前存证',r.spaced+' / '+r.before_30)+fact('远端回读',when(r.confirmed))
  const last=fact('到期',when(r.due))+(v?fact('到期前一笔',when(r.previous_t))+fact('前价 / 编号',fmt(r.previous_price)+' / '+r.previous_id)+fact('到期首笔',when(r.end_t))+fact('首价 / 编号',fmt(r.end_price)+' / '+r.end_id)+fact('到期延时',r.end_delay_ms+' 毫秒')+fact('核验完成',when(r.checked))+fact('签发后首价',fmt(r.post_first)):'<p>本快照尚无可计分的到期成交。</p>')
  return '<details><summary>'+title+'</summary><div class="cardbox"><div class="facts"><h3>原件 #'+r.slot+'</h3>'+start+'</div><div class="facts"><h3>相邻成交</h3>'+last+'</div></div>'+
  (r.commit?'<p><a href="'+repo+'commit/'+r.commit+'">核对首版提交 '+r.commit.slice(0,9)+'</a></p>':'')+'</details>'
@@ -305,7 +312,7 @@ function card(r){
 function records(){
  const mode=by('filter').value
  const chosen=rows.filter(r=>r.horizon===horizon && (mode==='open'?r.state!=='已核验':r.state==='已核验' &&
-   ({verified:true,wrong:!r.hit_d4,right:!!r.hit_d4,high:r.strong==='是',up:r.actual==='涨',down:r.actual==='跌',spaced:r.spaced==='是',early:r.before_30==='是',late:r.before_30==='否'})[mode]))
+   ({verified:true,wrong:!r.hit_d4,right:!!r.hit_d4,high:r.strong==='是',up:r.actual==='涨',down:r.actual==='跌',spaced:r.spaced==='是',early:r.before_30==='是',rescue:r.before_30==='是'&&r.hit_d4>r.hit_fade,break:r.before_30==='是'&&r.hit_d4<r.hit_fade,late:r.before_30==='否'})[mode]))
  const pages=Math.ceil(chosen.length/size)
  page=Math.max(0,Math.min(page,pages-1))
  by('recordtitle').textContent=label(horizon)+' · 逐条核对'
