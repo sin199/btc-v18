@@ -1,0 +1,17 @@
+window,lag,edge,category,n,changed,right_O,right_X,rescued,spoiled,new_wave,lost_wave,wave_win_and_right,wave_win_but_spoiled,wave_loss_but_right,wave_loss_and_spoiled,aligned_endpoints,opposed_endpoints,unresolved
+primary,180,0,matched,68,14,36,36,7,7,10,4,7,3,0,4,59,9,0
+primary,180,0,other,352,49,189,180,20,29,0,0,0,0,0,0,0,0,0
+primary,360,0,matched,65,16,31,35,10,6,10,6,10,0,0,6,61,4,0
+primary,360,0,other,355,47,194,189,21,26,0,0,0,0,0,0,0,0,1
+recent,180,0,matched,26,4,14,14,2,2,2,2,2,0,0,2,24,2,0
+recent,180,0,other,112,21,59,58,10,11,0,0,0,0,0,0,0,0,0
+recent,360,0,matched,28,5,14,11,1,4,2,3,1,1,0,3,26,2,0
+recent,360,0,other,110,20,54,56,11,9,0,0,0,0,0,0,0,0,1
+primary,180,59,matched,66,13,34,35,7,6,9,4,7,2,0,4,58,8,0
+primary,180,59,other,354,50,191,181,20,30,0,0,0,0,0,0,0,0,0
+primary,360,59,matched,61,14,28,34,10,4,10,4,10,0,0,4,57,4,0
+primary,360,59,other,359,49,197,190,21,28,0,0,0,0,0,0,0,0,1
+recent,180,59,matched,25,4,13,13,2,2,2,2,2,0,0,2,23,2,0
+recent,180,59,other,113,21,60,59,10,11,0,0,0,0,0,0,0,0,0
+recent,360,59,matched,27,5,14,11,1,4,2,3,1,1,0,3,25,2,0
+recent,360,59,other,111,20,54,56,11,9,0,0,0,0,0,0,0,0,1
