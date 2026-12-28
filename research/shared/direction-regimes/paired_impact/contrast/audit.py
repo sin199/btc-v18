@@ -20,10 +20,18 @@ ARMS = ("N","NF","NO","S","F")
 def lookup():
     verify_files(ROOT, "LOCK")
     signals = {}
-    for r in read(ROOT/"locked/ranks.csv.gz"):
+    previous = HOME/"early"
+    verify_files(previous, "LOCK")
+    # F was not reranked. Its rank reasons live in the original candidate table.
+    archived = read(previous/"locked/candidates.csv.gz")
+    for r, old in zip(read(ROOT/"locked/ranks.csv.gz"), archived, strict=True):
         t,w = int(r["t"]),r["window"]
+        demand(r["t"] == old["t"] and r["window"] == old["window"], "candidate alignment")
         for m in ARMS:
-            if r["reason_"+m[0]] == "send":
+            source = r if m[0]=="N" else old
+            chosen = source["reason_"+m[0]] == "send"
+            demand(chosen == (r["take_"+m[0]]=="True"), "send flag")
+            if chosen:
                 signals[m,t] = (w,int(r[m[-1]]))
     return signals
 
