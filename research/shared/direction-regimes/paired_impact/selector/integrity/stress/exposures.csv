@@ -1,0 +1,13 @@
+window,clock,selector,n,input_discrepancy,price_path,fast_entry,slow_entry,fast_end,slow_end,still_eligible,changed_inputs,changed_price_return
+primary,K,M,420,0,0,0,0,0,0,420,0,0
+primary,K,F,410,0,1,1,1,0,0,410,0,0
+primary,L,M,406,0,0,0,0,0,0,406,0,0
+primary,L,F,418,0,1,1,0,0,0,418,0,0
+primary,R,M,413,0,0,0,0,0,0,413,0,0
+primary,R,F,412,0,0,0,0,0,0,412,0,0
+recent,K,M,138,0,0,0,0,0,0,138,0,0
+recent,K,F,130,0,0,0,0,0,0,130,0,0
+recent,L,M,150,0,0,0,0,0,0,150,0,0
+recent,L,F,131,0,0,0,0,0,0,131,0,0
+recent,R,M,128,0,0,0,0,0,0,128,0,0
+recent,R,F,149,0,0,0,0,0,0,149,0,0

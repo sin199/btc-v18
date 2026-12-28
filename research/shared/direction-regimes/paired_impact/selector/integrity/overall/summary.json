@@ -1,0 +1,17 @@
+{
+  "compared_minutes": 69120,
+  "dates": 48,
+  "files": 144,
+  "matching_minutes_1m": 69120,
+  "new_days": 10,
+  "no_day_difference_raw_mismatch": 18,
+  "old_days_rechecked": 38,
+  "price_gap_minutes": 224,
+  "raw_record_differences": 272,
+  "raw_rows": 169046130,
+  "volume_gap_minutes": 239,
+  "zero_minute_bars": 126,
+  "zero_with_raw": 93,
+  "zero_with_raw_and_agg": 93,
+  "zero_without_any": 33
+}
