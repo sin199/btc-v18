@@ -1,0 +1,18 @@
+{
+  "additional": 942,
+  "additional_different": 12,
+  "additional_minutes": 34669,
+  "anchors": 2256,
+  "audit_errors": 0,
+  "missing_prints": 5,
+  "old": 864,
+  "old_different": 0,
+  "old_minutes": 31608,
+  "path_pairs": 11280,
+  "price_checks": 67680,
+  "selector": 450,
+  "selector_different": 18,
+  "selector_minutes": 16650,
+  "target_changed": 0,
+  "target_checks": 4512
+}

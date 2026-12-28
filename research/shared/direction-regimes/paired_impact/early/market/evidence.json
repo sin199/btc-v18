@@ -1,0 +1,17 @@
+{
+  "archive_bytes": 14260072257,
+  "delta_minutes": 12,
+  "extra_days": 584,
+  "flagged": 43,
+  "main_proxy_changes": 0,
+  "main_proxy_rows": 4512,
+  "new_reads": 1762658566,
+  "new_t": 942,
+  "quote_pairs": 11280,
+  "requested_seconds": 2080140,
+  "selected": 53556664,
+  "total_t": 2256,
+  "trigger_mismatch": 0,
+  "unpriced": 5,
+  "utc_day_crossings": 30
+}
