@@ -1,0 +1,10 @@
+{
+  "checks": {
+    "direction": false,
+    "frequency": true,
+    "intervals": false,
+    "waves": true
+  },
+  "passes_all": false,
+  "simulation_only": true
+}

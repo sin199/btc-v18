@@ -1,0 +1,10 @@
+{
+  "aggressive": 74475,
+  "groups": 1500,
+  "intervals": 5,
+  "lower_over_zero": 0,
+  "mismatches": 0,
+  "months": 648,
+  "receipts": 74475,
+  "selection_bounds": 54
+}
