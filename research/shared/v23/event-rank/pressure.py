@@ -4,7 +4,6 @@ No imputation and no feature lag here. The consumer applies the publication
 delay. Run 'fetch DIR' once, then 'verify DIR' offline using the raw pages.
 """
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 import gzip
 from hashlib import sha256
@@ -114,7 +113,7 @@ def _get(page, folder):
     if cached:
         raw = gzip.decompress((FIX/name).read_bytes())
     else:
-        time.sleep(.65)
+        time.sleep(.75)
         raw = subprocess.check_output(["curl","-q","-fsS","--max-time","20","--retry","3",url])
     (folder/name).write_bytes(gzip.compress(raw,mtime=0))
 
@@ -135,14 +134,17 @@ def collect(folder, fetch):
     pages = list(_pages())
     if fetch:
         (folder/"raw").mkdir(parents=True)
-        with ThreadPoolExecutor(3) as pool:
-            list(pool.map(lambda p: _get(p, folder), pages))
+        for page in pages:
+            _get(page, folder)
 
     def output(name, payload):
         if fetch:
             (folder/name).write_bytes(payload)
         else:
-            require((folder/name).read_bytes()==payload, f"offline replay mismatch: {name}")
+            stored = (folder/name).read_bytes()
+            if name.endswith(".gz"):  # gzip headers differ across Python versions
+                stored, payload = gzip.decompress(stored), gzip.decompress(payload)
+            require(stored==payload, f"offline replay mismatch: {name}")
 
     sources = []
     rows = {"bn": {}, "okx": {}}
@@ -158,12 +160,14 @@ def collect(folder, fetch):
             data = data["data"]
         require(isinstance(data,list), "missing rows")
         sources.append(dict(file=name,url=url,rows=len(data),raw_sha256=digest))
+        page_start = int(Path(name).name.split("-")[1].split(".")[0])
         for row in data:
             require(len(row)==(12 if cached else 3), "raw fields")
             op = int(row[0])
-            require(op%STEP==0, "unaligned timestamp")
-            if START<=op<END:
-                require(rows[venue].setdefault(op+STEP,row)==row, "conflicting source rows")
+            size = len(data) if cached else 96
+            require(op%STEP==0 and page_start<=op<page_start+size*STEP and START<=op<END,
+                    "out-of-page timestamp")
+            require(rows[venue].setdefault(op+STEP,row)==row, "conflicting source rows")
     output("sources.csv", pd.DataFrame(sources).to_csv(index=False).encode())
 
     for venue, lookup in rows.items():
