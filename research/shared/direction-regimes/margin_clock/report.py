@@ -15,7 +15,8 @@ from .common import HERE, check, verify, write_json
 from .figure import figure
 
 TITLES = dict(
-    rule="选法", seat="位置", best="最强含并列", best_n="对照条数", best_right="对照命中",
+    signals="有方向", ceiling="足量上限", with_support="含两侧要求", overall70="总体最多留", long70="多最多留",
+    short70="空最多留", sides70="分侧最多留", rule="选法", seat="位置", best="最强含并列", best_n="对照条数", best_right="对照命中",
     window="时间窗", arm="组", wait="送达分钟", side="判断侧", n="总数", issued="有方向", month="月份",
     silent="无方向", right="命中", rate="命中率", method="方法", age="仓位滞后分", priced="有方向有价",
     unpriced="缺价", flat="平价", flagged="异源标记", charged="跨资金费", gross="毛基点", funding="资金费支出bp",
@@ -41,7 +42,7 @@ TITLES = dict(
     menu="可选模型", max2="快档上限", max5="慢档上限", need="70% 所需",
     further2="快档还差", further5="慢档还差", after_deletion="均达70%最多留",
     retained_ceiling="目标下至多命中")
-PCT = {"rate", "long_rate", "short_rate", "B_rate", "early_rate", "recall"}
+PCT = {"rate", "long_rate", "short_rate", "B_rate", "early_rate", "recall", "ceiling", "with_support"}
 DELTA = {"delta", "lo", "hi"}
 NUMBER = {"gross", "funding", "net7", "net15bp", "after7", "after15", "frequency", "cents", "price", "end"}
 TIMES = {"d", "b", "block", "received", "entry_ms", "end_ms", "event", "planned", "first_ms", "first", "last"}
@@ -62,7 +63,8 @@ ABOUT = [
     ("送达前更新", "X00 原版，X10 只更币安，X01 只更仓位，X11 两者都更，B1 与 F1 是更新后的 B 与 fade。保留 1 分钟传输余量。"),
     ("减半方法", "两个连续候选只选一个。首位分数绝对值在近 40 条中排在前半就选首位，否则等次位。末尾可能只有首位。"),
     ("减半代码", "首字母表示 X、B 自选时点，1、2 表示固定首位、次位。末字母是判向方法，F 为逆一小时，O 为 P 旧判断。"),
-    ("上限", "两张上限表都允许事后知道未来。方向上限可逐档切换模型，提前上限只许给一个方向。都不能用作预测成绩。"),
+    ("门槛上限", "只调多、空两个固定门槛，保留月均至少 20 条。另列多空各至少 100 条的同类上限。最多留指两档均达 70%，此列不要求足量。"),
+    ("上限", "这些上限表都允许事后知道未来。方向上限可逐档切换模型，提前上限只许给一个方向。都不能用作预测成绩。"),
     ("可复核性", "逐条表列全部主版时点。触线偏移 −1 表示未观察到首触，0 表示收到当分钟。缺价留空。异源标记指日逐笔与月线统计有差异。"),
     ("边界", "模拟时延和费率未实测。仓位统计可能修订。归档首价不代表能成交。没有实盘、下单、推送或部署。")]
 
@@ -133,6 +135,8 @@ def sheets(home):
     yield add("方向总览", "主版 X   /   同一组时点按两种延迟复测。月均只数有方向的提醒，分母保留全部时点。", x,
               "window arm wait n issued frequency right rate long_n long_rate short_n short_rate B_rate B_gain early_right net7 net15bp")
     yield "读表说明", "研究解释与口径   /   结果保留未命中、未触线、无方向及缺价。所有时刻均为 UTC。", pd.DataFrame(ABOUT, columns=["项目", "说明"])
+    yield add("门槛上限", "事后穷举全部固定门槛，列出两档中较弱一档的最大准确率。分侧最多留另要求两侧均达七成。空白为条数不足。",
+              read("cuts.csv"), "window arm method n signals target ceiling with_support overall70 long70 short70 sides70")
     yield add("减半对照", "每两个时点最多留一个。XX 为候选，用 X 的分数选择、X 判向。1X 与 2X 总选首位或次位，用 X 判向。",
               read("paired/summary.csv"), "window arm wait rule side n issued right rate silent flat unpriced early_right early_rate net7 net15bp")
     yield add("减半比较", "XX 减去其他减半方法中的最强对照。差与区间单位为百分点，抽样时按各自分母重算。",
@@ -262,5 +266,5 @@ def generate(home, output):
 
 
 if __name__ == "__main__":
-    verify("RESULTS", "CHECKS", "CODE", "PAIRED", "PAIR_LOCK")
+    verify("RESULTS", "CHECKS", "CODE", "PAIRED", "PAIR_LOCK", "THRESHOLD")
     generate(HERE, Path(sys.argv[1]))

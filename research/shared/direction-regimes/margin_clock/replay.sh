@@ -51,7 +51,7 @@ verify_stage() {
     (cd "$R" && sha256sum --quiet -c "$1.sha256")
     echo "Checked $1"
 }
-for key in DESIGN CODE INPUTS QUICK UPDATE_CODE PAIR_CODE; do verify_stage "$key"; done
+for key in DESIGN CODE INPUTS QUICK UPDATE_CODE PAIR_CODE CUT_CODE; do verify_stage "$key"; done
 python3 -m unittest discover -s "$R" -t .
 g++ -O3 -std=c++17 -Wall -Wextra -Werror "$R/check_prints.cpp" -o "$work/check_prints"
 p="$work/input"
@@ -98,6 +98,9 @@ python3 -m margin_clock.limits "$R/limits.csv"
 verify_stage RESULTS
 python3 -m margin_clock.pair_results "$R/paired"
 verify_stage PAIRED
+python3 -m margin_clock.cuts "$R/cuts.csv"
+verify_stage THRESHOLD
+python3 -S -m margin_clock.audit_cuts "$R/cuts-check.json"
 python3 -m margin_clock.audit_pair full "$p" "$R/paired-check.json"
 python3 -m margin_clock.lead "$R/lead"
 python3 -m margin_clock.audit_economics "$p" "$R/economic-check.json"
