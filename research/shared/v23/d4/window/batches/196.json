@@ -1,0 +1,61 @@
+{
+  "batch": 196,
+  "forecasts": [
+    {
+      "bar": 1798494300000,
+      "d1": [
+        -1,
+        -1,
+        -1
+      ],
+      "d2": [
+        1,
+        -1,
+        -1
+      ],
+      "d3": [
+        1,
+        1,
+        1
+      ],
+      "d4": [
+        -1,
+        -1,
+        -1
+      ],
+      "issued": 1798494309053,
+      "price": 48734.3,
+      "sha256": "a0bfe011bf49f3a65a5946654c0530a80c23cf2132fde5f9a29ed7ef010e2049",
+      "strong": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "bar": 1798494600000,
+      "missing": true
+    },
+    {
+      "bar": 1798494900000,
+      "missing": true
+    },
+    {
+      "bar": 1798495200000,
+      "missing": true
+    },
+    {
+      "bar": 1798495500000,
+      "missing": true
+    }
+  ],
+  "lock": "74cad2c8ad94f90244c07dbfbb32684badc3aba853441c017e059c72acc61348",
+  "previous": {
+    "batch": 195,
+    "commit": "8bc57f263b7d1834c472e77212d74cf58c77fdaf",
+    "confirmed_ms": 1798494099086,
+    "count": 5,
+    "git_ms": 1798494096000,
+    "http_date_ms": 1798494099000
+  }
+}
