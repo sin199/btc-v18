@@ -86,6 +86,11 @@ python3 -m margin_clock.receipts "$p" "$R/observations"
 verify_stage RECEIPTS
 python3 -m margin_clock.raw_days "$cache/daily" "$work/check_prints" "$work/first_id" "$R/raw"
 verify_stage FIRST
+mkdir "$R/examples"
+for window in primary recent; do
+    python3 -S -m margin_clock.example "$window" --cache "$cache" > "$R/examples/$window.json"
+done
+verify_stage EXAMPLES
 python3 -m margin_clock.analysis "$R/observations/ledger.csv.gz" "$R/results"
 python3 -m margin_clock.coverage "$R/coverage"
 python3 -m margin_clock.arrival_results "$R/arrival"
