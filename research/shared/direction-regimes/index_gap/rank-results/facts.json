@@ -1,0 +1,12 @@
+{
+  "cases": 366038,
+  "consistent": false,
+  "coverage": 0.9875,
+  "pairs": 2193,
+  "positive_lower": 0,
+  "prior_cells": 24,
+  "resamples": 20000,
+  "seed": 221231,
+  "stamps": 183019,
+  "tests": 4
+}
