@@ -258,7 +258,7 @@ def run(path):
     verdict = dict(volume=bool(x.loc[x.side == "all", "issued"].min() >= 600),
                    support=bool(x.loc[x.side != "all", "issued"].min() >= 100),
                    accuracy=bool((x.right*10 >= x.n*7).all()),
-                   incremental=bool((intervals.lo.gt(0) & intervals.empty.eq(0)).all()))
+                   incremental=bool((intervals.lo.gt(0) & intervals["empty"].eq(0)).all()))
     verdict["passed"] = all(verdict.values())
     (path/"decision.json").write_text(json.dumps(verdict, indent=2, sort_keys=True)+"\n")
 
