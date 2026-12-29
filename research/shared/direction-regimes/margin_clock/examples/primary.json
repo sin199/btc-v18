@@ -1,0 +1,76 @@
+{
+  "b": 1701458700000,
+  "block": 1701388800000,
+  "d": 1701459000000,
+  "eligible": 22509,
+  "first_J_UTC": "2023-12-01T19:30:00+00:00",
+  "ge": 138,
+  "marks": {
+    "2": {
+      "actual": 1,
+      "correct_X": true,
+      "end": {
+        "cents": 3874000,
+        "first_ms": 1701460920303,
+        "id": 4337907181
+      },
+      "entry": {
+        "cents": 3866970,
+        "first_ms": 1701459120022,
+        "id": 4337869118
+      }
+    },
+    "5": {
+      "actual": 1,
+      "correct_X": true,
+      "end": {
+        "cents": 3871680,
+        "first_ms": 1701461100021,
+        "id": 4337910151
+      },
+      "entry": {
+        "cents": 3864400,
+        "first_ms": 1701459300861,
+        "id": 4337872678
+      }
+    }
+  },
+  "net15_e8": -4991467241,
+  "positions_e8": {
+    "long": [
+      8049559582410,
+      8045170858185
+    ],
+    "short": [
+      79015795761,
+      79618538777
+    ]
+  },
+  "public_sources": [
+    {
+      "bytes": 296605,
+      "sha256": "69897eb0361d72836a9cc0ee137afa616e83ad571a0ffef55f0dc59b380d7802",
+      "url": "https://api-pub.bitfinex.com/v2/stats1/pos.size:1m:tBTCUSD:long/hist?start=1701100800000&end=1701676799999&limit=10000&sort=1"
+    },
+    {
+      "bytes": 277305,
+      "sha256": "94644c7ab1b4fb49314301bed95140593efa7563954385a40aaa0b719f3ce8ca",
+      "url": "https://api-pub.bitfinex.com/v2/stats1/pos.size:1m:tBTCUSD:short/hist?start=1701100800000&end=1701676799999&limit=10000&sort=1"
+    },
+    {
+      "bytes": 1874380,
+      "sha256": "947ea9b1c5dfa301f1d5ff89d28f3ee49bc73eef2cfa1f0dc4024048458eb60b",
+      "url": "https://data.binance.vision/data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2023-12.zip"
+    },
+    {
+      "bytes": 27120261,
+      "sha256": "dbab7ffdbd8c49e5deabff0ed5e17708aeb15a77708528c883befe57bea6ef2b",
+      "url": "https://data.binance.vision/data/futures/um/daily/trades/BTCUSDT/BTCUSDT-trades-2023-12-01.zip"
+    }
+  ],
+  "scores": {
+    "B": 8898848,
+    "X": 8842922
+  },
+  "window": "primary"
+}

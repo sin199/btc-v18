@@ -1,0 +1,76 @@
+{
+  "b": 1780317300000,
+  "block": 1780272000000,
+  "d": 1780317600000,
+  "eligible": 14819,
+  "first_J_UTC": "2026-06-01T12:40:00+00:00",
+  "ge": 47,
+  "marks": {
+    "2": {
+      "actual": -1,
+      "correct_X": false,
+      "end": {
+        "cents": 7183360,
+        "first_ms": 1780319520000,
+        "id": 7708258832
+      },
+      "entry": {
+        "cents": 7223420,
+        "first_ms": 1780317720544,
+        "id": 7708127304
+      }
+    },
+    "5": {
+      "actual": -1,
+      "correct_X": false,
+      "end": {
+        "cents": 7182090,
+        "first_ms": 1780319700098,
+        "id": 7708313335
+      },
+      "entry": {
+        "cents": 7224820,
+        "first_ms": 1780317900379,
+        "id": 7708135517
+      }
+    }
+  },
+  "net15_e8": 5800438482,
+  "positions_e8": {
+    "long": [
+      8589446108328,
+      8595085550521
+    ],
+    "short": [
+      25002050434,
+      24841054145
+    ]
+  },
+  "public_sources": [
+    {
+      "bytes": 296544,
+      "sha256": "0300cb6c2e8eb1738f579b06b909edb60090978b9929f53f8285d1deb10bb537",
+      "url": "https://api-pub.bitfinex.com/v2/stats1/pos.size:1m:tBTCUSD:long/hist?start=1780012800000&end=1780588799999&limit=10000&sort=1"
+    },
+    {
+      "bytes": 277420,
+      "sha256": "fb029acfb9928160cda36eba0dfdce50e2517f215f528f284f54b4e17c306508",
+      "url": "https://api-pub.bitfinex.com/v2/stats1/pos.size:1m:tBTCUSD:short/hist?start=1780012800000&end=1780588799999&limit=10000&sort=1"
+    },
+    {
+      "bytes": 1838455,
+      "sha256": "9b214199eb5063585c7ed0f59ba19323326d68ac024b85106713989399204490",
+      "url": "https://data.binance.vision/data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2026-06.zip"
+    },
+    {
+      "bytes": 32854022,
+      "sha256": "d281ef60e90e0591db0009f2a0c28fb5d338476a7b7de596a82ee163a603e39d",
+      "url": "https://data.binance.vision/data/futures/um/daily/trades/BTCUSDT/BTCUSDT-trades-2026-06-01.zip"
+    }
+  ],
+  "scores": {
+    "B": 21346,
+    "X": 4291308
+  },
+  "window": "recent"
+}
