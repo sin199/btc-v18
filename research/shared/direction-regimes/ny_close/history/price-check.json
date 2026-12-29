@@ -1,0 +1,18 @@
+{
+  "archives": 500,
+  "bytes": 11833803905,
+  "checked_prices": 4000,
+  "days_with_difference": 2,
+  "errors": 0,
+  "flagged": 11,
+  "gap_windows": 262,
+  "jumps": 310333,
+  "local_differences": 0,
+  "minutes": 37000,
+  "paths": 2000,
+  "records": 1250787108,
+  "seconds": 2220000,
+  "selected": 60245726,
+  "triggers": 0,
+  "unpriced": 7
+}
