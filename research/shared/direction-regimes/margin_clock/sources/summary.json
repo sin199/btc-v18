@@ -1,0 +1,19 @@
+{
+  "bytes": 158345530,
+  "either_missing": 715,
+  "exclusive": 1796083200000,
+  "grid": "ad2ec587985c6ea5227a7362c366d80a4505462335b4064d8198554dbef21993",
+  "minutes": 2629440,
+  "missing": [
+    715,
+    714
+  ],
+  "observations": 5257451,
+  "pages": 548,
+  "rounded": 0,
+  "start": 1638316800000,
+  "zero": [
+    0,
+    0
+  ]
+}
