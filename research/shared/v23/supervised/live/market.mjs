@@ -1,6 +1,6 @@
 // Read-only V23 observations. The browser contacts only the selected exchange.
 const liveMarket = (() => {
-  const STEP = 300000, COUNT = 1152, WINDOW = 15000, EPS = 1e-8
+  const STEP = 300000, COUNT = 1152, WINDOW = 15000, FRESH = 5000, EPS = 1e-8
   function check(ok, reason) {
     if (!ok) throw new Error(reason)
   }
@@ -14,14 +14,14 @@ const liveMarket = (() => {
     return +x
   }
 
-  function client(venue, fetcher) {
+  function client(venue, fetcher, requestTimeout = 7000) {
     check(venue === 'okx' || venue === 'bn', '不支持的交易所')
     const okx = venue === 'okx'
     const base = okx ? 'https://www.okx.com/api/v5/' : 'https://fapi.binance.com/fapi/'
 
     async function get(path) {
       const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 7000)
+      const timer = setTimeout(() => controller.abort(), requestTimeout)
       try {
         const res = await fetcher(base + path, {signal: controller.signal, cache: 'no-store',
           credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'})
@@ -53,25 +53,37 @@ const liveMarket = (() => {
       return {asOf, receivedAt}
     }
 
-    async function page(end, count) {
+    function candle(row, closed) {
+      check(Array.isArray(row) && row.length >= (okx ? 9 : 8), '五分钟行情字段缺失')
+      const t = integer(row[0]) + STEP
+      check(okx ? row[8] === (closed ? '1' : '0') : integer(row[6]) === t-1,
+        closed ? '等待交易所确认收盘' : '当前等待柱未核验')
+      const [open, high, low, close] = row.slice(1,5).map(positive)
+      const volume = positive(row[okx ? 6 : 5]) // BTC, not OKX contract units
+      const average = positive(row[7]) / volume
+      check(low <= Math.min(open,close) && Math.max(open,close) <= high &&
+        low-0.01 <= average && average <= high+0.01, '五分钟量价不一致')
+      return {t,open,high,low,close,volume}
+    }
+
+    async function page(end, count, recent=false) {
+      const endpoint = recent ? 'market/candles' : 'market/history-candles'
       const rows = await get(okx ?
-        'market/history-candles?instId=BTC-USDT-SWAP&bar=5m&after='+end+'&limit='+count :
+        endpoint+'?instId=BTC-USDT-SWAP&bar=5m&after='+end+'&limit='+count :
         'v1/klines?symbol=BTCUSDT&interval=5m&endTime='+(end-1)+'&limit='+count)
       check(Array.isArray(rows) && rows.length === count, '五分钟行情数量不足')
-      const bars = rows.map(row => {
-        check(Array.isArray(row) && row.length >= (okx ? 9 : 8), '五分钟行情字段缺失')
-        const t = integer(row[0]) + STEP
-        check(okx ? row[8] === '1' : integer(row[6]) === t-1, '等待交易所确认收盘')
-        const [open, high, low, close] = row.slice(1,5).map(positive)
-        const volume = positive(row[okx ? 6 : 5]) // BTC, not OKX contract units
-        const average = positive(row[7]) / volume
-        check(low <= Math.min(open,close) && Math.max(open,close) <= high &&
-          low-0.01 <= average && average <= high+0.01, '五分钟量价不一致')
-        return {t,open,high,low,close,volume}
-      }).sort((a,b) => a.t-b.t)
+      const bars = rows.map(row => candle(row, true)).sort((a,b) => a.t-b.t)
       check(bars.every((bar,i) => bar.t === end-(count-1-i)*STEP),
         '五分钟行情缺失、重复或过期')
       return bars
+    }
+
+    async function activeCandle() {
+      const rows = await get(okx ?
+        'market/candles?instId=BTC-USDT-SWAP&bar=5m&limit=1' :
+        'v1/klines?symbol=BTCUSDT&interval=5m&limit=1')
+      check(Array.isArray(rows) && rows.length === 1, '等待柱无成交')
+      return candle(rows[0], false)
     }
 
     function trade(row) {
@@ -80,6 +92,21 @@ const liveMarket = (() => {
       positive(okx ? row.sz : row.qty)
       return {id: integer(okx ? row.tradeId : row.id), t: integer(okx ? row.ts : row.time),
         price: positive(okx ? row.px : row.price)}
+    }
+
+    async function last() {
+      // Both endpoints return public, individual trades. Binance scopes the
+      // instrument via the request URL and does not always include a symbol.
+      const start = Date.now()
+      const rows = await get(okx ?
+        'market/trades?instId=BTC-USDT-SWAP&limit=1' :
+        'v1/trades?symbol=BTCUSDT&limit=1')
+      const receivedAt = Date.now()
+      check(Array.isArray(rows) && rows.length === 1, '无最新逐笔成交')
+      const {t,price,id} = trade(rows[0])
+      check(start <= receivedAt && receivedAt-start <= FRESH &&
+        t <= receivedAt && receivedAt-t <= FRESH, '最新成交已过期或时间异常')
+      return {venue,t,price,trade_id:id,receivedAt}
     }
 
     async function pair(opened) {
@@ -93,6 +120,8 @@ const liveMarket = (() => {
         rows = await get(path+'1&after='+(anchor.id+2)+'&limit=2')
         if (rows.length !== 2) return null
       } else {
+        // Public recent raw trades only. Outside this 1,000-trade page
+        // there is no proof; never substitute an aggregate trade or candle.
         rows = await get('v1/trades?symbol=BTCUSDT&limit=1000')
       }
       check(Array.isArray(rows), '成交序列无效')
@@ -107,16 +136,19 @@ const liveMarket = (() => {
         previous_trade_id:prev.id, previous_t:prev.t}
     }
 
-    return {clock, page, pair}
+    return {clock, page, pair, last, activeCandle}
   }
 
-  async function snapshot(venue, fetcher) {
+  async function snapshot(venue, fetcher, directionOnly=false) {
     const {clock,page} = client(venue, fetcher)
     const before = await clock()
     const end = Math.floor(before.asOf/STEP)*STEP
-    const size = venue === 'okx' ? 100 : 1000
+    // The direction head needs only 288 returns and the initial close.
+    // One exact recent page keeps older entry-history failures out of its 90 s window.
+    const count = directionOnly ? 289 : COUNT
+    const size = directionOnly ? count : (venue === 'okx' ? 100 : 1000)
     const requests = []
-    for (let k=0; k<COUNT; k+=size) requests.push([end-k*STEP, Math.min(size,COUNT-k)])
+    for (let k=0; k<count; k+=size) requests.push([end-k*STEP, Math.min(size,count-k), directionOnly])
     const chunks = []
     // Bound concurrency on mobile. Each page has its own exact expected interval.
     for (let j=0; j<requests.length; j+=4)
@@ -128,34 +160,72 @@ const liveMarket = (() => {
     return {venue, ...after, bars}
   }
 
-  async function confirm(venue, signal, fetcher) {
-    const {clock,page,pair} = client(venue, fetcher)
+  function planFields(venue, signal) {
     const plan = signal?.plan ?? signal
     const opened = integer(plan?.entry_open_ms)
     const t = signal.t ?? plan.wait_start
     const side = plan.side, ref = positive(plan.reference), stop = positive(plan.stop)
     check(opened === t+STEP && opened%STEP === 0 && [1,-1].includes(side) &&
-      (signal.venue ?? venue) === venue && (signal.side ?? side) === side &&
+      (signal.venue ?? venue) === venue && (plan.venue ?? venue) === venue &&
+      (signal.side ?? side) === side &&
       (plan.wait_start ?? t) === t && (signal.observed_ms == null ||
         (signal.observed_ms >= t && signal.observed_ms < opened)) &&
       side*(ref-stop) >= ref*.0015-EPS && side*(ref-stop) <= ref*.0045+EPS, '计划失效或时间、合约不符')
+    return {opened,t,side,ref,stop}
+  }
+
+  async function path(venue, signal, fetcher, observedQuote) {
+    const {activeCandle,last} = client(venue,fetcher)
+    const {opened,t,side,stop} = planFields(venue,signal)
+    check(t <= Date.now() && Date.now() < opened, '不在等待柱内')
+    const [q,bar] = await Promise.all([observedQuote ?? last(),activeCandle()])
+    const checkedAt = Date.now()
+    check(q.venue === venue && integer(q.trade_id) &&
+      t <= integer(q.t) && q.t <= integer(q.receivedAt) &&
+      q.receivedAt <= checkedAt && checkedAt-q.t <= FRESH &&
+      checkedAt < opened && bar.t === opened, '等待本根新成交或重新核验')
+    // An in-progress OHLC snapshot can lag the latest trade. Either observed
+    // extreme can invalidate a plan. No touch is provisional until closure.
+    const low = Math.min(bar.low, positive(q.price)), high = Math.max(bar.high, +q.price)
+    const stopTouched = side*((side === 1 ? low : high)-stop) <= EPS
+    return {...q,bar:t,checkedAt,low,high,stopTouched}
+  }
+
+  async function settle(venue,dueMs,fetcher) {
+    const {pair} = client(venue,fetcher)
+    const due = integer(dueMs)
+    if (Date.now() < due) return null
+    const first = await pair(due)
+    const receivedAt = Date.now()
+    if (!first || first.t > receivedAt) return null
+    return {venue,...first,receivedAt}
+  }
+
+  async function confirm(venue, signal, fetcher) {
+    const {clock,page,pair} = client(venue, fetcher)
+    const {opened,side,ref,stop} = planFields(venue,signal)
     const before = await clock()
     const result = (status, time=before) => ({status, open_ms:opened, checked_ms:time.asOf})
     if (before.asOf < opened) return result('pending_open')
     if (before.asOf > opened+WINDOW) return result('opening_window_elapsed')
-    const [[waiting], anchor] = await Promise.all([page(opened,1), pair(opened)])
+    // A confirmed waiting stop is conclusive even if the first trade is
+    // missing, delayed or the trade endpoint fails. Do not wait for that call.
+    const proof = pair(opened).catch(() => null)
+    const [waiting] = await page(opened,1)
+    const adverse = side === 1 ? waiting.low : waiting.high
+    if (side*(adverse-stop) <= EPS) return result('wait_stop')
+    const anchor = await proof
     const after = await clock(before)
     if (after.asOf > opened+WINDOW || after.receivedAt > opened+WINDOW)
       return result('opening_window_elapsed', after)
-    if (!anchor || anchor.t > after.asOf) return result('awaiting_open_evidence', after)
-    const adverse = side === 1 ? waiting.low : waiting.high
-    const status = side*(adverse-stop) <= EPS ? 'wait_stop' :
-      side*(anchor.price-stop) <= EPS ? 'open_stop' :
+    if (!anchor || anchor.t > after.asOf || anchor.t > after.receivedAt)
+      return result('awaiting_open_evidence', after)
+    const status = side*(anchor.price-stop) <= EPS ? 'open_stop' :
       Math.abs(anchor.price-ref) > ref*.0015+EPS ? 'deviation' : 'entry_confirmed'
     return {...result(status,after),open_trade:anchor}
   }
 
-  return {snapshot,confirm}
+  return {snapshot,confirm,client,path,settle}
 })()
 
 /** 1,152 completed 5m bars in close-time order. Both clocks in UTC ms. */
@@ -163,7 +233,29 @@ export async function market(venue='okx', fetcher=fetch) {
   return liveMarket.snapshot(venue, fetcher)
 }
 
+/** D1 only. Exactly 289 confirmed closes, under the same pre/post clock checks. */
+export async function directionMarket(venue='okx', fetcher=fetch) {
+  return liveMarket.snapshot(venue, fetcher, true)
+}
+
 /** Verify a previously observed signal (or its plan) during T+5's first 15 s. */
 export async function opening(venue, plan, fetcher=fetch) {
   return liveMarket.confirm(venue, plan, fetcher)
+}
+
+/** Latest real trade, no more than five seconds old at reception. */
+export async function quote(venue, fetcher=fetch) {
+  return liveMarket.client(venue, fetcher, 2500).last()
+}
+
+/** Same-venue first trade in [due,due+15s], or null if adjacency is unproven.
+ * Unlike opening(), delayed lookup is allowed. Its receipt time is not the trade time. */
+export async function settlement(venue, dueMs, fetcher=fetch) {
+  return liveMarket.settle(venue, dueMs, fetcher)
+}
+
+/** Waiting bar only, never a predictive input. No prior-bar price fallback.
+ * Optionally pass a fresh quote() result to avoid a second trade request. */
+export async function planPath(venue, signal, fetcher=fetch, observedQuote) {
+  return liveMarket.path(venue, signal, fetcher, observedQuote)
 }
