@@ -4,6 +4,11 @@ from .history import decode, pages, Page, START, M, END, SIDES
 
 
 class History(TestCase):
+    def test_http_embargo(self):
+        from .history import holdoff
+        self.assertEqual(holdoff("HTTP/2 429\r\nRetry-After: 325\r\n", 310), 327)
+        self.assertEqual(holdoff("retry-after: 25", 310), 310)
+
     def test_time_range(self):
         for side in SIDES:
             plan = [p for p in pages() if p.side == side]

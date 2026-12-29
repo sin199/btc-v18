@@ -6,7 +6,10 @@ from decimal import Decimal, ROUND_HALF_EVEN
 from hashlib import sha256
 import json
 from pathlib import Path
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 import subprocess
+from tempfile import TemporaryDirectory
 import time
 
 import numpy as np
@@ -80,13 +83,43 @@ def decode(page, raw):
                    sha256=digest(raw), grid=digest(a.tobytes()))
 
 
+def holdoff(headers, minimum):
+    result = minimum
+    for line in headers.splitlines():
+        key, _, value = line.partition(":")
+        if key.lower() == "retry-after":
+            value = value.strip()
+            if value.isdecimal():
+                result = max(result, int(value)+2)
+            else:
+                resume = parsedate_to_datetime(value)
+                result = max(result, int((resume-datetime.now(timezone.utc)).total_seconds())+3)
+    return result
+
+
 def request(url):
-    # Only GET public snapshots. curl respects Retry-After for rate-limited requests.
-    return subprocess.check_output(["curl", "-q", "-fsS", "--retry", "5", "--max-time", "45",
-                                    "--retry-max-time", "245", "--max-filesize", "4000000", url])
+    check(url.startswith(BASE), "not a public statistics request")
+    with TemporaryDirectory() as temp:
+        folder = Path(temp)
+        for attempt in range(6):
+            head, body = folder/"headers", folder/"page"
+            r = subprocess.run(["curl", "-q", "-sS", "--max-time", "60", "--max-filesize",
+                                "4000000", "-D", str(head), "-o", str(body), "-w", "%{http_code}",
+                                url], stdout=subprocess.PIPE, text=True)
+            status = int(r.stdout or "0")
+            if not r.returncode and status == 200 and body.stat().st_size:
+                return body.read_bytes()
+            check(status in (0, 200, 408, 425, 429, 500, 502, 503, 504),
+                  ("HTTP response", status))
+            if attempt < 5:
+                floor = 310 if status == 429 else 8 * 2**attempt
+                seconds = holdoff(head.read_text() if head.exists() else "", floor)
+                print("HTTP retry", status, "in", seconds, "seconds", flush=True)
+                time.sleep(seconds)
+    raise OSError(f"public history unavailable: {url}")
 
 
-def mirror(cache, output, pins=None, interval=1.8):
+def mirror(cache, output, pins=None, interval=4.25):
     cache.mkdir(parents=True, exist_ok=True)
     check(not output.exists(), "refuse to replace existing dataset")
     plan = list(pages())
@@ -102,7 +135,7 @@ def mirror(cache, output, pins=None, interval=1.8):
         new = not dest.exists()
         if new:
             time.sleep(max(0, next_at - time.monotonic()))
-            next_at = time.monotonic() + max(1.5, interval)
+            next_at = time.monotonic() + max(4.25, interval)
             data = request(page.url)
         else:
             data = dest.read_bytes()
@@ -139,6 +172,8 @@ if __name__ == "__main__":
     parser.add_argument("cache", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--pins", type=Path)
-    parser.add_argument("--interval", type=float, default=1.8)
+    parser.add_argument("--interval", type=float, default=4.25)
+    parser.add_argument("--resume-after", type=float, default=0, help="UTC epoch seconds of any previous retry deadline")
     a = parser.parse_args()
+    time.sleep(max(0, a.resume_after-time.time()))
     mirror(a.cache, a.output, a.pins, a.interval)
