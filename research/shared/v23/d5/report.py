@@ -91,8 +91,12 @@ def comparisons(folder):
     return data
 
 
-def build(destination):
+def build(destination, forward=BASE/'results'/'forward'):
     data = comparisons(BASE/'results')
+    if forward.is_dir():
+        from session_table import display
+        for h, record in display(forward).items():
+            data['okx'][h]['forward'] = record
     text = (BASE/'report.html').read_text(encoding='utf-8')
     if text.count('/*TABLES*/')!=1:
         raise ValueError('invalid template')
@@ -103,4 +107,6 @@ def build(destination):
 if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('destination',type=Path)
-    build(p.parse_args().destination)
+    p.add_argument('--forward', type=Path, default=BASE/'results'/'forward')
+    a = p.parse_args()
+    build(a.destination, a.forward)

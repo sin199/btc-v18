@@ -1,6 +1,6 @@
 # V23 D5 · 同时点方向对照
 
-[分析页](V23-D5.html) · [预案](PLAN.md) · [开发筛选](DEVELOPMENT.md) · [一致性子集](AGREEMENT.md) · [面板](../supervised/live/README.md)
+[分析页](V23-D5.html) · [预案](PLAN.md) · [开发筛选](DEVELOPMENT.md) · [一致性子集](AGREEMENT.md) · [面板](../supervised/live/README.md) · [独立复核](CHECKS.md)
 
 **[下载研究面板 ZIP](https://github.com/sin199/btc-v18/raw/refs/heads/research/v23-direction-accuracy-3f8bebc/research/shared/v23/d5/V23-D5-live.zip)**，解压后用新版 Chrome、Edge 或 Firefox 打开 `V23-D5-live.html`。模型和回放已内置。实时方向仍需浏览器能访问交易所公开接口并允许本地存储。收盘后仅前 90 秒登记，错过就等下一根，保持页面在前台。文件、本机站点及原网站不共享历史，移动文件前可先导出 JSON。即使行情不可用也可查看「同批回放与覆盖率」。原线上版本未变。
 

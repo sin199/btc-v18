@@ -1,6 +1,7 @@
 // Exercise every combination in the embedded report without network or external frameworks.
 import {strict as assert} from "node:assert";
-import {readFileSync} from "node:fs";
+import {readFileSync,existsSync} from "node:fs";
+import {resolve} from "node:path";
 import {gunzipSync} from "node:zlib";
 import vm from "node:vm";
 import {hasHighlight,primaryModel} from "../supervised/live/d5.mjs";
@@ -19,7 +20,10 @@ assert.equal(elements.size,ids.length);
 const $ = key=>{assert.ok(elements.has(key),key);return elements.get(key)};
 const buttons=Array.from(html.matchAll(/<button data-(\w+)="([^"]+)" aria-pressed="(\w+)"/g),
   ([,k,v,pressed])=>({...node(),dataset:{[k]:v},"aria-pressed":pressed}));
-assert.equal(buttons.length,7);
+assert.equal(buttons.length,8);
+for(const [id,period] of [["long","archive"],["signed","forward"]]) {
+  elements.set(id,buttons.find(b=>b.dataset.window===period));
+}
 const document={getElementById:$,createElement:()=>node(),
   querySelectorAll:q=>buttons.filter(b=>Object.hasOwn(b.dataset,q.slice(6,-1)))};
 const js=html.match(/<script>([\s\S]+?)<\/script>/)[1];
@@ -43,7 +47,7 @@ const n=v=>v.toLocaleString("zh-CN");
 const price=v=>Number(v).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:8});
 let checked=0,records=0;
 const phases=csv("./results/robustness/phases.csv");
-function verifySelection(rows,enabled) {
+function verifySelection(rows,enabled,forward=false) {
   const subset={
     all:()=>true,changed:r=>r.d1!==r.d5,fixed:r=>r.d1!==r.actual&&r.d5===r.actual,
     broken:r=>r.d5!==r.actual&&r.d1===r.actual,miss:r=>r.d5!==r.actual&&r.d1!==r.actual,
@@ -55,11 +59,16 @@ function verifySelection(rows,enabled) {
     $("filter").value=mode;
     $("filter").onchange();
     const selected=rows.filter(test), max=selected.length-1;
+    if(!selected.length) {
+      assert.ok($("position").disabled);
+      assert.equal($("position-text").textContent,"0/0");
+      continue;
+    }
     assert.equal($("position").max,String(max));
     assert.equal($("back").disabled,true);
     assert.ok($("focus").textContent.includes(n(max+1)+"/"+n(rows.length)));
     assert.ok($("focus").textContent.includes("D5 命中 "+n(selected.filter(r=>r.d5===r.actual).length)+" 次"));
-    $("next").onclick(); assert.equal($("position").value,"1");
+    $("next").onclick(); assert.equal($("position").value,max?"1":"0");
     $("back").onclick(); assert.equal($("position").value,"0");
     const positions=mode==="all"?selected.keys():[0,Math.floor(max/2),max];
     for (const pos of positions) {
@@ -74,7 +83,11 @@ function verifySelection(rows,enabled) {
       assert.equal($("callout").textContent.includes("改错"),subset.broken(r));
       assert.equal($("callout").textContent.includes("改对"),subset.fixed(r));
       const utc=t=>new Date(t).toISOString().slice(5,16).replace("T"," ");
-      assert.equal($("time").textContent,utc(+r.t)+" → "+utc(+r.t+60000*r.h)+" UTC");
+      if(forward) {
+        const signed=t=>new Date(+t).toISOString().slice(5,23).replace("T"," ");
+        assert.equal($("time").textContent,"签发 "+signed(r.issued)+" → 成交 "+signed(r.end_t)+" UTC");
+        assert.equal($("callout").textContent.includes("首次到期前"),r.early==="True");
+      } else assert.equal($("time").textContent,utc(+r.t)+" → "+utc(+r.t+60000*r.h)+" UTC");
       if(mode==="all") records++;
     }
     assert.equal($("next").disabled,true);
@@ -125,4 +138,29 @@ for (const venue of ["bn","okx"]) {
 $("revisit").onclick();
 assert.ok($("filter").focused&&!$("review").hidden);
 assert.equal(records,18936);
+const packetPath=process.argv[3]?resolve(process.argv[3]):new URL("./results/forward",import.meta.url).pathname;
+if(existsSync(packetPath+"/summary.json")) {
+  const stats=JSON.parse(readFileSync(packetPath+"/summary.json","utf8"));
+  const recordsTable=csv(packetPath+"/comparison.csv").filter(v=>v.status==="verified");
+  assert.equal($("signed").hidden,false);
+  assert.equal($("preview").hidden,false);
+  click("window","forward");
+  for (const h of ["30","45","60"]) {
+    click("h",h);
+    assert.equal($("forward-info").hidden,false);
+    assert.equal($("later").hidden,true);
+    assert.equal($("shifts").hidden,true);
+    assert.equal($("rate1").textContent,percent(stats[h].all.reference));
+    assert.equal($("rate5").textContent,percent(stats[h].all.rate));
+    assert.ok($("published").textContent.includes("漏发 "+stats[h].missed+" 格"));
+    assert.ok($("published").textContent.includes("缺测 "+stats[h].missing+" 格"));
+    verifySelection(recordsTable.filter(r=>r.h===h),h!=="60",true);
+    checked++;
+  }
+  assert.equal(records,18936+recordsTable.length);
+  click("venue","bn");
+  assert.ok($("signed").disabled && $("signed").hidden && $("forward-info").hidden);
+  assert.equal($("long")["aria-pressed"],"true");
+  assert.ok($("review").hidden);
+} else assert.equal($("signed").hidden,true);
 console.log("PASS",checked,"report views and",records,"examples matched directions, outcomes, coverage and prices");
