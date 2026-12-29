@@ -1,0 +1,5 @@
+window,menu,slots,both,fast,slow,split,neither,cap,need
+primary,first_offer_or_wait,725,387,67,47,2,222,436,508
+primary,all_in_slot,725,558,46,27,11,83,596,508
+recent,first_offer_or_wait,125,56,14,9,1,45,66,88
+recent,all_in_slot,125,87,11,8,0,19,95,88
