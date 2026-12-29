@@ -1,0 +1,17 @@
+day,url,sha256,bytes,missing,valid,overlap,mismatch,added,status
+2022-04-27,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-04-27.zip,37889cdb3c70abcf58f120011b36044f335f3dbe0b611cc51211abd7cef251a5,47212,1440,1440,0,0,1440,no_overlap
+2022-05-06,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-05-06.zip,e011d80f7a82f1b773506710129d257cd36f3eec680b9691f298b5d7fe4bbe8b,47007,4,1436,1436,0,0,match
+2022-07-12,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-07-12.zip,8e65909ac1225cf7cfe5e625a86149d2a3fa2626dd5de44bdb4f3255ad04702c,47935,43,1397,1397,0,0,match
+2022-07-24,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-07-24.zip,0d994e59f53ad4a3b00ee1bcf264ebace5f39e19c27fc7d0432ecbf86620b608,47371,1440,1440,0,0,1440,no_overlap
+2022-07-25,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-07-25.zip,1798fc35cf3ee27897f7025ff7ac46e1c820f00a76f43f1b6045600ba76915ba,47687,1440,1440,0,0,1440,no_overlap
+2022-07-27,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-07-27.zip,488286412cff364ed5ec682ab022d083c4c63700d8005edda257f8f269815f34,47701,1440,1440,0,0,1440,no_overlap
+2022-07-28,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-07-28.zip,9002621d007e559661015eb93ad0e4a207c50fa529020170206872cddf1606ce,48155,1440,1440,0,0,1440,no_overlap
+2022-07-30,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-07-30.zip,6f85a1245b8ea666dfd8d5c42ac9d1d19499b179798da9bed89af82e0a6bc8ed,47859,1440,1440,0,0,1440,no_overlap
+2022-07-31,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-07-31.zip,48768a120e3fd565bf9c8d0aea1f655dfa09fbdd37e7b5d675b354681dcd703e,47385,1440,1440,0,0,1440,no_overlap
+2022-10-02,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2022-10-02.zip,72ca3ea288baf4698e60001789cd36c1ba0558da8349713ce119f7bdcb531722,46204,1440,1440,0,0,1440,no_overlap
+2023-02-13,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2023-02-13.zip,175f0d73ce1f78bd0a3f17d0f8c5d16ef1e3e9b07153c8c6b9bec5799fe735ef,47266,1440,1440,0,0,1440,no_overlap
+2023-02-24,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2023-02-24.zip,358410a928db818d95a367ef67e00e0dcb5bf4440da00a0c5933b233f33e0000,46967,1440,1440,0,0,1440,no_overlap
+2023-04-07,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2023-04-07.zip,b7213d76e122ad1f00befa15ed54f1dca0a3813fdd83f67003d2c4c4eaed23a5,32327,1440,1440,0,0,1440,no_overlap
+2023-04-08,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2023-04-08.zip,5eeae576490f729740285631c15de497b7b8bf957467e768ba82d9b728746c4e,31778,1440,1440,0,0,1440,no_overlap
+2024-08-12,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2024-08-12.zip,c3d1a17fe6a15487cc75ab27c90f1295f832d3b380cfbbfbb755fe6f4e18b649,36844,2,1438,1438,0,0,match
+2026-06-29,https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2026-06-29.zip,dbdacedccd49d5dcdcf5a717266b1f71e00fe91773cf3db83c70e9523c16f2a1,36129,1440,1440,0,0,1440,no_overlap
