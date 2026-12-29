@@ -1,25 +1,100 @@
-<!doctype html><html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark"><title>V23 · BTC 永续实时观察</title><link rel="stylesheet" href="./style.css">
-</head><body><main>
-<header><div class="identity"><span class="symbol" aria-hidden="true">₿</span><div><h1>V23 实时观察</h1><p id="instrument">BTC-USDT-SWAP · OKX 永续</p></div></div>
-<div class="choices" role="group" aria-label="交易所"><button data-venue="okx" aria-pressed="true">OKX</button><button data-venue="bn" aria-pressed="false">币安</button></div></header>
-<div class="status"><span id="dot"></span><span id="feed" role="status">正在读取闭合行情</span><span class="zone">北京时间</span></div>
-<section class="panel" aria-label="BTC 永续收盘行情">
-<div class="row"><h2>五分钟收盘</h2><div class="choices" role="group" aria-label="走势图时间"><button data-hours="1">1时</button><button data-hours="4" aria-pressed="true">4时</button><button data-hours="8">8时</button><button data-hours="12">12时</button></div></div>
-<div class="row price"><div><strong id="price">—</strong> <small>USDT</small></div><b id="move"></b></div>
-<canvas id="chart" aria-label="已确认的五分钟收盘价"></canvas>
-<div class="row lower"><span id="next">等待交易所时钟</span><button id="refresh">重新核验</button></div>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a111b">
+<title>V23 · BTC 永续实时观察</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+<header>
+  <div class="identity"><span class="symbol" aria-hidden="true">₿</span>
+    <div><h1>V23 实时观察</h1><p id="instrument">BTC-USDT-SWAP · OKX 永续</p></div>
+  </div>
+  <div class="choices" role="group" aria-label="交易所">
+    <button data-venue="okx" aria-pressed="true">OKX</button><button data-venue="bn" aria-pressed="false">币安</button>
+  </div>
+</header>
+<div class="status"><span id="dot" aria-hidden="true"></span><span id="feed" role="status">正在读取已收盘行情</span><span class="zone">北京时间</span></div>
+<div class="workspace">
+  <section class="panel ticker" aria-label="BTC 永续最新成交">
+    <div class="row"><h2>最新成交</h2>
+      <button id="refresh"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M21 4v6h-6M3 20v-6h6M20 10A8 8 0 0 0 5 7M4 14a8 8 0 0 0 15 3"/></svg>重新核验</button>
+    </div>
+    <div class="trade-amount"><strong id="trade">—</strong> <small>USDT</small></div>
+    <div class="row times"><span>成交时间 <span id="trade-time">—</span></span><span id="trade-age">等待报价</span></div>
+  </section>
+
+  <section class="panel forecast" aria-labelledby="forecast-heading">
+    <div class="row"><h2 id="forecast-heading">未来方向</h2><span class="tag">D1 实验模型</span></div>
+    <div id="directions" role="group" aria-label="各期限方向" aria-live="polite">
+      <div><h3>30 分钟</h3><strong id="dir-30">待核验</strong></div>
+      <div><h3>45 分钟</h3><strong id="dir-45">待核验</strong></div>
+      <div><h3>60 分钟</h3><strong id="dir-60">待核验</strong></div>
+    </div>
+    <div class="row times"><span id="dir-time">等待首次可见记录</span><span id="dir-base"></span></div>
+    <p id="dir-note" class="dim">三个期限分别判断涨跌。</p>
+  </section>
+
+  <section class="panel audit" aria-labelledby="audit-heading">
+    <div class="row"><h2 id="audit-heading">本机方向准确率</h2><button id="export">导出 JSON</button></div>
+    <table aria-label="本浏览器各期限前瞻核验">
+      <thead><tr><th scope="col">分钟</th><th scope="col">准确率</th><th scope="col">正确</th><th scope="col">已核</th><th scope="col">待核</th><th scope="col">缺测</th><th scope="col">漏发</th></tr></thead>
+      <tbody>
+        <tr id="audit-30"><th scope="row">30</th><td id="rate-30">待验证</td><td id="correct-30">0</td><td id="verified-30">0</td><td id="pending-30">0</td><td id="missing-30">0</td><td id="missed-30">0</td></tr>
+        <tr id="audit-45"><th scope="row">45</th><td id="rate-45">待验证</td><td id="correct-45">0</td><td id="verified-45">0</td><td id="pending-45">0</td><td id="missing-45">0</td><td id="missed-45">0</td></tr>
+        <tr id="audit-60"><th scope="row">60</th><td id="rate-60">待验证</td><td id="correct-60">0</td><td id="verified-60">0</td><td id="pending-60">0</td><td id="missing-60">0</td><td id="missed-60">0</td></tr>
+      </tbody>
+    </table>
+    <p id="audit-note" class="dim" role="status">仅记录本浏览器中实际可见的判断。</p>
+    <details>
+      <summary>撤回与统计口径</summary>
+      <div class="revoked"><span>30 分钟 <b id="withdrawn-30">0</b></span><span>45 分钟 <b id="withdrawn-45">0</b></span><span>60 分钟 <b id="withdrawn-60">0</b></span></div>
+      <p>方向区在前台视口内才登记。首次可见取浏览器绘制回执，用设备 UTC 时钟并与交易所校时。撤回后仍核验原判断。准确率为正确数除以已核验数，持平计错。</p>
+      <p>用同所相邻成交核验到期后 15 秒内的首笔成交，缺少证据记缺测。自本机第一个来得及登记的位置起，每根收盘后 90 秒内未登记计一次漏发。</p>
+      <p>记录只保存在本浏览器，清除站点数据会丢失。</p>
+    </details>
+    <details>
+      <summary>与简单方向对照</summary>
+      <p id="baseline-30">30 分钟 · 待核验</p>
+      <p id="baseline-45">45 分钟 · 待核验</p>
+      <p id="baseline-60">60 分钟 · 待核验</p>
+    </details>
+  </section>
+
+  <section class="panel chart-panel" aria-label="BTC 永续收盘行情">
+    <div class="row"><h2>五分钟收盘</h2>
+      <div class="choices" role="group" aria-label="走势图时间">
+        <button data-hours="1">1时</button><button data-hours="4" aria-pressed="true">4时</button><button data-hours="8">8时</button><button data-hours="12">12时</button>
+      </div>
+    </div>
+    <div class="row price"><div><strong id="price">—</strong> <small>USDT</small></div><b id="move"></b></div>
+    <canvas id="chart" aria-label="已确认的五分钟收盘价"></canvas>
+    <div class="row times lower"><span>收盘时间 <span id="close-time">—</span></span><span id="next">等待交易所时钟</span></div>
+  </section>
+</div>
+
+<section class="panel conditions" aria-labelledby="condition-heading">
+  <div class="row"><h2 id="condition-heading">V23 条件入场</h2><span id="signal-time" class="dim">等候行情</span></div>
+  <p id="action" class="action">等候核验</p><p id="reason" class="dim">读取同所已收盘行情后计算。</p>
+  <dl><div><dt>做多评分 / 门槛</dt><dd id="long">—</dd></div><div><dt>做空评分 / 门槛</dt><dd id="short">—</dd></div></dl>
+  <p class="dim explanation">联合评分只用于筛选入场条件，不代表涨跌概率。上方 D1 独立判断方向。</p>
+  <p class="dim explanation">入场后的触线只按前台抽样成交记录。中途可能有漏测，导出结果会保留证据。</p>
+  <div id="plan" hidden>
+    <dl><div><dt>观察价带</dt><dd id="band">—</dd></div><div><dt>失效价</dt><dd id="stop">—</dd></div>
+    <div><dt>计划开盘</dt><dd id="open">—</dd></div><div><dt>路径到期</dt><dd id="expiry">—</dd></div></dl>
+    <p id="opening" class="open-note" role="status"></p>
+  </div>
 </section>
-<section class="panel" aria-label="V23 信号与入场">
-<div class="row"><h2>V23 信号</h2><span id="signal-time" class="dim">等候行情</span></div>
-<p id="action" class="action">等候核验</p><p id="reason" class="dim">读取同所已闭合行情后计算。</p>
-<dl><div><dt>做多评分 / 门槛</dt><dd id="long">—</dd></div><div><dt>做空评分 / 门槛</dt><dd id="short">—</dd></div></dl>
-<div id="plan" hidden><dl>
-<div><dt>观察价带</dt><dd id="band">—</dd></div><div><dt>失效价</dt><dd id="stop">—</dd></div>
-<div><dt>计划开盘</dt><dd id="open">—</dd></div><div><dt>路径到期</dt><dd id="expiry">—</dd></div>
-</dl><p id="opening" class="open-note"></p></div>
+<section class="panel" id="previous" hidden>
+  <div class="row"><h2>上次条件计划</h2><span class="dim" id="previous-time"></span></div>
+  <p id="previous-result" class="open-note" role="status"></p>
 </section>
-<section class="panel" id="previous" hidden><div class="row"><h2>上次条件计划</h2><span class="dim" id="previous-time"></span></div><p id="previous-result" class="open-note"></p></section>
-<footer><span>模拟观察 · 前台更新 · 评分用于筛选</span><nav><a href="../V23-D4.html">前瞻核验</a><a href="../V23-training.html">入场回放</a></nav></footer>
-</main><script type="module" src="./app.mjs"></script></body></html>
+<footer><span>模拟观察 · 请保持页面在前台</span><nav><a href="../V23-D4.html">D4 独立核验</a><a href="../V23-training.html">条件入场回放</a></nav></footer>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

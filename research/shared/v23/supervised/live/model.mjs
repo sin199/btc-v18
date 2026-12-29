@@ -1,6 +1,6 @@
 // Frozen V23-early-1 inference. The following function is copied from ../../forward/features.js.
 // Mirror supervised/core.py features(b).iloc[-1]. The caller checks venue and finality.
-function features(bars, names) {
+export function features(bars, names) {
   const day = 288, step = 300000;
   if (!Array.isArray(bars) || bars.length !== day + 1) throw Error('需要连续 289 根五分钟线');
   const returns = [];
