@@ -1,0 +1,9 @@
+{
+  "all_control_lower_positive": false,
+  "all_incremental_lower_positive": false,
+  "draws": 20000,
+  "family": 4,
+  "missed_draws": 0,
+  "paired_intervals": 192,
+  "seed": 221229
+}
