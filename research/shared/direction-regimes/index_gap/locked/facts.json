@@ -1,0 +1,19 @@
+{
+  "base_grid": {
+    "by_clock": {
+      "C": 231895,
+      "K": 37346,
+      "V": 65510
+    },
+    "incomplete": 1182,
+    "quiet_and_complete": 1155000,
+    "total": 2629440,
+    "union": 291864,
+    "warmup": 62
+  },
+  "dropped_activity": 23,
+  "dropped_index": 1510,
+  "slots": 1701,
+  "source": "original",
+  "trained_candidates": 254613
+}
