@@ -1,0 +1,12 @@
+{
+  "changes": 48,
+  "coverage": 288,
+  "decimal_costs": 59064,
+  "errors": 0,
+  "integer_scores": 24610,
+  "intervals": 4,
+  "one_unit": 0,
+  "reference_differences": 0,
+  "summary": 152,
+  "updated": 4922
+}
