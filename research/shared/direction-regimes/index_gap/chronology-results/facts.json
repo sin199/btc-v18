@@ -1,0 +1,22 @@
+{
+  "P60": {
+    "count": true,
+    "direction": false
+  },
+  "Q60": {
+    "count": true,
+    "direction": false
+  },
+  "U": {
+    "count": true,
+    "direction": false
+  },
+  "above_zero": 0,
+  "confidence": 0.9875,
+  "four_lower_positive": false,
+  "old_cells": 24,
+  "old_waves": 24,
+  "samples": 20000,
+  "seed": 221232,
+  "tests": 4
+}
