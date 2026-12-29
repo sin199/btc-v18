@@ -1,0 +1,19 @@
+{
+  "archives": 1096,
+  "bytes": 32572328933,
+  "checked_rg19": 5862,
+  "comparison_rows": 183019,
+  "days_with_count_difference": 23,
+  "different_count": 239,
+  "different_price": 149,
+  "disagree_rg19": 0,
+  "empty": 33,
+  "exclusive_end_ms": 1796083200000,
+  "first_ms": 1701388800000,
+  "flagged_minutes": 239,
+  "late": 3,
+  "matched_previous_directions": 1701,
+  "minutes": 1578240,
+  "raw_hashes_checked": 903,
+  "trades": 4023376079
+}

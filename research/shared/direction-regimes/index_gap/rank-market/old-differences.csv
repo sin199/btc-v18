@@ -1,0 +1,1 @@
+t,lag,entry,entry_ms,entry_gap,entry_buy,entry_buy_ms,entry_buy_gap,entry_sell,entry_sell_ms,entry_sell_gap,end,end_ms,end_gap,end_buy,end_buy_ms,end_buy_gap,end_sell,end_sell_ms,end_sell_gap,pre_sec,hit_sec,first_side,gap_path,wait_s,wait_entry,wait_entry_ms,wait_gap,entry_new,entry_new_ms,entry_different,end_new,end_new_ms,end_different
