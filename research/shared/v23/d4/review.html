@@ -36,6 +36,7 @@ small{font-weight:400;font-size:12px;color:var(--dim)}
 .metric small{display:block;font-size:14px}
 .token{display:inline-flex;align-items:center;font-size:12px;color:#b7f3d9;background:#235b59;border-radius:20px;padding:2px 8px}
 #hero .foot{border-top:1px solid #3c5e63;padding-top:13px}
+#hero .warning{color:#ffdc91;font-weight:600}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}
 .pad{margin-top:15px}
 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right}
@@ -131,7 +132,7 @@ th{font-size:12px}
 .fact{font-size:12px}
 }
 @media(max-width:360px){.metric small{font-size:11px}.metric{padding:0 5px}.card,#hero{padding:11px}.bar{grid-template-columns:64px minmax(30px,1fr) 62px 52px}.token{font-size:11px}th,td{font-size:12px}}
-@media print{body{background:#fff}.pager,.ledgerbar select{display:none}.card{break-inside:avoid}#hero{background:white;color:var(--ink);border:1px solid var(--edge)}#hero small,#hero>p{color:var(--dim)}}
+@media print{body{background:#fff}.pager,.ledgerbar select{display:none}.card{break-inside:avoid}#hero{background:white;color:var(--ink);border:1px solid var(--edge)}#hero small,#hero>p,#hero .warning{color:var(--dim)}}
 </style>
 </head>
 <body>
@@ -248,6 +249,12 @@ put('hero','<div class="spread"><h2>已核验方向准确率</h2><span class="to
 '<div class="metrics">'+terms.map(h=>{const d=stats[h].d4;return '<div class="metric"><div class="duration">'+label(h)+(h===60?' · 主项':'')+'</div><div class="number">'+pct(d.accuracy)+'</div><small>'+(d.n?d.correct+' 对 / '+d.n+' 条':'等待核验')+'</small></div>'}).join('')+'</div>'+
 '<p class="foot">签发 '+base.issued+' 组，提前存证 '+base.early+' 组。相邻预测和不同期限共享行情，不能相加当作独立样本。</p>')
 put('coverage',table(['期限','已核验','待核验','到期缺测','漏发'],terms.map(h=>{const d=stats[h];return [label(h),d.verified,d.pending,d.missing,d.missed]})))
+if(data.coverage_blocked){
+ const alert=document.createElement('p')
+ alert.className='warning'
+ alert.textContent='签发覆盖率不足，本轮无法通过验收。准确率仅描述已签发且已核验的时点。'
+ by('hero').appendChild(alert)
+}
 if(base.early!==base.issued){
  const count=base.issued-base.early
  const box=document.createElement('p')
@@ -293,7 +300,7 @@ function show(){
  const u=d.disagreement
  by('disagree').textContent=u.d4.n?'D2 与 D3 判断相反的 '+u.d4.n+' 次里，D4 对 '+u.d4.correct+' 次，D2 对 '+u.d2.correct+' 次，D3 对 '+u.d3.correct+' 次。':'尚无已核验的 D2 与 D3 分歧样本。'
  put('days',table(['时段','D4 对 / 总','准确率','净增正确'],d.days.map(x=>['第 '+x.day+' 日',hits(x.d4),pct(x.d4.accuracy),x.verified?x.gain:'—'])))
- by('decision').textContent=data.finished?label(horizon)+(d.worthy_of_replication?'符合进一步复验条件。':'未满足进一步复验条件。')+(d.interval?'相对最强对照的重抽区间为 '+diff(d.interval[0])+' 至 '+diff(d.interval[1])+'。':''):'窗口未结束，目前不作通过判断。'
+ by('decision').textContent=data.finished?label(horizon)+(d.worthy_of_replication?'符合进一步复验条件。':'未满足进一步复验条件。')+(d.interval?'相对最强对照的重抽区间为 '+diff(d.interval[0])+' 至 '+diff(d.interval[1])+'。':''):data.coverage_blocked?'签发覆盖率已无法达到 95%。仍按原定窗口统计实际记录。':'窗口未结束，目前不作通过判断。'
  page=0
  records()
 }

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from verify_d4 import H,CONTROLS,START,STEP,verify,check
 from bias_d4 import analyze
-from export_d4 import fmt,hits,pct,SIDE,LABELS,strong_comparison,coverage_note,pair_table
+from export_d4 import fmt,hits,pct,SIDE,LABELS,strong_comparison,coverage_note,pair_table,MAX_MISSED
 
 
 def diff(value):
@@ -86,14 +86,16 @@ def describe(folder,components=False):
         return [[f'{h} 分钟']+func(q[str(h)]) for h in H]
     status='结束核验' if payload['finished'] else '阶段核验'
     paragraph(f'# V23 D4 · OKX BTC 永续方向{status}')
+    blocked=full['missed']>MAX_MISSED
+    if blocked:
+        paragraph('**签发覆盖率不足，本轮无法通过验收。** 保留原定时间窗口。下表只描述已签发记录的方向表现，未签发时段的结果未知。')
     paragraph(f"截至北京时间 **{fmt(payload['asof'])}**，共签发 **{full['issued']}** 组，"
               f"漏发 {full['missed']} 组，未开始 {full['upcoming']} 组。"
               f"首条签发 {fmt(issued[0]['issued'])}，本表最后一条签发 {fmt(issued[-1]['issued'])}。")
     elapsed=full['issued']+full['missed']
     paragraph(f"已签发或已错过的 {elapsed} 个位置中，签发覆盖率为 **{pct(full['issued']/elapsed)}**。"
               f"其中 {len(early)} 组通过提前存证检查，占这 {elapsed} 个位置的 {pct(len(early)/elapsed)}。"
-              "漏发不计入准确率。完整窗口的签发覆盖率目标为至少 95%。"
-              +(coverage_note(full['missed']) if not payload['finished'] else ''))
+              "漏发不计入准确率。"+coverage_note(full['missed'],payload['finished']))
     paragraph('[离线核验页](V23-D4.html?raw=true) · [Excel](V23-D4.xlsx?raw=true) · '
               '[逐条 CSV](V23-D4.csv?raw=true) · [核验补充数据](supplement) · '
               f'[本批截止原件](https://github.com/sin199/btc-v18/tree/{head}/research/shared/v23/d4/window) · '
@@ -102,7 +104,8 @@ def describe(folder,components=False):
           each(lambda r:[hits(r['d4']),pct(r['d4']['accuracy']),r['pending'],r['missing'],
                          r['strong_issued'],hits(r['strong']),pct(r['strong']['accuracy']),pct(r['strong_verified_share'])]))
     if not payload['finished']:
-        paragraph('**观察期尚未结束，不判断达标。** 60 分钟是主项。连续五分钟签发的方向共享后续行情，三期限也相互重叠。强信号已发数包括未到期记录，覆盖按已核验样本计算。空白分母用“—”表示。')
+        stage='观察期尚未结束。' if blocked else '**观察期尚未结束，不判断达标。**'
+        paragraph(stage+'60 分钟是主项。连续五分钟签发的方向共享后续行情，三期限也相互重叠。强信号已发数包括未到期记录，覆盖按已核验样本计算。空白分母用“—”表示。')
     else:
         paragraph('窗口结束。全量按预先登记的门槛逐项判定。强信号单列。三个期限和重叠样本不能合并计算独立试验次数。')
         table(['期限','领先区间（百分点）','全量值得复验','强信号达到 70%'],

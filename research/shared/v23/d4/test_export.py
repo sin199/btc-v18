@@ -17,6 +17,9 @@ class Display(unittest.TestCase):
         self.assertIn('已经达到漏发上限',coverage_note(201))
         self.assertIn('94.99%',coverage_note(202))
         self.assertIn('无法达到',coverage_note(202))
+        self.assertIn('94.12%',coverage_note(237))
+        self.assertIn('未满足复验条件',coverage_note(237,True))
+        self.assertIn('达到 95%',coverage_note(201,True))
 
     def test_early_pairs(self):
         from export_d4 import paired_early
@@ -109,6 +112,7 @@ class Display(unittest.TestCase):
         self.assertEqual(data['pairs'],pair_rows)
         self.assertIn('hit_fade',data['cols'])
         self.assertIn('还可漏发',data['coverage_note'])
+        self.assertFalse(data['coverage_blocked'])
         self.assertEqual(data['rows'][2][3],'待核验')
 
 

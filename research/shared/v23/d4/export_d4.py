@@ -78,9 +78,15 @@ def hits(data):
     return f"{data['correct']}/{data['n']}" if data['n'] else '—'
 
 
-def coverage_note(missed):
+MAX_MISSED=N*5//100
+
+
+def coverage_note(missed,finished=False):
     # No extension or replacements. The numerator can grow only at remaining slots.
-    remaining=N*5//100-missed
+    remaining=MAX_MISSED-missed
+    if finished:
+        return f'完整窗口的签发覆盖率为 {pct((N-missed)/N)}，'+(
+            '低于 95%，未满足复验条件。' if remaining<0 else '达到 95% 的签发覆盖率要求。')
     if remaining<0:
         return (f'累计漏发已超出上限 {-remaining} 组。即使余下位置全部签发，'
                 f'完整窗口的覆盖率最高也只有 {pct((N-missed)/N)}，无法达到 95%。')
@@ -196,8 +202,10 @@ def workbook(path,data,rows):
         sheet.set_row(0,36)
         sheet.merge_range(0,0,0,n-1,label,title)
         sheet.set_row(1,30)
-        sheet.merge_range(1,0,1,n-1,'北京时间  '+data['asof']+'    ·    OKX  BTC-USDT-SWAP    ·    '+(
-                          '窗口结束' if data['finished'] else '阶段数据，尚未结束'),note)
+        status='窗口结束' if data['finished'] else '阶段数据，尚未结束'
+        if data['coverage_blocked']:
+            status+='    ·    签发覆盖率不足，无法通过本轮验收'
+        sheet.merge_range(1,0,1,n-1,'北京时间  '+data['asof']+'    ·    OKX  BTC-USDT-SWAP    ·    '+status,note)
         sheet.set_column(0,n-1,14)
         sheet.freeze_panes(freeze,1)
         sheet.set_landscape()
@@ -348,7 +356,9 @@ def export(folder,out):
     data=compact(payload,audit,rows)
     with (folder/'comparison.csv').open() as f:
         data['pairs']=pair_table(list(csv.DictReader(f)),payload['results'])
-    data['coverage_note']='' if data['finished'] else coverage_note(data['stats']['60']['missed'])
+    missed=data['stats']['60']['missed']
+    data['coverage_blocked']=missed>MAX_MISSED
+    data['coverage_note']=coverage_note(missed,data['finished'])
     with (out/'V23-D4.csv').open('x',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f,lineterminator='\n')
         w.writerow([name for _,name in COLUMNS])
