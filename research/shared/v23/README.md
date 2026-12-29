@@ -2,6 +2,8 @@
 
 [GitHub 接续索引 · 38 条原研究分支与每轮提交](PROGRESS.md)
 
+[等待确认与分钟入场核验](confirm-entry/README.md) · 原信号方向固定，T+10 确认及 T+6～8 分钟窗口均未达到复验门槛。
+
 **[免登录实时观察页](https://btc-v23-live.daring-stoat-1533.chatgpt.site/)** · 币安与 OKX 闭合行情、冻结 V23 评分、条件价带和开盘核验。[网页源码与验证](supervised/live/README.md)
 
 ## 最新前瞻结果
