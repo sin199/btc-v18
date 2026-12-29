@@ -1,0 +1,40 @@
+* { box-sizing:border-box }
+:root { font:16px system-ui,"PingFang SC","Microsoft YaHei",sans-serif; font-variant-numeric:tabular-nums; color:#eff4fb; background:#0a111b }
+body { margin:0 }
+main { margin:auto; max-width:610px; padding:20px clamp(14px,4vw,24px) 36px }
+header,.row,.identity,.status { display:flex; align-items:center; gap:10px }
+header,.row { justify-content:space-between }
+h1 { font-size:clamp(1.08rem,5vw,1.5rem); margin:0 }
+h2 { font-size:1rem; margin:0 }
+p { margin:0; line-height:1.5 }
+.dim,.identity p,dt,small { color:#a9b9cf; font-size:.86rem }
+.identity p { margin-top:4px }
+.symbol { display:grid; place-items:center; width:42px; height:42px; font-size:25px; border-radius:13px; background:#263b50; color:#8edbd1; flex:none }
+.choices { display:flex; gap:2px; border:1px solid #334359; border-radius:12px; padding:3px }
+button { font:inherit; color:#bbcae0; background:transparent; border:0; cursor:pointer; padding:7px 9px; border-radius:8px; font-size:.86rem; white-space:nowrap }
+button[aria-pressed="true"] { color:#f1f7fd; background:#263e54 }
+button:focus-visible,a:focus-visible { outline:2px solid #53d6bd; outline-offset:2px }
+button:disabled { opacity:.55; cursor:wait }
+.status { margin:18px 0 11px; color:#becde0; font-size:.88rem; gap:7px }
+.zone { margin-left:auto; flex:none }
+#dot { width:8px; height:8px; border-radius:100%; background:#8d9db1; flex:none }
+#dot.ready { background:#4fd5b7 }
+#dot.error { background:#f3bb72 }
+.panel { background:#131f2d; border:1px solid #28394d; border-radius:18px; padding:clamp(14px,4vw,20px); margin-bottom:12px }
+.price { margin:12px 0 3px }
+.price strong { font-size:clamp(2rem,8vw,2.9rem); letter-spacing:-.045em; font-weight:680 }
+.up { color:#58d7be }
+.down { color:#f19399 }
+canvas { display:block; width:100%; height:172px; margin-bottom:6px }
+.lower { border-top:1px solid #293a4d; padding-top:9px; font-size:.9rem; color:#b7c5d9 }
+#refresh { background:#1d3043; border:1px solid #354a62 }
+.action { font-size:1.6rem; font-weight:720; margin:10px 0 2px }
+.action.watch { color:#f1cf88 }
+dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:14px 0 0 }
+dl div { padding:10px; background:#102031; border-radius:9px }
+dd { margin:5px 0 0; font-size:.9rem; overflow-wrap:anywhere }
+.open-note { margin-top:10px; color:#c4d1e2; font-size:.92rem }
+footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:.8rem; color:#a3b0c3; padding:4px 1px }
+nav { display:flex; gap:12px }
+a { color:#80d9d0; text-decoration:none }
+@media(max-width:365px) { .symbol { width:34px;height:34px } .identity {gap:7px} button{padding:7px} dl div{padding:8px} }

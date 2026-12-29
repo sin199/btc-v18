@@ -2,6 +2,8 @@
 
 [GitHub 接续索引 · 38 条原研究分支与每轮提交](PROGRESS.md)
 
+**[免登录实时观察页](https://btc-v23-live.daring-stoat-1533.chatgpt.site/)** · 币安与 OKX 闭合行情、冻结 V23 评分、条件价带和开盘核验。[网页源码与验证](supervised/live/README.md)
+
 ## 最新前瞻结果
 
 **[V23 D4 · 延续或反转的前瞻核验](d4/stage/README.md)** 于北京时间 2026-12-25 20:30 开始。D1 至 D4 共享一笔 OKX BTC 永续成交，按实际研究签发毫秒核对 30、45、60 分钟。单列上涨、下跌识别率与强信号覆盖。[预先登记](d4/PLAN.md) · [首批原件](https://github.com/sin199/btc-v18/commit/e8da606c87afe67ae71cd2074eb3b80c982a5151)。

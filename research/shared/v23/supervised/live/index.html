@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>V23 · BTC 永续实时观察</title><link rel="stylesheet" href="./style.css">
+</head><body><main>
+<header><div class="identity"><span class="symbol" aria-hidden="true">₿</span><div><h1>V23 实时观察</h1><p id="instrument">BTC-USDT-SWAP · OKX 永续</p></div></div>
+<div class="choices" role="group" aria-label="交易所"><button data-venue="okx" aria-pressed="true">OKX</button><button data-venue="bn" aria-pressed="false">币安</button></div></header>
+<div class="status"><span id="dot"></span><span id="feed" role="status">正在读取闭合行情</span><span class="zone">北京时间</span></div>
+<section class="panel" aria-label="BTC 永续收盘行情">
+<div class="row"><h2>五分钟收盘</h2><div class="choices" role="group" aria-label="走势图时间"><button data-hours="1">1时</button><button data-hours="4" aria-pressed="true">4时</button><button data-hours="8">8时</button><button data-hours="12">12时</button></div></div>
+<div class="row price"><div><strong id="price">—</strong> <small>USDT</small></div><b id="move"></b></div>
+<canvas id="chart" aria-label="已确认的五分钟收盘价"></canvas>
+<div class="row lower"><span id="next">等待交易所时钟</span><button id="refresh">重新核验</button></div>
+</section>
+<section class="panel" aria-label="V23 信号与入场">
+<div class="row"><h2>V23 信号</h2><span id="signal-time" class="dim">等候行情</span></div>
+<p id="action" class="action">等候核验</p><p id="reason" class="dim">读取同所已闭合行情后计算。</p>
+<dl><div><dt>做多评分 / 门槛</dt><dd id="long">—</dd></div><div><dt>做空评分 / 门槛</dt><dd id="short">—</dd></div></dl>
+<div id="plan" hidden><dl>
+<div><dt>观察价带</dt><dd id="band">—</dd></div><div><dt>失效价</dt><dd id="stop">—</dd></div>
+<div><dt>计划开盘</dt><dd id="open">—</dd></div><div><dt>路径到期</dt><dd id="expiry">—</dd></div>
+</dl><p id="opening" class="open-note"></p></div>
+</section>
+<section class="panel" id="previous" hidden><div class="row"><h2>上次条件计划</h2><span class="dim" id="previous-time"></span></div><p id="previous-result" class="open-note"></p></section>
+<footer><span>模拟观察 · 前台更新 · 评分用于筛选</span><nav><a href="../V23-D4.html">前瞻核验</a><a href="../V23-training.html">入场回放</a></nav></footer>
+</main><script type="module" src="./app.mjs"></script></body></html>
