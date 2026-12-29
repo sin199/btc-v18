@@ -15,6 +15,7 @@ from .common import HERE, check, verify, write_json
 from .figure import figure
 
 TITLES = dict(
+    rule="选法", seat="位置", best="最强含并列", best_n="对照条数", best_right="对照命中",
     window="时间窗", arm="组", wait="送达分钟", side="判断侧", n="总数", issued="有方向", month="月份",
     silent="无方向", right="命中", rate="命中率", method="方法", age="仓位滞后分", priced="有方向有价",
     unpriced="缺价", flat="平价", flagged="异源标记", charged="跨资金费", gross="毛基点", funding="资金费支出bp",
@@ -59,6 +60,8 @@ ABOUT = [
     ("时间可行", "送达前未触线，收到后第 5 到 29 分钟首次触及单侧 20 基点，且终点同向。提前猜对还要求预测也同向。"),
     ("漏报", "独立行情按触线分钟的 0 或 59 秒计。触线前 5 至 30 分钟有同向提醒才算覆盖，其余均算漏报。"),
     ("送达前更新", "X00 原版，X10 只更币安，X01 只更仓位，X11 两者都更，B1 与 F1 是更新后的 B 与 fade。保留 1 分钟传输余量。"),
+    ("减半方法", "两个连续候选只选一个。首位分数绝对值在近 40 条中排在前半就选首位，否则等次位。末尾可能只有首位。"),
+    ("减半代码", "首字母表示 X、B 自选时点，1、2 表示固定首位、次位。末字母是判向方法，F 为逆一小时，O 为 P 旧判断。"),
     ("上限", "两张上限表都允许事后知道未来。方向上限可逐档切换模型，提前上限只许给一个方向。都不能用作预测成绩。"),
     ("可复核性", "逐条表列全部主版时点。触线偏移 −1 表示未观察到首触，0 表示收到当分钟。缺价留空。异源标记指日逐笔与月线统计有差异。"),
     ("边界", "模拟时延和费率未实测。仓位统计可能修订。归档首价不代表能成交。没有实盘、下单、推送或部署。")]
@@ -80,6 +83,8 @@ def convert(data):
             t[k] = t[k].replace(0, np.nan)/100
         elif k == "id":
             t[k] = t[k].astype(str)
+        elif k == "seat":
+            t[k] = t[k].replace({"first": "首位", "second": "次位"})
         elif k == "menu":
             t[k] = t[k].replace({"original": "B、X", "update": "X10、X11", "menu": "扩大组合"})
     return t
@@ -128,6 +133,14 @@ def sheets(home):
     yield add("方向总览", "主版 X   /   同一组时点按两种延迟复测。月均只数有方向的提醒，分母保留全部时点。", x,
               "window arm wait n issued frequency right rate long_n long_rate short_n short_rate B_rate B_gain early_right net7 net15bp")
     yield "读表说明", "研究解释与口径   /   结果保留未命中、未触线、无方向及缺价。所有时刻均为 UTC。", pd.DataFrame(ABOUT, columns=["项目", "说明"])
+    yield add("减半对照", "每两个时点最多留一个。XX 为候选，用 X 的分数选择、X 判向。1X 与 2X 总选首位或次位，用 X 判向。",
+              read("paired/summary.csv"), "window arm wait rule side n issued right rate silent flat unpriced early_right early_rate net7 net15bp")
+    yield add("减半比较", "XX 减去其他减半方法中的最强对照。差与区间单位为百分点，抽样时按各自分母重算。",
+              read("paired/contrasts.csv"), "window arm wait n right best best_n best_right delta lo hi empty passes")
+    yield add("减半时机", "按实际保留的是首位还是次位分别核算，不能看完再只取较好的一侧。",
+              read("paired/seats.csv"), "window arm wait rule seat side n right rate early_right early_rate net7 net15bp")
+    yield add("减半漏报", "用相同独立行情分母检查。各组选法最多相差一次，不能把两档送达相加。",
+              read("paired/waves.csv"), "window arm wait rule edge group total aligned opposite silent absent missed")
     yield add("同刻最强对照", "命中率差与区间均为百分点。X 减去同一批时点的最强对照。稳定增量为 1 表示区间下界为正且没有空抽样。", read("results/contrasts.csv"),
               "window arm wait age n x base best_ties delta lo hi empty passes")
     yield add("纠错明细", "分侧按 X 的预测划分。改对减去改错等于净增命中。", read("results/corrections.csv"),
@@ -249,5 +262,5 @@ def generate(home, output):
 
 
 if __name__ == "__main__":
-    verify("RESULTS", "CHECKS", "CODE")
+    verify("RESULTS", "CHECKS", "CODE", "PAIRED", "PAIR_LOCK")
     generate(HERE, Path(sys.argv[1]))
