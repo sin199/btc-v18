@@ -38,6 +38,12 @@ class Signals(unittest.TestCase):
              patch.object(observe,'now',side_effect=[T+3500,T+4000,end]):
             return s.issue(self.folder,T,self.lock,self.models)
 
+    def test_forward_observer_is_the_locked_module(self):
+        # The supervised entry observer must not shadow the D1 clock and ledger.
+        expected=s.HERE.parent/'forward'/'observe.py'
+        self.assertEqual(Path(observe.__file__).resolve(),expected.resolve())
+        self.assertIs(observe,ledger.observe)
+
     def test_time(self):
         self.assertEqual((len(s.SLOTS),T,s.SLOTS[-1]),(4032,1798201800000,1799411100000))
         for when in (T-1,T+90000):

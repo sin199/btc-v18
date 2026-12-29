@@ -13,11 +13,13 @@
 
 ## 使用
 
+条件入场脚本已从本目录的 `observe.py` 更名为 `entry_observe.py`，以免遮蔽 D1 至 D4 共用的 `../forward/observe.py`。脚本内容、权重和原件均保持不变。旧命令只需替换文件名。
+
 下列命令在本目录运行。`capture` 保存当时实际读到的判断。`entry` 仅用于已有条件计划，在 T+5 开盘后的 15 秒窗口内，核对已闭合等待柱和开盘首笔成交，返回入场确认或取消原因。`check` 到期后复核入场柱开盘价、提前分钟数及首到目标或失效。该窗口和成交价是研究口径，记录公开成交不等于实际可成交的买卖报价。
 
 ```sh
-python3 -B observe.py capture okx --output /tmp/v23-observations
-python3 -B observe.py entry /tmp/v23-observations/okx-<收盘毫秒>.json
-python3 -B observe.py check /tmp/v23-observations/okx-<收盘毫秒>.json
+python3 -B entry_observe.py capture okx --output /tmp/v23-observations
+python3 -B entry_observe.py entry /tmp/v23-observations/okx-<收盘毫秒>.json
+python3 -B entry_observe.py check /tmp/v23-observations/okx-<收盘毫秒>.json
 python3 -B -W error test_observe.py
 ```

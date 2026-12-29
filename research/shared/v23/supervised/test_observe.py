@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from core import CAL, H, STEP, archive
-from observe import assess, candles, capture, confirm_entry, save_once, verify_capture, verify_outcome
+from entry_observe import assess, candles, capture, confirm_entry, save_once, verify_capture, verify_outcome
 
 
 def case(side=1):
@@ -53,27 +53,27 @@ class Observer(unittest.TestCase):
     def test_opening_clock_never_replays_expired_plan(self):
         record, path, entry = case()
         opened = record["decision"]["t"]+STEP
-        with patch("observe.verify_capture"), patch("observe._clock", return_value=opened-1):
+        with patch("entry_observe.verify_capture"), patch("entry_observe._clock", return_value=opened-1):
             self.assertEqual(confirm_entry(record)["status"], "pending_open")
-        with patch("observe.verify_capture"), patch("observe._clock", return_value=opened+15_001):
+        with patch("entry_observe.verify_capture"), patch("entry_observe._clock", return_value=opened+15_001):
             self.assertEqual(confirm_entry(record)["status"], "opening_window_elapsed")
-        with (patch("observe.verify_capture"), patch("observe._clock", side_effect=(opened+1, opened+4_000)),
-              patch("observe.candles", return_value=path.iloc[:1]), patch("observe.settlement", return_value=entry)):
+        with (patch("entry_observe.verify_capture"), patch("entry_observe._clock", side_effect=(opened+1, opened+4_000)),
+              patch("entry_observe.candles", return_value=path.iloc[:1]), patch("entry_observe.settlement", return_value=entry)):
             self.assertEqual(confirm_entry(record)["status"], "entry_confirmed")
-        with (patch("observe.verify_capture"), patch("observe._clock", side_effect=(opened+1, opened+15_001)),
-              patch("observe.candles", return_value=path.iloc[:1]), patch("observe.settlement", return_value=entry)):
+        with (patch("entry_observe.verify_capture"), patch("entry_observe._clock", side_effect=(opened+1, opened+15_001)),
+              patch("entry_observe.candles", return_value=path.iloc[:1]), patch("entry_observe.settlement", return_value=entry)):
             self.assertEqual(confirm_entry(record)["status"], "opening_window_elapsed")
 
     def test_late_start_and_overwrite(self):
         b = archive("okx", CAL+500).assign(venue="okx").iloc[-1152:].reset_index(drop=True)
         t = int(b.t.iloc[-1])
-        with patch("observe._clock", side_effect=(t+10_000,t+11_000,t+12_000)), patch("observe.candles", return_value=b):
+        with patch("entry_observe._clock", side_effect=(t+10_000,t+11_000,t+12_000)), patch("entry_observe.candles", return_value=b):
             record = capture("okx")
         verify_capture(record)
         expected = "pending_maturity" if record["decision"]["side"] else "watch"
-        with patch("observe._clock", return_value=t+12_000):
+        with patch("entry_observe._clock", return_value=t+12_000):
             self.assertEqual(verify_outcome(record)["status"], expected)
-        with patch("observe._clock", side_effect=(t+10_000,t+11_000,t+STEP)), patch("observe.candles", return_value=b):
+        with patch("entry_observe._clock", side_effect=(t+10_000,t+11_000,t+STEP)), patch("entry_observe.candles", return_value=b):
             with self.assertRaisesRegex(RuntimeError, "deadline"):
                 capture("okx")
         with TemporaryDirectory() as temp:
@@ -91,7 +91,7 @@ class Observer(unittest.TestCase):
             end, size = args["after"], args["limit"]
             return [[str(end-i*STEP),"10","11","9","10","1","2","20","1"]
                     for i in range(1,size+1)], end+2000
-        with patch("observe._fetch", side_effect=feed) as observed:
+        with patch("entry_observe._fetch", side_effect=feed) as observed:
             frame = candles("okx", t-120*STEP, t)
         self.assertEqual(observed.call_count, 2)
         self.assertEqual(list(frame.t), list(range(t-120*STEP,t+STEP,STEP)))
