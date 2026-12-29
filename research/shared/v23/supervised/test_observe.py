@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from core import CAL, H, STEP, archive
-from observe import assess, candles, capture, save_once, verify_capture, verify_outcome
+from observe import assess, candles, capture, confirm_entry, save_once, verify_capture, verify_outcome
 
 
 def case(side=1):
@@ -49,6 +49,20 @@ class Observer(unittest.TestCase):
         path.loc[0, "low"] = 9990.
         path.loc[1, ["high", "low"]] = [10051., 9979.]
         self.assertEqual(assess(record, path, entry)["exit_reason"], "stop")
+
+    def test_opening_clock_never_replays_expired_plan(self):
+        record, path, entry = case()
+        opened = record["decision"]["t"]+STEP
+        with patch("observe.verify_capture"), patch("observe._clock", return_value=opened-1):
+            self.assertEqual(confirm_entry(record)["status"], "pending_open")
+        with patch("observe.verify_capture"), patch("observe._clock", return_value=opened+15_001):
+            self.assertEqual(confirm_entry(record)["status"], "opening_window_elapsed")
+        with (patch("observe.verify_capture"), patch("observe._clock", side_effect=(opened+1, opened+4_000)),
+              patch("observe.candles", return_value=path.iloc[:1]), patch("observe.settlement", return_value=entry)):
+            self.assertEqual(confirm_entry(record)["status"], "entry_confirmed")
+        with (patch("observe.verify_capture"), patch("observe._clock", side_effect=(opened+1, opened+15_001)),
+              patch("observe.candles", return_value=path.iloc[:1]), patch("observe.settlement", return_value=entry)):
+            self.assertEqual(confirm_entry(record)["status"], "opening_window_elapsed")
 
     def test_late_start_and_overwrite(self):
         b = archive("okx", CAL+500).assign(venue="okx").iloc[-1152:].reset_index(drop=True)
