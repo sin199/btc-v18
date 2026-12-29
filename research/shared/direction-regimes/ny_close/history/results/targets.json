@@ -1,0 +1,13 @@
+{
+  "endpoint": false,
+  "first_touch": false,
+  "issued": 500,
+  "min_required": 460,
+  "minimum_side": 239,
+  "months": 23,
+  "passed_counts": false,
+  "quantity": true,
+  "rate": 21.73913043478261,
+  "side_required": 77,
+  "sides": true
+}
