@@ -1,0 +1,14 @@
+{
+  "funding_events": 127,
+  "month_draws_per_comparison": 20000,
+  "old_ledger_quotes": 2168,
+  "other_arm_same_clock_excluded": 10,
+  "paired_wave_links": 1488,
+  "previous_endpoint_groups": 24,
+  "previous_joint_groups": 12,
+  "reference_waves": 15897,
+  "resampled_comparisons": 4,
+  "strict_change_vs_minute": 113,
+  "verified_groups": 4104,
+  "wave_groups": 432
+}

@@ -1,0 +1,13 @@
+{
+  "checks": {
+    "anchor_disagreements": 0,
+    "full_minute_uses": 39024,
+    "mismatch_minutes": 0,
+    "monthly_minutes": 1578240,
+    "months": 36,
+    "slots": 1084,
+    "touched_slots": 0,
+    "unique_minutes": 38901
+  },
+  "differences": []
+}

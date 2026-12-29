@@ -1,0 +1,10 @@
+{
+  "days": 740,
+  "empty_seconds": 76402,
+  "first_quotes": 3483425,
+  "forward_checks": 2168,
+  "prefix_probes": 33136,
+  "seconds": 2276400,
+  "slots": 1084,
+  "spanning_midnight": 32
+}

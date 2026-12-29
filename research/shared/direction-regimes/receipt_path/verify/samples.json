@@ -1,0 +1,282 @@
+[
+  {
+    "X": 1,
+    "anchor": 3866970,
+    "anchor_id": 4337867022,
+    "anchor_ms": 1701458999431,
+    "arm": "J",
+    "d": 1701459000000,
+    "d_utc": "2023-12-01T19:30:00.000+00:00",
+    "receipts": {
+      "120000": {
+        "actual": 1,
+        "end": 3874000,
+        "end_id": 4337907181,
+        "end_ms": 1701460920303,
+        "entry": 3866970,
+        "entry_id": 4337869118,
+        "entry_ms": 1701459120022,
+        "event": 0,
+        "guard": 1,
+        "lag_ms": 120000,
+        "planned_utc": "2023-12-01T19:32:00.000+00:00",
+        "reverse": 1,
+        "x_correct": 1,
+        "x_net15": -11.847661088655975,
+        "x_net7": 4.166882598003087
+      },
+      "234567": {
+        "actual": 1,
+        "end": 3871710,
+        "end_id": 4337909300,
+        "end_ms": 1701461034689,
+        "entry": 3864290,
+        "entry_id": 4337871831,
+        "entry_ms": 1701459234636,
+        "event": 0,
+        "guard": 1,
+        "lag_ms": 234567,
+        "planned_utc": "2023-12-01T19:33:54.567+00:00",
+        "reverse": 0,
+        "x_correct": 1,
+        "x_net15": -10.827344738619514,
+        "x_net7": 5.188016427338528
+      },
+      "300000": {
+        "actual": 1,
+        "end": 3871680,
+        "end_id": 4337910151,
+        "end_ms": 1701461100021,
+        "entry": 3864400,
+        "entry_id": 4337872678,
+        "entry_ms": 1701459300861,
+        "event": 0,
+        "guard": 1,
+        "lag_ms": 300000,
+        "planned_utc": "2023-12-01T19:35:00.000+00:00",
+        "reverse": 0,
+        "x_correct": 1,
+        "x_net15": -11.189628402856847,
+        "x_net7": 4.825442500776317
+      }
+    },
+    "sources": [
+      {
+        "checksum": "dbab7ffdbd8c49e5deabff0ed5e17708aeb15a77708528c883befe57bea6ef2b",
+        "url": "https://data.binance.vision/data/futures/um/daily/trades/BTCUSDT/BTCUSDT-trades-2023-12-01.zip"
+      }
+    ],
+    "trades": 44502,
+    "window": "primary"
+  },
+  {
+    "X": -1,
+    "anchor": 3890000,
+    "anchor_id": 4339093446,
+    "anchor_ms": 1701542159998,
+    "arm": "P",
+    "d": 1701542160000,
+    "d_utc": "2023-12-02T18:36:00.000+00:00",
+    "receipts": {
+      "120000": {
+        "actual": 1,
+        "end": 3890860,
+        "end_id": 4339190472,
+        "end_ms": 1701544080196,
+        "entry": 3885090,
+        "entry_id": 4339118451,
+        "entry_ms": 1701542280045,
+        "event": 0,
+        "guard": 1,
+        "lag_ms": 120000,
+        "planned_utc": "2023-12-02T18:38:00.000+00:00",
+        "reverse": 0,
+        "x_correct": 0,
+        "x_net15": -44.873928274505865,
+        "x_net7": -28.86204695386722
+      },
+      "234567": {
+        "actual": 1,
+        "end": 3923610,
+        "end_id": 4339293836,
+        "end_ms": 1701544194592,
+        "entry": 3882390,
+        "entry_id": 4339131551,
+        "entry_ms": 1701542394630,
+        "event": 0,
+        "guard": 0,
+        "lag_ms": 234567,
+        "planned_utc": "2023-12-02T18:39:54.567+00:00",
+        "reverse": 0,
+        "x_correct": 0,
+        "x_net15": -136.33097138618223,
+        "x_net7": -120.24603401512985
+      },
+      "300000": {
+        "actual": 1,
+        "end": 3943400,
+        "end_id": 4339355167,
+        "end_ms": 1701544260002,
+        "entry": 3879200,
+        "entry_id": 4339134916,
+        "entry_ms": 1701542460282,
+        "event": 0,
+        "guard": 0,
+        "lag_ms": 300000,
+        "planned_utc": "2023-12-02T18:41:00.000+00:00",
+        "reverse": 0,
+        "x_correct": 0,
+        "x_net15": -195.7462878944112,
+        "x_net7": -179.6138894617447
+      }
+    },
+    "sources": [
+      {
+        "checksum": "309503ef74f15944a7b269eda0e449837a847be4332776fbfd8aee70af48f272",
+        "url": "https://data.binance.vision/data/futures/um/daily/trades/BTCUSDT/BTCUSDT-trades-2023-12-02.zip"
+      }
+    ],
+    "trades": 267069,
+    "window": "primary"
+  },
+  {
+    "X": -1,
+    "anchor": 7298180,
+    "anchor_id": 7707455921,
+    "anchor_ms": 1780304999941,
+    "arm": "P",
+    "d": 1780305000000,
+    "d_utc": "2026-06-01T09:10:00.000+00:00",
+    "receipts": {
+      "120000": {
+        "actual": -1,
+        "end": 7292890,
+        "end_id": 7707505334,
+        "end_ms": 1780306921556,
+        "entry": 7298710,
+        "entry_id": 7707457467,
+        "entry_ms": 1780305120335,
+        "event": 0,
+        "guard": 1,
+        "lag_ms": 120000,
+        "planned_utc": "2026-06-01T09:12:00.000+00:00",
+        "reverse": 1,
+        "x_correct": 1,
+        "x_net15": -22.01402713630217,
+        "x_net7": -6.020406345778912
+      },
+      "234567": {
+        "actual": -1,
+        "end": 7289550,
+        "end_id": 7707507932,
+        "end_ms": 1780307034601,
+        "entry": 7294420,
+        "entry_id": 7707459313,
+        "entry_ms": 1780305234965,
+        "event": 0,
+        "guard": 1,
+        "lag_ms": 234567,
+        "planned_utc": "2026-06-01T09:13:54.567+00:00",
+        "reverse": 1,
+        "x_correct": 1,
+        "x_net15": -23.313649337438754,
+        "x_net7": -7.318990406365414
+      },
+      "300000": {
+        "actual": -1,
+        "end": 7292200,
+        "end_id": 7707509514,
+        "end_ms": 1780307100115,
+        "entry": 7294080,
+        "entry_id": 7707459842,
+        "entry_ms": 1780305300137,
+        "event": 0,
+        "guard": 1,
+        "lag_ms": 300000,
+        "planned_utc": "2026-06-01T09:15:00.000+00:00",
+        "reverse": 1,
+        "x_correct": 1,
+        "x_net15": -27.41870119329648,
+        "x_net7": -11.420763139422656
+      }
+    },
+    "sources": [
+      {
+        "checksum": "d281ef60e90e0591db0009f2a0c28fb5d338476a7b7de596a82ee163a603e39d",
+        "url": "https://data.binance.vision/data/futures/um/daily/trades/BTCUSDT/BTCUSDT-trades-2026-06-01.zip"
+      }
+    ],
+    "trades": 55045,
+    "window": "recent"
+  },
+  {
+    "X": 1,
+    "anchor": 7229000,
+    "anchor_id": 7708121259,
+    "anchor_ms": 1780317599929,
+    "arm": "J",
+    "d": 1780317600000,
+    "d_utc": "2026-06-01T12:40:00.000+00:00",
+    "receipts": {
+      "120000": {
+        "actual": -1,
+        "end": 7183360,
+        "end_id": 7708258832,
+        "end_ms": 1780319520000,
+        "entry": 7223420,
+        "entry_id": 7708127304,
+        "entry_ms": 1780317720544,
+        "event": 0,
+        "guard": 1,
+        "lag_ms": 120000,
+        "planned_utc": "2026-06-01T12:42:00.000+00:00",
+        "reverse": 0,
+        "x_correct": 0,
+        "x_net15": -85.37530698754884,
+        "x_net7": -69.41967378333256
+      },
+      "234567": {
+        "actual": -1,
+        "end": 7181750,
+        "end_id": 7708293786,
+        "end_ms": 1780319634567,
+        "entry": 7220320,
+        "entry_id": 7708131442,
+        "entry_ms": 1780317834609,
+        "event": 0,
+        "guard": 1,
+        "lag_ms": 234567,
+        "planned_utc": "2026-06-01T12:43:54.567+00:00",
+        "reverse": 0,
+        "x_correct": 0,
+        "x_net15": -83.33855701686352,
+        "x_net7": -67.38129196489906
+      },
+      "300000": {
+        "actual": -1,
+        "end": 7182090,
+        "end_id": 7708313335,
+        "end_ms": 1780319700098,
+        "entry": 7224820,
+        "entry_id": 7708135517,
+        "entry_ms": 1780317900379,
+        "event": 0,
+        "guard": 1,
+        "lag_ms": 300000,
+        "planned_utc": "2026-06-01T12:45:00.000+00:00",
+        "reverse": 0,
+        "x_correct": 0,
+        "x_net15": -89.05462696648497,
+        "x_net7": -73.10194164006855
+      }
+    },
+    "sources": [
+      {
+        "checksum": "d281ef60e90e0591db0009f2a0c28fb5d338476a7b7de596a82ee163a603e39d",
+        "url": "https://data.binance.vision/data/futures/um/daily/trades/BTCUSDT/BTCUSDT-trades-2026-06-01.zip"
+      }
+    ],
+    "trades": 197974,
+    "window": "recent"
+  }
+]
