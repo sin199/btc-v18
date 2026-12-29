@@ -1,0 +1,12 @@
+{
+  "alternate_rounding": 0,
+  "checked_training_labels": 254613,
+  "direction_or_rank_errors": 0,
+  "heads": 24,
+  "min_purge_minutes": 1441,
+  "parameter_tolerance": 1e-07,
+  "predictions": 5103,
+  "rows": 291864,
+  "slots": 1701,
+  "source": "repaired"
+}
