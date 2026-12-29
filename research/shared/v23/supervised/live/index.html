@@ -53,7 +53,7 @@
     <details>
       <summary>撤回与统计口径</summary>
       <div class="revoked"><span>30 分钟 <b id="withdrawn-30">0</b></span><span>45 分钟 <b id="withdrawn-45">0</b></span><span>60 分钟 <b id="withdrawn-60">0</b></span></div>
-      <p>方向区在前台视口内才登记。首次可见取浏览器绘制回执，用设备 UTC 时钟并与交易所校时。撤回后仍核验原判断。准确率为正确数除以已核验数，持平计错。</p>
+      <p>方向在前台完整可见时登记。滚动离开方向卡后，由底部方向条显示。首次可见取浏览器绘制回执，以交易所校验过的设备 UTC 时钟为准。撤回后仍核验原判断。准确率为正确数除以已核验数，持平计错。</p>
       <p>用同所相邻成交核验到期后 15 秒内的首笔成交，缺少证据记缺测。自本机第一个来得及登记的位置起，每根收盘后 90 秒内未登记计一次漏发。</p>
       <p>记录只保存在本浏览器，清除站点数据会丢失。</p>
     </details>
@@ -95,6 +95,12 @@
 </section>
 <footer><span>模拟观察 · 请保持页面在前台</span><nav><a href="./V23-D4.html">D4 独立核验</a><a href="./V23-training.html">条件入场回放</a><a href="./contribute.html">提交升级</a></nav></footer>
 </main>
+<aside id="direction-dock" class="direction-dock" aria-label="当前市场方向" aria-live="polite" hidden>
+  <b id="dock-venue">OKX</b>
+  <div><span>30 分钟</span><strong id="dock-30">待核验</strong></div>
+  <div><span>45 分钟</span><strong id="dock-45">待核验</strong></div>
+  <div><span>60 分钟</span><strong id="dock-60">待核验</strong></div>
+</aside>
 <script type="module" src="./app.mjs"></script>
 </body>
 </html>

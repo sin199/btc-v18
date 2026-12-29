@@ -119,3 +119,21 @@ a:hover { text-decoration:underline }
 .contribute-actions { flex-wrap:wrap; gap:6px 16px }
 .contribute-actions .contribute-primary { border-radius:8px; background:#24504e; color:#e1faf5; padding:0 12px }
 footer nav { flex-wrap:wrap }
+.direction-dock {
+  position:fixed;
+  inset:auto 0 0;
+  z-index:5;
+  display:grid;
+  grid-template-columns:auto repeat(3,minmax(0,1fr));
+  gap:4px;
+  padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom))
+    max(8px,env(safe-area-inset-left));
+  border-top:1px solid #37566c;
+  background:#101d2b;
+  text-align:center;
+  pointer-events:none;
+}
+.direction-dock span { display:block; color:var(--dim); font-size:.82rem }
+.direction-dock b { align-self:center; color:var(--dim); font-size:.82rem }
+.direction-dock strong { display:block; font-size:1rem; line-height:1.3 }
+body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(94px + env(safe-area-inset-bottom)) }

@@ -14,14 +14,14 @@ const liveMarket = (() => {
     return +x
   }
 
-  function client(venue, fetcher) {
+  function client(venue, fetcher, requestTimeout = 7000) {
     check(venue === 'okx' || venue === 'bn', '不支持的交易所')
     const okx = venue === 'okx'
     const base = okx ? 'https://www.okx.com/api/v5/' : 'https://fapi.binance.com/fapi/'
 
     async function get(path) {
       const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 7000)
+      const timer = setTimeout(() => controller.abort(), requestTimeout)
       try {
         const res = await fetcher(base + path, {signal: controller.signal, cache: 'no-store',
           credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'})
@@ -66,9 +66,10 @@ const liveMarket = (() => {
       return {t,open,high,low,close,volume}
     }
 
-    async function page(end, count) {
+    async function page(end, count, recent=false) {
+      const endpoint = recent ? 'market/candles' : 'market/history-candles'
       const rows = await get(okx ?
-        'market/history-candles?instId=BTC-USDT-SWAP&bar=5m&after='+end+'&limit='+count :
+        endpoint+'?instId=BTC-USDT-SWAP&bar=5m&after='+end+'&limit='+count :
         'v1/klines?symbol=BTCUSDT&interval=5m&endTime='+(end-1)+'&limit='+count)
       check(Array.isArray(rows) && rows.length === count, '五分钟行情数量不足')
       const bars = rows.map(row => candle(row, true)).sort((a,b) => a.t-b.t)
@@ -138,13 +139,16 @@ const liveMarket = (() => {
     return {clock, page, pair, last, activeCandle}
   }
 
-  async function snapshot(venue, fetcher) {
+  async function snapshot(venue, fetcher, directionOnly=false) {
     const {clock,page} = client(venue, fetcher)
     const before = await clock()
     const end = Math.floor(before.asOf/STEP)*STEP
-    const size = venue === 'okx' ? 100 : 1000
+    // The direction head needs only 288 returns and the initial close.
+    // One exact recent page keeps older entry-history failures out of its 90 s window.
+    const count = directionOnly ? 289 : COUNT
+    const size = directionOnly ? count : (venue === 'okx' ? 100 : 1000)
     const requests = []
-    for (let k=0; k<COUNT; k+=size) requests.push([end-k*STEP, Math.min(size,COUNT-k)])
+    for (let k=0; k<count; k+=size) requests.push([end-k*STEP, Math.min(size,count-k), directionOnly])
     const chunks = []
     // Bound concurrency on mobile. Each page has its own exact expected interval.
     for (let j=0; j<requests.length; j+=4)
@@ -229,6 +233,11 @@ export async function market(venue='okx', fetcher=fetch) {
   return liveMarket.snapshot(venue, fetcher)
 }
 
+/** D1 only. Exactly 289 confirmed closes, under the same pre/post clock checks. */
+export async function directionMarket(venue='okx', fetcher=fetch) {
+  return liveMarket.snapshot(venue, fetcher, true)
+}
+
 /** Verify a previously observed signal (or its plan) during T+5's first 15 s. */
 export async function opening(venue, plan, fetcher=fetch) {
   return liveMarket.confirm(venue, plan, fetcher)
@@ -236,7 +245,7 @@ export async function opening(venue, plan, fetcher=fetch) {
 
 /** Latest real trade, no more than five seconds old at reception. */
 export async function quote(venue, fetcher=fetch) {
-  return liveMarket.client(venue, fetcher).last()
+  return liveMarket.client(venue, fetcher, 2500).last()
 }
 
 /** Same-venue first trade in [due,due+15s], or null if adjacency is unproven.

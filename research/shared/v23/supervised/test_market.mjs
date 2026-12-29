@@ -1,6 +1,6 @@
 // Node-only synthetic exchange responses. No real network, model or signal records.
 import assert from 'node:assert/strict'
-import {market, opening, planPath, quote, settlement} from './live/market.mjs'
+import {market, directionMarket, opening, planPath, quote, settlement} from './live/market.mjs'
 
 const step = 300000, bar = 1798528500000, opened = bar + step
 const original = Date.now
@@ -57,12 +57,74 @@ function client(venue, opts={}) {
   }
 }
 
+// D1 must not require the older pages or route used for conditional entry.
+async function testDirectionMarket(venue, full) {
+  const real = client(venue), okx = venue === 'okx'
+  const respond = data => Response.json(okx ? {code:'0',data} : data)
+  const times = t => respond(okx ? [{ts:t}] : {serverTime:t})
+  const fast = async (modify = rows=>rows, changeClock = ()=>null) => {
+    const requests = []
+    const snap = await directionMarket(venue, async (url,config) => {
+      const {pathname,searchParams:p} = new URL(url)
+      requests.push(pathname)
+      if (pathname.endsWith('/time')) return changeClock(requests.length) || real(url,config)
+      assert.equal(pathname,okx ? '/api/v5/market/candles' : '/fapi/v1/klines')
+      assert.equal(p.get('limit'),'289')
+      assert.equal(p.get(okx?'bar':'interval'),'5m')
+      assert.equal(+p.get(okx?'after':'endTime'),okx?bar:bar-1)
+      const source = await (await real(url,config)).json()
+      const rows = okx ? source.data : source.reverse()  // exchange-native order
+      return respond(modify(rows))
+    })
+    assert.equal(requests.length,3)
+    assert.ok(requests[0].endsWith('/time') && requests[2].endsWith('/time'))
+    return snap
+  }
+  // An outage affecting a page older than D1's 289-bar window used to
+  // prevent all issuance. Entry still refuses incomplete history.
+  const unavailableOlderPage = (url,config) => {
+    const params=new URL(url).searchParams
+    const end=okx ? +params.get('after') : +params.get('endTime')+1
+    if(end>1 && end<=bar-289*step) return new Response('',{status:503})
+    return real(url,config)
+  }
+  await assert.rejects(market(venue,unavailableOlderPage),/503/)
+  assert.deepEqual((await directionMarket(venue,unavailableOlderPage)).bars,full.bars.slice(-289))
+
+  const snap=await fast()
+  assert.equal(snap.venue,venue)
+  assert.equal(snap.asOf,now)
+  assert.equal(snap.receivedAt,now)
+  assert.deepEqual(snap.bars,full.bars.slice(-289))
+  await assert.rejects(fast(rows=>rows.slice(1)),/数量不足/)
+  await assert.rejects(fast(rows=>{ rows[17]=rows[16]; return rows }),/缺失、重复或过期/)
+  await assert.rejects(fast(rows=>{ rows[0][okx?8:6]=okx?'0':bar; return rows }),/确认收盘/)
+  await assert.rejects(fast(rows=>{ rows[1][7]='150'; return rows }),/量价不一致/)
+  await assert.rejects(fast(rows=>{
+    for(const row of rows) { row[0]-=step; if(!okx) row[6]-=step }
+    return rows
+  }),/缺失、重复或过期/)
+  await assert.rejects(fast(undefined,()=>times(now-2001)),/校时失败/)
+  await assert.rejects(fast(undefined,n=>n===3?times(now-1):null),/时间倒退/)
+  const initial=now
+  now=opened-100
+  await assert.rejects(fast(undefined,n=>{
+    if(n===3) { now=opened; return times(now) }
+  }),/跨越收盘/)
+  now=initial
+  await assert.rejects(fast(undefined,n=>{
+    if(n===3) { now+=1001; return times(initial) }
+  }),/缓存过期/)
+  now=initial
+}
+
 try {
   for (const k of ['okx','bn']) {
     now=bar+4000
     const snap=await market(k,client(k))
     assert.equal(snap.bars.length,1152)
     assert.equal(snap.bars.at(-1).t,bar)
+    await testDirectionMarket(k,snap)
     const q=await quote(k,client(k))
     assert.deepEqual(q,{venue:k,t:now-200,price:100,trade_id:7,receivedAt:now})
     for (const opts of [{at:now-5001},{at:now+1},{wrong:true},{price:NaN}])
@@ -103,7 +165,7 @@ try {
     await assert.rejects(settlement(k,due,client(k,{due,wrong:true})))
   }
   await assert.rejects(quote('bn',async()=>new Response('',{status:451})),/451/)
-  console.log('PASS both venue clocks, fresh trades, wait path, opening precedence, adjacent-trade settlement')
+  console.log('PASS both venue clocks, 289/1152 closed snapshots, fresh trades, wait path, opening precedence, adjacent-trade settlement')
 } finally {
   Date.now=original
 }

@@ -52,14 +52,20 @@ const app = await readFile(new URL('./live/app.mjs',import.meta.url),'utf8');
 const html = await readFile(new URL('./live/index.html',import.meta.url),'utf8');
 const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length);
-async function simulate({visible=true, storage=memory(), tapNow=before, quoteFails=false,
-  cannotReadDirection=false, startStop=false}={}) {
+async function flushFrames() {
+  for (let i=0; i<6; i++) await new Promise(resolve=>setImmediate(resolve));
+}
+async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, quoteFails=false,
+  cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false}={}) {
   let now=tapNow, view=visible, servedQuote=sameVenue, failure=quoteFails, stopTouched=startStop;
+  let shortFailure=fastFails, directionFetches=0;
   let currentEntry=entry, currentDirection=original;
   const handlers = new Map();
   const elements = new Map(ids.map(id=>[id,{textContent:'',hidden:false,style:{},
     getBoundingClientRect:()=>id==='directions' && view ?
-      {left:12,right:310,top:80,bottom:160,width:298,height:80} : {width:0,height:0}}]));
+      {left:12,right:310,top:80,bottom:160,width:298,height:80} :
+      id==='direction-dock' && dockFits ?
+        {left:0,right:320,top:624,bottom:680,width:320,height:56} : {width:0,height:0}}]));
   const venues = [{dataset:{venue:'okx'},setAttribute(){}},{dataset:{venue:'bn'},setAttribute(){}}];
   const doc = {visibilityState:'visible',getElementById:id=>elements.get(id),
     addEventListener:(k,v)=>handlers.set(k,v),querySelectorAll:q=>q==='[data-venue]'?venues:[]};
@@ -69,11 +75,17 @@ async function simulate({visible=true, storage=memory(), tapNow=before, quoteFai
     crypto:{subtle:{digest:async()=>Buffer.from('e375a3756d5dd1f526a6482eacce448542790cd19d24233d51d460131c77cdb3','hex')}},
     fetch:async()=>({ok:true,arrayBuffer:async()=>new TextEncoder().encode('{}').buffer}),
     requestAnimationFrame:callback=>setImmediate(callback),setInterval(){},setTimeout,clearTimeout});
+  const snapshot = venue=>({venue,bars:Array.from({length:13},(_,i)=>({
+    t:Math.floor(now/step)*step-(12-i)*step,close:48998+i,
+  })),asOf:now});
   const moduleExports = {
     './market.mjs':{
-      market:async venue=>({venue,bars:Array.from({length:13},(_,i)=>({
-        t:Math.floor(now/step)*step-(12-i)*step,close:48998+i,
-      })),asOf:now}),
+      market:async venue=>{if (fullFails) throw Error("历史分页 HTTP 503"); return snapshot(venue);},
+      directionMarket:async venue=>{
+        directionFetches++;
+        if (shortFailure) throw Error("最新收盘暂缺");
+        return snapshot(venue);
+      },
       quote:async venue=>{if (failure) throw Error("测试报价中断"); return {...servedQuote,venue};},
       planPath:async()=>({...servedQuote,stopTouched}),
       opening:async()=>({status:'entry_confirmed',open_trade:{price:49000,trade_id:900}}),
@@ -85,7 +97,7 @@ async function simulate({visible=true, storage=memory(), tapNow=before, quoteFai
       direction:()=>({...currentDirection})},
     './ledger.mjs':await import('./live/ledger.mjs'),
   };
-  const src = new vm.SourceTextModule(app+'\nexport {tick,refresh,pollQuote,pollPlans,pollAnswers};',
+  const src = new vm.SourceTextModule(app+'\nexport {tick,refresh,pollDirection,pollQuote,pollPlans,pollAnswers};',
     {context,initializeImportMeta(meta){meta.url='https://test.invalid/app.mjs';}});
   await src.link(name=>{
     const values=moduleExports[name];
@@ -95,9 +107,10 @@ async function simulate({visible=true, storage=memory(), tapNow=before, quoteFai
     },{context});
   });
   await src.evaluate();
-  for (let i=0; i<5; i++) await new Promise(resolve=>setImmediate(resolve));
+  await flushFrames();
   return {api:src.namespace,db:createLedger(storage),text:id=>elements.get(id).textContent,
-    hidden:id=>elements.get(id).hidden,fail:()=>{failure=true;},stop:()=>{stopTouched=true;},
+    hidden:id=>elements.get(id).hidden,fail:()=>{failure=true;},recover:()=>{failure=false;},
+    recoverDirection:()=>{shortFailure=false;},directionFetches:()=>directionFetches,stop:()=>{stopTouched=true;},
     now:t=>{now=t;servedQuote={...servedQuote,t:t-10,receivedAt:t-5,trade_id:servedQuote.trade_id+1};},
     view:v=>{view=v;},setDirection:d=>{currentDirection=d;},setEntry:s=>{currentEntry=s;},
     hide:()=>{doc.visibilityState='hidden';handlers.get('visibilitychange')();},
@@ -119,6 +132,7 @@ assert.equal(top.text('action'),'条件已撤回');
 assert.equal(top.text('dir-30'),'看涨');
 assert.equal(top.hidden('plan'),true);
 top.fail();
+top.now(before+6000);
 await top.api.pollQuote();
 assert.equal(top.text('trade'),'—');
 assert.equal(top.text('price'),'49,010.0');
@@ -131,7 +145,7 @@ assert.equal(top.text('rate-30'),'100.00%');
 assert.match(top.text('baseline-30'),/固定涨 1.*顺上小时 1/);
 assert.equal(top.text('pending-45'),1);
 
-const below = await simulate({visible:false});
+const below = await simulate({visible:false,dockFits:false});
 assert.equal(below.db.find('okx',bar),null);
 below.view(true);
 below.now(bar+91000);
@@ -140,6 +154,43 @@ assert.equal(below.db.find('okx',bar),null);
 assert.equal(below.text('missed-30'),1);
 const firstOpenedLate = await simulate({tapNow:bar+92000});
 assert.equal(firstOpenedLate.text('missed-30'),0);
+assert.equal(firstOpenedLate.directionFetches(),0);
+
+const dock = await simulate({visible:false,fullFails:true});
+assert.ok(dock.db.find('okx',bar),'independent direction and dock still issue');
+assert.equal(dock.hidden('direction-dock'),false);
+assert.equal(dock.text('dock-45'),'看跌');
+assert.equal(dock.text('action'),'等待条件评估');
+assert.match(dock.text('feed'),/历史分页 HTTP 503/);
+
+const recoveredFeed = await simulate({fastFails:true});
+assert.equal(recoveredFeed.db.find('okx',bar),null);
+recoveredFeed.recoverDirection();
+recoveredFeed.now(bar+12000);
+recoveredFeed.api.tick();
+await flushFrames();
+assert.equal(recoveredFeed.directionFetches(),2);
+assert.equal(recoveredFeed.db.find('okx',bar).firstVisibleAt,bar+12000);
+
+const recoveredQuote = await simulate({tapNow:bar+84000,quoteFails:true,fullFails:true});
+assert.equal(recoveredQuote.db.find('okx',bar),null);
+recoveredQuote.recover();
+recoveredQuote.now(bar+88500);
+await recoveredQuote.api.pollQuote();
+await flushFrames();
+assert.equal(recoveredQuote.db.find('okx',bar).firstVisibleAt,bar+88500);
+recoveredQuote.now(bar+89500);
+await recoveredQuote.api.pollQuote();
+assert.equal(recoveredQuote.db.issues('okx').length,1);
+
+const hiddenUntilLate = await simulate({quoteFails:true,fullFails:true});
+hiddenUntilLate.hide();
+hiddenUntilLate.recover();
+hiddenUntilLate.now(bar+92000);
+hiddenUntilLate.show();
+await flushFrames();
+assert.equal(hiddenUntilLate.db.find('okx',bar),null);
+assert.equal(hiddenUntilLate.text('missed-30'),1);
 
 const absentModel = await simulate({cannotReadDirection:true});
 assert.equal(absentModel.text('dir-60'),'待核验');
@@ -147,10 +198,16 @@ assert.equal(absentModel.text('action'),'条件多');
 
 const restartStorage=memory();
 const restarted = await simulate({storage:restartStorage});
+const revived = await simulate({storage:restartStorage});
+await revived.api.pollDirection();
+revived.api.tick();
+await flushFrames();
+assert.equal(revived.text('dir-30'),'看涨');
+assert.equal(revived.db.withdrawal(revived.db.find('okx',bar)),null);
 restarted.hide();
 const later=await simulate({storage:restartStorage,tapNow:bar+step+16000,
   cannotReadDirection:true,quoteFails:true});
 await later.api.pollPlans();
 assert.match(later.text('previous-result'),/错过开盘核验窗口/);
 assert.equal(later.db.find('okx',bar).firstVisibleAt,before);
-console.log('PASS foreground first display, offscreen exclusion, quote error, independent withdrawal, reload and displayed accuracy');
+console.log('PASS independent close, dock visibility, recovery within 90 seconds, no late backfill, withdrawal, reload and accuracy');
