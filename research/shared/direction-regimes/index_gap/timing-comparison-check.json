@@ -1,0 +1,15 @@
+{
+  "adjusted": 8,
+  "draws": 20000,
+  "errors": 0,
+  "invalid_draws": 0,
+  "links": 1456,
+  "positive_lower": 2,
+  "seed": 221230,
+  "tests": 240,
+  "wave_tables": 240,
+  "waves": {
+    "primary": 13418,
+    "recent": 2479
+  }
+}
