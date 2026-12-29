@@ -1,0 +1,14 @@
+{
+  "J": {
+    "accuracy": false,
+    "gain": false,
+    "support": true,
+    "volume": false
+  },
+  "P": {
+    "accuracy": false,
+    "gain": false,
+    "support": true,
+    "volume": true
+  }
+}
