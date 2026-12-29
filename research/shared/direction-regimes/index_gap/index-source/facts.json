@@ -1,0 +1,12 @@
+{
+  "absent": 18727,
+  "below60": 38486,
+  "bytes": 68104735,
+  "close_1e8": "edb53d3e51206c6be1a43552da1efa1be702accf8e8e72ba8f97cc97b17b3415",
+  "end": 1796083200000,
+  "invalid": 42,
+  "minutes": 2629440,
+  "months": 60,
+  "rows": 2610713,
+  "start": 1638316800000
+}

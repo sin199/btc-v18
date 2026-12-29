@@ -1,0 +1,17 @@
+{
+  "differences": 0,
+  "index_minutes": 2629440,
+  "official_bytes": 68104735,
+  "positive": 2610671,
+  "raw_rows": 2610713,
+  "upstream": {
+    "checks/prefix.json": "157777be2c6d26758655bbe686a75e714480f29b40bfe781ed493de1faac91a4",
+    "checks/verified-lock.json": "fe5d20daeeaf19cba022fa844228c788f1bbabc45c122e0b1f350a660eadabdd",
+    "locked/models.json": "9ae05211a84683d49ba23d6e49d67ba4a01b7cc6450b8085b3128f253b9b93ff",
+    "locked/reasons.csv": "80865d3c52d6fdb8c05aed1a929bcbaa31c39276b80b86aa7535b5e6b6d3c227",
+    "locked/selected.csv": "123f5e9db45c6fa465bf015287aa6b6bece2fa731e4625e8e4ef6665e1c08071",
+    "locked/states.csv.gz": "1aa76519a88e4a19cbe6b42f80cc42607bde5fed361112eb08bddbf88ba65668",
+    "locked/training.csv": "ea665c6240622eb2cb1d5d5d495bda82ec7b339f29f570fa3bb67f4fd1a37e3d"
+  },
+  "validated_months": 60
+}
