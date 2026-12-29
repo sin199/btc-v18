@@ -1,0 +1,16 @@
+{
+  "bytes": 20976043439,
+  "charged": 18641,
+  "checked_rows": 6804,
+  "day_schedule_seconds": 5190120,
+  "days": 812,
+  "grid": 181,
+  "paths": 307881,
+  "priced": 307881,
+  "public_rows": 2583083792,
+  "seconds_with_gap": 116328,
+  "slots": 1701,
+  "ties": 0,
+  "used_seconds": 3776220,
+  "used_trades": 117086135
+}
