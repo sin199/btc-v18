@@ -1,0 +1,17 @@
+{
+  "cashflows": 17006,
+  "change_rows": 28,
+  "coverage_rows": 240,
+  "intervals": 4,
+  "limits": 4,
+  "original_baselines": 36,
+  "original_coverage": 72,
+  "paired_rows": 1700,
+  "passed": false,
+  "price_paths": 4894,
+  "resamples": 20000,
+  "score_rows": 2280,
+  "transitions": 216,
+  "wave_months": 288,
+  "waves": 15897
+}
