@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>提交升级 · V23 方向与核验</title>
+<meta name="description" content="向 V23 BTC 永续观察站提交改进的公开流程。">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="contribute">
+  <header>
+    <div class="identity"><span class="symbol" aria-hidden="true">₿</span><h1>提交 V23 升级</h1></div>
+    <a class="contribute-return" href="./">返回看板</a>
+  </header>
+  <section class="panel" aria-labelledby="workflow">
+    <h2 id="workflow">通过 GitHub 提交改进</h2>
+    <ol>
+      <li>Fork 公开仓库 <code>sin199/btc-v18</code>。创建副本时保留 <code>research/shared</code> 分支，以它为起点建立改动分支。</li>
+      <li>在 <code>research/shared/v23/supervised/live</code> 修改看板。在上一级 <code>supervised</code> 目录运行相关测试。</li>
+      <li>打开 PR 页面，点「compare across forks」并选自己的 Fork 和改动分支。目标为 <code>sin199/btc-v18</code> 的 <code>research/shared</code>。附上改动说明和测试结果。</li>
+    </ol>
+    <nav class="contribute-actions" aria-label="GitHub 投稿入口">
+      <a class="contribute-primary" href="https://github.com/sin199/btc-v18/fork">Fork 仓库</a>
+      <a href="https://github.com/sin199/btc-v18/compare/research/shared...research/shared?expand=1">创建 PR</a>
+      <a href="https://github.com/sin199/btc-v18/blob/research/shared/research/shared/v23/supervised/live/README.md">源码与测试说明</a>
+    </nav>
+  </section>
+  <section class="panel" aria-labelledby="publishing">
+    <h2 id="publishing">合并之后</h2>
+    <p>有 Sites 编辑权限的维护者复核改动后，将合并的版本发布到这个网址。</p>
+  </section>
+</main>
+</body>
+</html>

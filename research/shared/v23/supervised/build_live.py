@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 
 HERE = Path(__file__).resolve().parent
-STATIC = ("index.html", "style.css", "app.mjs", "market.mjs", "model.mjs",
+STATIC = ("index.html", "contribute.html", "style.css", "app.mjs", "market.mjs", "model.mjs",
           "direction.mjs", "ledger.mjs")
 
 

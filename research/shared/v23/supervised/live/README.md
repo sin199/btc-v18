@@ -6,7 +6,7 @@
 
 新站的 Sites 项目 ID 为 `appgprj_6b33626f10e0819189e7ce91d3c64b02`，站点源码分支为 `main`，首次发布的站点源码提交为 `c8af6f3e4b572434d967057cf45d982605f54d9d`。来源为研究提交 `9a0951212d394a51278c9049c63db33061e33dc4`。站点包另外更新了标题并链接本说明。
 
-外部维护者可通过公开仓库的 fork 和 Pull Request 向 `research/shared` 提交升级。可编辑的 Sites 维护者可按下文构建、校验并更新同一项目。生产发布需要 Sites 编辑角色。
+外部维护者可打开站内的[提交升级](https://btc-v23-direction.daring-stoat-1533.chatgpt.site/contribute)，通过公开仓库的 fork 和 Pull Request 向 `research/shared` 提交升级。可编辑的 Sites 维护者可按下文构建、校验并更新同一项目。生产发布需要 Sites 编辑角色。
 
 ## 方向与核验
 

@@ -109,3 +109,13 @@ a:hover { text-decoration:underline }
   table { font-size:.78rem }
   td:nth-child(2) { font-size:.82rem }
 }
+
+.contribute { max-width:680px }
+.contribute h2 { font-size:1.125rem; margin-bottom:10px }
+.contribute li+li { margin-top:10px }
+.contribute ol { padding-left:1.55em; margin:0 0 18px }
+.contribute code { font-size:.9em; color:#a8e8e0 }
+.contribute-return,.contribute-actions a { display:inline-flex; align-items:center; min-height:44px }
+.contribute-actions { flex-wrap:wrap; gap:6px 16px }
+.contribute-actions .contribute-primary { border-radius:8px; background:#24504e; color:#e1faf5; padding:0 12px }
+footer nav { flex-wrap:wrap }
