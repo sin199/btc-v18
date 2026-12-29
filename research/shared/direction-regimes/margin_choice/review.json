@@ -1,0 +1,225 @@
+{
+  "checks": 14,
+  "groups": {
+    "primary/J": {
+      "by_side_keep": {
+        "hits": [
+          415,
+          415
+        ],
+        "kept": 592,
+        "long": {
+          "hits": [
+            232,
+            232
+          ],
+          "kept": 331,
+          "outside": 0
+        },
+        "objective": 592,
+        "outside": 0,
+        "short": {
+          "hits": [
+            183,
+            183
+          ],
+          "kept": 261,
+          "outside": 0
+        },
+        "status": "optimal"
+      },
+      "by_side_outside": {
+        "hits": [
+          420,
+          424
+        ],
+        "kept": 600,
+        "long": {
+          "hits": [
+            231,
+            231
+          ],
+          "kept": 330,
+          "outside": 0
+        },
+        "objective": 5,
+        "outside": 5,
+        "short": {
+          "hits": [
+            189,
+            193
+          ],
+          "kept": 270,
+          "outside": 5
+        },
+        "status": "optimal"
+      },
+      "hits": {
+        "hits": [
+          417,
+          417
+        ],
+        "kept": 600,
+        "objective": 417,
+        "outside": 0,
+        "status": "optimal"
+      },
+      "keep": {
+        "hits": [
+          417,
+          417
+        ],
+        "kept": 595,
+        "objective": 595,
+        "outside": 0,
+        "status": "optimal"
+      },
+      "n": 647,
+      "outside": {
+        "hits": [
+          420,
+          420
+        ],
+        "kept": 600,
+        "objective": 3,
+        "outside": 3,
+        "status": "optimal"
+      },
+      "patterns": 16
+    },
+    "primary/P": {
+      "by_side_keep": {
+        "hits": [
+          777,
+          777
+        ],
+        "kept": 1109,
+        "long": {
+          "hits": [
+            358,
+            358
+          ],
+          "kept": 511,
+          "outside": 0
+        },
+        "objective": 1109,
+        "outside": 0,
+        "short": {
+          "hits": [
+            419,
+            419
+          ],
+          "kept": 598,
+          "outside": 0
+        },
+        "status": "optimal"
+      },
+      "by_side_outside": {
+        "hits": [
+          498,
+          545
+        ],
+        "kept": 600,
+        "long": {
+          "hits": [
+            126,
+            126
+          ],
+          "kept": 180,
+          "outside": 0
+        },
+        "objective": 0,
+        "outside": 0,
+        "short": {
+          "hits": [
+            372,
+            419
+          ],
+          "kept": 420,
+          "outside": 0
+        },
+        "status": "optimal"
+      },
+      "hits": {
+        "hits": [
+          600,
+          600
+        ],
+        "kept": 600,
+        "objective": 600,
+        "outside": 0,
+        "status": "optimal"
+      },
+      "keep": {
+        "hits": [
+          797,
+          777
+        ],
+        "kept": 1110,
+        "objective": 1110,
+        "outside": 0,
+        "status": "optimal"
+      },
+      "n": 1451,
+      "outside": {
+        "hits": [
+          546,
+          479
+        ],
+        "kept": 600,
+        "objective": 0,
+        "outside": 0,
+        "status": "optimal"
+      },
+      "patterns": 12
+    },
+    "recent/J": {
+      "keep": {
+        "hits": [
+          68,
+          68
+        ],
+        "kept": 97,
+        "objective": 97,
+        "outside": 0,
+        "status": "optimal"
+      },
+      "n": 113,
+      "patterns": 16
+    },
+    "recent/P": {
+      "hits": {
+        "hits": [
+          112,
+          111
+        ],
+        "kept": 120,
+        "objective": 111,
+        "outside": 0,
+        "status": "optimal"
+      },
+      "keep": {
+        "hits": [
+          127,
+          123
+        ],
+        "kept": 175,
+        "objective": 175,
+        "outside": 0,
+        "status": "optimal"
+      },
+      "n": 250,
+      "outside": {
+        "hits": [
+          100,
+          95
+        ],
+        "kept": 120,
+        "objective": 0,
+        "outside": 0,
+        "status": "optimal"
+      },
+      "patterns": 10
+    }
+  }
+}
