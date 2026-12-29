@@ -54,6 +54,7 @@ verify_stage() {
 for key in DESIGN CODE INPUTS QUICK UPDATE_CODE PAIR_CODE CUT_CODE; do verify_stage "$key"; done
 python3 -m unittest discover -s "$R" -t .
 g++ -O3 -std=c++17 -Wall -Wextra -Werror "$R/check_prints.cpp" -o "$work/check_prints"
+python3 -m margin_clock.stress "$work/check_prints"
 p="$work/input"
 m="$work/original"
 python3 -m onset_clock.source "$cache/months" "$p"
