@@ -1,0 +1,17 @@
+period,venue,calendar,direction,alerts,fills,joint,net,possible_fills,possible_joint
+archive,bn,V23,V23,212,142,36,-7.84945312,142,55
+archive,bn,V23,joint,212,142,35,-8.32724020,142,55
+archive,bn,joint,V23,221,153,40,-5.42749399,155,62
+archive,bn,joint,joint,221,153,41,-5.30491787,155,62
+archive,okx,V23,V23,216,151,31,-9.94252812,155,54
+archive,okx,V23,joint,216,151,31,-10.09681800,155,54
+archive,okx,joint,V23,208,145,41,-8.85309098,145,65
+archive,okx,joint,joint,208,145,39,-9.47972992,145,65
+fresh,bn,V23,V23,30,20,4,-3.70445460,20,6
+fresh,bn,V23,joint,30,20,4,-2.93946878,20,6
+fresh,bn,joint,V23,31,25,4,-19.85834735,25,10
+fresh,bn,joint,joint,31,25,4,-19.85834735,25,10
+fresh,okx,V23,V23,31,21,4,-10.78131556,21,10
+fresh,okx,V23,joint,31,21,4,-12.04674507,21,10
+fresh,okx,joint,V23,30,23,4,-15.18074592,23,8
+fresh,okx,joint,joint,30,23,4,-14.11794538,23,8
