@@ -1,0 +1,12 @@
+{
+  "calendar": 1944,
+  "cost_evaluations": 732076,
+  "detail": 4386,
+  "errors": 0,
+  "intervals": 4,
+  "paired": 12,
+  "positive_lower": 0,
+  "samples_each": 20000,
+  "scored": 366038,
+  "stages": 108
+}

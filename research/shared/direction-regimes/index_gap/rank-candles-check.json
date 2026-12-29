@@ -1,0 +1,11 @@
+{
+  "errors": 0,
+  "exceptions": 239,
+  "minutes": 1578240,
+  "old_mismatches": 0,
+  "old_quote_pairs": 5862,
+  "pinned_earlier": 1089,
+  "raw_candles_checked": 1578240,
+  "raw_directions_checked": 183019,
+  "recovered_daily_digests": 1096
+}
