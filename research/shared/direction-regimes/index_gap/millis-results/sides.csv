@@ -1,0 +1,15 @@
+window,method,quota,total,min_each,minimum_side_shortfall,common_keep,common_ms_upper,independent_keep
+primary,X,600,719,100,76,469,472,611
+primary,B_on_X,600,719,100,75,466,471,612
+primary,O,600,719,100,8,591,595,707
+primary,Z,600,695,100,13,564,567,677
+primary,F,600,688,100,14,561,563,668
+primary,U,600,1451,100,23,1164,1171,1418
+primary,X_on_Z,600,695,100,74,470,474,591
+recent,X,120,111,20,5,89,90,103
+recent,B_on_X,120,111,20,5,91,92,104
+recent,O,120,111,20,7,86,86,102
+recent,Z,120,113,20,7,90,91,103
+recent,F,120,114,20,7,90,91,104
+recent,U,120,250,20,13,191,191,232
+recent,X_on_Z,120,113,20,4,92,94,108
