@@ -1,0 +1,15 @@
+{
+  "flagged": 38,
+  "hit_diff": 0,
+  "mismatch_times": 1,
+  "outside_minute": 0,
+  "pre_diff": 0,
+  "price_checks": 51030,
+  "price_diff": 0,
+  "primary_delay_pairs": 3402,
+  "quotes": 8505,
+  "side_diff": 2,
+  "tie_min": 2,
+  "times": 1701,
+  "unavailable_aggressive": 3
+}
