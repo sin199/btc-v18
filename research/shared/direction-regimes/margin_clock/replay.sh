@@ -87,6 +87,8 @@ python3 -m margin_clock.receipts "$p" "$R/observations"
 verify_stage RECEIPTS
 python3 -m margin_clock.raw_days "$cache/daily" "$work/check_prints" "$work/first_id" "$R/raw"
 verify_stage FIRST
+python3 -m margin_clock.exception "$cache" "$R/exception.json"
+cmp "$src/exception.json" "$R/exception.json"
 mkdir "$R/examples"
 for window in primary recent; do
     python3 -S -m margin_clock.example "$window" --cache "$cache" > "$R/examples/$window.json"
