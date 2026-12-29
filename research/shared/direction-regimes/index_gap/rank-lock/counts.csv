@@ -1,0 +1,13 @@
+window,side,status,n
+primary,-1,matched,1001
+primary,-1,no_predecessor,2
+primary,-1,rejected,72249
+primary,-1,too_old,3
+primary,1,matched,847
+primary,1,no_predecessor,1
+primary,1,rejected,72011
+primary,1,too_old,5
+recent,-1,matched,176
+recent,-1,rejected,20803
+recent,1,matched,169
+recent,1,rejected,15752
