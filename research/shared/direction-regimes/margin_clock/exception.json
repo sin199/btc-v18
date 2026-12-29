@@ -1,0 +1,47 @@
+{
+  "archives": [
+    {
+      "date": "2024-10-21",
+      "kline_url": "https://data.binance.vision/data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2024-10.zip",
+      "kline_zip": "aa8c79ad120a8d870e23276d1ad5966f99f59bc0a1886ef5927a3808a5efee36",
+      "total_daily_trades": 3394848,
+      "trade_url": "https://data.binance.vision/data/futures/um/daily/trades/BTCUSDT/BTCUSDT-trades-2024-10-21.zip",
+      "trade_zip": "112be4d28c8c96873bb1c53126f9bb550ad3d744b2ac27dbc668d134898d6e7a"
+    }
+  ],
+  "comparisons": [
+    {
+      "age": 15,
+      "arm": "J",
+      "candle_side": -1,
+      "d": 1729498800000,
+      "tape_side": -1,
+      "wait": 2
+    }
+  ],
+  "flagged": 1,
+  "observations": [
+    {
+      "first_ms": 1729498920016,
+      "high_matches": true,
+      "kline_count": 618,
+      "kline_price": 6855300,
+      "low_matches": true,
+      "minute": 1729498920000,
+      "trade_count": 618,
+      "trade_id": 5489097204,
+      "trade_price": 6855300
+    },
+    {
+      "first_ms": 1729500720016,
+      "high_matches": true,
+      "kline_count": 1344,
+      "kline_price": 6843850,
+      "low_matches": true,
+      "minute": 1729500720000,
+      "trade_count": 1355,
+      "trade_id": 5489155494,
+      "trade_price": 6843850
+    }
+  ]
+}
