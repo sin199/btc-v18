@@ -1,0 +1,7 @@
+{
+  "errors": 0,
+  "infeasible": 32,
+  "optimal": 88,
+  "solver": "CP-SAT",
+  "verified": 120
+}
