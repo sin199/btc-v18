@@ -92,6 +92,26 @@ let marketJob, directionJob, admitJob, quoteJob, planBusy = false, auditBusy = f
 let requireQuote = false;
 let quoteFault = "", forecastFault = "", entryFault = "", ledgerFault = "", ledger;
 
+// In the single-file build the app's local fetch reads only entry weights.
+// All exchange traffic (including the waiting bar) must use the public client.
+const refused = new Map();
+const exchangeFeed = key => async (url, options) => {
+  if (refused.has(key)) throw Error(refused.get(key));
+  let reply;
+  try {
+    reply = await globalThis.fetch(url, options);
+  } catch (error) {
+    if (error?.name === "TypeError") throw Error("浏览器未能读取公开行情，请检查网络。可先查看离线回放。");
+    throw error;
+  }
+  if ([401,403,407,451].includes(reply.status)) {
+    const label = key === "okx" ? "OKX" : "币安";
+    refused.set(key,label+" 公开行情访问受限（HTTP "+reply.status+"），已停止该市场请求。可查看离线回放。");
+  }
+  if (refused.has(key)) throw Error(refused.get(key));
+  return reply;
+};
+
 function accountForVenue() {
   if (!active() || lastVenueStart === venue) return;
   lastVenueStart = venue;
@@ -287,7 +307,7 @@ function drawDirections(group = shownDirection) {
   $("dir-base").textContent = ok && group.quote ?
     "同所成交 "+amount(group.quote.price)+" · #"+group.quote.trade_id : "核验起点 —";
   const seconds=Math.ceil((step-now%step)/1000);
-  $("next-direction").textContent="距下次收盘 "+Math.floor(seconds/60)+" 分 "+
+  $("next-direction").textContent=refused.has(venue) ? "实时行情已暂停" : "距下次收盘 "+Math.floor(seconds/60)+" 分 "+
     String(seconds%60).padStart(2,"0")+" 秒";
   const disagreement = paired ? group.calls.filter(c=>!c.shown.same).map(c=>c.minutes) : [];
   $("dir-note").textContent = ledgerFault || forecastFault || (!ok ?
@@ -342,6 +362,16 @@ function drawAudit() {
 
 function draw() {
   syncDirectionDock();
+  const denial = refused.get(venue);
+  if (denial) {
+    pendingDirection = null;
+    signal = null;
+    requireQuote = true;
+    quoteFault = "访问受限";
+    forecastFault = entryFault = denial;
+    if ($("feed").textContent !== denial) status(denial,"error");
+    $("refresh").disabled = true;
+  }
   drawQuote();
   if (shownDirection && clock() >= shownDirection.bar+step) shownDirection = null;
   if ((quoteFault || !fresh(quoteNow,venue,clock())) && shownDirection?.firstVisibleAt) {
@@ -445,7 +475,7 @@ async function pollDirection() {
   try {
     const extra=prepareD5(selected);
     const [read,m] = await Promise.all([
-      directionMarket(selected), memo(models,selected,()=>loadDirection(selected)),
+      directionMarket(selected,exchangeFeed(selected)), memo(models,selected,()=>loadDirection(selected)),
       now+5000<slot+issueWindow ? extra.ready : undefined,
     ]);
     if (at !== generation || !active()) return;
@@ -515,10 +545,10 @@ async function updateEntry(selected,read,at) {
     if (!next.side || !ledger) return;
     pathPending = true;
     drawPlans();
-    const q = await quote(selected);
+    const q = await quote(selected,exchangeFeed(selected));
     if (at !== generation || !active() || clock() >= next.valid_before) return;
     acceptQuote(q);
-    const path = await planPath(selected,next,fetch,q);
+    const path = await planPath(selected,next,exchangeFeed(selected),q);
     await serialize("plan/"+selected+"/"+next.t,()=>{
       if (at !== generation || !active() || clock() >= next.valid_before) return;
       const record = ledger.plan(next,clock());
@@ -540,7 +570,7 @@ async function refresh() {
   accountForVenue();
   status("核验 "+(selected==="okx"?"OKX":"币安")+" 闭合行情");
   try {
-    const read = await market(selected);
+    const read = await market(selected,exchangeFeed(selected));
     if (at !== generation || !active()) return;
     const close = read.bars.at(-1);
     chartSnapshot(read.bars);
@@ -563,7 +593,7 @@ async function refresh() {
     draw();
   } finally {
     if (marketJob === at) marketJob = null;
-    if (at === generation) $("refresh").disabled = false;
+    if (at === generation) $("refresh").disabled = refused.has(selected);
   }
 }
 
@@ -572,7 +602,7 @@ async function pollQuote() {
   if (quoteJob === at || !active()) return;
   quoteJob = at;
   try {
-    const q = await quote(venue);
+    const q = await quote(venue,exchangeFeed(venue));
     if (at === generation && active()) acceptQuote(q);
   } catch (error) {
     if (at === generation && !fresh(quoteNow,venue,clock())) quoteFault = error.message || "行情连接中断";
@@ -594,7 +624,7 @@ async function trackPlan(record) {
       updatePlan(record,openingStates,{status:"opening_window_elapsed"});
     } else if (now >= p.entry_open_ms) {
       try {
-        const result = await opening(selected,record.signal);
+        const result = await opening(selected,record.signal,exchangeFeed(selected));
         if (active() && clock() <= p.entry_open_ms+grace && result.status !== "pending_open") {
           updatePlan(record,openingStates,{status:result.status,openTrade:result.open_trade});
         }
@@ -608,7 +638,7 @@ async function trackPlan(record) {
         return true;
       }
       try {
-        const path = await planPath(selected,record.signal,fetch,quoteNow);
+        const path = await planPath(selected,record.signal,exchangeFeed(selected),quoteNow);
         if (path.stopTouched) updatePlan(record,openingStates,{status:"wait_stop",pathTrade:path});
       } catch {
         return false;
@@ -617,7 +647,7 @@ async function trackPlan(record) {
   } else if (record.status === "entry_confirmed") {
     if (now >= p.deadline_ms) {
       try {
-        const end = await settlement(selected,p.deadline_ms);
+        const end = await settlement(selected,p.deadline_ms,exchangeFeed(selected));
         if (end) updatePlan(record,["entry_confirmed"],{status:"path_unverified",endTrade:end});
         else if (clock()>p.deadline_ms+grace) updatePlan(record,["entry_confirmed"],{status:"end_unverified"});
       } catch {
@@ -659,7 +689,7 @@ async function pollPlans() {
 async function pollAnswers() {
   if (!ledger || auditBusy || !active()) return;
   const checkedLedger = ledger, now = clock();
-  const due = ["okx","bn"].flatMap(key=>checkedLedger.issues(key)).flatMap(issue =>
+  const due = ["okx","bn"].filter(key=>!refused.has(key)).flatMap(key=>checkedLedger.issues(key)).flatMap(issue =>
     issue.calls.filter(call=>now >= call.due+1000 && !checkedLedger.answer(issue,call))
       .map(call=>({issue,call,key:issue.id+"/"+call.minutes})),
   ).filter(row=>now >= (retry.get(row.key)?.at || 0))
@@ -670,7 +700,7 @@ async function pollAnswers() {
     await Promise.all(due.map(async ({issue,call,key}) => {
       if (!active()) return;
       try {
-        const end = await settlement(issue.venue,call.due);
+        const end = await settlement(issue.venue,call.due,exchangeFeed(issue.venue));
         if (end) await serialize("end/"+key,()=>checkedLedger.settle(issue,call,end,clock()));
       } catch {
         // An answer requires the two adjacent trades.
@@ -789,12 +819,14 @@ function tick() {
   if (!active()) return;
   const now = clock();
   accountForVenue();
-  if (now >= nextQuote) void pollQuote();
-  if (now >= nextDirection) void pollDirection();
-  if (now >= nextMarket) void refresh();
-  if (now >= nextPlan) void pollPlans();
+  if (!refused.has(venue)) {
+    if (now >= nextQuote) void pollQuote();
+    if (now >= nextDirection) void pollDirection();
+    if (now >= nextMarket) void refresh();
+    if (now >= nextPlan) void pollPlans();
+    if (now >= nextAdmit) void tryAdmit();
+  }
   if (now >= nextAudit) void pollAnswers();
-  if (now >= nextAdmit) void tryAdmit();
   draw();
   const auditFrame = Math.floor(now/3000);
   if (auditFrame !== tick.lastAudit) {
