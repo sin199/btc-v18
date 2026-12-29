@@ -1,0 +1,13 @@
+{
+  "coverage_tables": 72,
+  "decimal_costs": 17584,
+  "draws": 20000,
+  "errors": 0,
+  "intervals": 4,
+  "linked_waves": 4810,
+  "positive_lower": 0,
+  "raw_pairs": 2192,
+  "records": 8792,
+  "summary_and_months": 1140,
+  "waves": 15897
+}
