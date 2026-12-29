@@ -1,0 +1,40 @@
+{
+  "Swap": {
+    "gates": {
+      "2": {
+        "by_side": false,
+        "interval": false,
+        "overall": false,
+        "side_support": true,
+        "volume": true
+      },
+      "5": {
+        "by_side": false,
+        "interval": false,
+        "overall": false,
+        "side_support": true,
+        "volume": false
+      }
+    },
+    "passed": false
+  },
+  "Wait": {
+    "gates": {
+      "2": {
+        "by_side": false,
+        "interval": false,
+        "overall": false,
+        "side_support": true,
+        "volume": true
+      },
+      "5": {
+        "by_side": false,
+        "interval": false,
+        "overall": false,
+        "side_support": true,
+        "volume": false
+      }
+    },
+    "passed": false
+  }
+}

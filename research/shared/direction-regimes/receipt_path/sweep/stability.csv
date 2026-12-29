@@ -1,0 +1,13 @@
+window,calendar,side,n,first_correct,last_correct,both,neither,always,never,all_seconds,no_seconds,caught_late,missed_mid,same_direction,unpriced_ms,flat_ms,seconds_missed_failure,seconds_missed_success,cause_entry,cause_end,cause_both,cause_neither,cause_unpriced
+primary,Wait,all,725,405,387,336,269,287,219,289,221,49,50,506,0,58476,2,2,13,11,0,25,0
+primary,Wait,long,353,206,190,162,119,146,95,147,96,16,24,241,0,26717,1,1,5,6,0,5,0
+primary,Wait,short,372,199,197,174,150,141,124,142,125,33,26,265,0,31759,1,1,8,5,0,20,0
+primary,Swap,all,725,408,388,337,266,293,220,297,221,44,46,513,0,62841,4,1,14,7,0,23,0
+primary,Swap,long,363,216,202,176,121,157,97,160,98,19,24,254,0,29859,3,1,6,3,0,10,0
+primary,Swap,short,362,192,186,161,145,136,123,137,123,25,22,259,0,32982,1,0,8,4,0,13,0
+recent,Wait,all,125,63,60,51,53,47,44,47,44,4,9,91,0,5283,0,0,2,0,0,2,0
+recent,Wait,long,67,33,32,28,30,27,25,27,25,1,5,52,0,3770,0,0,1,0,0,0,0
+recent,Wait,short,58,30,28,23,23,20,19,20,19,3,4,39,0,1513,0,0,1,0,0,2,0
+recent,Swap,all,125,58,58,46,55,40,48,40,48,6,7,88,0,5229,0,0,3,0,0,3,0
+recent,Swap,long,64,32,32,26,26,23,23,23,23,3,3,46,0,4263,0,0,2,0,0,1,0
+recent,Swap,short,61,26,26,20,29,17,25,17,25,3,4,42,0,966,0,0,1,0,0,2,0
