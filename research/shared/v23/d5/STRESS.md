@@ -32,6 +32,12 @@
 
 仅看原研究的 Git、远端回读和 HTTP 时限均通过的 777 组，60 分钟依次为 386、408、423、446 次。把 794 组的起价推到签发后的第一笔成交，60 分钟依次为 396、417、434、455 次。简单逆势在这段行情中领先。30 分钟同向且较强的 120 组有 67 组判断正确（55.83%），也低于 458/794（57.68%）的全量。见 [全部取价方式与子集](results/okx/other_clock.csv)。
 
+## 浏览器计算能否复现回放
+
+在空目录从 210,240 根补充行情缓存重新构建，开发表、双所权重、两段逐条回放、筛选、延后取价、区间检查和试用包均逐字节一致。缓存复算不代表重新向交易所取得了独立行情。
+
+[18 段单独复核](results/audit_folds.csv) 每段只把训练截止前的行情交给拟合器。在检验段，每次只把当时的 289 根线交给浏览器版的两个特征函数，单独计算 D1 的两类输出、D5 线性分数以及强度分组。重算起止价格、实际方向及上小时方向，与逐行回放核对。OKX 314,928 个期限判断和币安 155,304 个期限判断中，两版方向与 D5 强度均无差异。D5 分数最大绝对差约为 1.30 × 10⁻⁸。另在较新的两所 18,936 个期限判断上用固定权重直接调用浏览器预测函数，判断一致。均使用 Node.js 核验计算，不包含真机画面、网络或用户实际首次看到的时间。
+
 ## 复算
 
 先按 [主表说明](README.md#如何训练与复核) 生成两所长短窗逐行记录，继续使用该目录变量。若本地没有 D4 的固定归档提交，只取下述对象即可，无须切换分支。
@@ -40,6 +46,9 @@
 set -eu
 python -B robustness.py "$work" "$work/robustness"
 diff -rq results/robustness "$work/robustness"
+python -B test_d5.py
+python -B audit_folds.py "$work" "$work/audit_folds.csv"
+node ../supervised/test_d5.mjs
 rev=6cf2670e9541b6c02206bb22f58bf51455dfecf6
 git cat-file -e "$rev^{commit}" || git fetch --no-tags --no-write-fetch-head origin "$rev"
 python -B other_clock.py "$work/other_clock.csv"
