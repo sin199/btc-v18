@@ -1,0 +1,27 @@
+{
+  "bytes": 18827050297,
+  "days": 740,
+  "independent_days": 37,
+  "minutes_separated": [
+    1454,
+    1444,
+    1444,
+    1504,
+    1444,
+    1444
+  ],
+  "slots": 1084,
+  "trades": 2321973715,
+  "windows": {
+    "primary": {
+      "changed": 199,
+      "issued": 725,
+      "shared": 526
+    },
+    "recent": {
+      "changed": 35,
+      "issued": 125,
+      "shared": 90
+    }
+  }
+}
