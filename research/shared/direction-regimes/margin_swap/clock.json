@@ -1,0 +1,35 @@
+{
+  "prefixes": 2461,
+  "rejected": 3,
+  "trials": 505,
+  "windows": {
+    "primary": {
+      "actions": {
+        "closed": 298,
+        "first": 726,
+        "full": 137,
+        "offer": 199,
+        "replaced": 199,
+        "tie": 13,
+        "wait": 526
+      },
+      "complete": 725,
+      "events": 2098,
+      "tail_offers": 0
+    },
+    "recent": {
+      "actions": {
+        "closed": 56,
+        "first": 125,
+        "full": 21,
+        "offer": 35,
+        "replaced": 35,
+        "tie": 1,
+        "wait": 90
+      },
+      "complete": 125,
+      "events": 363,
+      "tail_offers": 0
+    }
+  }
+}
