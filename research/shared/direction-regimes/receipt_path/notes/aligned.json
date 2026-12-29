@@ -1,0 +1,37 @@
+{
+  "previous_groups": 24,
+  "raw_transitions": {
+    "-1_to_0": 58,
+    "1_to_0": 55
+  },
+  "side_differences": [
+    {
+      "actual": -1,
+      "d": 1789042800000,
+      "first_minute": 8,
+      "first_second": 482,
+      "minute_side": 0,
+      "minutes": 2,
+      "new_hit": false,
+      "old_hit": false,
+      "second_side": 1
+    },
+    {
+      "actual": -1,
+      "d": 1789042800000,
+      "first_minute": 5,
+      "first_second": 303,
+      "minute_side": 0,
+      "minutes": 5,
+      "new_hit": false,
+      "old_hit": false,
+      "second_side": 1
+    }
+  ],
+  "summary": {
+    "after_matching_the_end_requirement": 0,
+    "different_strict_X_hits": 0,
+    "n": 2168,
+    "raw_field_diff": 113
+  }
+}
