@@ -1,6 +1,7 @@
 // Exercise every combination in the embedded report without network or external frameworks.
 import {strict as assert} from "node:assert";
 import {readFileSync} from "node:fs";
+import {gunzipSync} from "node:zlib";
 import vm from "node:vm";
 import {hasHighlight,primaryModel} from "../supervised/live/d5.mjs";
 
@@ -10,7 +11,7 @@ assert.ok(!html.includes("/*TABLES*/"));
 function node() {
   return {style:{},children:[],textContent:"",innerHTML:"",dataset:{},
     append(x){this.children.push(x)},replaceChildren(){this.children=[]},
-    setAttribute(k,v){this[k]=v}};
+    setAttribute(k,v){this[k]=v},focus(){this.focused=true}};
 }
 const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
 const elements = new Map(ids.map(k=>[k,node()]));
@@ -32,16 +33,59 @@ function click(k,v){
   assert.deepEqual(group.filter(b=>b["aria-pressed"]==="true"),[chosen]);
 }
 function csv(path){
-  const [header,...rows]=read(path).trim().split(/\r?\n/);
-  return rows.map(line=>Object.fromEntries(line.split(",").map((v,i)=>[header.split(",")[i],v])));
+  const input=path.endsWith(".gz")?gunzipSync(readFileSync(new URL(path,import.meta.url))).toString():read(path);
+  const [header,...rows]=input.trim().split(/\r?\n/);
+  const fields=header.split(",");
+  return rows.map(line=>Object.fromEntries(line.split(",").map((v,i)=>[fields[i],v])));
 }
 const percent=n=>(100*n).toFixed(2)+"%";
-let checked=0;
+const n=v=>v.toLocaleString("zh-CN");
+const price=v=>Number(v).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:8});
+let checked=0,records=0;
+const phases=csv("./results/robustness/phases.csv");
+function verifySelection(rows,enabled) {
+  const subset={
+    all:()=>true,changed:r=>r.d1!==r.d5,fixed:r=>r.d1!==r.actual&&r.d5===r.actual,
+    broken:r=>r.d5!==r.actual&&r.d1===r.actual,miss:r=>r.d5!==r.actual&&r.d1!==r.actual,
+    pick:r=>r.d5===r.d1&&r.strong==="True"
+  };
+  assert.equal($("pick").disabled,!enabled);
+  for (const [mode,test] of Object.entries(subset)) {
+    if(mode==="pick"&&!enabled) continue;
+    $("filter").value=mode;
+    $("filter").onchange();
+    const selected=rows.filter(test), max=selected.length-1;
+    assert.equal($("position").max,String(max));
+    assert.equal($("back").disabled,true);
+    assert.ok($("focus").textContent.includes(n(max+1)+"/"+n(rows.length)));
+    assert.ok($("focus").textContent.includes("D5 命中 "+n(selected.filter(r=>r.d5===r.actual).length)+" 次"));
+    $("next").onclick(); assert.equal($("position").value,"1");
+    $("back").onclick(); assert.equal($("position").value,"0");
+    const positions=mode==="all"?selected.keys():[0,Math.floor(max/2),max];
+    for (const pos of positions) {
+      const r=selected[pos];
+      $("position").value=String(pos);
+      $("position").oninput();
+      assert.equal($("then-one").textContent,+r.d1===1?"看涨":"看跌");
+      assert.equal($("then-five").textContent,+r.d5===1?"看涨":"看跌");
+      assert.equal($("then-move").textContent,["跌","平价","涨"][+r.actual+1]);
+      assert.equal($("then-prices").textContent,price(r.start)+" → "+price(r.end));
+      assert.equal($("callout").textContent.includes("精选"),enabled && subset.pick(r));
+      assert.equal($("callout").textContent.includes("改错"),subset.broken(r));
+      assert.equal($("callout").textContent.includes("改对"),subset.fixed(r));
+      const utc=t=>new Date(t).toISOString().slice(5,16).replace("T"," ");
+      assert.equal($("time").textContent,utc(+r.t)+" → "+utc(+r.t+60000*r.h)+" UTC");
+      if(mode==="all") records++;
+    }
+    assert.equal($("next").disabled,true);
+  }
+}
 for (const venue of ["bn","okx"]) {
   const path="./results/"+venue+"/";
   const rows=csv(path+"summary.csv"), agrees=csv(path+"agreement.csv");
   const gates=JSON.parse(read(path+"gates.json")).decisions;
   const shifted=venue==="okx"?csv(path+"delay.csv"):[];
+  const recent=csv(path+"recent.csv.gz");
   click("venue",venue);
   for (const period of ["recent","archive"]) {
     click("window",period);
@@ -64,6 +108,11 @@ for (const venue of ["bn","okx"]) {
       assert.ok($("highlight").innerHTML.includes(percent(+c.d5/+c.n)));
       assert.ok($("highlight").innerHTML.includes(percent(+c.n/+r.n)));
       assert.equal($("later").hidden,venue!=="okx");
+      assert.equal($("review").hidden,period!=="recent");
+      assert.equal($("revisit").hidden,period==="recent");
+      const shifts=phases.filter(v=>v.venue===venue&&v.period===period&&v.h===h);
+      assert.ok($("shifts").textContent.includes(shifts.filter(v=>+v.delta>0).length+"/"+shifts.length));
+      if(period==="recent") verifySelection(recent.filter(r=>r.h===h),hasHighlight(venue,j));
       if (venue==="okx"){
         const z=one(shifted,"all");
         assert.ok($("delayed").textContent.includes(percent(+z.after_d5/+z.n)));
@@ -73,4 +122,7 @@ for (const venue of ["bn","okx"]) {
     }
   }
 }
-console.log("PASS",checked,"report views matched paired counts, highlights, coverage and delay sensitivity");
+$("revisit").onclick();
+assert.ok($("filter").focused&&!$("review").hidden);
+assert.equal(records,18936);
+console.log("PASS",checked,"report views and",records,"examples matched directions, outcomes, coverage and prices");

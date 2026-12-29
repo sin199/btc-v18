@@ -1,6 +1,7 @@
 """Build the offline, self-contained comparison page from audited tables."""
 import argparse
 import csv
+import gzip
 import json
 from pathlib import Path
 
@@ -12,8 +13,34 @@ def rows(path):
         return list(csv.DictReader(f))
 
 
+def examples(source, horizon, totals):
+    """Only historical records already counted in the recent full-sample table."""
+    packed = []
+    with gzip.open(source/'recent.csv.gz', 'rt', newline='') as f:
+        for r in csv.DictReader(f):
+            if r['h'] != horizon:
+                continue
+            t = int(r['t'])
+            if not packed:
+                first = t
+            start, end = float(r['start']), float(r['end'])
+            one, five = int(r['d1']), int(r['d5'])
+            if (one not in (-1,1) or five not in (-1,1) or r['strong'] not in ('True','False')
+                    or t != first+300_000*len(packed) or min(start, end) <= 0
+                    or int(r['actual']) != (end>start)-(start>end)):
+                raise ValueError('unusable replay row')
+            packed.append([start, end, one, five, int(r['strong']=='True')])
+    if len(packed) != totals['n']:
+        raise ValueError('incomplete recent replay')
+    for key,j in (('d1',2),('d5',3)):
+        if sum((r[1]-r[0])*r[j]>0 for r in packed) != totals[key]:
+            raise ValueError('incorrect replay record totals')
+    return dict(first=first, points=packed)
+
+
 def comparisons(folder):
     data = {}
+    phases = rows(folder/'robustness'/'phases.csv')
     for venue in ('okx','bn'):
         source = folder/venue
         stats = rows(source/'summary.csv')+rows(source/'agreement.csv')
@@ -38,6 +65,14 @@ def comparisons(folder):
             group['eligible'] = all(item['agree']['coverage']>=.1 and
                   item['agree']['rate']>max(item['all']['rate'],item['all']['reference'])
                   for item in group.values())
+            for period in ('recent', 'archive'):
+                offsets = [r for r in phases if (r['venue'],r['period'],r['h']) ==
+                           (venue,period,horizon)]
+                if (len(offsets) != int(horizon)//5 or
+                        sum(int(r['n']) for r in offsets) != group[period]['all']['n']):
+                    raise ValueError('incorrect phase memberships')
+                group[period]['phases'] = [float(r['delta']) for r in offsets]
+            group['recent']['examples'] = examples(source,horizon,b)
             for r in delay:
                 if r['h']!=horizon or r['group'] not in ('all','agreement_strong'):
                     continue

@@ -22,7 +22,20 @@ nav{background:#101b2a;border:1px solid var(--line);border-radius:10px;gap:2px;p
 button{cursor:pointer;min-height:38px;padding:6px 13px;border:0;font:inherit;font-size:.9rem;color:#bdcce0;background:transparent;border-radius:7px}
 button[aria-pressed=true]{color:white;background:#29445d;font-weight:650}
 button:hover{background:#1f354a}
+button:disabled{color:#7e90a9;cursor:default}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
+[hidden]{display:none!important}
+.steps{margin-top:12px}
+.steps button,#revisit,select{color:#dbe9f7;border:1px solid #486077;background:#19283b;border-radius:8px}
+.steps button:disabled{opacity:.55}
+.steps button:enabled:hover,#revisit:hover{background:#29445d}
+select{padding:7px 10px;max-width:100%;font:inherit;font-size:.9rem}
+#revisit{margin-top:12px}
+#position{margin:6px 0;width:100%;height:24px;accent-color:var(--a);cursor:pointer}
+#callout{border-left:3px solid var(--a);padding:4px 10px;background:#182b3d}
+#example-cards{justify-content:space-between;gap:14px}
+#example-cards b{font-size:1.05rem}
+#time{color:#d4e5fa}
 article,section{min-width:0;border:1px solid var(--line);border-radius:16px;background:#131f2d;padding:19px}
 article{background:linear-gradient(125deg,#172d41,#121e2d 90%);margin-top:12px}
 #primary{font-weight:700;color:var(--a);font-size:.9rem}
@@ -69,7 +82,41 @@ details p{margin-top:10px}
   <div class="bar"><span>D5</span><div class="track"><i id="new" class="accent"></i></div><b id="rate5"></b></div>
   <p id="interval" class="fine muted"></p>
   <p id="range" class="fine muted"></p>
+  <button id="revisit">逐条查看近 11 日的判断 →</button>
 </article>
+<section class="steps" id="review" hidden aria-labelledby="example-title">
+  <div class="row">
+    <h2 id="example-title">逐条回放</h2>
+    <label><small>查看</small>
+      <select id="filter" aria-label="筛选历史判断">
+        <option value="all">全部时点</option>
+        <option value="changed">两版方向不同</option>
+        <option value="fixed">D5 改对</option>
+        <option value="broken">D5 改错</option>
+        <option value="miss">两版都错</option>
+        <option value="pick" id="pick">精选时点</option>
+      </select>
+    </label>
+  </div>
+  <p id="focus" class="muted fine"></p>
+  <input id="position" type="range" min="0" max="0" step="1" value="0" aria-label="选取历史收盘时点">
+  <div class="row">
+    <button id="back">上一条</button>
+    <span id="position-text"></span>
+    <button id="next">下一条</button>
+  </div>
+  <div aria-live="polite">
+    <p class="fine" id="time"></p>
+    <div class="compare" id="example-cards">
+      <div><small>原版 D1</small><b id="then-one"></b></div>
+      <div><small>新版 D5</small><b id="then-five"></b></div>
+      <div><small>实际方向</small><b id="then-move"></b></div>
+      <div><small>起止价 · USDT</small><b id="then-prices"></b></div>
+    </div>
+    <p id="callout"></p>
+  </div>
+  <p class="muted fine">只浏览历史判断，不改变全量分母。回放没有写入本机的首显记录。</p>
+</section>
 <div class="grid">
 <section><h2>同批对照</h2>
 <table><thead><tr><th>方法</th><th>正确 / 已核</th><th>命中率</th></tr></thead><tbody id="controls"></tbody></table>
@@ -85,6 +132,7 @@ details p{margin-top:10px}
 <section><h2>减少样本重叠后</h2>
 <table><thead><tr><th>方法</th><th>正确 / 已核</th><th>命中率</th></tr></thead><tbody id="separate"></tbody></table>
 <p id="sample" class="muted"></p>
+<p id="shifts" class="muted"></p>
 <p class="muted" id="qualification"></p></section>
 </div>
 <section id="later" style="margin-top:12px">
@@ -115,12 +163,72 @@ function tab(id,rows) {
     el.append(tr);
   }
 }
+const direction=d=>d>0?"涨":d<0?"跌":"平价";
+const stamp=t=>new Date(t).toISOString().slice(5,16).replace("T"," ");
+const money=v=>v.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:8});
+let reviewed=[];
+function moveTo(value) {
+  const k=Math.min(reviewed.length-1,Math.max(0,Number(value)));
+  $("position").value=String(k);
+  $("back").disabled=k<=0;
+  $("next").disabled=k>=reviewed.length-1;
+  set("position-text",number(k+1,reviewed.length));
+  const {t,begin,end,one,five,actual,pick}=reviewed[k];
+  const when=stamp(t)+" → "+stamp(t+Number(state.h)*60000)+" UTC";
+  set("time",when);
+  $("position").setAttribute("aria-valuetext",when);
+  set("then-one","看"+direction(one));
+  set("then-five","看"+direction(five));
+  set("then-move",direction(actual));
+  set("then-prices",money(begin)+" → "+money(end));
+  const outcome=actual===0?"到期平价，两版都计错":one===five ?
+    (five===actual?"两版都对":"两版都错") : five===actual?"D5 改对":"D5 改错";
+  set("callout",outcome+(pick?" · 精选":"")+" · "+state.h+" 分钟历史回放");
+}
+function review() {
+  const group=data[state.venue][state.h], e=group.recent.examples;
+  const key=$("filter").value||"all";
+  let old=0, current=0;
+  reviewed=[];
+  e.points.forEach(([begin,end,one,five,strong],i)=>{
+    const actual=Math.sign(end-begin), pick=!!strong && one===five && group.eligible;
+    const left=one===actual,right=five===actual;
+    if (!({all:true,changed:one!==five,fixed:right&&!left,broken:left&&!right,miss:!left&&!right,pick})[key]) return;
+    reviewed.push({t:e.first+i*300000,begin,end,one,five,actual,pick});
+    old+=+left; current+=+right;
+  });
+  if (!reviewed.length) {
+    $("filter").value="all";
+    return review();
+  }
+  set("focus","所选 "+number(reviewed.length,e.points.length)+" 条 · D1 命中 "+n(old)+" 次 · D5 命中 "+n(current)+" 次");
+  $("position").max=String(reviewed.length-1);
+  moveTo(0);
+}
+$("filter").onchange=review;
+$("position").oninput=()=>moveTo($("position").value);
+$("back").onclick=()=>moveTo(Number($("position").value)-1);
+$("next").onclick=()=>moveTo(Number($("position").value)+1);
+$("revisit").onclick=()=>{
+  for (const button of document.querySelectorAll("[data-window]")) {
+    if (button.dataset.window==="recent") button.onclick();
+  }
+  $("filter").focus();
+};
 function draw() {
   const okx=state.venue==="okx", recent=state.window==="recent", h=state.h;
   const group=data[state.venue][h], {all:r,separate:s,agree:c,strong:a}=group[state.window];
   set("long",okx?"滚动 365 日":"滚动 180 日");
   set("name",(okx?"OKX":"币安")+" · "+h+" 分钟全量命中率");
   set("primary",okx?"看板主判 D5":"看板主判 D1");
+  $("revisit").hidden=recent;
+  $("review").hidden=!recent;
+  if (recent) {
+    $("pick").hidden=$("pick").disabled=!group.eligible;
+    if (!group.eligible && $("filter").value==="pick") $("filter").value="all";
+    set("example-title",(okx?"OKX":"币安")+" · "+h+" 分钟逐条回放");
+    review();
+  }
   $("headline").innerHTML="<span>"+pct(r.reference)+" → </span>"+pct(r.rate);
   set("change","D5 比 D1 "+points(r.delta)+" 个百分点");
   $("change").className=r.delta>0?"positive":"negative";
@@ -142,6 +250,10 @@ function draw() {
   tab("sides",[["上涨识别率","up_recall"],["下跌识别率","down_recall"],["判涨命中率","up_precision"],["判跌命中率","down_precision"]].map(([label,k])=>[label,pct(r["d1_"+k]),pct(r["d5_"+k])]));
   tab("separate",rows(s,models));
   set("sample","从首个位置起，每 "+h+" 分钟取一个位置。全量每五分钟一次，不能视为独立样本。");
+  const alignments=group[state.window].phases;
+  set("shifts","每次把起点后移 5 分钟，"+number(alignments.filter(x=>x>0).length,alignments.length)+
+    " 个起点优于 D1。各起点的命中率差为 "+points(Math.min(...alignments))+" 至 "+
+    points(Math.max(...alignments))+" 个百分点。");
   set("qualification",okx?"OKX 三期限的两段全量均超过 D1。长窗中对下跌的识别有改善，对上涨的识别下降。":
     "币安三个期限在长窗里均未超过 D1，继续以 D1 为主。");
   $("later").hidden=!okx;
