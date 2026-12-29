@@ -2,6 +2,8 @@
 
 [分析页](V23-D5.html) · [预案](PLAN.md) · [开发筛选](DEVELOPMENT.md) · [一致性子集](AGREEMENT.md) · [面板](../supervised/live/README.md)
 
+**[下载研究面板 ZIP](https://github.com/sin199/btc-v18/raw/refs/heads/research/v23-direction-accuracy-3f8bebc/research/shared/v23/d5/V23-D5-live.zip)**，解压后用新版 Chrome、Edge 或 Firefox 打开 `V23-D5-live.html`。模型和回放已内置。实时方向仍需浏览器能访问交易所公开接口并允许本地存储。收盘后仅前 90 秒登记，错过就等下一根，保持页面在前台。文件、本机站点及原网站不共享历史，移动文件前可先导出 JSON。即使行情不可用也可查看「同批回放与覆盖率」。原线上版本未变。
+
 D5 在 OKX 的三个期限两段全量回放中均高于 D1，研究面板的 OKX 主方向因此采用 D5。币安长窗三项均未改善，继续用 D1。每根仍同时记录两版，不更改冻结的入场计划。历史回放以收盘为起点，不能代替研究签发或用户设备的首次可见记录。
 
 ## 全量对比
@@ -82,4 +84,8 @@ cmp results/okx/delay.csv "$work/delay.csv"
 python -B report.py "$work/V23-D5.html"
 cmp V23-D5.html "$work/V23-D5.html"
 node ../supervised/test_d5.mjs
+node test_report.mjs
+python -B ../supervised/build_portable.py "$work/V23-D5-live.html" --zip "$work/V23-D5-live.zip"
+node ../supervised/test_portable.mjs "$work/V23-D5-live.html"
+cmp V23-D5-live.zip "$work/V23-D5-live.zip"
 ```

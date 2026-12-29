@@ -38,11 +38,13 @@
     </div>
     <div class="row times"><span id="dir-time">等待首次可见记录</span><span id="dir-base"></span></div>
     <p id="dir-note" class="dim">等待新确认收盘和五秒内的同所成交。</p>
+    <div class="row evidence-link">
+      <span id="next-direction"></span><a href="./V23-D5.html">同批回放与覆盖率 ↗</a>
+    </div>
     <details class="method">
       <summary>哪些信号标为精选？</summary>
       <p id="selection-rule"></p>
       <p>两版同向且 D5 分数强度达到预设门槛，才可能标为精选。门槛按训练末 30 日的第 80 百分位确定。精选只标出部分时点，所有判断仍按原方向核验。历史表现不能保证未来命中。</p>
-      <p><a href="./V23-D5.html">查看两所回放、覆盖率和未通过项</a></p>
     </details>
   </section>
 
@@ -139,7 +141,7 @@
   <div class="row"><h2>上次条件计划</h2><span class="dim" id="previous-time"></span></div>
   <p id="previous-result" class="open-note" role="status"></p>
 </section>
-<footer><span>模拟观察 · 请保持页面在前台</span><nav><a href="./V23-D5.html">D5 回放</a><a href="./V23-D4.html">D4 独立核验</a><a href="./V23-training.html">条件入场回放</a><a href="https://github.com/sin199/btc-v18/tree/research/shared/research/shared/v23/supervised/live">公开源码</a><a href="./contribute.html">提交升级</a></nav></footer>
+<footer><span>模拟观察 · 请保持页面在前台</span><nav><a href="./V23-D5.html">D5 回放</a><a href="./V23-D4.html">D4 独立核验</a><a href="./V23-training.html">条件入场回放</a><a href="https://github.com/sin199/btc-v18/tree/research/v23-direction-accuracy-3f8bebc/research/shared/v23/supervised/live">公开源码</a><a href="./contribute.html">提交升级</a></nav></footer>
 </main>
 <aside id="direction-dock" class="direction-dock" aria-label="当前市场方向" aria-live="polite" hidden>
   <b id="dock-venue">OKX</b>

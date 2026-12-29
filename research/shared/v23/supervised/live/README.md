@@ -6,6 +6,8 @@
 
 本分支为待审的研究面板。原网址仍由 Sites 维护者管理。参见 [两所回放、限制与复算](../../d5/README.md)、[OKX 固定时段观察](../../d5/PROSPECT.md)。
 
+可用 [单文件试用包](https://github.com/sin199/btc-v18/raw/refs/heads/research/v23-direction-accuracy-3f8bebc/research/shared/v23/d5/V23-D5-live.zip) 在本机打开。打开后需要联网读取交易所行情，权重和 D5 回放内置，其他研究资料按链接打开。文件只读公开行情，判断记录保存在本机。离线可打开回放。
+
 - 同一批 289 根收盘线同时算原 D1 与 D5。OKX 主判用 D5，币安主判保留 D1。不同方向时标出另一版。D5 权重校验不通过时保留原 D1，标为「仅 D1」，不加入同批成绩。
 - 两版同向且 D5 绝对分达到各自训练末 30 日第 80 百分位才可能标精选。OKX 60 分钟未通过筛选验证。全部时点照常登记，精选是子集。它的覆盖率分母为该期限两版同批已核数。签发、漏发、撤回、待核、缺测、改对和改错可分开检查。
 - 保持原账本前缀与每日条件计划。刷新只读原签发，旧版 D1 永不补算 D5。导出 schema 2 中，`calls[].direction` 和 `outcomes[].correct` 沿用原 D1。`calls[].shown` 标识实际展示版本及方向，`d5Correct` 和 `shownCorrect` 为同时点复算。只有两版一起签发和结算的记录才进入 `stats[].paired.verified`。新老记录分开，原版全部历史仍可展开核对。
@@ -38,6 +40,9 @@ python -B test_direction.py
 node test_market.mjs
 node --experimental-vm-modules test_live.mjs
 node test_d5.mjs
+node ../d5/test_report.mjs
+python -B build_portable.py /workspace/V23-D5-live.html
+node test_portable.mjs /workspace/V23-D5-live.html
 python -B build_live.py /workspace/v23-dist
 ```
 

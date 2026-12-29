@@ -17,6 +17,7 @@ def comparisons(folder):
     for venue in ('okx','bn'):
         source = folder/venue
         stats = rows(source/'summary.csv')+rows(source/'agreement.csv')
+        delay = rows(source/'delay.csv') if venue=='okx' else []
         data[venue] = {}
         for horizon in ('30','45','60'):
             group = {}
@@ -37,6 +38,20 @@ def comparisons(folder):
             group['eligible'] = all(item['agree']['coverage']>=.1 and
                   item['agree']['rate']>max(item['all']['rate'],item['all']['reference'])
                   for item in group.values())
+            for r in delay:
+                if r['h']!=horizon or r['group'] not in ('all','agreement_strong'):
+                    continue
+                item = group[r['period']]
+                fields = ('n','after_d1','after_d5','fixed','broken','changed_label')
+                row = {k:int(r[k]) for k in fields}
+                if row['after_d5']-row['after_d1']!=row['fixed']-row['broken']:
+                    raise ValueError('bad shifted pairs')
+                if r['group']=='all':
+                    if row['n']+float(r['boundary'])+float(r['invalid'])!=item['all']['n']:
+                        raise ValueError('shifted count differs')
+                    item['delay']=row
+                else:
+                    item['delay_subset']=row
             data[venue][horizon] = group
     return data
 

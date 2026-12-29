@@ -286,6 +286,9 @@ function drawDirections(group = shownDirection) {
     "首次可见 "+preciseDate.format(group.firstVisibleAt) : "首次可见 —";
   $("dir-base").textContent = ok && group.quote ?
     "同所成交 "+amount(group.quote.price)+" · #"+group.quote.trade_id : "核验起点 —";
+  const seconds=Math.ceil((step-now%step)/1000);
+  $("next-direction").textContent="距下次收盘 "+Math.floor(seconds/60)+" 分 "+
+    String(seconds%60).padStart(2,"0")+" 秒";
   const disagreement = paired ? group.calls.filter(c=>!c.shown.same).map(c=>c.minutes) : [];
   $("dir-note").textContent = ledgerFault || forecastFault || (!ok ?
     "等待新确认收盘和五秒内的同所成交。" : !paired ? "此时点仅登记 D1，不补算 D5。" :
