@@ -1,0 +1,22 @@
+{
+  "comparisons": 4,
+  "confidence": 0.9875,
+  "primary": {
+    "J": {
+      "accuracy": false,
+      "gain": false,
+      "passed": false,
+      "support": true,
+      "volume": true
+    },
+    "P": {
+      "accuracy": false,
+      "gain": false,
+      "passed": false,
+      "support": true,
+      "volume": true
+    }
+  },
+  "samples": 20000,
+  "seed": 29122611
+}

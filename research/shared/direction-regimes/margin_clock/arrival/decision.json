@@ -1,0 +1,8 @@
+{
+  "comparisons": 4,
+  "consistent": false,
+  "level": 0.9875,
+  "positive_lower": 0,
+  "resamples": 20000,
+  "seed": 29122612
+}
