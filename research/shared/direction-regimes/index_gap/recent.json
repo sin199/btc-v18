@@ -1,0 +1,44 @@
+{
+  "ambiguous": [
+    {
+      "down_ms": 1789043435849,
+      "side": 1,
+      "t": 1789042740000,
+      "up_ms": 1789043402905,
+      "wait": 2
+    },
+    {
+      "down_ms": 1789043435841,
+      "side": 1,
+      "t": 1789042740000,
+      "up_ms": 1789043403017,
+      "wait": 5
+    }
+  ],
+  "archives": 7,
+  "bytes": 33911237,
+  "fixed_sign_ceiling": 77,
+  "minutes": 8500,
+  "months": 6,
+  "per_lag": [
+    {
+      "first": 54,
+      "minutes_after_decision": 2,
+      "no_decision": 147,
+      "opposite": 49,
+      "right": 128,
+      "shortfall": 30
+    },
+    {
+      "first": 55,
+      "minutes_after_decision": 5,
+      "no_decision": 141,
+      "opposite": 54,
+      "right": 123,
+      "shortfall": 29
+    }
+  ],
+  "required": 84,
+  "slots": 250,
+  "target": 120
+}
