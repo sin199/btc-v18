@@ -1,0 +1,17 @@
+{
+  "all_counts_met": false,
+  "at_twenty": 21,
+  "end_ok": false,
+  "first_ok": false,
+  "freq": 23.966666666666665,
+  "maximum": 44,
+  "minimum": 7,
+  "months": 30,
+  "sides_ok": true,
+  "size_ok": true,
+  "sizes": {
+    "down": 298,
+    "n": 719,
+    "up": 421
+  }
+}
