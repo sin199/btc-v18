@@ -1,6 +1,12 @@
 # V23 前台方向与条件入场
 
-[原站](https://btc-v23-live.daring-stoat-1533.chatgpt.site/)的发布源码快照为 `5878e40`。本目录后续修订分开显示同所最新成交、五分钟收盘、D1 方向和 V23 条件入场。
+[打开 V23 方向与核验](https://btc-v23-direction.daring-stoat-1533.chatgpt.site/)。新站公开访问，分开显示同所最新成交、五分钟收盘、D1 方向和 V23 条件入场。[原站](https://btc-v23-live.daring-stoat-1533.chatgpt.site/)对应历史发布源码 `5878e40`。
+
+## 新站维护
+
+新站的 Sites 项目 ID 为 `appgprj_6b33626f10e0819189e7ce91d3c64b02`，站点源码分支为 `main`，首次发布的站点源码提交为 `c8af6f3e4b572434d967057cf45d982605f54d9d`。来源为研究提交 `9a0951212d394a51278c9049c63db33061e33dc4`。站点包另外更新了标题并链接本说明。
+
+外部维护者可通过公开仓库的 fork 和 Pull Request 向 `research/shared` 提交升级。可编辑的 Sites 维护者可按下文构建、校验并更新同一项目。生产发布需要 Sites 编辑角色。
 
 ## 方向与核验
 
