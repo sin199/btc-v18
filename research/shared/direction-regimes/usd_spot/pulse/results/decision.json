@@ -1,0 +1,26 @@
+{
+  "checks": [
+    {
+      "failures": [
+        "all_accuracy",
+        "long_accuracy",
+        "short_accuracy",
+        "interval"
+      ],
+      "minutes": 2,
+      "months_ge20": 17
+    },
+    {
+      "failures": [
+        "all_accuracy",
+        "long_accuracy",
+        "short_accuracy",
+        "interval"
+      ],
+      "minutes": 5,
+      "months_ge20": 17
+    }
+  ],
+  "passed": false,
+  "rule": "Lead"
+}
