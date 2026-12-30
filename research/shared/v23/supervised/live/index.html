@@ -47,7 +47,7 @@
     </div>
     <div class="focus-columns">
       <div class="focus-side">
-        <h3>30 分钟方向</h3>
+        <h3>30 分钟方向 · G2 与 C1 核对</h3>
         <strong id="focus-direction">待核验</strong>
         <p id="focus-metric" class="focus-metric">等待同类方向记录</p>
         <p id="focus-by-side" class="dim"></p>
@@ -60,9 +60,20 @@
         <p id="focus-risk" class="dim">下一根收盘重新判断。</p>
       </div>
       <div class="focus-call">
-        <h3>入场条件</h3>
+        <h3>C1 模拟入场条件</h3>
         <strong id="focus-status" role="status">暂不入场</strong>
         <p id="focus-reason">等待同一时点的方向和价格核验。</p>
+        <details class="gates" id="gates" hidden>
+          <summary>查看本根通过了哪些条件</summary>
+          <dl>
+            <div><dt>30 分钟强度</dt><dd id="gate-rank">待核</dd></div>
+            <div><dt>C1 的 30 和 45 分钟</dt><dd id="gate-pair">待核</dd></div>
+            <div><dt>30 分钟 G2 确认</dt><dd id="gate-vote">待核</dd></div>
+            <div><dt>前 55 分钟冷却</dt><dd id="gate-gap">待核</dd></div>
+            <div><dt>当日名额</dt><dd id="gate-quota">待核</dd></div>
+          </dl>
+          <p>按 UTC 开盘日计数。每个过冷却的候选先占名额，再查 G2。这里核对收盘时的条件，能否进入等待以本根最新状态为准。</p>
+        </details>
         <p class="focus-cost"><span id="fee-flag">历史待核</span><span id="focus-fee">正在读取样本。</span></p>
       </div>
     </div>
@@ -70,6 +81,7 @@
       <dl><div><dt>模拟价带 · USDT</dt><dd id="c1-band">—</dd></div><div><dt>结构失效</dt><dd id="c1-stop">—</dd></div>
       <div><dt>下次开盘核验</dt><dd id="c1-open">—</dd></div><div><dt>最迟到期</dt><dd id="c1-deadline">—</dd></div></dl>
       <p id="c1-price-note" class="open-note"></p>
+      <p id="c1-veto" class="open-note"></p>
     </div>
     <div id="c1-past" hidden>
       <h3>最近一次模拟记录</h3>

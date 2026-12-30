@@ -123,12 +123,46 @@ export function summary(book,venue,now) {
   });
 }
 
+// Explain the recorded decision. Never turn an unverified quota or a later quote into a plan.
+export function checkpoints(c,side,raw) {
+  const strong=c.levels[0]===4;
+  const pair=c.scores[0]*c.scores[1]>0;
+  const agrees=side*c.scores[0]>0;
+  const result=(ok,yes,no)=>[ok?yes:no,ok?"pass":"hold"];
+  const earlier=raw?.reason;
+  const checked=["spacing","quota","guard","admitted"].includes(earlier);
+  const spent=Number.isInteger(raw?.used)&&raw.used>=0?raw.used:null;
+  const used=spent==null?"待核":Math.min(spent,3)+" / 3 已占用";
+  const quotaBlocked=earlier==="quota";
+  const occupied=earlier==="guard"||earlier==="admitted";
+  return {
+    rank:result(strong,"进入前 2%","未进前 2%"),
+    pair:result(pair,"方向一致","未达成一致"),
+    vote:result(agrees,"同向确认",side?"方向分歧":"G2 观望"),
+    gap:checked?result(earlier!=="spacing","已通过","冷却中"):
+      [strong&&pair?"待核":"未进入此步",""],
+    quota:quotaBlocked?["当日已用满","hold"]:
+      occupied&&spent>=1&&spent<=3?["本次第 "+spent+" / 3 个","pass"]:
+      [used,spent>=3?"hold":""]
+  };
+}
+
+// The first boundary to be reached against the direction cancels the wait.
+export function waitLimit(s,initial,limitBp,stop) {
+  assert((s===1||s===-1)&&[initial,limitBp,stop].every(v=>Number.isFinite(v)&&v>0)
+    &&limitBp>=15&&limitBp<=45,"等待保护缺少有效价格。");
+  const guard=initial*(1-s*limitBp/1e4);
+  return s===1?Math.max(guard,stop):Math.min(guard,stop);
+}
+
 // Render only the selected market. A previously withdrawn label may still be audited.
 export function renderConfidence(ui,state) {
   const {$,amount,stamp}=ui;
   const {model,group,record,live,withdrawn,paused,decision,now,quote,historyOnly,
          venue,checking,note,statusText}=state;
-  const shown=live&&group?.venue===venue&&group?.guard?.c1&&!paused;
+  const shown=live&&group?.venue===venue&&group?.guard?.c1&&!paused&&
+    now>=group.firstVisibleAt&&now<group.bar+step&&fresh(quote,venue,now,group.bar)&&
+    quote.trade_id>=group.quote.trade_id&&quote.t>=group.quote.t;
   const c=shown?group.guard.c1:null;
   const history=model?.reference?.[0], recent=model?.reference?.[1];
   const period=venue==="okx"?"滚动一年":"末 90 天";
@@ -148,10 +182,19 @@ export function renderConfidence(ui,state) {
   }
   const active=c&&!withdrawn[0],type=active?c.groups[0]:null;
   const side=active?group.calls[0].shown:0;
-  const current=decision?.t===group?.bar&&decision?.venue===venue?decision:null;
+  const current=decision?.t===group?.bar&&decision?.venue===venue&&decision?.issue===group?.id?
+    decision:null;
   const valid=record?.signal.venue===venue&&record.signal.t===group?.bar&&record.signal.issue===group.id;
   const r=valid?record:null;
+  $("gates").hidden=!active;
+  for(const [name,[label,kind]] of Object.entries(active?
+      checkpoints(c,side,current||r?.signal):
+      {rank:["—",""],pair:["—",""],vote:["—",""],gap:["—",""],quota:["—",""]})){
+    text("gate-"+name,label);
+    $("gate-"+name).className=kind;
+  }
   const validPlan=Boolean(r&&side&&r.signal.side===side&&active&&!checking&&
+    type==="select"&&storageTagOK(r,group)&&
     r.status==="pending_open"&&now<r.signal.plan.entry_open_ms&&fresh(quote,venue,now,r.signal.t)&&
     side*(quote.price-r.signal.plan.stop)>1e-8&&
     side*(quote.price/group.quote.price-1)*1e4> -group.guard.limitBp+1e-8);
@@ -163,7 +206,7 @@ export function renderConfidence(ui,state) {
   const field=side>0?"up":"down";
   const sided=side&&reference?.[field]?{hits:reference[field+"_hits"],n:reference[field]}:null;
   text("focus-time",active?stamp(group.bar)+" 收盘":"等待下一根");
-  text("focus-direction",active?(side?sideName(side)+" · "+grades[type]:"观望"):
+  text("focus-direction",active?(type==="split"?"分歧 · 观望":side?sideName(side)+" · "+grades[type]:"观望"):
     withdrawn[0]||paused?"已撤回":"待核验");
   $("focus-direction").className=active&&side&&type==="select"?(side>0?"up":"down"):"";
   text("focus-status",validPlan?(side>0?"模拟多向候选":"模拟空向候选"):
@@ -172,7 +215,7 @@ export function renderConfidence(ui,state) {
     paused||withdrawn[0]?"30 分钟方向已撤回。本根不再产生入场候选。":
     !active?(note||"只核验收盘后 90 秒内首次显示的方向。"):
     type==="quiet"?"30 分钟方向未通过原有保护条件，暂不判断多空。":
-    type==="split"?"C1 与当前方向相反，暂不模拟入场。":
+    type==="split"?"G2 "+sideName(side)+"，C1 "+sideName(Math.sign(c.scores[0]))+"，暂不模拟入场。":
     r&&r.status!=="pending_open"?statusText[r.status]||"本根候选已撤回。":
     checking&&note?note:hasReason?labels[current.reason]:
     c.levels[0]<4?labels.strength:note||
@@ -180,7 +223,7 @@ export function renderConfidence(ui,state) {
   text("focus-metric",reference?.n?
     market+" "+period+grades[type]+"组命中 "+rate(reference)+"（"+count(reference)+"）":
     "本根暂无可核对的同类方向");
-  text("focus-by-side",sided?"其中"+sideName(side)+"命中 "+rate(sided)+"（"+count(sided)+"）":"");
+  text("focus-by-side",sided?"其中 G2 "+sideName(side)+"命中 "+rate(sided)+"（"+count(sided)+"）":"");
   const fine30=active&&side&&state.bands?.(venue,30,type,c.levels[0]);
   const separate=fine30?.n&&fine30.n!==reference?.n;
   const bandNote=separate?"同一强度档历史命中 "+rate(fine30)+"（"+count(fine30)+"）":"";
@@ -188,7 +231,7 @@ export function renderConfidence(ui,state) {
   text("strength-sample",[bandNote,interval].filter(Boolean).join("，"));
   $("strength-sample").hidden=!bandNote&&!interval;
   text("focus-risk",active&&side&&group.quote?
-    (side>0?"跌至 ":"升至 ")+amount(group.quote.price*(1-side*group.guard.limitBp/1e4))+" USDT 撤回 30 分钟判断":
+    (side>0?"跌至约 ":"升至约 ")+amount(group.quote.price*(1-side*group.guard.limitBp/1e4))+" USDT 撤回 G2 的 30 分钟判断":
     "下一根收盘会重新判断。");
   const hurdle=active&&side&&group.quote?breakEven(side,group.quote.price):null;
   text("hurdle",hurdle?"按方向起价测算，单边 7 bp 时，"+(side>0?"涨至 ":"跌至 ")+amount(hurdle)+
@@ -199,7 +242,7 @@ export function renderConfidence(ui,state) {
   text("strength-text",rank==null?"—":rank===4?ranks[rank]:ranks[rank]+" 分位");
   for(let j=0;j<5;j++) $("strength-bit-"+j).className=rank!=null&&j<=rank?"lit":"";
   text("focus-fee",stats?
-    market+" "+period+"原规则模拟入场 "+stats.fills+" 次，扣费盈利 "+stats.wins+" 次，净均值 "+cost(stats.net)+"。":
+    market+" "+period+" C1 模拟入场 "+stats.fills+" 次，扣费盈利 "+stats.wins+" 次，净均值 "+cost(stats.net)+"。":
     "正在核对费后历史。");
   text("fee-flag",!model?"历史待核":model.entry_support?"历史费后条件达标":"无费后优势证据");
   text("history-caption",market+" · "+period+"历史回放 · "+
@@ -225,6 +268,12 @@ export function renderConfidence(ui,state) {
     const inside=quote.price>=p.lower&&quote.price<=p.upper&&side*(quote.price-p.stop)>1e-8;
     text("c1-price-note",(inside?"最新成交处于价带内":"最新成交在价带外")+
       "，只核对下一次开盘首笔。目标为模拟入场后顺向 0.45%。");
+    const limit=waitLimit(side,group.quote.price,group.guard.limitBp,p.stop);
+    text("c1-veto","等待中"+(side>0?"跌至约 ":"升至约 ")+amount(limit)+
+      " USDT 即取消。结构和方向保护取先触及者。");
+  } else {
+    for(const id of ["c1-band","c1-stop","c1-open","c1-deadline","c1-price-note","c1-veto"])
+      text(id,"");
   }
   // A past trigger is always explicitly separated from the current verdict.
   const previous=record&&record.signal.venue===venue&&record.status!=="pending_open"?record:null;

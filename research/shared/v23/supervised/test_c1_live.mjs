@@ -9,7 +9,7 @@ import {loadLocal,predictLocal} from './live/local.mjs';
 import {loadD6,predictD6} from './live/d6.mjs';
 import {contextFor,guardLocal} from './live/guard.mjs';
 import {directionGroup,step} from './live/ledger.mjs';
-import {loadBands,atPaint,assess,storageTagOK,renderConfidence,breakEven} from './live/advisor.mjs';
+import {loadBands,atPaint,assess,storageTagOK,renderConfidence,breakEven,waitLimit,checkpoints} from './live/advisor.mjs';
 
 const read=target=>readFile(new URL(target,import.meta.url));
 const site=async url=>{
@@ -92,6 +92,21 @@ for(const venue of ['okx','bn']) {
       statusText:{},decision:signal,checking:false,now,quote:q,record};
     renderConfidence(ui,state);
     assert.equal(ui.$('c1-plan').hidden,false);
+    assert.equal(ui.$('gates').hidden,false);
+    for(const k of ['rank','pair','vote','gap','quota']) assert.equal(ui.$('gate-'+k).className,'pass');
+    const veto=waitLimit(side,q.price,issue.guard.limitBp,stop);
+    assert.ok(ui.$('c1-veto').textContent.includes(veto.toFixed(2)));
+    assert.match(ui.$('c1-veto').textContent,side>0?/跌至/:/升至/);
+    const noVote=structuredClone(issue);
+    noVote.guard.c1.scores[0]*=-1;
+    noVote.guard.c1.groups[0]="split";
+    renderConfidence(ui,{...state,group:noVote,record:null,decision:null});
+    assert.equal(ui.$('focus-direction').textContent,'分歧 · 观望');
+    assert.match(ui.$('focus-reason').textContent,side>0?/G2 偏多，C1 偏空/:/G2 偏空，C1 偏多/);
+    assert.equal(ui.$('gate-vote').className,'hold');
+    assert.equal(ui.$('c1-veto').textContent,'');
+    assert.equal(ui.$('c1-plan').hidden,true);
+    renderConfidence(ui,state);
     assert.match(ui.$('same-30').textContent,/前 2%/);
     assert.equal(ui.$('strength-sample').hidden,false);
     if(venue==='okx') assert.match(ui.$('strength-sample').textContent,/573 \/ 986/);
@@ -102,12 +117,17 @@ for(const venue of ['okx','bn']) {
     assert.match(ui.$('focus-status').textContent,side>0?/多向/:/空向/);
     assert.match(ui.$('q1-note').textContent,/扣费盈利/);
     for(const diff of [{checking:true},{live:false},{withdrawn:[true,false,false]},{paused:true},
+      {quote:{...q,trade_id:q.trade_id-1}},{record:{...record,signal:{...signal,used:4}}},
       {now:t+step},{now:t+11000},{quote:{...q,price:stop}},{venue:'wrong'}]) {
       renderConfidence(ui,{...state,...diff});
       assert.equal(ui.$('c1-plan').hidden,true);
       assert.equal(ui.$('c1-past').hidden,true);
-      if(diff.withdrawn||diff.paused||diff.live===false||diff.venue)
+      assert.equal(ui.$('c1-band').textContent,'');
+      if(diff.withdrawn||diff.paused||diff.live===false||diff.venue||diff.now||diff.quote?.trade_id<q.trade_id) {
         assert.equal(ui.$('strength-sample').hidden,true);
+        assert.equal(ui.$('gates').hidden,true);
+        assert.equal(ui.$('gate-rank').textContent,'—');
+      }
     }
     admitted++;
   }
@@ -125,3 +145,19 @@ for(const s of [-1,1]) {
 assert.throws(()=>breakEven(0,100));
 assert.throws(()=>breakEven(1,0));
 console.log("PASS exact two-leg cost threshold for both sides");
+
+for(const s of [-1,1]){
+  const limit=waitLimit(s,50000,20,50000-s*150);
+  assert.ok(Math.abs(limit-(50000-s*100))<1e-7);
+  assert.equal(waitLimit(s,50000,20,50000-s*75),50000-s*75);
+  const tag={scores:[s*.2,s*.3,0],levels:[4,2,0]};
+  assert.equal(checkpoints(tag,s,null).gap[0],"待核");
+  assert.equal(checkpoints(tag,s,{reason:'spacing',used:1}).gap[1],"hold");
+  assert.equal(checkpoints(tag,s,{reason:'quota',used:4}).quota[1],"hold");
+  assert.equal(checkpoints(tag,s,{reason:'admitted',used:3}).quota[1],"pass");
+  assert.equal(checkpoints(tag,0,{reason:'guard',used:3}).vote[0],"G2 观望");
+  assert.equal(checkpoints({...tag,scores:[s*.2,-s*.3,0]},s,null).pair[1],"hold");
+}
+assert.throws(()=>waitLimit(0,50000,15,51000));
+assert.throws(()=>waitLimit(1,50000,10,49000));
+console.log("PASS agreement, strength, spacing, quota and first adverse boundary");
