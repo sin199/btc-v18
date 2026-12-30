@@ -1,0 +1,21 @@
+{
+  "active": [
+    473798,
+    316478
+  ],
+  "bytes": 124071441,
+  "grid": "cf1e1316b92ff13c1c9df9b7cbc124c62697859c76fcfc57b55b8336ce69b59d",
+  "interval": 300,
+  "missing": [
+    0,
+    0
+  ],
+  "pages": 1098,
+  "pairs": [
+    "BTC",
+    "USDT"
+  ],
+  "rows": 474048,
+  "start": 1653868800,
+  "stop": 1796083200
+}
