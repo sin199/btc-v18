@@ -1,0 +1,15 @@
+calendar,menu,flexible,upper2,upper5,capacity,flips600,flips725
+Swap,X,0,408,388,553,,
+Swap,pair,12,414,393,561,,
+Swap,prior,54,426,409,583,,
+Swap,dollar,27,420,402,574,,
+Swap,plus_B,69,432,416,594,,
+Swap,plus_fade,85,440,425,605,32,
+Swap,free,725,725,725,725,32,120
+Wait,X,0,405,387,552,,
+Wait,pair,1,405,387,552,,
+Wait,prior,1,405,387,552,,
+Wait,dollar,1,405,387,552,,
+Wait,plus_B,1,405,387,552,,
+Wait,plus_fade,1,405,387,552,,
+Wait,free,725,725,725,725,33,121
