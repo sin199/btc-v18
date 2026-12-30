@@ -1,0 +1,15 @@
+{
+  "bad_post": 4,
+  "bad_pre": 0,
+  "endpoint_flags": 0,
+  "episodes": {
+    "primary": 13418,
+    "recent": 2479
+  },
+  "errors": 0,
+  "forecasts": 2782,
+  "missing": 0,
+  "paths": 11128,
+  "referenced": 22256,
+  "settlements": 677
+}
