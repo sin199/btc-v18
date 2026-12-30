@@ -1,0 +1,12 @@
+{
+  "call_n": 58711,
+  "extra_observations": 6161,
+  "minutes": 36695,
+  "n": 319057,
+  "outside_strike": 67810,
+  "outside_term": 135485,
+  "overlapping_minutes": 685,
+  "overlaps_inconsistent": 0,
+  "put_n": 47762,
+  "special": 9289
+}
