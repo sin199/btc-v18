@@ -1,6 +1,7 @@
 import {market, directionMarket, opening, quote, settlement, planPath} from "./market.mjs";
 import {latest} from "./model.mjs";
 import {loadDirection, direction} from "./direction.mjs";
+import {loadD5, predictD5, primaryModel, decision} from "./d5.mjs";
 import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs";
 
 const $ = id => document.getElementById(id);
@@ -71,18 +72,56 @@ const serialize = (name, fn) => navigator.locks ?
   navigator.locks.request("v23/"+name,{signal:AbortSignal.timeout(1400)},fn) : fn();
 const entries = new Map();
 const models = new Map();
+const d5Models = new Map();
+
+// Start the small optional file early. A late or failed load must not lose a D1 slot.
+function prepareD5(key) {
+  if (!d5Models.has(key)) {
+    const state = {};
+    d5Models.set(key,state);
+    state.ready = loadD5(key).then(m=>{state.model=m;}).catch(()=>{d5Models.delete(key);});
+  }
+  return d5Models.get(key);
+}
 const retry = new Map();
 const planRows = new Map();
 let venue = "okx", generation = 0, hours = 4, candles = [], signal, shownDirection, quoteNow;
 let nextMarket = 0, nextDirection = 0, nextQuote = 0, nextAudit = 0, nextPlan = 0, nextAdmit = 0, lastVenueStart;
-let pendingDirection;
+let pendingDirection, pendingPaint;
 let marketJob, directionJob, admitJob, quoteJob, planBusy = false, auditBusy = false, pathPending = false;
 let requireQuote = false;
 let quoteFault = "", forecastFault = "", entryFault = "", ledgerFault = "", ledger;
 
+// In the single-file build the app's local fetch reads only entry weights.
+// All exchange traffic (including the waiting bar) must use the public client.
+const refused = new Map();
+const exchangeFeed = key => async (url, options) => {
+  if (refused.has(key)) throw Error(refused.get(key));
+  let reply;
+  try {
+    reply = await globalThis.fetch(url, options);
+  } catch (error) {
+    if (error?.name === "TypeError") throw Error("浏览器未能读取公开行情，请检查网络。可先查看离线回放。");
+    throw error;
+  }
+  if ([401,403,407,451].includes(reply.status)) {
+    const label = key === "okx" ? "OKX" : "币安";
+    refused.set(key,label+" 公开行情访问受限（HTTP "+reply.status+"），已停止该市场请求。可查看离线回放。");
+  }
+  if (refused.has(key)) throw Error(refused.get(key));
+  return reply;
+};
+
 function accountForVenue() {
   if (!active() || lastVenueStart === venue) return;
   lastVenueStart = venue;
+  prepareD5(venue);
+  $("study-note").textContent = venue==="okx" ?
+    "研究版 · OKX 20 小时前瞻中，D5 三个期限均落后。60 分钟 D1 命中 137/240，D5 命中 132/240。原站仍用 D1。" :
+    "研究版 · 币安 180 日回放中，D1 三个期限均领先。20 小时前瞻仅覆盖 OKX。";
+  $("selection-rule").textContent = venue==="okx" ?
+    "OKX 由 D5 主判。只在 30、45 分钟标精选。近 11 天回放中，60 分钟筛选后命中率下降。若起止价都晚一分钟，45 分钟精选也低于全量（52.79% 对 53.74%）。" :
+    "币安在较长回放里 D1 更准，沿用 D1 主判。三个期限都可标精选。";
   try {
     ledgerFault = "";
     ledger = createLedger(localStorage,()=>{ledgerFault = "发现损坏的浏览器记录，已排除。";});
@@ -242,9 +281,24 @@ function drawQuote() {
 function drawDirections(group = shownDirection) {
   const now = clock();
   const ok = active() && group && now < group.bar+step && fresh(quoteNow,venue,now) && !quoteFault && !requireQuote;
+  const paired = ok && !!group.d5;
+  const primary = ok && !paired ? "D1" : primaryModel(venue);
+  const other = primary==="D1" ? "D5" : "D1";
+  $("forecast-tag").textContent = ok && !paired ? "仅 D1" : primary+" 主判 · "+other+" 对照";
+  $("dock-venue").textContent = (venue==="okx"?"OKX":"币安")+" · "+primary;
   for (let i=0;i<horizons.length;i++) {
-    const side = ok ? group.calls[i].direction : 0;
+    const call = ok ? group.calls[i] : null;
+    const side = call?.shown?.direction ?? call?.direction ?? 0;
     const caption = side === 1 ? "看涨" : side === -1 ? "看跌" : "待核验";
+    const pick = call?.shown?.highlight;
+    const note = !ok ? "—" : !paired ? "仅 D1" : pick ? "精选 · 同向" :
+      call.shown.same ? "同向" : other+(side===1 ? " 看跌" : " 看涨");
+    $("card-"+horizons[i]).className = pick ? "picked" : "";
+    for (const prefix of ["quality-","dock-quality-"]) {
+      const node=$(prefix+horizons[i]);
+      if (node.textContent!==note) node.textContent=note;
+      node.className=pick ? "highlight" : "";
+    }
     for (const prefix of ["dir-","dock-"]) {
       const node = $(prefix+horizons[i]);
       if (caption !== node.textContent) node.textContent = caption;
@@ -255,32 +309,72 @@ function drawDirections(group = shownDirection) {
     "首次可见 "+preciseDate.format(group.firstVisibleAt) : "首次可见 —";
   $("dir-base").textContent = ok && group.quote ?
     "同所成交 "+amount(group.quote.price)+" · #"+group.quote.trade_id : "核验起点 —";
-  const disagreement = ok ? group.calls.filter(c=>!c.agreement).map(c=>c.minutes) : [];
-  $("dir-note").textContent = ledgerFault || forecastFault || (ok ?
-    (disagreement.length ? disagreement.join("、")+" 分钟的两种子模型方向不同。" : "各期限按原判断独立核验。") :
-    "等待新确认收盘和五秒内的同所成交。");
+  const seconds=Math.ceil((step-now%step)/1000);
+  $("next-direction").textContent=refused.has(venue) ? "实时行情已暂停" : "距下次收盘 "+Math.floor(seconds/60)+" 分 "+
+    String(seconds%60).padStart(2,"0")+" 秒";
+  const disagreement = paired ? group.calls.filter(c=>!c.shown.same).map(c=>c.minutes) : [];
+  $("dir-note").textContent = ledgerFault || forecastFault || (!ok ?
+    "等待新确认收盘和五秒内的同所成交。" : !paired ? "此时点仅登记 D1，不补算 D5。" :
+    disagreement.length ? disagreement.join("、")+" 分钟方向不同，两版都按同一成交核验。" :
+    "两版同向，仍可能判断错误。");
+}
+
+function pairedAudit(h,p) {
+  const rate=(num,den)=>den ? (100*num/den).toFixed(2)+"%" : "—";
+  const focus=p?.highlight;
+  for (const key of ["d5","d1","focus"]) {
+    const num=key==="focus"?focus?.correct:p?.[key], den=key==="focus"?focus?.verified:p?.verified;
+    const excluded=key==="focus" && focus && !focus.enabled;
+    $(key+"-rate-"+h).textContent = excluded?"—":rate(num,den);
+    $(key+"-count-"+h).textContent = excluded?"不筛选":p?num+"/"+den:"—";
+  }
+  $("coverage-"+h).textContent = focus?.enabled && p.verified ?
+    (100*focus.verified/p.verified).toFixed(1)+"%" : "—";
+  $("pair-audit-"+h).textContent = p ? h+" 分钟 · 已发 "+p.issued+" · 待核 "+p.pending+
+    " · 缺测 "+p.missing+" · 撤回 "+p.withdrawn+" · 改对 "+p.fixed+" · 改错 "+p.broken+
+    (focus.enabled?" · 精选待核 "+focus.pending+"、缺测 "+focus.missing:"") : h+" 分钟 · 待核验";
 }
 
 function drawAudit() {
   const result = ledger ? summarize(ledger,venue,clock()) : [];
   for (const h of horizons) {
     const row = result.find(r=>r.minutes === h);
+    pairedAudit(h,row?.paired);
     $("rate-"+h).textContent = row?.verified ? (100*row.correct/row.verified).toFixed(2)+"%" :
       row ? "待验证" : "—";
     for (const stat of ["correct","verified","pending","missing","missed","withdrawn"]) {
       $(stat+"-"+h).textContent = row ? row[stat] : "—";
     }
-    const base = row?.baseline;
-    $("baseline-"+h).textContent = base?.n ?
-      h+" 分钟 · 同批 "+base.n+" 组 · D1 "+base.model+" · 固定涨 "+base.up+" · 固定跌 "+base.down+
+    const base = row?.paired.baseline;
+    $("paired-baseline-"+h).textContent = base?.n ?
+      h+" 分钟 · 同批 "+base.n+" 组 · D5 "+base.d5+" · D1 "+base.d1+" · 固定涨 "+base.up+" · 固定跌 "+base.down+
         " · 顺上小时 "+base.trend+" · 逆上小时 "+base.fade : h+" 分钟 · 待核验";
+    const prior=row?.baseline;
+    $("baseline-"+h).textContent = prior?.n ?
+      h+" 分钟 · 已核 "+prior.n+" 组 · D1 "+prior.model+" · 固定涨 "+prior.up+" · 固定跌 "+prior.down+
+        " · 顺上小时 "+prior.trend+" · 逆上小时 "+prior.fade : h+" 分钟 · 待核验";
   }
-  $("audit-note").textContent = ledgerFault || "本浏览器 · 首次打开该市场后开始统计 · 重叠时点共享行情";
+  const p=result[0]?.paired;
+  $("pair-coverage").textContent = p ?
+    "启用对照后，同批签发 "+p.issued+" 组，仅 D1 签发 "+p.d1Only+" 组，漏发 "+p.missed+" 组。" : "";
+  $("audit-note").textContent = ledgerFault || (p?.issued ?
+    "本浏览器同批已发 "+p.issued+" 组 · 待核 "+p.pending+" / "+result[1].paired.pending+
+    " / "+result[2].paired.pending+"（30、45、60 分钟）" : "等待本浏览器首次可见的同批判断。");
   $("export").disabled = !ledger;
 }
 
 function draw() {
   syncDirectionDock();
+  const denial = refused.get(venue);
+  if (denial) {
+    pendingDirection = null;
+    signal = null;
+    requireQuote = true;
+    quoteFault = "访问受限";
+    forecastFault = entryFault = denial;
+    if ($("feed").textContent !== denial) status(denial,"error");
+    $("refresh").disabled = true;
+  }
   drawQuote();
   if (shownDirection && clock() >= shownDirection.bar+step) shownDirection = null;
   if ((quoteFault || !fresh(quoteNow,venue,clock())) && shownDirection?.firstVisibleAt) {
@@ -326,12 +420,18 @@ async function admit(prediction,at) {
       return;
     }
     // The second foreground animation frame records a browser paint receipt.
-    const provisional = {bar:prediction.t,quote:startQuote,
-      calls:horizons.map((minutes,i)=>({minutes,direction:prediction.directions[i],agreement:prediction.agreement[i]}))};
+    const provisional = {bar:prediction.t,quote:startQuote,d5:prediction.d5,
+      calls:horizons.map((minutes,i)=>({minutes,direction:prediction.directions[i],agreement:prediction.agreement[i],
+        shown:decision(prediction.venue,i,prediction.directions[i],prediction.d5)}))};
     shownDirection = provisional;
     drawQuote();
     drawDirections();
-    if (await visibleFrame() && at === generation) {
+    const paint = {at, ready:visibleFrame()};
+    pendingPaint = paint;
+    let painted;
+    try { painted = await paint.ready; }
+    finally { if (pendingPaint === paint) pendingPaint = null; }
+    if (painted && at === generation) {
       try {
         if (shownDirection !== provisional || quoteFault || requireQuote) throw Error("显示前成交证据失效。");
         shownDirection = ledger.issue(prediction,startQuote,clock());
@@ -381,11 +481,17 @@ async function pollDirection() {
   }
   directionJob = at;
   try {
+    const extra=prepareD5(selected);
     const [read,m] = await Promise.all([
-      directionMarket(selected), memo(models,selected,()=>loadDirection(selected)),
+      directionMarket(selected,exchangeFeed(selected)), memo(models,selected,()=>loadDirection(selected)),
+      now+5000<slot+issueWindow ? extra.ready : undefined,
     ]);
     if (at !== generation || !active()) return;
     const prediction = direction(selected,read.bars,read.asOf,m);
+    if (extra.model) {
+      try { prediction.d5=predictD5(selected,read.bars,read.asOf,extra.model); }
+      catch { d5Models.delete(selected); } // Keep the original forecast and mark it D1-only.
+    }
     if (prediction.t !== slot || clock() >= slot+issueWindow) throw Error("收盘数据未在本根时限内就绪。");
     prediction.hourSide = Math.sign(read.bars.at(-1).close-read.bars.at(-13).close);
     chartSnapshot(read.bars);
@@ -440,6 +546,10 @@ async function tryAdmit() {
 async function updateEntry(selected,read,at) {
   try {
     const m = await entryModel(selected);
+    // A synchronous entry-history scan can otherwise block both direction frames.
+    // Use the existing paint deadline. Never wait on an unrelated venue or generation.
+    if (pendingPaint?.at === at) await pendingPaint.ready;
+    if (at !== generation || !active() || refused.has(selected)) return;
     let next = latest(selected,read.bars,read.asOf,m);
     if (at !== generation || !active() || clock() >= next.valid_before) return;
     next = plansForVenue().find(r=>r.signal.t === next.t)?.signal || next;
@@ -447,10 +557,10 @@ async function updateEntry(selected,read,at) {
     if (!next.side || !ledger) return;
     pathPending = true;
     drawPlans();
-    const q = await quote(selected);
+    const q = await quote(selected,exchangeFeed(selected));
     if (at !== generation || !active() || clock() >= next.valid_before) return;
     acceptQuote(q);
-    const path = await planPath(selected,next,fetch,q);
+    const path = await planPath(selected,next,exchangeFeed(selected),q);
     await serialize("plan/"+selected+"/"+next.t,()=>{
       if (at !== generation || !active() || clock() >= next.valid_before) return;
       const record = ledger.plan(next,clock());
@@ -472,7 +582,7 @@ async function refresh() {
   accountForVenue();
   status("核验 "+(selected==="okx"?"OKX":"币安")+" 闭合行情");
   try {
-    const read = await market(selected);
+    const read = await market(selected,exchangeFeed(selected));
     if (at !== generation || !active()) return;
     const close = read.bars.at(-1);
     chartSnapshot(read.bars);
@@ -495,7 +605,7 @@ async function refresh() {
     draw();
   } finally {
     if (marketJob === at) marketJob = null;
-    if (at === generation) $("refresh").disabled = false;
+    if (at === generation) $("refresh").disabled = refused.has(selected);
   }
 }
 
@@ -504,7 +614,7 @@ async function pollQuote() {
   if (quoteJob === at || !active()) return;
   quoteJob = at;
   try {
-    const q = await quote(venue);
+    const q = await quote(venue,exchangeFeed(venue));
     if (at === generation && active()) acceptQuote(q);
   } catch (error) {
     if (at === generation && !fresh(quoteNow,venue,clock())) quoteFault = error.message || "行情连接中断";
@@ -526,7 +636,7 @@ async function trackPlan(record) {
       updatePlan(record,openingStates,{status:"opening_window_elapsed"});
     } else if (now >= p.entry_open_ms) {
       try {
-        const result = await opening(selected,record.signal);
+        const result = await opening(selected,record.signal,exchangeFeed(selected));
         if (active() && clock() <= p.entry_open_ms+grace && result.status !== "pending_open") {
           updatePlan(record,openingStates,{status:result.status,openTrade:result.open_trade});
         }
@@ -540,7 +650,7 @@ async function trackPlan(record) {
         return true;
       }
       try {
-        const path = await planPath(selected,record.signal,fetch,quoteNow);
+        const path = await planPath(selected,record.signal,exchangeFeed(selected),quoteNow);
         if (path.stopTouched) updatePlan(record,openingStates,{status:"wait_stop",pathTrade:path});
       } catch {
         return false;
@@ -549,7 +659,7 @@ async function trackPlan(record) {
   } else if (record.status === "entry_confirmed") {
     if (now >= p.deadline_ms) {
       try {
-        const end = await settlement(selected,p.deadline_ms);
+        const end = await settlement(selected,p.deadline_ms,exchangeFeed(selected));
         if (end) updatePlan(record,["entry_confirmed"],{status:"path_unverified",endTrade:end});
         else if (clock()>p.deadline_ms+grace) updatePlan(record,["entry_confirmed"],{status:"end_unverified"});
       } catch {
@@ -591,7 +701,7 @@ async function pollPlans() {
 async function pollAnswers() {
   if (!ledger || auditBusy || !active()) return;
   const checkedLedger = ledger, now = clock();
-  const due = ["okx","bn"].flatMap(key=>checkedLedger.issues(key)).flatMap(issue =>
+  const due = ["okx","bn"].filter(key=>!refused.has(key)).flatMap(key=>checkedLedger.issues(key)).flatMap(issue =>
     issue.calls.filter(call=>now >= call.due+1000 && !checkedLedger.answer(issue,call))
       .map(call=>({issue,call,key:issue.id+"/"+call.minutes})),
   ).filter(row=>now >= (retry.get(row.key)?.at || 0))
@@ -602,7 +712,7 @@ async function pollAnswers() {
     await Promise.all(due.map(async ({issue,call,key}) => {
       if (!active()) return;
       try {
-        const end = await settlement(issue.venue,call.due);
+        const end = await settlement(issue.venue,call.due,exchangeFeed(issue.venue));
         if (end) await serialize("end/"+key,()=>checkedLedger.settle(issue,call,end,clock()));
       } catch {
         // An answer requires the two adjacent trades.
@@ -660,13 +770,15 @@ $("export").onclick = () => {
   if (!ledger) return;
   const items = ["okx","bn"].map(key=>{
     const issues = ledger.issues(key);
-    return {venue:key,trackingFrom:ledger.start(key),stats:summarize(ledger,key,clock()),
+    return {venue:key,trackingFrom:ledger.start(key),comparisonFrom:ledger.comparisonStart(key),
+      stats:summarize(ledger,key,clock()),
       plans:ledger.plans(key),issues:issues.map(issue => ({...issue,
         withdrawal:ledger.withdrawal(issue),
         outcomes:issue.calls.map(call=>ledger.answer(issue,call)),
       }))};
   });
-  const payload = {schema:1,exportedAt:clock(),clock:"Browser UTC with exchange clock check; first visible frame receipt",
+  const payload = {schema:2,exportedAt:clock(),clock:"Browser UTC with exchange clock check; first visible frame receipt",
+    fields:{direction:"original D1",shown:"primary direction and agreement at issue",paired:"only simultaneous D1 and D5"},
     markets:items};
   const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const href = URL.createObjectURL(blob), a = document.createElement("a");
@@ -719,12 +831,14 @@ function tick() {
   if (!active()) return;
   const now = clock();
   accountForVenue();
-  if (now >= nextQuote) void pollQuote();
-  if (now >= nextDirection) void pollDirection();
-  if (now >= nextMarket) void refresh();
-  if (now >= nextPlan) void pollPlans();
+  if (!refused.has(venue)) {
+    if (now >= nextQuote) void pollQuote();
+    if (now >= nextDirection) void pollDirection();
+    if (now >= nextMarket) void refresh();
+    if (now >= nextPlan) void pollPlans();
+    if (now >= nextAdmit) void tryAdmit();
+  }
   if (now >= nextAudit) void pollAnswers();
-  if (now >= nextAdmit) void tryAdmit();
   draw();
   const auditFrame = Math.floor(now/3000);
   if (auditFrame !== tick.lastAudit) {

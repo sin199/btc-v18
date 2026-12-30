@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>V23 · D5 方向回放</title>
+<style>
+*{box-sizing:border-box}
+:root{background:#0a111b;color:#edf4fd;font:16px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;--line:#2c3d52;--muted:#adbed2;--a:#7ae4cf}
+body,h1,h2,p{margin:0}
+main{max-width:940px;width:94%;margin:auto;padding:22px 0 50px}
+header,.row,.switches,nav,.compare{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.row,.switches{justify-content:space-between}
+header{padding:0 2px 17px;border-bottom:1px solid var(--line)}
+a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}
+.eyebrow,small,.muted,details{font-size:.86rem;color:var(--muted)}
+h1{font-size:clamp(1.35rem,4vw,2.1rem);margin-top:20px;letter-spacing:-.02em}
+h2{font-size:1.01rem}
+.switches{gap:9px;margin-top:20px}
+nav{background:#101b2a;border:1px solid var(--line);border-radius:10px;gap:2px;padding:3px}
+button{cursor:pointer;min-height:38px;padding:6px 13px;border:0;font:inherit;font-size:.9rem;color:#bdcce0;background:transparent;border-radius:7px}
+button[aria-pressed=true]{color:white;background:#29445d;font-weight:650}
+button:hover{background:#1f354a}
+button:disabled{color:#7e90a9;cursor:default}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+[hidden]{display:none!important}
+.steps{margin-top:12px}
+.steps button,#revisit,select{color:#dbe9f7;border:1px solid #486077;background:#19283b;border-radius:8px}
+.steps button:disabled{opacity:.55}
+.steps button:enabled:hover,#revisit:hover{background:#29445d}
+select{padding:7px 10px;max-width:100%;font:inherit;font-size:.9rem}
+#revisit{margin-top:12px}
+#position{margin:6px 0;width:100%;height:24px;accent-color:var(--a);cursor:pointer}
+#callout{border-left:3px solid var(--a);padding:4px 10px;background:#182b3d}
+#example-cards{justify-content:space-between;gap:14px}
+#example-cards b{font-size:1.05rem}
+#time{color:#d4e5fa}
+article,section{min-width:0;border:1px solid var(--line);border-radius:16px;background:#131f2d;padding:19px}
+article{background:linear-gradient(125deg,#172d41,#121e2d 90%);margin-top:12px}
+#primary{font-weight:700;color:var(--a);font-size:.9rem}
+#headline{font-weight:700;font-size:clamp(1.8rem,6.5vw,2.9rem);letter-spacing:-.035em;margin:8px 0}
+#headline span{color:#a0b6ca;font-size:.78em}
+#change{font-size:1rem;font-weight:600}
+.positive{color:var(--a)}.negative{color:#ffc483}
+.bar{display:grid;grid-template-columns:3.2em 1fr 4.8em;gap:9px;align-items:center;font-size:.9rem;margin-top:12px}
+.track{height:10px;border-radius:5px;background:#22364b;position:relative}
+.track:after{content:"";position:absolute;top:-4px;bottom:-4px;width:1px;left:50%;background:#eff7ff9c}
+.track i{display:block;background:#859fbd;border-radius:5px;height:100%}
+.track i.accent{background:#69dac8}
+.bar b{text-align:right}
+.grid{display:grid;gap:12px;margin-top:12px;grid-template-columns:1fr 1fr}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem;text-align:right}
+th,td{font-weight:500;padding:9px 0;border-bottom:1px solid var(--line)}
+th{color:var(--muted)}th:first-child,td:first-child{text-align:left}
+p+p,table+p,.fine{margin-top:9px}
+.compare{gap:22px;margin:12px 0}
+.compare b{font-size:1.4rem;display:block;font-weight:650}
+details{margin-top:16px;padding:14px;border-top:1px solid var(--line)}
+summary{cursor:pointer;color:#c6daee}
+details p{margin-top:10px}
+@media(max-width:730px){.grid{grid-template-columns:1fr}.switches{justify-content:flex-start}article,section{padding:15px}button{padding:5px 10px}.compare{gap:16px}}
+@media(max-width:360px){table{font-size:.78rem}.compare b{font-size:1.12rem}.bar{font-size:.82rem}button{font-size:.82rem}}
+</style>
+</head>
+<body>
+<main>
+<header><b>V23 · BTC 永续</b><a href="./index.html">返回方向看板 ↗</a></header>
+<h1>同一批行情，哪个方向更准？</h1>
+<p class="muted">历史回放按五分钟收盘价计分。当前浏览器的首次可见判断在主看板单独核验。</p>
+<div class="switches">
+<nav aria-label="交易所"><button data-venue="okx" aria-pressed="true">OKX</button><button data-venue="bn" aria-pressed="false">币安</button></nav>
+<nav aria-label="核验窗口"><button data-window="archive" aria-pressed="true" id="long">滚动 365 日</button><button data-window="recent" aria-pressed="false">新增 11 日</button><button data-window="forward" aria-pressed="false" id="signed" hidden>20 小时前瞻</button></nav>
+<nav aria-label="方向期限"><button data-h="30" aria-pressed="false">30 分钟</button><button data-h="45" aria-pressed="false">45 分钟</button><button data-h="60" aria-pressed="true">60 分钟</button></nav>
+</div>
+<noscript>启用 JavaScript 可切换市场、期限和回放窗口。原始数据见下方研究链接。</noscript>
+<article aria-live="polite">
+  <div class="row"><h2 id="name">全量同批命中率</h2><span id="primary"></span></div>
+  <div class="row"><div id="headline"></div><span id="change"></span></div>
+  <p id="difference"></p>
+  <div class="bar"><span>D1</span><div class="track"><i id="old"></i></div><b id="rate1"></b></div>
+  <div class="bar"><span>D5</span><div class="track"><i id="new" class="accent"></i></div><b id="rate5"></b></div>
+  <p id="interval" class="fine muted"></p>
+  <p id="range" class="fine muted"></p>
+  <p id="preview" class="fine" hidden></p>
+  <button id="revisit">逐条查看近 11 日的判断 →</button>
+</article>
+<section class="steps" id="forward-info" hidden>
+  <h2>签发与成交核验</h2>
+  <p class="fine" id="published"></p>
+  <p class="muted" id="after"></p>
+  <p class="muted">研究机签发与用户屏幕首次可见的时刻可能不同。只观察了约十个两小时块，换一段行情，结果可能反转。
+    <a href="https://github.com/sin199/btc-v18/blob/research/v23-direction-accuracy-3f8bebc/research/shared/v23/d5/FINAL.md">查看原始证据和限制 ↗</a>
+  </p>
+</section>
+<section class="steps" id="review" hidden aria-labelledby="example-title">
+  <div class="row">
+    <h2 id="example-title">逐条回放</h2>
+    <label><small>查看</small>
+      <select id="filter" aria-label="筛选历史判断">
+        <option value="all">全部时点</option>
+        <option value="changed">两版方向不同</option>
+        <option value="fixed">D5 改对</option>
+        <option value="broken">D5 改错</option>
+        <option value="miss">两版都错</option>
+        <option value="pick" id="pick">精选时点</option>
+      </select>
+    </label>
+  </div>
+  <p id="focus" class="muted fine"></p>
+  <input id="position" type="range" min="0" max="0" step="1" value="0" aria-label="选取历史收盘时点">
+  <div class="row">
+    <button id="back">上一条</button>
+    <span id="position-text"></span>
+    <button id="next">下一条</button>
+  </div>
+  <div aria-live="polite">
+    <p class="fine" id="time"></p>
+    <div class="compare" id="example-cards">
+      <div><small>原版 D1</small><b id="then-one"></b></div>
+      <div><small>新版 D5</small><b id="then-five"></b></div>
+      <div><small>实际方向</small><b id="then-move"></b></div>
+      <div><small>起止价 · USDT</small><b id="then-prices"></b></div>
+    </div>
+    <p id="callout"></p>
+  </div>
+  <p class="muted fine">只浏览已核判断，不改变全量分母。回放没有写入本机的首显记录。</p>
+</section>
+<div class="grid">
+<section><h2>同批对照</h2>
+<table><thead><tr><th>方法</th><th>正确 / 已核</th><th>命中率</th></tr></thead><tbody id="controls"></tbody></table>
+<p class="muted" id="flat"></p></section>
+<section><h2>两版同向且 D5 较强</h2>
+<div id="highlight" class="compare"></div>
+<p id="choice"></p>
+<p id="remaining"></p>
+<p class="muted" id="share"></p>
+<p class="muted">两版在这个子集上方向相同。筛选会减少信号，全量统计仍包含所有失误。</p></section>
+<section><h2>上涨、下跌分别看</h2>
+<table><thead><tr><th>口径</th><th>D1</th><th>D5</th></tr></thead><tbody id="sides"></tbody></table>
+<p class="muted">识别率按实际涨跌分组。命中率按模型判涨、判跌分组。</p></section>
+<section><h2>减少样本重叠后</h2>
+<table><thead><tr><th>方法</th><th>正确 / 已核</th><th>命中率</th></tr></thead><tbody id="separate"></tbody></table>
+<p id="sample" class="muted"></p>
+<p id="thin-subset"></p>
+<p id="shifts" class="muted"></p>
+<p class="muted" id="qualification"></p></section>
+</div>
+<section id="later" style="margin-top:12px">
+<h2>起价和到期价都晚一分钟，会怎样？</h2>
+<p id="delayed" class="fine"></p>
+<p id="delay-subset"></p>
+<p id="delay-note" class="muted"></p>
+</section>
+<details open><summary>如何读这些结果</summary>
+<p>两个交易所的行情高度相关，按市场单独核验。两版读取相同的 289 根已收盘五分钟线。D5 用成交量、波动和不同时间尺度的价格偏离判断。D1 和 D5 每根都给出涨跌，平价算错。</p>
+<p>历史回放每段最后 12 根只用于结算。滚动检验用每段之前的行情重新拟合两版。新增 11 日和 OKX 前瞻使用截至 2026 年 12 月 15 日的固定权重。历史窗口曾用于其他研究。配对区间重抽 10,000 次，滚动窗每块 7 日，11 日窗每块 2 日，前瞻每块 2 小时。未对多次比较作校正。</p>
+<p>收盘回放、研究机签发后按逐笔成交核验、用户在浏览器里首次看见方向，三者的起点价可能不同。模拟观察不涉及交易、资金费或收益。分数不代表单次成功概率。</p>
+<p><a href="https://github.com/sin199/btc-v18/tree/research/v23-direction-accuracy-3f8bebc/research/shared/v23/d5">查看预先登记的规则、计算程序和核验表 ↗</a></p>
+</details>
+</main>
+<script>
+const data=/*TABLES*/;
+const $=id=>document.getElementById(id), set=(id,s)=>$(id).textContent=s;
+const state={venue:"okx",window:"archive",h:"60"};
+const pct=n=>Number.isFinite(n)?(100*n).toFixed(2)+"%":"—", n=x=>x.toLocaleString("zh-CN");
+const points=x=>(x>0?"+":"")+(x*100).toFixed(2);
+const number=(a,b)=>n(a)+"/"+n(b);
+function tab(id,rows) {
+  const el=$(id); el.replaceChildren();
+  for(const values of rows) {
+    const tr=document.createElement("tr");
+    for(const value of values){const td=document.createElement("td");td.textContent=value;tr.append(td)}
+    el.append(tr);
+  }
+}
+const direction=d=>d>0?"涨":d<0?"跌":"平价";
+const stamp=t=>new Date(t).toISOString().slice(5,16).replace("T"," ");
+const exact=t=>new Date(t).toISOString().slice(5,23).replace("T"," ");
+const money=v=>v.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:8});
+let reviewed=[];
+function moveTo(value) {
+  const k=Math.min(reviewed.length-1,Math.max(0,Number(value)));
+  $("position").value=String(k);
+  $("back").disabled=k<=0;
+  $("next").disabled=k>=reviewed.length-1;
+  set("position-text",number(k+1,reviewed.length));
+  const {t,begin,end,one,five,actual,pick,expiry,timed}=reviewed[k];
+  const when=expiry?"签发 "+exact(t)+" → 成交 "+exact(expiry)+" UTC":
+    stamp(t)+" → "+stamp(t+Number(state.h)*60000)+" UTC";
+  set("time",when);
+  $("position").setAttribute("aria-valuetext",when);
+  set("then-one","看"+direction(one));
+  set("then-five","看"+direction(five));
+  set("then-move",direction(actual));
+  set("then-prices",money(begin)+" → "+money(end));
+  const outcome=actual===0?"到期平价，两版都计错":one===five ?
+    (five===actual?"两版都对":"两版都错") : five===actual?"D5 改对":"D5 改错";
+  set("callout",outcome+(pick?" · 精选":"")+" · "+state.h+" 分钟"+
+    (expiry?(timed?" · 首次到期前有 GitHub 时间证据":" · 早期时间证据不足"):"历史回放"));
+}
+function review() {
+  const group=data[state.venue][state.h], e=group[state.window].examples;
+  const key=$("filter").value||"all";
+  let old=0, current=0;
+  reviewed=[];
+  e.points.forEach(([begin,end,one,five,strong,issued,expiry,timed],i)=>{
+    const actual=Math.sign(end-begin), pick=!!strong && one===five && group.eligible;
+    const left=one===actual,right=five===actual;
+    if (!({all:true,changed:one!==five,fixed:right&&!left,broken:left&&!right,miss:!left&&!right,pick})[key]) return;
+    reviewed.push({t:issued??(e.first+i*300000),begin,end,one,five,actual,pick,expiry,timed});
+    old+=+left; current+=+right;
+  });
+  if (!reviewed.length) {
+    set("focus","这一组没有已核样本。");
+    $("position").disabled=$("back").disabled=$("next").disabled=true;
+    $("position").value=$("position").max="0";
+    set("position-text","0/0");
+    for (const id of ["time","then-one","then-five","then-move","then-prices","callout"]) set(id,"—");
+    return;
+  }
+  $("position").disabled=false;
+  set("focus","所选 "+number(reviewed.length,e.points.length)+" 条 · D1 命中 "+n(old)+" 次 · D5 命中 "+n(current)+" 次");
+  $("position").max=String(reviewed.length-1);
+  moveTo(0);
+}
+$("filter").onchange=review;
+$("position").oninput=()=>moveTo($("position").value);
+$("back").onclick=()=>moveTo(Number($("position").value)-1);
+$("next").onclick=()=>moveTo(Number($("position").value)+1);
+$("revisit").onclick=()=>{
+  for (const button of document.querySelectorAll("[data-window]")) {
+    if (button.dataset.window==="recent") button.onclick();
+  }
+  $("filter").focus();
+};
+function draw() {
+  const okx=state.venue==="okx", recent=state.window==="recent", h=state.h, live=state.window==="forward";
+  const group=data[state.venue][h], {all:r,separate:s,agree:c,strong:a}=group[state.window];
+  const f=group.forward;
+  $("signed").hidden=$("signed").disabled=!f;
+  $("preview").hidden=!f||live;
+  if(f&&!live) set("preview","另有 20 小时前瞻。D5 命中 "+number(f.all.d5,f.all.n)+
+    "，同批 D1 命中 "+number(f.all.d1,f.all.n)+"。结果单列，未用于选模。");
+  $("forward-info").hidden=!live;
+  if (live) {
+    set("published","固定 240 格，签发 "+f.issued+" 格，漏发 "+f.missed+" 格，已发缺测 "+f.missing+
+      " 格。"+f.early+" 格有首次到期前的 GitHub 时间证据。签发时起价最大价龄 "+(f.age/1000).toFixed(3)+" 秒。");
+    set("after",f.post?"改用签发后的首笔成交起算，D5 判对 "+number(f.post.d5,f.post.n)+
+      "，D1 判对 "+number(f.post.d1,f.post.n)+"。":"没有可核实的签发后起价。");
+  }
+  set("long",okx?"滚动 365 日":"滚动 180 日");
+  set("name",(okx?"OKX":"币安")+" · "+h+" 分钟全量命中率");
+  set("primary",okx?"看板主判 D5":"看板主判 D1");
+  $("revisit").hidden=recent||live;
+  $("review").hidden=!(recent||live);
+  if (recent||live) {
+    $("pick").hidden=$("pick").disabled=!group.eligible;
+    if (!group.eligible && $("filter").value==="pick") $("filter").value="all";
+    set("example-title",(okx?"OKX":"币安")+" · "+h+" 分钟逐条回放");
+    review();
+  }
+  $("headline").innerHTML="<span>"+pct(r.reference)+" → </span>"+pct(r.rate);
+  set("change","D5 比 D1 "+points(r.delta)+" 个百分点");
+  $("change").className=r.delta>0?"positive":"negative";
+  set("difference","同批已核 "+n(r.n)+" 次判断，D5 改对 "+n(r.fixed)+" 次，改错 "+n(r.broken)+" 次。");
+  set("rate1",pct(r.reference)); set("rate5",pct(r.rate));
+  $("old").style.width=pct(r.reference); $("new").style.width=pct(r.rate);
+  set("interval","竖线为 50%。差值的 95% 配对区间为 "+points(r.delta_lo)+" 至 "+points(r.delta_hi)+" 个百分点。"+
+    (r.delta_lo<=0 && r.delta_hi>=0 ? "区间包含零，差异尚不确定。":"本窗口的区间未跨零。"));
+  set("range",live?"2026-12-29 11:30 至 12-30 07:25 UTC · 固定时点，签发后按逐笔成交核验。区间按两小时分块配对重抽 10,000 次。":
+    "UTC 开盘日 · "+(recent?"2026-12-18 至 2026-12-28":(okx?"2025-12-16":"2026-06-19")+" 至 2026-12-15"));
+  const rows=(item,keys)=>keys.map(([title,key])=>[title,number(item[key],item.n),pct(item[key]/item.n)]);
+  const models=[["D5","d5"],["D1","d1"],["逆上小时","fade"]];
+  tab("controls",rows(r,[...models,["顺上小时","trend"],["固定涨","up"],["固定跌","down"]]));
+  set("flat","到期平价 "+n(r.flat)+" 次。上小时平价时，顺势和逆势都不记对。");
+  $("highlight").innerHTML=[["子集命中率",pct(c.rate)],["正确 / 已核",number(c.d5,c.n)],["覆盖率",pct(c.coverage)]]
+    .map(([label,val])=>"<div><small>"+label+"</small><b>"+val+"</b></div>").join("");
+  set("choice",group.eligible ? "该期限可标精选。长短两窗中，这个子集的命中率均高于两版各自的全量，覆盖均超过 10%。":
+    "该期限不标精选。新增 11 日中，这个子集没有超过 D5 全量。");
+  const rest=r.n-c.n;
+  const otherRate=key=>number(r[key]-c[key],rest)+"（"+pct((r[key]-c[key])/rest)+"）";
+  set("remaining",rest ? "其余 "+n(rest)+" 个时点，D1 判对 "+otherRate("d1")+"，D5 判对 "+otherRate("d5")+"。" :
+    "该窗口全部已核时点都在子集内。");
+  set("share","只按 D5 分数强度筛选时，D5 判对 "+number(a.d5,a.n)+"，同批 D1 判对 "+number(a.d1,a.n)+"。");
+  tab("sides",[["上涨识别率","up_recall"],["下跌识别率","down_recall"],["判涨命中率","up_precision"],["判跌命中率","down_precision"]].map(([label,k])=>[label,pct(r["d1_"+k]),pct(r["d5_"+k])]));
+  tab("separate",rows(s,models));
+  set("sample",live?"只按时间挑选。下一次起价不早于上次到期加 15 秒。全量每五分钟一次，样本高度重叠。":
+    "从首个位置起，每 "+h+" 分钟取一个位置。全量每五分钟一次，不能视为独立样本。");
+  const thin=group[state.window].separate_agree;
+  set("thin-subset",thin.n ? "以上 "+n(s.n)+" 次中，两版同向且 D5 较强的时点命中 "+
+      number(thin.d5,thin.n)+"。"+(thin.n<10?"样本很少，无法推断长期命中率。":"") :
+      "这次抽样中没有两版同向且 D5 较强的时点。");
+  const alignments=group[state.window].phases;
+  $("shifts").hidden=live;
+  if(!live) set("shifts","每次把起点后移 5 分钟，"+number(alignments.filter(x=>x>0).length,alignments.length)+
+    " 个起点优于 D1。各起点的命中率差为 "+points(Math.min(...alignments))+" 至 "+
+    points(Math.max(...alignments))+" 个百分点。");
+  set("qualification",live?"此处仅观察签发后的表现，不延时、不按结果改变模型或精选标记。":okx?"OKX 三期限的两段全量均超过 D1。长窗中对下跌的识别有改善，对上涨的识别下降。":
+    "币安三个期限在长窗里均未超过 D1，继续以 D1 为主。");
+  $("later").hidden=!okx||live;
+  if(okx&&!live) {
+    const {delay:d,delay_subset:v}=group[state.window];
+    const fraction=(a,b)=>number(a,b)+"（"+pct(a/b)+"）";
+    set("delayed","D1 命中 "+fraction(d.after_d1,d.n)+"，D5 命中 "+fraction(d.after_d5,d.n)+
+      "，相差 "+points((d.after_d5-d.after_d1)/d.n)+" 个百分点。");
+    set("delay-subset","两版同向且 D5 较强时命中 "+fraction(v.after_d5,v.n)+"，"+
+      (v.after_d5/v.n>d.after_d5/d.n?"高于":"不及")+"同期 D5 全量。");
+    set("delay-note","只移动两端价格，沿用原方向。用对应分钟的第一笔成交近似，"+
+      n(d.changed_label)+" 个结果改变，排除 "+n(r.n-d.n)+" 组越界或分钟数据不符的记录。");
+  }
+}
+for(const k of Object.keys(state)) {
+  const buttons=document.querySelectorAll("[data-"+k+"]");
+  for(const b of buttons) b.onclick=()=>{
+    if(b.disabled) return;
+    state[k]=b.dataset[k];
+    for(const x of buttons) x.setAttribute("aria-pressed",String(x===b));
+    if(state.window==="forward" && state.venue!=="okx") {
+      $("long").onclick();
+      return;
+    }
+    draw();
+  };
+}
+draw();
+</script>
+</body>
+</html>
