@@ -9,10 +9,11 @@ import {loadLocal,predictLocal} from './live/local.mjs';
 import {loadD6,predictD6} from './live/d6.mjs';
 import {contextFor,guardLocal} from './live/guard.mjs';
 import {directionGroup,step} from './live/ledger.mjs';
-import {loadBands,atPaint,assess,storageTagOK,renderConfidence,breakEven,waitLimit,checkpoints} from './live/advisor.mjs';
+import {loadOverlap,clusterTag,loadBands,atPaint,assess,storageTagOK,renderConfidence,breakEven,waitLimit,checkpoints} from './live/advisor.mjs';
 
 const read=target=>readFile(new URL(target,import.meta.url));
 const site=async url=>{
+  if(url.pathname.endsWith('/overlap.json')) return new Response(await read('../confidence/overlap.json'));
   if(url.pathname.endsWith('/bands.json')) return new Response(await read('../confidence/bands.json'));
   const dir={c1:'confidence/reference',q1:'confidence/q1results/reference',
     d1:'forward/weights',d6:'d6/weights',local:'d6/local_weights'};
@@ -25,6 +26,26 @@ const tamper=async url=>{
   return new Response(buf);
 };
 const bands=await loadBands(site);
+const overlap=await loadOverlap(site);
+await assert.rejects(loadOverlap(tamper),/校验/);
+await assert.rejects(loadOverlap(async()=>new Response("",{status:404})),/缺少/);
+assert.equal(overlap("okx","select",4).band.net_wins,249);
+assert.equal(overlap("bn","select",4).band.net_wins,45);
+assert.equal(overlap("okx","weak",4),null);
+assert.equal(overlap("okx","quiet",4),null);
+assert.equal(overlap("wrong","select",4),null);
+assert.equal(overlap("okx","split",4).band.hits,bands("okx",30,"split",4).hits);
+const selection={id:'v23',venue:'okx',bar:30*step,guard:{c1:{groups:['select']}},calls:[{shown:1}]};
+const visible={find:(venue,t)=>({venue,bar:t,guard:{c1:{groups:['quiet']}}})};
+assert.deepEqual(clusterTag(visible,selection),{key:"first"});
+assert.equal(clusterTag(null,selection).key,"unknown");
+assert.equal(clusterTag({find(){throw Error("missing");}},selection).key,"unknown");
+assert.equal(clusterTag({find:()=>({...selection,venue:"bn"})},selection).key,"unknown");
+const mixed={find:(venue,t)=>t===selection.bar-5*step?{...selection,bar:t,calls:[{shown:-1}]}:null};
+assert.deepEqual(clusterTag(mixed,selection),{key:"overlap",minutes:25,same:false});
+assert.equal(clusterTag(visible,visible.find('okx',30*step)),null);
+const recovered={find:(venue,t)=>t===selection.bar-step?{...selection,bar:t}:null};
+assert.deepEqual(clusterTag(recovered,selection),{key:"overlap",minutes:5,same:true});
 await assert.rejects(loadBands(tamper),/校验/);
 await assert.rejects(loadBands(async()=>new Response("",{status:404})),/暂缺/);
 assert.deepEqual(bands('okx',30,'select',4),{label:'同向，前 2%',hits:573,n:986,ci:[.53645091,.62579975]});
@@ -88,11 +109,22 @@ for(const venue of ['okx','bn']) {
     const bad=structuredClone(d);
     bad.guard.c1.groups[0]='split';
     assert.throws(()=>directionGroup(bad,q,t+5300),/不一致/);
-    const state={model:c1,historyOnly:q1,bands,group:issue,live:true,venue,withdrawn:[false,false,false],
+    const state={model:c1,historyOnly:q1,bands,overlap,group:issue,live:true,venue,withdrawn:[false,false,false],
       statusText:{},decision:signal,checking:false,now,quote:q,record};
     renderConfidence(ui,state);
     assert.equal(ui.$('c1-plan').hidden,false);
     assert.equal(ui.$('gates').hidden,false);
+    assert.match(ui.$('alert-cluster').textContent,/记录不全/);
+    assert.match(ui.$('strength-cost').textContent,venue==="okx"?/249 \/ 986/:/45 \/ 187/);
+    renderConfidence(ui,{...state,book:visible});
+    assert.match(ui.$('alert-cluster').textContent,/本轮首次/);
+    renderConfidence(ui,{...state,overlap:null});
+    assert.equal(ui.$('strength-cost').hidden,true);
+    assert.equal(ui.$('cluster-sample').hidden,true);
+    assert.equal(ui.$('c1-plan').hidden,false);
+    renderConfidence(ui,{...state,overlap:()=>overlap(venue==="okx"?"bn":"okx","select",4)});
+    assert.equal(ui.$('strength-cost').hidden,true);
+    renderConfidence(ui,state);
     for(const k of ['rank','pair','vote','gap','quota']) assert.equal(ui.$('gate-'+k).className,'pass');
     const veto=waitLimit(side,q.price,issue.guard.limitBp,stop);
     assert.ok(ui.$('c1-veto').textContent.includes(veto.toFixed(2)));
@@ -127,6 +159,8 @@ for(const venue of ['okx','bn']) {
         assert.equal(ui.$('strength-sample').hidden,true);
         assert.equal(ui.$('gates').hidden,true);
         assert.equal(ui.$('gate-rank').textContent,'—');
+        assert.equal(ui.$('alert-cluster').hidden,true);
+        assert.equal(ui.$('strength-cost').hidden,true);
       }
     }
     admitted++;

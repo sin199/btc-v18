@@ -186,6 +186,8 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(94px + env(sa
 .gates dd.pass { color:#a3f8df }
 .gates dd.hold { color:var(--gold) }
 .gates p { margin:8px 0; font-size:.84rem; line-height:1.6 }
+#strength-cost { margin:4px 0 6px; color:#d9c9ac }
+#alert-cluster { font-size:.875rem; margin:6px 0; color:#c0dcee; font-weight:550 }
 #c1-veto { color:var(--gold); margin-top:5px }
 body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(110px + env(safe-area-inset-bottom)) }
 @media(min-width:800px) {

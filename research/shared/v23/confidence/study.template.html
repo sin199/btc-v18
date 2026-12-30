@@ -93,6 +93,24 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right
     <details class="rule"><summary>连续信号和入场延迟的影响</summary><p id="sensitivity"></p>
      <p>以上幅度分析固定基准成本。下方按下一根开盘、目标和结构失效重算模拟收益，时点不同。</p></details>
   </section>
+  <details id="clusters" class="panel section" hidden>
+    <summary>重复提醒算几次机会</summary>
+    <div class="row between wide">
+      <label>方向<select id="cluster-side"><option value="both">多空合计</option><option value="long">偏多</option><option value="short">偏空</option></select></label>
+      <label>起点<select id="cluster-start"><option value="immediate">信号收盘</option><option value="later">五分钟后开盘</option></select></label>
+    </div>
+    <p class="small" id="cluster-desc"></p>
+    <div class="scroll"><table aria-label="首次与重叠提醒的方向和成本比较"><thead>
+      <tr><th>30 分钟精选</th><th>方向命中</th><th>命中率</th><th>超过费用</th><th>净均值 bp</th></tr>
+    </thead><tbody id="cluster-body"></tbody></table></div>
+    <p class="small" id="cluster-note"></p>
+    <p class="small">首次指前五根完整且都未出现精选。重叠包括前五根内的异向精选。每边按 7 bp，终点固定在信号后 30 分钟，无止损和目标。仅比较价格变动，和下方开盘模拟分开。</p>
+    <details class="rule"><summary>各强度档的方向与费用 · 多空合计</summary>
+      <div class="scroll"><table aria-label="按强度比较判对与足以抵费的次数"><thead>
+        <tr><th>信号收盘起算</th><th>方向命中</th><th>对但未抵费</th><th>超过费用</th></tr>
+      </thead><tbody id="cluster-bands"></tbody></table></div>
+    </details>
+  </details>
   <aside class="callout"><strong id="cost-key">模拟入场</strong><p id="cost-note"></p></aside>
   <section class="panel section">
    <div class="row between"><div><h2>从方向到模拟入场</h2><p class="small">固定看 30 分钟并要求 45 分钟同向。上方期限切换只影响方向统计。</p></div>
@@ -196,7 +214,32 @@ function distance() {
     "），连续信号可能共享行情。另有 "+m.n+" 个入场候选可逐分复核。按原时点开盘，"+m.fills+
     " 次模拟入场平均 "+signed(m.avg_net)+" bp。延迟一分钟并核对撤回界限，"+l.fills+" 次模拟入场平均 "+signed(l.avg_net)+" bp。");
 }
+function reminderStudy(){
+  const data=evidence.clusters[$("period").value];
+  $("clusters").hidden=!data||h!==30;
+  if(!data||h!==30)return;
+  const side=$("cluster-side").value||"both",start=$("cluster-start").value||"immediate";
+  const conf=data.groups.first.ci;
+  const limits=start==="later"?conf?.later_hits:conf?.hits;
+  const names=[["all","全部"],["first","首次"],["overlap","重叠"],["unknown","历史不全"]];
+  html("cluster-body",names.map(([k,label])=>{
+    const row=data.groups[k][side][start];
+    return "<tr><th scope='row'>"+label+"</th><td>"+count(row)+"</td><td>"+rate(row)+
+      "</td><td>"+fmt(row.net_wins)+"</td><td>"+signed(row.net_mean)+"</td></tr>";
+  }).join(""));
+  const len=start==="later"?25:30;
+  text("cluster-desc","有效比较时长 "+len+" 分钟 · "+(side==="both"?"多空合计":side==="long"?"仅偏多":"仅偏空")+
+    " · 保留未命中和价格持平的记录");
+  text("cluster-note",side==="both"&&limits?"首次组方向命中率的七日分块 95% 区间 "+limits.map(n=>pct(n)).join("–")+"。":
+    "重复出现的判断可能覆盖同一段行情，不能视为彼此独立。");
+  html("cluster-bands",bandNames.map(([k,label])=>{
+    const r=data.bands[k];
+    return "<tr><th scope='row'>"+label+"</th><td>"+count(r)+"</td><td>"+fmt(r.right_but_short)+
+      "</td><td>"+fmt(r.net_wins)+"</td></tr>";
+  }).join(""));
+}
 function describe(){
+  reminderStudy();
   showBands();
   distance();
   const {groups:g,sparse:b}=decision(), t=g.select, ref=g.g2;
@@ -382,6 +425,7 @@ multi("costs","cost",v=>{
   priceStudy();filterCases(true);
 });
 $("period").onchange=setHistory;
+$("cluster-side").onchange=$("cluster-start").onchange=reminderStudy;
 $("which").onchange=$("side").onchange=()=>filterCases();
 $("choice").onchange=()=>{at=+$("choice").value;displayCase()};
 $("prev").onclick=()=>{if(at>0){at--;displayCase()}};

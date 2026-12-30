@@ -1,6 +1,6 @@
 import {loadConfidence} from "./confidence.mjs";
 import {loadOpportunity} from "./opportunity.mjs";
-import {loadBands,atPaint,assess,storageTagOK,summary as c1Summary,renderConfidence} from "./advisor.mjs";
+import {loadOverlap,loadBands,atPaint,assess,storageTagOK,summary as c1Summary,renderConfidence} from "./advisor.mjs";
 import {market, directionMarket, opening, quote, settlement, planPath} from "./market.mjs";
 import {latest} from "./model.mjs";
 import {loadDirection, direction} from "./direction.mjs";
@@ -159,7 +159,7 @@ function memo(cache, key, loader) {
   return cache.get(key);
 }
 
-let bandsPromise=null,bandsLookup=null;
+let bandsPromise=null,bandsLookup=null,overlapPromise=null,overlapLookup=null;
 function prime(key) {
   nextPrime=clock()+15000;
   // Optional references must never delay or invalidate a G2 first paint.
@@ -167,6 +167,7 @@ function prime(key) {
     c1Models.set(key,m);
     if(key===venue) { focusFault=""; drawDirections(); }
   }).catch(()=>{if(key===venue) focusFault="置信度资料暂缺，暂不标记精选。";});
+  if(!overlapPromise) overlapPromise=loadOverlap().then(get=>{ overlapLookup=get; }).catch(()=>{});
   if(!bandsPromise) bandsPromise=loadBands().then(get=>{ bandsLookup=get; }).catch(()=>{});
   if(!q1Models.has(key)) void memo(q1Loading,key,()=>loadOpportunity(key))
     .then(m=>q1Models.set(key,m)).catch(()=>{});
@@ -424,7 +425,7 @@ function drawDirections(group = shownDirection) {
   const waiting=record?.status==="pending_open"&&record.signal.t===group?.bar;
   const checking=focusChecking||(waiting&&!hasReceipt(record,now));
   if(ok&&checking&&!hint) hint="重新核对等候期最高、最低和当前成交，暂不显示价带。";
-  renderConfidence({$,stamp,amount},{model:c1Models.get(venue),historyOnly:q1Models.get(venue),bands:bandsLookup,
+  renderConfidence({$,stamp,amount},{model:c1Models.get(venue),historyOnly:q1Models.get(venue),bands:bandsLookup,overlap:overlapLookup,book:ledger,
     venue,now,live:ok,group,paused:!!stopped,withdrawn:revoked,record,
     decision:focusDecision,checking,quote:quoteNow,statusText:outcomes,note:hint});
 

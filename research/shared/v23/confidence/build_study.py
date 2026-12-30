@@ -190,8 +190,29 @@ def field_data(folder):
                 closed=closure['closed'],calibration=cal['scores'],prices=price,**audit)
 
 
+def clusters(history):
+    result=json.loads(source(HERE/'overlap.json','b8abe733ac00e4896786076cd26bb686a7dc6f6b4ec6602e3b359d36b4afc37b'))
+    for key,item in result.items():
+        chart=history[key]['calls'][30]
+        original=chart['groups']['select']
+        check(item['n']==history[key]['count'],'cluster window')
+        for name,row in item['bands'].items():
+            parent=chart['groups']['g2'] if name=='g2' else chart['bands']['counts'][name]
+            check(row['hits']==parent['hits'] and row['n']==parent['n']
+                  and row['right_but_short']+row['net_wins']==row['hits'],'band economics')
+        g=item['groups']
+        for name in ('n','hits'):
+            parts=sum(g[k]['both']['immediate'][name] for k in ('first','overlap','unknown'))
+            check(parts==original[name]==g['all']['both']['immediate'][name],'cluster totals')
+        for k in ('all','first','overlap','unknown'):
+            for side in ('both','long','short'):
+                check(g[k][side]['immediate']['n']==g[k][side]['later']['n'],'delayed cases')
+    return result
+
+
 def build(dest):
     data = dict(history=history(), proof=field_data(HERE/'new-window'))
+    data['clusters'] = clusters(data['history'])
     annual = load(HERE/'impact/metrics.json')['year']
     a = annual['direction']['selected']['both']
     b = data['history']['okx-year']['calls'][30]['groups']['select']

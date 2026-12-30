@@ -57,6 +57,8 @@
           <b id="strength-text">—</b>
         </div>
         <p id="strength-sample" class="dim" hidden></p>
+        <p id="strength-cost" class="dim" hidden></p>
+        <p id="alert-cluster" hidden></p>
         <p id="focus-risk" class="dim">下一根收盘重新判断。</p>
       </div>
       <div class="focus-call">
@@ -108,6 +110,8 @@
       <p>历史模拟每边计 7 个基点，1 个基点为 0.01%。未计资金费、排队和额外冲击。同柱不明顺序时先计失效。结果仅作研究。</p>
       <p id="hurdle" hidden></p>
       <p id="historical-cost"></p>
+      <p id="cluster-sample" hidden></p>
+      <p>前五根有精选就计为重叠，包含后来撤回的方向。只有本机这五根记录都齐全且没有精选才标为本轮首次。同档费用按 G2 原方向、信号收盘至 30 分钟收盘、每边 7 bp 测算，不使用入场条件。</p>
       <p id="q1-note"></p>
     </details>
   </section>

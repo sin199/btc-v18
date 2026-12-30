@@ -41,6 +41,16 @@ assert.match(node('level-calibration').textContent,/0\.000437/);
 assert.match(node('distribution').textContent,/11\.29/);
 assert.match(node('sensitivity').textContent,/185.*361/);
 const change=(id,value)=>{node(id).value=String(value);node(id).onchange()};
+assert.equal(node("clusters").hidden,false);
+assert.match(node("cluster-body").innerHTML,/1,248 \/ 2,190.*56\.99%.*560/);
+assert.match(node("cluster-bands").innerHTML,/573 \/ 986.*324.*249/);
+change("cluster-start","later");
+assert.match(node("cluster-body").innerHTML,/1,222 \/ 2,190.*55\.80%.*493/);
+assert.match(node("cluster-desc").textContent,/25 分钟/);
+change("cluster-side","short");
+assert.match(node("cluster-desc").textContent,/仅偏空/);
+change("cluster-side","both");
+change("cluster-start","immediate");
 const phase=k=>{node('progress').value=String(k);node('progress').oninput()};
 const checkText=(...ids)=>{
   for(const id of ids){
@@ -64,6 +74,15 @@ for(const [tag,c] of Object.entries(list.history)){
     button.onclick();
     const h=button.dataset.h, results=c.calls[h], t=results.groups.select;
     assert.equal(node('amplitude').hidden,tag!=='okx-year'||h!=='30');
+    assert.equal(node('clusters').hidden,!['okx-year','bn-hold90'].includes(tag)||h!=='30');
+    if(!node('clusters').hidden) {
+      for(const s of ["long","short","both"]) for(const start of ["later","immediate"]) {
+        change("cluster-side",s); change("cluster-start",start);
+        const first=list.clusters[tag].groups.first[s][start];
+        assert.ok(node('cluster-body').innerHTML.includes(first.hits.toLocaleString("en-US")+" / "+first.n.toLocaleString("en-US")));
+        checkText("cluster-body","cluster-desc","cluster-note","cluster-bands");
+      }
+    }
     assert.ok(title().includes((100*t.hits/t.n).toFixed(2)+'%'));
     const levels=node('level-chart').innerHTML;
     assert.equal((levels.match(/class="level-row/g)||[]).length,6);

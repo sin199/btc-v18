@@ -16,6 +16,7 @@ export const labels={
 const sideName=s=>s>0?"偏多":s<0?"偏空":"观望";
 const rate=x=>x?.n?(x.hits*100/x.n).toFixed(1)+"%":"—";
 const count=x=>x?.n?x.hits.toLocaleString("en-US")+" / "+x.n.toLocaleString("en-US"):"—";
+const fmtN=x=>x.toLocaleString("en-US");
 const pct=x=>(100*x).toFixed(1)+"%";
 const cost=v=>v==null?"—":(v>=0?"+":"")+v.toFixed(2)+" bp";
 
@@ -37,6 +38,42 @@ export async function loadBands(read=fetch) {
     const label=g==="split"?"方向分歧":level===4?"同向，前 2%":"同向，"+ranks[level]+" 分位";
     return {label,n:row.n,hits:row.hits,ci:row.ci?.slice()};
   };
+}
+
+// Published history only. Neither this reference nor the local reminder label is a model input.
+export async function loadOverlap(read=fetch) {
+  const response=await read(new URL("./overlap.json",import.meta.url),{cache:"no-store"});
+  assert(response.ok,"缺少历史费用参照。");
+  const bytes=await response.arrayBuffer();
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+  assert(hash==="b8abe733ac00e4896786076cd26bb686a7dc6f6b4ec6602e3b359d36b4afc37b","历史费用参照校验失败。");
+  const data=JSON.parse(new TextDecoder().decode(bytes));
+  return (venue,g,level)=>{
+    const m=venue==="okx"?data["okx-year"]:venue==="bn"?data["bn-hold90"]:null;
+    if(!m||!Number.isInteger(level)||level<0||level>4||
+      (g!=="split"&&g!==["weak","weak","aligned","select","select"][level])) return null;
+    const band=m.bands[g==="split"?"split":String(level)];
+    return {band:{...band},first:{...m.groups.first.both.immediate},overlap:{...m.groups.overlap.both.immediate}};
+  };
+}
+
+export function clusterTag(book,group) {
+  if(!group?.id||group.guard?.c1?.groups?.[0]!=="select") return null;
+  let missing=false;
+  try {
+    for(let i=1;i<=5;i++){
+      const t=group.bar-i*step;
+      const prev=book?.find(group.venue,t);
+      const g=prev?.guard?.c1?.groups?.[0];
+      if(!prev||prev.venue!==group.venue||prev.bar!==t||!Object.hasOwn(grades,g)){
+        missing=true;
+        continue;
+      }
+      if(g==="select") return {key:"overlap",minutes:5*i,same:prev.calls[0].shown===group.calls[0].shown};
+    }
+  } catch { missing=true; }
+  return {key:missing?"unknown":"first"};
 }
 
 // Reference only. Two notional fees, without funding or further market impact.
@@ -233,6 +270,19 @@ export function renderConfidence(ui,state) {
   text("focus-risk",active&&side&&group.quote?
     (side>0?"跌至约 ":"升至约 ")+amount(group.quote.price*(1-side*group.guard.limitBp/1e4))+" USDT 撤回 G2 的 30 分钟判断":
     "下一根收盘会重新判断。");
+  const tag=active&&type==="select"?clusterTag(state.book,group):null;
+  text("alert-cluster",!tag?"":tag.key==="first"?"本轮首次 · 前五根没有精选":
+    tag.key==="unknown"?"本机前五根记录不全，首次与否待核。":
+    "与 "+tag.minutes+" 分钟前的"+(tag.same?"同向":"反向")+"精选重叠，不重复增加把握。");
+  $("alert-cluster").hidden=!tag;
+  const ref30=fine30&&state.overlap?.(venue,type,c.levels[0]);
+  const statsOK=ref30?.band?.n>0&&ref30.band.n===fine30.n&&ref30.band.hits===fine30.hits;
+  text("strength-cost",statsOK?"同档 "+fmtN(ref30.band.net_wins)+" / "+fmtN(ref30.band.n)+
+    " 次顺向变动超过双边费用，按收盘价测算。":"");
+  $("strength-cost").hidden=!statsOK;
+  text("cluster-sample",statsOK?market+" "+period+"中，30 分钟首次精选命中 "+count(ref30.first)+
+    "，与前五根重叠的精选命中 "+count(ref30.overlap)+"。相邻方向不能当作多份独立证据。":"");
+  $("cluster-sample").hidden=!statsOK;
   const hurdle=active&&side&&group.quote?breakEven(side,group.quote.price):null;
   text("hurdle",hurdle?"按方向起价测算，单边 7 bp 时，"+(side>0?"涨至 ":"跌至 ")+amount(hurdle)+
     " USDT 才能覆盖往返费用。这个价位只作费用对照。":"");
