@@ -1,0 +1,1 @@
+{"candidates": 5744, "decisions": 4042, "max_abs_score_error": {"F": 4.440892098500626e-16, "P": 4.440892098500626e-16}, "ready_decisions": 4042, "selected": {"F": 1217, "P": 1147, "S": 1265}, "test_blocks": 8}
