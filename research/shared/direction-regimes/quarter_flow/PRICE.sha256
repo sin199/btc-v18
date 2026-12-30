@@ -1,0 +1,5 @@
+cc4858134ae6d7a3a9b49cab77d381e7af947fabf72231f307e904a407ee78fc  paths/bins.csv
+75ffd96c8519336c372b2483f8dd387a639d69f519e0370278aa593da3a99d79  paths/prices.csv.gz
+e4616b7c650d6bf393e7cf53a6bfb5100027c8fc62b554bad025195b88ed2e22  ../usd_spot/pulse/precision/extract.py
+035c5b57e486c997ab20192c8e96d9769ad43fad6a4b5187f38b8e810372ce50  ../usd_spot/pulse/precision/decode.py
+64b3eafe4e119daa0e783d8989d733564c34381ae6b71f94832bb2b85005575e  ../usd_spot/pulse/precision/requests.py
