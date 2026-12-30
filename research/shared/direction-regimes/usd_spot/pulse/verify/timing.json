@@ -1,0 +1,39 @@
+{
+  "errors": 0,
+  "inspected_paths": 4680,
+  "pairs": 684,
+  "unverified": [
+    {
+      "arm": "Control",
+      "d": 1724847660000,
+      "minutes": 2,
+      "reasons": {
+        "flagged": 1
+      }
+    },
+    {
+      "arm": "Control",
+      "d": 1729505760000,
+      "minutes": 2,
+      "reasons": {
+        "flagged": 1
+      }
+    },
+    {
+      "arm": "Control",
+      "d": 1724847660000,
+      "minutes": 5,
+      "reasons": {
+        "flagged": 1
+      }
+    },
+    {
+      "arm": "Control",
+      "d": 1729505760000,
+      "minutes": 5,
+      "reasons": {
+        "flagged": 1
+      }
+    }
+  ]
+}
