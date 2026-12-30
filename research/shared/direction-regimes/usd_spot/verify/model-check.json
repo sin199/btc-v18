@@ -1,0 +1,15 @@
+{
+  "btc_active": 473798,
+  "edges": 9756,
+  "forecasts": 9756,
+  "fx_active": 316478,
+  "heads": 108,
+  "max_coefficient_error": 8.101019854933611e-13,
+  "max_score_units": 0,
+  "pages": 1098,
+  "sign_differences": 0,
+  "spot_active": 2629287,
+  "spot_partial": 2,
+  "spot_rows": 2629360,
+  "spot_zips": 60
+}

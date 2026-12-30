@@ -1,0 +1,11 @@
+{
+  "alarms": 1084,
+  "bootstrap_draws": 20000,
+  "clocks": 195121084,
+  "count_cells": 17280096,
+  "endpoints": 2168,
+  "errors": 0,
+  "links": 1488,
+  "prices": 4336,
+  "summaries": 5472
+}

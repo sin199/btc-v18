@@ -1,0 +1,28 @@
+{
+  "day_digests": 3652,
+  "errors": 0,
+  "gap_intervals": 24,
+  "observations": 5257451,
+  "pages": 548,
+  "rounded": 0,
+  "series": [
+    {
+      "count": 2628725,
+      "flat_minutes": 784647,
+      "max_flat_steps": 1416,
+      "max_gap": 416,
+      "missing": 715,
+      "side": "long",
+      "zero": 0
+    },
+    {
+      "count": 2628726,
+      "flat_minutes": 1231797,
+      "max_flat_steps": 1416,
+      "max_gap": 416,
+      "missing": 714,
+      "side": "short",
+      "zero": 0
+    }
+  ]
+}
