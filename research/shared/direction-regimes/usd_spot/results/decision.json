@@ -1,0 +1,28 @@
+{
+  "calendar": "Swap",
+  "checks": [
+    {
+      "failures": [
+        "all_accuracy",
+        "long_accuracy",
+        "short_accuracy",
+        "best_interval"
+      ],
+      "minutes": 2,
+      "months_ge20": 24
+    },
+    {
+      "failures": [
+        "all_accuracy",
+        "long_accuracy",
+        "short_accuracy",
+        "best_interval"
+      ],
+      "minutes": 5,
+      "months_ge20": 24
+    }
+  ],
+  "passed": false,
+  "rule": "USD",
+  "threshold": 0.7
+}
