@@ -12,6 +12,7 @@ python -B field_audit.py "$EVIDENCE" "$REVIEWED" "$OUT/field.json"
 python -B calibration.py --field "$REVIEWED" "$OUT/calibration.json"
 python -B field_prices.py "$OUT/field.json" "$EVIDENCE" "$CACHE" "$OUT/prices.json"
 python -B test_field_audit.py -v
+python -B test_field_prices.py -v
 ```
 
 EVIDENCE 指向专用证据分支下的本研究目录，REVIEWED 是原复核命令的新输出目录。每个输出文件均需使用新名称。CACHE 只保存本次 OKX 回查原件，重新检查可复用。部分观测时段可以离线测试程序，带 partial 标识的文件不能当作终结结果。
