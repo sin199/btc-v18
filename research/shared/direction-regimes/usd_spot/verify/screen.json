@@ -1,0 +1,25 @@
+{
+  "changes": 12,
+  "emitted": 725,
+  "long": {
+    "flipped_in": 6,
+    "issued": 363,
+    "kept": 357,
+    "max_retained": 297,
+    "upper_2m": 222,
+    "upper_5m": 208
+  },
+  "max_kept_bound": 571,
+  "min_flips_needed": 32,
+  "min_right_each": 420,
+  "short": {
+    "flipped_in": 6,
+    "issued": 362,
+    "kept": 356,
+    "max_retained": 274,
+    "upper_2m": 198,
+    "upper_5m": 192
+  },
+  "slots": 725,
+  "status": "impossible"
+}

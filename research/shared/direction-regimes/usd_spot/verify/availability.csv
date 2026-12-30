@@ -1,0 +1,9 @@
+window,calendar,lag,n,usable,fallback,no_btc,no_fx,no_local,btc_max,fx_median,fx_p95,fx_max,ge15,ge30,ge30_changed
+primary,Swap,0,725,678,47,1,46,0,3,4,27,34,122,19,0
+primary,Wait,0,725,675,50,1,49,0,3,5,27,34,123,17,0
+recent,Swap,0,125,104,21,0,21,0,0,8,29.7,34,26,6,0
+recent,Wait,0,125,107,18,0,18,0,0,9,29.4,34,27,6,0
+primary,Swap,5,725,672,53,0,53,0,2,5,26,34,116,16,0
+primary,Wait,5,725,673,52,0,52,0,2,5,27,34,123,19,0
+recent,Swap,5,125,105,20,0,20,0,0,7,29,34,29,5,0
+recent,Wait,5,125,108,17,0,17,0,0,8,29,34,33,5,0
