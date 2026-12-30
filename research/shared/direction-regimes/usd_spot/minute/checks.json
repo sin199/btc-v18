@@ -1,0 +1,13 @@
+{
+  "btc_errors": 0,
+  "bytes": 28057923,
+  "edges": 6504,
+  "fx_errors": 0,
+  "incomplete": 0,
+  "minutes": {
+    "btc": 107335,
+    "usdt": 107335
+  },
+  "pages": 2118,
+  "usable_errors": 0
+}
