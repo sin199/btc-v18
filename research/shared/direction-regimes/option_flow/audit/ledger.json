@@ -1,0 +1,16 @@
+{
+  "aggregates": {
+    "both": 72,
+    "bounds": 12,
+    "exclusions": 72,
+    "monthly": 1728,
+    "paired": 1024,
+    "summary": 864,
+    "waves": 864
+  },
+  "candidate": false,
+  "errors": 0,
+  "paths": 3684,
+  "predictions": 921,
+  "skills": 80
+}

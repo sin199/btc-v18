@@ -1,0 +1,7 @@
+{
+  "clocks": 2,
+  "errors": 0,
+  "intervals": 6,
+  "repicked_best": true,
+  "resamples_per_clock": 20000
+}

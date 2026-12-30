@@ -1,0 +1,36 @@
+{
+  "binary_fits": 24,
+  "disagreements": 0,
+  "new_signs": 6447,
+  "records": 921,
+  "snapshots": [
+    {
+      "gap": 2873,
+      "max_parameter_error": 2.8475000135586015e-12,
+      "max_score_units": 0,
+      "rows": 314,
+      "start": 1748736000000,
+      "trained": 361,
+      "unique": 305
+    },
+    {
+      "gap": 16838,
+      "max_parameter_error": 5.3861359816664844e-12,
+      "max_score_units": 0,
+      "rows": 302,
+      "start": 1764547200000,
+      "trained": 665,
+      "unique": 285
+    },
+    {
+      "gap": 1993,
+      "max_parameter_error": 1.8141044222375058e-12,
+      "max_score_units": 0,
+      "rows": 305,
+      "start": 1780272000000,
+      "trained": 950,
+      "unique": 294
+    }
+  ],
+  "source_times": 1246
+}
