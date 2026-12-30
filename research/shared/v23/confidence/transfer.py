@@ -102,7 +102,8 @@ def first_each(days,mask):
 
 def compare(z,w,days):
     truth=z.y_30.values
-    side=z.g2_30.values
+    # In-memory G2 sides are int8. Widen before multiplying them by 10,000 bp.
+    side=z.g2_30.to_numpy(dtype=np.int64)
     take=screen(z,METHOD,30)
     simple=z.simple.values
     hit=truth==side

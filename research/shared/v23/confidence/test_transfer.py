@@ -132,6 +132,8 @@ class TransferTests(TestCase):
         self.assertEqual(r['vs_d1']['other_only_right'],1)
         self.assertEqual(r['vs_d1']['c1_only_right'],1)
         self.assertEqual(r['movement']['net_wins'],1)
+        compact=compare(z.astype({'g2_30':'int8'}),np.ones((10000,2)),np.array([0,0,1,1]))
+        self.assertEqual(compact,r)
         self.assertEqual(r['simple']['hits'],1)
         self.assertEqual(r['overlap']['n'],3)
         self.assertEqual(r['first_daily']['n'],2)
