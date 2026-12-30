@@ -133,6 +133,16 @@ try {
     const p=await planPath(k,plan(),client(k,{noQuote:true}),q)
     assert.equal(p.stopTouched,false)
     assert.equal(p.bar,bar)
+    const c1=side=>({version:'V23-C1',venue:k,t:bar,side,plan:plan(side),initial:q,limitBp:15})
+    assert.equal((await planPath(k,c1(1),client(k),q)).guardTouched,false)
+    for(const side of [1,-1]) {
+      const opts=side===1?{low:99.85}:{high:100.15}
+      const veto=await planPath(k,c1(side),client(k,opts),q)
+      assert.equal(veto.stopTouched,false)
+      assert.equal(veto.guardTouched,true)
+      await assert.rejects(planPath(k,{...c1(side),limitBp:1},client(k),q))
+      await assert.rejects(planPath(k,{...c1(side),initial:{...q,venue:'wrong'}},client(k),q))
+    }
     assert.equal((await planPath(k,plan(),client(k,{low:99.8}))).stopTouched,true)
     assert.equal((await planPath(k,plan(-1),client(k,{high:100.2}))).stopTouched,true)
     // Current trade may have moved just beyond the still-changing candle.
@@ -144,6 +154,14 @@ try {
     assert.equal(await settlement(k,opened,client(k)),null)
     now=opened+1000
     await assert.rejects(planPath(k,plan(),client(k)))
+    for(const side of [1,-1]) {
+      const opts=side===1?{low:99.85}:{high:100.15}
+      assert.equal((await opening(k,c1(side),client(k))).status,'awaiting_open_evidence')
+      assert.equal((await opening(k,c1(side),client(k,{candleT:opened}))).status,'entry_confirmed')
+      assert.equal((await opening(k,c1(side),client(k,{candleT:opened,entry:100.05}))).status,'opening_mismatch')
+      assert.equal((await opening(k,c1(side),client(k,{...opts,offline:true}))).status,'guard_touch')
+      assert.equal((await opening(k,plan(side),client(k,opts))).status,'entry_confirmed')
+    }
     for (const [opts,status] of [
       [{},'entry_confirmed'],[{low:99.8,missing:true},'wait_stop'],
       [{low:99.8,offline:true},'wait_stop'],[{missing:true},'awaiting_open_evidence'],
@@ -165,6 +183,20 @@ try {
     await assert.rejects(settlement(k,due,client(k,{due,wrong:true})))
   }
   await assert.rejects(quote('bn',async()=>new Response('',{status:451})),/451/)
+  let retries=0
+  const checkBlocked=async()=>{retries++;throw Error('unexpected network retry')}
+  await assert.rejects(quote('bn',checkBlocked),/451/)
+  await assert.rejects(market('bn',checkBlocked),/451/)
+  await assert.rejects(settlement('bn',opened,checkBlocked),/451/)
+  await assert.rejects(quote('okx',async()=>new Response('',{status:429,headers:{'Retry-After':'120'}})),/限流/)
+  now+=61000
+  await assert.rejects(quote('okx',checkBlocked),/限流/)
+  now+=60000
+  assert.equal((await quote('okx',client('okx'))).price,100)
+  await assert.rejects(quote('okx',async()=>new Response('',{status:403})),/403/)
+  await assert.rejects(directionMarket('okx',checkBlocked),/403/)
+  assert.equal(retries,0)
+  console.log('PASS venue restrictions stop all subsequent requests, rate limits apply across feeds')
   console.log('PASS both venue clocks, 289/1152 closed snapshots, fresh trades, wait path, opening precedence, adjacent-trade settlement')
 } finally {
   Date.now=original

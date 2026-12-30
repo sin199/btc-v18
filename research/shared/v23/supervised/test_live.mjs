@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
+import * as advisor from './live/advisor.mjs';
+import {band} from './live/confidence.mjs';
+const sampleModel=JSON.parse(await readFile(new URL('../confidence/reference/okx.json',import.meta.url)));
 import {createLedger, directionGroup, summarize, verifyEnd, horizons, step} from './live/ledger.mjs';
 
 const bar = 1798528200000;
@@ -57,7 +60,7 @@ async function flushFrames() {
 }
 async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, quoteFails=false,
   cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false,
-  cannotReadD6=false, independent=[.1,-.1,.1], local=[.1,-.1,.1], slope=1}={}) {
+  focus=false, badPath=false, adverse=false, cannotReadD6=false, independent=[.1,-.1,.1], local=[.1,-.1,.1], slope=1}={}) {
   let now=tapNow, view=visible, servedQuote=sameVenue, failure=quoteFails, stopTouched=startStop;
   let shortFailure=fastFails, directionFetches=0;
   let currentEntry=entry, currentDirection=original;
@@ -93,7 +96,10 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
         return snapshot(venue);
       },
       quote:async venue=>{if (failure) throw Error("测试报价中断"); return {...servedQuote,venue};},
-      planPath:async()=>({...servedQuote,stopTouched}),
+      planPath:async(venue,s)=>{
+        if(s.version==='V23-C1'&&badPath) throw Error('等候期行情缺失');
+        return {...servedQuote,bar:s.t,checkedAt:now,stopTouched,guardTouched:s.version==='V23-C1'&&adverse};
+      },
       opening:async()=>({status:'entry_confirmed',open_trade:{price:49000,trade_id:900}}),
       settlement:async(venue,due)=>({venue,t:due+1,price:49100,trade_id:2000,
         previous_trade_id:1999,previous_t:due-1,receivedAt:now}),
@@ -106,9 +112,18 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
       predictLocal:(venue,bars)=>({version:'V23-L1',venue,t:bars.at(-1).t,scores:local})},
     './d6.mjs':{loadD6:async()=>{if(cannotReadD6)throw Error('D6 权重缺失');return {};},
       predictD6:(venue,bars)=>({version:'V23-D6',venue,t:bars.at(-1).t,scores:independent,cuts:[.04,.04,.04]})},
+    './advisor.mjs':!focus?advisor:{...advisor,
+      atPaint:(m,window,guard)=>m&&window.venue==='okx'?{version:'V23-C1',venue:'okx',t:bar,
+        scores:[.3,.25,.01],levels:[4,3,0],groups:['select','split','weak']}:null,
+      assess:(m,window,issue,time,q)=>({...issue.guard.c1,side:1,plan:band(window.bars,1),
+        used:1,observed_ms:time,reason:'admitted',valid_before:issue.bar+step,initial:issue.quote,
+        issue:issue.id,limitBp:issue.guard.limitBp}),
+    },
+    './confidence.mjs':{loadConfidence:async v=>{if(focus&&v==='okx') return sampleModel;throw Error('独立校准资料暂缺');}},
+    './opportunity.mjs':{loadOpportunity:async()=>{throw Error('独立路径资料暂缺');}},
     './ledger.mjs?v=g2':await import('./live/ledger.mjs'),
   };
-  const src = new vm.SourceTextModule(app+'\nexport {tick,refresh,pollDirection,pollQuote,pollPlans,pollAnswers};',
+  const src = new vm.SourceTextModule(app+'\nexport {tick,refresh,pollDirection,pollQuote,pollPlans,pollAnswers,evaluateFocus};',
     {context,initializeImportMeta(meta){meta.url='https://test.invalid/app.mjs';}});
   await src.link(name=>{
     const values=moduleExports[name];
@@ -129,6 +144,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     view:v=>{view=v;},setDirection:d=>{currentDirection=d;},setEntry:s=>{currentEntry=s;},
     hide:()=>{doc.visibilityState='hidden';handlers.get('visibilitychange')();},
     show:()=>{doc.visibilityState='visible';handlers.get('visibilitychange')();},
+    setPath:({fail=false,touch=false}={})=>{badPath=fail;adverse=touch;},
     switchVenue:()=>venues[1].onclick()};
 }
 
@@ -316,3 +332,101 @@ errorOnWrite.now(time+5000);
 await errorOnWrite.api.pollAnswers();
 assert.match(errorOnWrite.text('audit-note'),/本机保存失败/);
 console.log('PASS local confirmation, trend and disagreement, withdrawal survives rebound & reload, fresh reversal, withdrawal still scored, storage fault');
+
+// C1's plan is a separate, fail-closed paper record. Simulate the browser lifecycle with two ledgers.
+const c1Store=memory();
+const marked=await simulate({focus:true,storage:c1Store});
+await marked.api.evaluateFocus();
+assert.equal(marked.text('grade-30'),'精选');
+assert.equal(marked.text('dock-grade-30'),'精选');
+assert.equal(marked.text('grade-45'),'分歧');
+assert.equal(marked.text('grade-60'),'偏弱');
+assert.equal(marked.text('dir-30'),'看涨');
+assert.equal(marked.text('focus-status'),'模拟多向候选');
+assert.match(marked.text('history-summary'),/56\.9%.*3,171.*5,572.*52\.2%/);
+assert.match(marked.text('focus-fee'),/231.*43.*-13\.95/);
+assert.equal(marked.hidden('c1-plan'),false);
+assert.equal(marked.hidden('c1-past'),true);
+assert.equal(marked.db.plans('okx').length,1);
+const c1key='v23-c1-shadow-v1/';
+const getPlans=m=>createLedger(m,()=>{},c1key).plans('okx');
+assert.equal(getPlans(c1Store).length,1);
+assert.equal(getPlans(c1Store)[0].signal.plan.reference,49010);
+assert.equal(marked.db.plans('okx')[0].signal.plan.reference,49000);
+const packed=await marked.exportData();
+assert.equal(packed.markets[0].confidence.stats[0].pending,1);
+assert.equal(packed.markets[0].confidence.plans.length,1);
+marked.hide();
+assert.equal(marked.hidden('c1-plan'),true);
+assert.equal(marked.hidden('c1-past'),true);
+const reloadC1=await simulate({focus:true,storage:c1Store,badPath:true});
+await reloadC1.api.pollDirection();
+await reloadC1.api.pollPlans();
+reloadC1.api.tick();
+await flushFrames();
+assert.equal(reloadC1.text('dir-30'),'看涨');
+assert.equal(reloadC1.hidden('c1-plan'),true);
+assert.equal(reloadC1.hidden('c1-past'),true);
+reloadC1.setPath();
+await reloadC1.api.pollPlans();
+assert.equal(reloadC1.hidden('c1-plan'),false);
+reloadC1.now(before+6100);
+await reloadC1.api.pollQuote();
+assert.equal(reloadC1.hidden('c1-plan'),true);
+await reloadC1.api.pollPlans();
+assert.equal(reloadC1.hidden('c1-plan'),false);
+reloadC1.setPath({touch:true});
+await reloadC1.api.pollPlans();
+assert.equal(reloadC1.hidden('c1-plan'),true);
+assert.equal(reloadC1.hidden('c1-past'),false);
+assert.match(reloadC1.text('c1-last'),/方向失效价/);
+assert.equal(getPlans(c1Store)[0].status,'guard_touch');
+assert.equal(reloadC1.db.plans('okx')[0].status,'pending_open');
+reloadC1.setPath();
+await reloadC1.api.pollPlans();
+assert.equal(reloadC1.hidden('c1-plan'),true);
+reloadC1.price(48925);
+reloadC1.now(before+7500);
+await reloadC1.api.pollQuote();
+assert.equal(reloadC1.text('grade-30'),'已撤回');
+reloadC1.price(49000);
+reloadC1.now(time+4000);
+await reloadC1.api.pollAnswers();
+const realized=(await reloadC1.exportData()).markets[0].confidence.stats[0];
+assert.deepEqual([realized.n,realized.hits,realized.withdrawn,realized.calls],[1,1,1,1]);
+assert.deepEqual([realized.aboveCost,realized.g2_n,realized.g2_hits,realized.g2_calls],[1,1,1,1]);
+assert.match(reloadC1.text('c1-fee-audit'),/超过往返费用 1 \/ 1/);
+reloadC1.switchVenue();
+await flushFrames();
+assert.equal(reloadC1.hidden('c1-plan'),true);
+assert.equal(reloadC1.hidden('c1-past'),true);
+const noPage=await simulate({focus:true,fullFails:true});
+await noPage.api.evaluateFocus();
+assert.equal(noPage.text('grade-30'),'精选');
+assert.equal(noPage.hidden('c1-plan'),true);
+const lateStore=memory();
+const latePlan=await simulate({focus:true,storage:lateStore,badPath:true});
+await latePlan.api.evaluateFocus();
+assert.equal(latePlan.hidden('c1-plan'),true);
+latePlan.now(bar+90000);
+latePlan.setPath();
+await latePlan.api.pollQuote();
+await latePlan.api.evaluateFocus();
+assert.equal(getPlans(lateStore).length,0);
+const failStore=memory(), put=failStore.setItem;
+const needsStorage=await simulate({focus:true,storage:failStore});
+await needsStorage.api.evaluateFocus();
+failStore.setItem=(k,v)=>{if(k.startsWith(c1key))throw Error('quota');put(k,v);};
+needsStorage.setPath({touch:true});
+await needsStorage.api.pollPlans();
+assert.equal(needsStorage.hidden('c1-plan'),true);
+assert.match(needsStorage.text('c1-last'),/记录失败/);
+assert.equal(needsStorage.text('dir-30'),'看涨');
+const expires=await simulate({focus:true});
+await expires.api.evaluateFocus();
+expires.now(bar+step+1000);
+await expires.api.pollQuote();
+await expires.api.pollPlans();
+assert.equal(expires.hidden('c1-plan'),true);
+assert.match(expires.text('c1-last'),/开盘满足模拟入场/);
+console.log('PASS C1 annotation, independent ledger, fee display, stale/hidden/expired plan, recovery and terminal veto');

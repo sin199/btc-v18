@@ -1,5 +1,7 @@
 # V23 前台方向与条件入场
 
+本研究分支另含 [C1 强度分组、模拟价带和逐笔回放](../../confidence/PANEL.md)。下方已发布的站点链接仍对应原版。C1 保留 G2 的原方向和结算，在本地包与草稿 PR 内供复核。
+
 [打开 V23 方向与核验](https://btc-v23-direction.daring-stoat-1533.chatgpt.site/)。新站公开访问，分开显示同所最新成交、五分钟收盘、G2 方向、D1 对照和 V23 条件入场。[原站](https://btc-v23-live.daring-stoat-1533.chatgpt.site/)对应历史发布源码 `5878e40`。
 
 ## 新站维护

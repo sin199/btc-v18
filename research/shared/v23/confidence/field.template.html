@@ -1,0 +1,78 @@
+ <section id="proof" hidden aria-label="已封存的独立观察">
+   <div class="options">
+     <label>统计间隔<select id="sample-method"><option value="all">所有签发时点</option>
+       <option value="grid">按期限定时抽样</option><option value="nonoverlap">按签发时刻不重叠</option>
+     </select></label>
+     <div class="toggles" id="field-terms" role="group" aria-label="观察期限">
+       <button data-term="30" aria-pressed="true">30 分钟</button><button data-term="45" aria-pressed="false">45 分钟</button><button data-term="60" aria-pressed="false">60 分钟</button>
+     </div>
+   </div>
+   <div class="tiles" id="field-tiles"></div>
+   <p class="small wide" id="field-scope"></p>
+   <aside class="callout"><strong>仅限这段行情</strong><p id="field-limit"></p></aside>
+   <div class="split">
+    <section class="panel">
+     <h2>相同窗口，分别计分</h2>
+     <div class="scroll"><table aria-label="实测各分组方向命中">
+       <thead><tr><th>方向来源</th><th>给出</th><th>命中 / 已结</th><th>命中率</th></tr></thead>
+       <tbody id="field-groups"></tbody>
+     </table></div>
+     <p class="small" id="field-side"></p>
+     <p class="small" id="field-baseline"></p>
+    </section>
+    <section class="panel">
+     <h2>方向、价格幅度与费用</h2>
+     <p id="field-cover" class="wide"></p>
+     <p id="field-score" class="small"></p>
+     <p id="field-second" class="small footerrow"></p>
+    </section>
+   </div>
+   <section class="panel section">
+    <div class="row between">
+     <h2>逐格核对</h2><span id="field-map-label" class="small"></span>
+    </div>
+    <p class="small">北京时间，每行一小时。点击任一格查看签发、成交和到期证据。上方抽样只影响统计，下方保留全部 240 个时点。</p>
+    <div class="split">
+     <div>
+      <div class="legend field-key small">
+       <span><i></i>命中</span><span><i class="miss"></i>未中</span><span><i class="idle"></i>观望</span>
+       <span><i class="unverified"></i>待核</span><span><i class="missing"></i>缺测</span><span><i class="outline"></i>精选</span>
+      </div>
+      <div id="field-map" class="timegrid" aria-label="240 格原始方向台账"></div>
+     </div>
+     <div class="review">
+      <label class="row between small">查找记录<select id="field-search">
+       <option value="all">全部时点</option><option value="select">只看精选</option>
+       <option value="long">只看多向</option><option value="short">只看空向</option>
+       <option value="plans">有模拟计划</option><option value="miss">有方向但未中</option>
+       <option value="missing">未签发</option>
+      </select></label>
+      <div class="pager">
+       <button id="field-prev" aria-label="上一格">‹</button>
+       <select id="field-choice" aria-label="收盘时点"></select>
+       <button id="field-next" aria-label="下一格">›</button>
+      </div>
+      <div id="field-detail" aria-live="polite"></div>
+     </div>
+    </div>
+   </section>
+   <section class="panel section">
+    <h2>模拟入场与取消</h2>
+    <p class="small">统计全部原始计划。切换上方方向期限和抽样方式不改变下表。按下一根首笔、等待柱失效检查和每边 7 bp 模拟。</p>
+    <div class="scroll wide"><table aria-label="实测所有条件计划">
+      <thead><tr><th>计划</th><th>发出</th><th>可入场</th><th>扣费盈利</th><th>净均值</th><th>盈利因子</th></tr></thead>
+      <tbody id="field-plans"></tbody>
+    </table></div>
+    <p id="field-counts" class="small"></p>
+    <div class="scroll wide" id="field-order-list"></div>
+    <p class="small">计划形成后仍有可能撤回。等候结束前没有及时回执，或无法核实首笔和完整路径的计划，单列且不计为入场。Q1 和原版只作对照。</p>
+   </section>
+   <details class="panel section"><summary>收盘、签发、回执和到期的区别</summary>
+    <p id="field-timing"></p>
+    <ul><li>签发时保存最近确认行情和同市场成交价。按签发时刻起算 30、45、60 分钟，用相邻成交编号核对到期边界。缺少及时公开证据或有效结算就不计入命中分母。平价计错。</li>
+     <li>GitHub 服务端时间取该秒上界。方向回执须早于最短到期，条件计划另须早于下一次开盘。按时的分批回执可证明方向早于到期，无法证明用户能按起价成交。</li>
+     <li>定时抽样从预定窗口第一格按期限等距取格。按签发时刻不重叠时，先选第一份签发，之后只取不早于上一份到期的首份签发。两者都先取时间再看方向。</li>
+     <li>方向的起价与到期成交用于判断涨跌。模拟计划以首笔入场、结构失效、目标或到期价计算，未计资金费、排队与额外冲击。两种结果分开看。</li></ul>
+    <p id="field-files"></p>
+   </details>
+ </section>

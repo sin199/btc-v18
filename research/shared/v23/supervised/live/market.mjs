@@ -14,19 +14,36 @@ const liveMarket = (() => {
     return +x
   }
 
+  // Denial on one venue stops all further requests there for this page session.
+  const halted=new Map(), retryAfter=new Map()
   function client(venue, fetcher, requestTimeout = 7000) {
     check(venue === 'okx' || venue === 'bn', '不支持的交易所')
     const okx = venue === 'okx'
     const base = okx ? 'https://www.okx.com/api/v5/' : 'https://fapi.binance.com/fapi/'
 
     async function get(path) {
+      if(halted.has(venue)) throw Error(halted.get(venue))
+      if(Date.now()<(retryAfter.get(venue)??0)) throw Error('行情限流，稍后重新核验')
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), requestTimeout)
       try {
         const res = await fetcher(base + path, {signal: controller.signal, cache: 'no-store',
           credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'})
+        if([401,403,418,451].includes(res.status)) {
+          const reason='交易所拒绝访问，本页已停止该市场的请求。HTTP '+res.status
+          halted.set(venue,reason)
+          throw Error(reason)
+        }
+        if(res.status===429) {
+          const delay=res.headers?.get('Retry-After')
+          const when=delay&&/^\d+$/.test(delay)?Date.now()+Number(delay)*1000:Date.parse(delay)
+          retryAfter.set(venue,Math.max(Date.now()+60000,Number.isFinite(when)?when:0))
+          throw Error('公开行情限流，暂停请求')
+        }
+        if(halted.has(venue)) throw Error(halted.get(venue))
         check(res.ok && !res.redirected, '行情接口 HTTP ' + res.status)
         const data = await res.json()
+        if(halted.has(venue)) throw Error(halted.get(venue))
         if (!okx) {
           check(data && data.code == null, '币安行情接口异常')
           return data
@@ -174,6 +191,15 @@ const liveMarket = (() => {
     return {opened,t,side,ref,stop}
   }
 
+  // A stricter C1 waiting veto is evaluated independently of the structural stop.
+  function guardTouch(signal,side,adverse) {
+    if(signal.version !== "V23-C1") return false
+    const q=signal.initial, limit=positive(signal.limitBp)
+    check(q?.venue===signal.venue && integer(q.t)>=signal.t && q.t<signal.t+90000 &&
+      limit>=15 && limit<=45, "C1 等候期缺少同所起价")
+    return side*(adverse/positive(q.price)-1)*10000 <= -limit+EPS
+  }
+
   async function path(venue, signal, fetcher, observedQuote) {
     const {activeCandle,last} = client(venue,fetcher)
     const {opened,t,side,stop} = planFields(venue,signal)
@@ -188,7 +214,8 @@ const liveMarket = (() => {
     // extreme can invalidate a plan. No touch is provisional until closure.
     const low = Math.min(bar.low, positive(q.price)), high = Math.max(bar.high, +q.price)
     const stopTouched = side*((side === 1 ? low : high)-stop) <= EPS
-    return {...q,bar:t,checkedAt,low,high,stopTouched}
+    return {...q,bar:t,checkedAt,low,high,stopTouched,
+      ...(signal.version==="V23-C1" && {guardTouched:guardTouch(signal,side,side===1?low:high)})}
   }
 
   async function settle(venue,dueMs,fetcher) {
@@ -202,7 +229,7 @@ const liveMarket = (() => {
   }
 
   async function confirm(venue, signal, fetcher) {
-    const {clock,page,pair} = client(venue, fetcher)
+    const {clock,page,pair,activeCandle} = client(venue, fetcher)
     const {opened,side,ref,stop} = planFields(venue,signal)
     const before = await clock()
     const result = (status, time=before) => ({status, open_ms:opened, checked_ms:time.asOf})
@@ -214,15 +241,23 @@ const liveMarket = (() => {
     const [waiting] = await page(opened,1)
     const adverse = side === 1 ? waiting.low : waiting.high
     if (side*(adverse-stop) <= EPS) return result('wait_stop')
+    if (guardTouch(signal,side,adverse)) return result('guard_touch')
+    const compare=signal.version==="V23-C1"
+    const actual=compare?await activeCandle().catch(()=>null):null
     const anchor = await proof
     const after = await clock(before)
     if (after.asOf > opened+WINDOW || after.receivedAt > opened+WINDOW)
       return result('opening_window_elapsed', after)
     if (!anchor || anchor.t > after.asOf || anchor.t > after.receivedAt)
       return result('awaiting_open_evidence', after)
+    // A C1 opening is provisional until both exchange representations agree.
+    if (compare && (!actual || actual.t!==opened+STEP || anchor.trade_id<=signal.initial.trade_id))
+      return result('awaiting_open_evidence', after)
+    if (compare && Math.abs(actual.open-anchor.price)>EPS)
+      return {...result('opening_mismatch',after),open_trade:anchor,candle_open:actual.open}
     const status = side*(anchor.price-stop) <= EPS ? 'open_stop' :
       Math.abs(anchor.price-ref) > ref*.0015+EPS ? 'deviation' : 'entry_confirmed'
-    return {...result(status,after),open_trade:anchor}
+    return {...result(status,after),open_trade:anchor,...(compare && {candle_open:actual.open})}
   }
 
   return {snapshot,confirm,client,path,settle}

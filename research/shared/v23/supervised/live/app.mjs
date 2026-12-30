@@ -1,3 +1,6 @@
+import {loadConfidence} from "./confidence.mjs";
+import {loadOpportunity} from "./opportunity.mjs";
+import {loadOverlap,loadBands,atPaint,assess,storageTagOK,summary as c1Summary,renderConfidence} from "./advisor.mjs";
 import {market, directionMarket, opening, quote, settlement, planPath} from "./market.mjs";
 import {latest} from "./model.mjs";
 import {loadDirection, direction} from "./direction.mjs";
@@ -22,7 +25,8 @@ const stamp = ms => date.format(ms);
 const amount = new Intl.NumberFormat("en-US", {minimumFractionDigits:1, maximumFractionDigits:2}).format;
 const reasons = {below_or_tie:"未达到门槛或多空评分并列", cooldown:"同所预警仍在冷却期",
   quota:"已用完当日提醒额度", sent:"提前方向与入场路径达到冻结门槛"};
-const outcomes = {pending_open:"等候开盘核验", awaiting_open_evidence:"暂缺开盘首笔成交证据",
+const outcomes = {opening_mismatch:"开盘首笔与行情开盘价不一致，停止模拟",storage_error:"本机记录失败，候选已停用",guard_touch:"已撤回 · 等待期越过方向失效价",guard_withdrawn:"已撤回 · 方向或行情中断",
+  pending_open:"等候开盘核验", awaiting_open_evidence:"暂缺开盘首笔成交证据",
   opening_window_elapsed:"错过开盘核验窗口", entry_confirmed:"开盘满足模拟入场，追踪至到期",
   wait_stop:"已撤回 · 等待期触及失效价", open_stop:"已撤回 · 开盘价已失效",
   deviation:"已撤回 · 开盘价超出价带",
@@ -104,6 +108,25 @@ function inspectLive(issue) {
       withdraw(issue,call,"成交逆向触线",quoteNow);
   }
 }
+const c1Models=new Map(), q1Models=new Map(), c1Loading=new Map(), q1Loading=new Map();
+const c1Rows=new Map();
+let c1Book, fullRead, focusDecision, focusFault="", focusChecking=false,focusJob;
+let nextFocus=0, nextPrime=0, focusProof;
+// A display receipt expires even if another tab or an earlier visit recorded the plan.
+const focusBlocked=new Map();
+function checkReceipt(record, path, at) {
+  if(at!==generation||!active()||record.signal.venue!==venue) return;
+  focusProof=path?{id:record.signal.issue,at,path}:null;
+}
+function hasReceipt(record, now) {
+  const proof=focusProof, path=proof?.path;
+  return Boolean(record&&proof&&proof.at===generation&&proof.id===record.signal.issue&&
+    !focusBlocked.has(proof.id)&&!path.stopTouched&&!path.guardTouched&&
+    path.checkedAt<=now&&path.checkedAt>=record.signal.observed_ms&&
+    path.bar===record.signal.t&&path.trade_id>=record.signal.initial.trade_id&&
+    path.trade_id<=quoteNow?.trade_id&&fresh(path,venue,now,record.signal.t)&&
+    record.signal.side*(quoteNow.price-record.signal.plan.stop)>1e-8);
+}
 const retry = new Map();
 const planRows = new Map();
 let venue = "okx", generation = 0, hours = 4, candles = [], signal, shownDirection, quoteNow;
@@ -120,8 +143,10 @@ function accountForVenue() {
     ledgerFault = "";
     ledger = createLedger(localStorage,()=>{ledgerFault = "发现损坏的浏览器记录，已排除。";});
     ledger.seenVenue(venue,clock());
+    c1Book=createLedger(localStorage,()=>{focusFault="本机模拟记录损坏，暂停显示候选。";},"v23-c1-shadow-v1/");
+    prime(venue);
   } catch {
-    ledger = null;
+    ledger = null; c1Book=null;
     ledgerFault = "浏览器存储不可用，无法登记或核验。";
   }
 }
@@ -132,6 +157,76 @@ function memo(cache, key, loader) {
     cache.set(key,pending);
   }
   return cache.get(key);
+}
+
+let bandsPromise=null,bandsLookup=null,overlapPromise=null,overlapLookup=null;
+function prime(key) {
+  nextPrime=clock()+15000;
+  // Optional references must never delay or invalidate a G2 first paint.
+  if(!c1Models.has(key)) void memo(c1Loading,key,()=>loadConfidence(key)).then(m=>{
+    c1Models.set(key,m);
+    if(key===venue) { focusFault=""; drawDirections(); }
+  }).catch(()=>{if(key===venue) focusFault="置信度资料暂缺，暂不标记精选。";});
+  if(!overlapPromise) overlapPromise=loadOverlap().then(get=>{ overlapLookup=get; }).catch(()=>{});
+  if(!bandsPromise) bandsPromise=loadBands().then(get=>{ bandsLookup=get; }).catch(()=>{});
+  if(!q1Models.has(key)) void memo(q1Loading,key,()=>loadOpportunity(key))
+    .then(m=>q1Models.set(key,m)).catch(()=>{});
+}
+
+function focusPlans(key=venue) {
+  if(!c1Rows.has(key)) {
+    const list=c1Book?.plans(key)||[];
+    const valid=list.filter(row=>storageTagOK(row,ledger?.find(key,row?.signal?.t)));
+    if(list.length!==valid.length) focusFault="无法核对的本机计划已排除。";
+    c1Rows.set(key,valid);
+  }
+  return c1Rows.get(key).map(row=>focusBlocked.get(row.signal.issue)||row);
+}
+const studyPlan=record=>record?.signal?.version==="V23-C1";
+const allPlans=()=>[...plansForVenue(),...focusPlans()];
+
+function focusStopped(issue) {
+  return !issue?.id||!issue.guard?.c1||withdrawn(issue)||withdrawn(issue,issue.calls[0]);
+}
+
+async function evaluateFocus() {
+  const issue=shownDirection, at=generation, key=venue, time=clock();
+  const model=c1Models.get(key);
+  if(!model||!c1Book||!active()||!fullRead||focusJob===at||focusStopped(issue)||
+      nowInvalid()||focusDecision?.t===issue.bar||fullRead.venue!==key||
+      fullRead.bars.at(-1).t!==issue.bar) return;
+  function nowInvalid() {
+    return at!==generation||shownDirection?.id!==issue?.id||!active()||requireQuote||quoteFault||
+      clock()>=issue.bar+issueWindow||!fresh(quoteNow,key,clock(),issue.bar);
+  }
+  focusJob=at;
+  nextFocus=time+1400;
+  try {
+    if(focusPlans().some(r=>r.signal.t===issue.bar)) return;
+    const proposed=assess(model,fullRead,issue,time,quoteNow);
+    if(!proposed.side){
+      focusDecision=proposed; focusFault=""; return;
+    }
+    focusChecking=true;
+    const path=await planPath(key,proposed,fetch,quoteNow);
+    await serialize("c1/"+key+"/"+issue.bar,()=>{
+      if(nowInvalid()||focusStopped(issue)) return;
+      const record=c1Book.plan(proposed,clock());
+      if(!storageTagOK(record,issue)) throw Error("模拟计划缺少原件。");
+      c1Rows.delete(key);
+      if(path.stopTouched||path.guardTouched||proposed.side*(quoteNow.price-proposed.plan.stop)<=1e-8)
+        updatePlan(record,openingStates,{status:path.stopTouched||!path.guardTouched?"wait_stop":"guard_touch",pathTrade:path});
+      checkReceipt(record,path,at);
+      focusDecision=proposed;
+      focusChecking=false;
+      focusFault="";
+    });
+  } catch (e) {
+    if(at===generation) focusFault=e.message||"等待同所价格核验。";
+  } finally {
+    if(focusJob===at) { focusJob=null; focusChecking=false; }
+    if(at===generation) drawDirections();
+  }
 }
 
 function entryModel(key) {
@@ -205,8 +300,16 @@ function plansForVenue() {
 function updatePlan(record,expected,next) {
   if (!ledger) return;
   try {
-    if (ledger.updatePlan(record,expected,next)) planRows.delete(record.signal.venue);
+    if(studyPlan(record)) {
+      c1Book?.updatePlan(record,expected,next);
+      c1Rows.delete(record.signal.venue);
+    } else if (ledger.updatePlan(record,expected,next)) planRows.delete(record.signal.venue);
   } catch {
+    if(studyPlan(record)) {
+      focusBlocked.set(record.signal.issue,{...record,status:"storage_error"});
+      c1Rows.delete(record.signal.venue);
+      focusProof=null;
+    }
     ledgerFault = "条件计划状态写入失败。";
   }
 }
@@ -314,6 +417,18 @@ function drawDirections(group = shownDirection) {
       "本组全部观望，各模型仍独立核验。下一根重新评估。");
   }
   $("dir-note").textContent = ledgerFault || forecastFault || note;
+  const revoked=group?.id?group.calls.map(call=>Boolean(withdrawn(group,call))):[false,false,false];
+  let hint=focusFault;
+  if(!ok) hint=quoteFault||forecastFault||(requireQuote?"正在重新核验成交。":hint);
+  else if(!group.guard?.c1) hint="首次显示时没有 C1 标记，本根不补发。";
+  const record=focusPlans().at(-1);
+  const waiting=record?.status==="pending_open"&&record.signal.t===group?.bar;
+  const checking=focusChecking||(waiting&&!hasReceipt(record,now));
+  if(ok&&checking&&!hint) hint="重新核对等候期最高、最低和当前成交，暂不显示价带。";
+  renderConfidence({$,stamp,amount},{model:c1Models.get(venue),historyOnly:q1Models.get(venue),bands:bandsLookup,overlap:overlapLookup,book:ledger,
+    venue,now,live:ok,group,paused:!!stopped,withdrawn:revoked,record,
+    decision:focusDecision,checking,quote:quoteNow,statusText:outcomes,note:hint});
+
 }
 
 function drawAudit() {
@@ -343,6 +458,12 @@ function drawAudit() {
   }
   $("audit-note").textContent = ledgerFault || "新版单独统计 · 观望不算漏发 · 撤回仍计分 · 各期样本有重叠";
   $("export").disabled = !ledger;
+  for(const r of c1Summary(ledger,venue,clock())) {
+    $("c1-local-"+r.minutes).textContent=r.minutes+" 分钟 · 精选 "+r.calls+" / 标记 "+r.total+
+      " · 命中 "+r.hits+" / 已核 "+r.n+"（"+percent(r.hits,r.n)+"） · 待核 "+r.pending+
+      " · 缺测 "+r.missing+" · 撤回 "+r.withdrawn+" · 同批 G2 "+r.g2_hits+"/"+r.g2_n+"（"+percent(r.g2_hits,r.g2_n)+"）";
+    if(r.minutes===30) $("c1-fee-audit").textContent="30 分钟精选方向超过往返费用 "+r.aboveCost+" / "+r.n+"。";
+  }
 }
 
 function draw() {
@@ -356,6 +477,11 @@ function draw() {
     shownDirection = null;
   }
   inspectLive(shownDirection);
+  for(const r of focusPlans()){
+    if(!openingStates.includes(r.status)) continue;
+    const issue=ledger.find(venue,r.signal.t);
+    if(focusStopped(issue)) updatePlan(r,openingStates,{status:"guard_withdrawn"});
+  }
   drawDirections();
   drawPlans();
 }
@@ -366,7 +492,7 @@ function acceptQuote(update) {
     quoteFault = "";
     requireQuote = false;
     inspectLive(shownDirection);
-    for (const record of plansForVenue()) {
+    for (const record of allPlans()) {
       const p = record.signal.plan;
       if (openingStates.includes(record.status) && clock() < p.entry_open_ms &&
           fresh(update,venue,clock(),p.wait_start) && p.side*(update.price-p.stop) <= 0) {
@@ -396,6 +522,10 @@ async function admit(prediction,at) {
     }
     // The second foreground animation frame records a browser paint receipt.
     const guard = {...guardLocal(prediction,startQuote),context:prediction.context};
+    try {
+      const tag=atPaint(c1Models.get(venue),prediction.c1Window,guard);
+      if(tag) guard.c1=tag;
+    } catch { focusFault="C1 行情或版本不符，本根不加标记。"; }
     const provisional = {bar:prediction.t,quote:startQuote,guard,
       calls:horizons.map((minutes,i)=>({minutes,direction:prediction.directions[i],shown:guard.shown[i],agreement:prediction.agreement[i]}))};
     shownDirection = provisional;
@@ -471,6 +601,7 @@ async function pollDirection() {
     prediction.d6 = predictD6(selected,read.bars,read.asOf,independent);
     prediction.local = predictLocal(selected,read.bars,read.asOf,local);
     prediction.context = contextFor(read.bars);
+    prediction.c1Window=read;
     prediction.hourSide = Math.sign(read.bars.at(-1).close-read.bars.at(-13).close);
     chartSnapshot(read.bars);
     forecastFault = "";
@@ -562,6 +693,7 @@ async function refresh() {
     const read = await market(selected);
     if (at !== generation || !active()) return;
     const close = read.bars.at(-1);
+    fullRead=read; nextFocus=0;
     chartSnapshot(read.bars);
     status("闭合行情已核验 · "+stamp(close.t), "ready");
     nextMarket = close.t+step+2800;
@@ -610,15 +742,25 @@ async function pollQuote() {
 }
 
 async function trackPlan(record) {
+  const at=generation;
   const p = record.signal.plan, selected = record.signal.venue, now = clock();
+  if(studyPlan(record)&&openingStates.includes(record.status)&&
+    focusStopped(ledger.find(selected,record.signal.t))) {
+    updatePlan(record,openingStates,{status:"guard_withdrawn"});
+    return true;
+  }
   if (openingStates.includes(record.status)) {
     if (now > p.entry_open_ms+grace) {
       updatePlan(record,openingStates,{status:"opening_window_elapsed"});
     } else if (now >= p.entry_open_ms) {
       try {
         const result = await opening(selected,record.signal);
-        if (active() && clock() <= p.entry_open_ms+grace && result.status !== "pending_open") {
-          updatePlan(record,openingStates,{status:result.status,openTrade:result.open_trade});
+        if(at!==generation||selected!==venue||!active()) return false;
+        if(studyPlan(record)&&focusStopped(ledger.find(selected,record.signal.t))) {
+          updatePlan(record,openingStates,{status:"guard_withdrawn"});
+        } else if (clock() <= p.entry_open_ms+grace && result.status !== "pending_open") {
+          updatePlan(record,openingStates,{status:result.status,openTrade:result.open_trade,
+            ...(studyPlan(record)&&{candleOpen:result.candle_open,checkedAt:result.checked_ms})});
         }
       } catch {
         updatePlan(record,openingStates,{status:"awaiting_open_evidence"});
@@ -631,7 +773,10 @@ async function trackPlan(record) {
       }
       try {
         const path = await planPath(selected,record.signal,fetch,quoteNow);
-        if (path.stopTouched) updatePlan(record,openingStates,{status:"wait_stop",pathTrade:path});
+        if(at!==generation||!active()) return false;
+        if(studyPlan(record)) checkReceipt(record,path,at);
+        if (path.stopTouched||path.guardTouched) updatePlan(record,openingStates,
+          {status:path.stopTouched?"wait_stop":"guard_touch",pathTrade:path});
       } catch {
         return false;
       }
@@ -662,7 +807,7 @@ async function trackPlan(record) {
 async function pollPlans() {
   if (!ledger || planBusy || !active()) return;
   const at = generation;
-  const pending = plansForVenue().filter(r=>openingStates.includes(r.status) || r.status==="entry_confirmed")
+  const pending = allPlans().filter(r=>openingStates.includes(r.status) || r.status==="entry_confirmed")
     .sort((a,b)=>Number(openingStates.includes(b.status))-Number(openingStates.includes(a.status)));
   if (!pending.length) { nextPlan = clock()+1200; return; }
   planBusy = true;
@@ -670,11 +815,12 @@ async function pollPlans() {
     for (const record of pending) {
       if (at !== generation || !active()) break;
       const verified = await trackPlan(record);
-      if (at === generation && signal?.t === record.signal.t) pathPending = !verified;
+      if(at===generation&&studyPlan(record)&&!verified) checkReceipt(record,null,at);
+      if(at===generation&&!studyPlan(record)&&signal?.t===record.signal.t) pathPending=!verified;
     }
   } finally {
     planBusy = false;
-    if (at === generation) { nextPlan = clock()+1800; drawPlans(); }
+    if (at === generation) { nextPlan = clock()+1800; drawPlans(); drawDirections(); }
   }
 }
 
@@ -723,6 +869,7 @@ function switchVenue(selected) {
   $("instrument").textContent = selected==="okx"?"BTC-USDT-SWAP · OKX 永续":"BTCUSDT · 币安永续";
   $("dock-venue").textContent = selected==="okx"?"OKX":"币安";
   candles = []; signal = null; shownDirection = null; quoteNow = null; pathPending = false;
+  fullRead=null; focusDecision=null; focusProof=null; focusChecking=false; focusFault=""; nextFocus=nextPrime=0;
   pendingDirection = null;
   requireQuote = false;
   forecastFault = ""; quoteFault = ""; entryFault = "";
@@ -755,6 +902,7 @@ $("export").onclick = () => {
   const items = ["okx","bn"].map(key=>{
     const issues = ledger.issues(key);
     return {venue:key,trackingFrom:ledger.start(key),stats:summarize(ledger,key,clock()),
+      confidence:{version:"V23-C1",stats:c1Summary(ledger,key,clock()),plans:focusPlans(key)},
       plans:ledger.plans(key),issues:issues.map(issue => ({...issue,
         withdrawal:ledger.withdrawal(issue),
         callWithdrawals:issue.calls.map(call=>ledger.callWithdrawal(issue,call)),
@@ -797,7 +945,7 @@ window.addEventListener("online",()=>{
   tick();
 });
 window.addEventListener("storage",()=>{
-  planRows.clear();
+  planRows.clear(); c1Rows.clear(); focusProof=null; nextPlan=0;
   nextAudit = 0;
   if (shownDirection?.id && ledger?.withdrawal(shownDirection)) {
     shownDirection = null;
@@ -812,6 +960,7 @@ document.addEventListener("visibilitychange",()=>{
     tick();
   } else {
     generation++;
+    focusProof=null; focusChecking=false;
     pendingDirection = null;
     if (shownDirection && !shownDirection.firstVisibleAt) shownDirection = null;
     requireQuote = true;
@@ -825,12 +974,14 @@ function tick() {
   if (!active()) return;
   const now = clock();
   accountForVenue();
+  if(now>=nextPrime) prime(venue);
   if (now >= nextQuote) void pollQuote();
   if (now >= nextDirection) void pollDirection();
   if (now >= nextMarket) void refresh();
   if (now >= nextPlan) void pollPlans();
   if (now >= nextAudit) void pollAnswers();
   if (now >= nextAdmit) void tryAdmit();
+  if(now>=nextFocus) void evaluateFocus();
   draw();
   const auditFrame = Math.floor(now/3000);
   if (auditFrame !== tick.lastAudit) {

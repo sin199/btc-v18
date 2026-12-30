@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>V23 · BTC 信号复盘</title>
+<style>
+:root{--bg:#f1f4f6;--paper:white;--ink:#122638;--sub:#52667a;--line:#dbe3e9;--teal:#006c60;--sea:#d8f5eb;--amber:#975305;--gold:#ffedce;--ruby:#aa3631;--rule:#d1dce2;--dim:#718596;--marine:#122e43;font:16px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p,ul,dl,dd,figure{margin:0}button,select,input{font:inherit;color:inherit}button,select{border-radius:8px;cursor:pointer;min-height:40px;padding:6px 12px;border:1px solid var(--line);background:white;font-size:.89rem;font-weight:550}button:disabled{cursor:default;opacity:.4}button:not([disabled]):hover,select:hover{color:var(--teal);border-color:#78bfb1}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #008b79;outline-offset:3px}select{max-width:100%;text-overflow:ellipsis}input{accent-color:var(--teal);min-height:28px}a{color:var(--teal);text-underline-offset:4px}a:hover{color:#174862}a,button,select,summary{touch-action:manipulation}
+[hidden]{display:none!important}.wrap{max-width:1140px;width:93%;margin:auto}header{background:#102b40;color:#f7fcff}header .wrap{padding:16px 0}header .brand{font-size:1.1rem;display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.01em}header .brand svg{width:35px;height:35px}header span{font-size:.81rem;color:#c3d4df}
+main{padding:28px 0 0}.row,nav,.title,.options,.toggles,.legend,.navcase,.lines{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}.between,.title,.navcase{justify-content:space-between}.title{align-items:flex-end;gap:14px}h1{font-size:clamp(1.55rem,2.2vw,2.1rem);line-height:1.28;letter-spacing:-.03em}h2{font-size:1.12rem;line-height:1.4}h3{font-size:.89rem;font-weight:650}p,td,th,summary,li{font-size:.9rem}small,.small,dt,label,.legend{font-size:.83rem;color:var(--sub)}.soft{color:var(--sub)}.up{color:var(--teal)}.down{color:var(--ruby)}.amber{color:var(--amber)}.invert{color:var(--paper)}.badge{color:var(--teal);background:#def5ed;border-radius:6px;padding:4px 8px;font-weight:620;font-size:.8rem;white-space:nowrap;display:inline-block}.badge.warn{color:var(--amber);background:var(--gold)}.tag{display:inline-block;padding:5px 11px;background:#21425b;color:#d7ebe5;border-radius:7px;border:1px solid #34566c}
+nav{margin:16px 0 0;gap:8px;border-bottom:1px solid var(--line)}nav button{background:none;border:none;color:var(--sub);border-bottom:3px solid transparent;border-radius:0;padding:10px 14px}nav button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+.options{align-items:center;justify-content:space-between;margin:20px 0 16px}.options label{display:inline-flex;align-items:center;gap:10px}.options select{font-size:.94rem;color:var(--ink)}.toggles{gap:2px;background:#e1e9ef;padding:3px;border-radius:10px}.toggles button{border:0;color:var(--sub);padding:6px 14px;background:transparent;min-height:34px}.toggles [aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #102b4026}
+.tiles,.duo,.metrics,.split,.replay,.stats{display:grid;gap:16px;margin-top:16px;min-width:0}.tiles{grid-template-columns:1.2fr 1fr 1fr}.duo{grid-template-columns:minmax(0,1.36fr) minmax(0,1fr)}.split{grid-template-columns:repeat(2,minmax(0,1fr))}.replay{grid-template-columns:minmax(0,1.7fr) minmax(230px,.7fr)}.tiles>*,.panel,.callout{padding:20px 22px;background:var(--paper);border:1px solid var(--line);border-radius:15px;min-width:0}.tiles .hero{background:var(--marine);color:white;border-color:var(--marine)}.hero p,.hero h3{color:#d1e4ec}.hero b{color:#8aecd2}.tiles b{font-weight:640;display:block;font-size:clamp(2.05rem,3.4vw,2.85rem);line-height:1.24;letter-spacing:-.04em;margin:9px 0 5px}.tiles b span{font-size:1rem;color:var(--sub);letter-spacing:0;font-weight:530}.tiles p{font-size:.85rem}.tiles .foot{padding-top:11px;margin-top:13px;border-top:1px solid #dae1e8}.hero .foot{border-color:#385269}.hero .badge{background:#264e56;color:#97eed9}
+.panel + .panel,.callout,.section{margin-top:18px}.duo>.panel,.split>.panel,.replay>.panel{margin-top:0}.legend{gap:12px}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--teal)}.legend .ref{background:#8da1b3}.chart{width:100%;display:block;margin-top:10px;overflow:visible}.chart text{font:12px system-ui,sans-serif;fill:#586f82}.chart .emph{font-weight:bold;fill:#102b40}.chart .cursor{cursor:pointer}.chart .cursor:hover,.chart .cursor:focus-visible{fill:#006c6012;outline:none}
+.months{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;margin-top:6px;border-top:1px solid var(--line)}.months .small{flex:1;text-align:right}.track{height:7px;border-radius:4px;background:#e5ebef;overflow:hidden;display:flex}.track i{display:block;background:var(--teal)}.track i.other{background:#91a3b5}.wide{margin:12px 0}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid #ecf0f3}th{color:var(--sub);font-weight:500;font-size:.82rem}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:2px}tr:last-child td{border-bottom:none}tr.chosen{color:var(--teal);font-weight:650}tr.chosen td{background:#edf9f5}.scroll{max-width:100%;overflow:auto}.callout{background:#fffaef;border-color:#edd9b4;color:#624113;display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;padding:14px 18px}.callout p{flex:1;min-width:min(320px,100%)}.callout strong{font-size:.97rem}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metrics>div,.stats>div{padding:12px 14px;background:#f4f7f9;border-radius:10px}.metrics dd,.stats dd{font-size:1.2rem;font-weight:620;margin-top:4px;letter-spacing:-.015em}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stats dd{font-size:1.015rem}.stats dt{font-size:.8rem}
+.footerrow{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.navcase{margin-top:14px}.navcase .row{gap:8px}.invoice{border-left:3px solid var(--rule);padding-left:12px;margin-top:14px}.invoice.result{border-color:#008879}.invoice.fail{border-color:#c64c45}.small+.small{margin-top:8px}.phase{margin-top:10px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}.phase input{width:100%}.phase button{min-width:75px}.phase output{font-size:.86rem;min-width:74px;color:var(--sub)}.rule{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}summary{font-weight:550;cursor:pointer;color:#2a4d67;padding:5px 0}details p,details li{font-size:.865rem;color:var(--sub);margin-top:7px}details ul{padding-left:20px}footer{padding:20px 0 40px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 18px}footer a{font-size:.85rem}.mono{font-family:ui-monospace,monospace;font-size:.82em}#proof-log{max-height:450px}#proof-log thead th{position:sticky;top:0;background:white}noscript{display:block;padding:20px}.ranks{margin:10px 0 6px}.disclosure{margin-top:10px}
+@media(max-width:880px){.duo,.replay{grid-template-columns:minmax(0,1fr)}.tiles{gap:10px}.tiles>*,.panel{padding:16px}.tiles .row{gap:6px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.months{flex-wrap:wrap}.replay .stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){header .wrap{padding:12px 0}header .brand{font-size:1.02rem}header .brand svg{height:28px;width:28px}main{padding-top:18px}.wrap{width:94%}.options,.options label,.toggles{width:100%}.options select,.toggles button{flex:1}.options label{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-column:1/-1}.tiles b{font-size:1.82rem}.tiles .hero b{font-size:2.55rem}.tiles b span{font-size:.88rem}.tiles>*,.panel{padding:15px 13px}.tiles .foot{margin-top:9px;padding-top:8px}.tiles p,.small{font-size:.815rem}.chart text{font-size:11px}.months .small{text-align:left;flex-basis:100%}.navcase .row{width:100%;max-width:100%}.navcase select{flex:1;min-width:0;padding:6px}.navcase button{padding:6px 10px}.stats dd{font-size:.97rem}.replay .stats{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{font-size:.82rem}.title .soft{font-size:.84rem}.metrics>div,.stats>div{padding:10px}.metrics dd{font-size:1.14rem}.phase{gap:8px}.legend{font-size:.79rem}h2{font-size:1.04rem}.toggles button{padding:6px}.options{margin:16px 0 12px}nav{margin-top:8px}nav button{font-size:.9rem}}
+@media(max-width:380px){header .tag{padding:3px 6px;font-size:.75rem}.metrics dd{font-size:1.01rem}.metrics dt{font-size:.77rem}.tiles>*,.panel{padding:12px 10px}.tiles b{font-size:1.68rem}.tiles p{font-size:.79rem}.stats>div{padding:8px}.navcase select{font-size:.81rem}.phase button{min-width:65px;padding:4px}.toggles button{font-size:.8rem}}
+.level-row{display:grid;grid-template-columns:9.3rem minmax(100px,1fr) 7.4rem 5.2rem;gap:12px;align-items:center;font-size:.91rem;font-variant-numeric:tabular-nums;padding:8px 0;border-bottom:1px solid #eff2f5}
+.level-row .meter{height:9px;border-radius:3px;background:#eaf0f5;position:relative}
+.meter>i{display:block;background:#8da1b3;height:100%;border-radius:inherit}
+.meter:after{content:"";position:absolute;left:50%;top:-3px;height:15px;width:1px;background:#425365}
+.level-row b,.level-row .counts{text-align:right}.level-row .counts{color:var(--sub)}
+.level-row.highlight b,.level-row.highlight>span:first-child{color:var(--teal);font-weight:650}
+.level-row.highlight .meter>i{background:var(--teal)}.level-row .small{display:block;font-size:.76rem}
+@media(max-width:680px){.level-row{grid-template-columns:1fr auto auto;font-size:.83rem;gap:4px 10px;padding:10px 0}.level-row .meter{grid-area:2/1/3/4;height:6px;margin:5px 0}.meter:after{height:12px}.level-row .small{font-size:.75rem}}
+@media(max-width:380px){.level-row{grid-template-columns:1fr auto}.level-row .meter{grid-area:3/1/4/3}.level-row b{grid-area:1/2/2/3}.level-row .counts{grid-area:2/1/3/3;text-align:left}.level-row .small{display:inline;margin-left:6px}}
+/* FIELD_CSS */
+@media print{body{background:white}.panel,.tiles>*,.callout,figure{break-inside:avoid}button:not([aria-pressed=true]),input{display:none!important}.tiles .hero{background:white;color:#102b40}.hero b,.hero p,.hero h3{color:inherit}.wrap{width:100%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap row between">
+  <div class="brand"><svg viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="10" fill="#1c4b58"/><path d="M11 13v17m8-24v21m8-16v13" stroke="#92f3d6" stroke-width="1.6"/><path d="M11 17v9m8-15v9m8-5v6" stroke="#92f3d6" stroke-width="5.2"/></svg>V23 &nbsp; BTC 信号复盘</div>
+  <span class="tag">离线数据 · 模拟研究</span>
+ </div>
+</header>
+<main class="wrap">
+ <noscript>请在支持 JavaScript 的浏览器中打开此文件。这里没有实时价格或下单功能。</noscript>
+ <div class="title"><div><h1>哪些方向更值得等</h1><p class="soft" id="subtitle">对照所有给出方向的时点，核对筛选后的命中率与代价。</p></div><span class="small" id="when"></span></div>
+ <nav id="tabs" aria-label="记录阶段" hidden><button data-tab="history" aria-pressed="true">历史滚动检验</button><button data-tab="proof" aria-pressed="false">新时段实测</button></nav>
+ <section id="history">
+  <div class="options">
+   <label>样本<select id="period">
+     <option value="okx-year">OKX · 一年滚动</option>
+     <option value="okx-hold90">OKX · 末 90 天</option>
+     <option value="okx-recent">OKX · 12 月 18–28 日</option>
+     <option value="bn-hold90">币安 · 末 90 天</option>
+     <option value="bn-recent">币安 · 12 月 18–28 日</option>
+   </select></label>
+   <div id="horizons" class="toggles" role="group" aria-label="方向期限">
+    <button data-h="30" aria-pressed="true">30 分钟</button><button data-h="45" aria-pressed="false">45 分钟</button><button data-h="60" aria-pressed="false">60 分钟</button>
+   </div>
+  </div>
+  <section aria-label="筛选后方向表现" id="headline" class="tiles" aria-live="polite"></section>
+  <div class="duo">
+    <section class="panel">
+      <div class="row between"><h2>按月核对方向</h2><div class="legend"><span><i></i>C1 精选</span><span><i class="ref"></i>G2 全部</span></div></div>
+      <figure>
+       <svg id="monthly" role="group" aria-label="月度方向命中率对照图" class="chart"></svg>
+       <figcaption class="months"><select id="month" aria-label="查看月份"></select><span class="small" id="month-detail"></span></figcaption>
+      </figure>
+      <p class="small rule" id="nonoverlap"></p>
+    </section>
+    <section class="panel">
+      <h2>相同强度的方向命中</h2>
+      <div class="scroll ranks"><table aria-label="按置信强度分组"><thead><tr><th>分组</th><th>命中 / 有方向</th><th>命中率</th></tr></thead><tbody id="ranks"></tbody></table></div>
+      <p class="small" id="side-breakdown"></p>
+      <p class="small" id="apples"></p>
+    </section>
+  </div>
+  <details class="panel section" id="levels">
+   <summary>强度分档的命中率和样本量</summary>
+   <div class="row between wide">
+     <span class="small" id="level-caption"></span>
+     <span class="legend small"><span><i></i>精选的两档</span><span><i class="ref"></i>其余三档和分歧</span></span>
+   </div>
+   <div id="level-chart"></div>
+   <p class="small footerrow" id="level-calibration"></p>
+   <p class="small">档位相对模型最后 30 个训练日划分。前 2% 是强度排名。样本少、行情重叠或年度内波动变化都会影响命中率，不能直接把这张表当作下一笔的胜率。</p>
+  </details>
+  <section id="amplitude" class="panel section">
+    <div class="row between"><h2>方向判对后，价格走得够远吗</h2><span class="badge warn">只看 30 分钟收盘价差</span></div>
+    <div id="distance" class="wide"></div>
+    <p class="small" id="distribution"></p>
+    <details class="rule"><summary>连续信号和入场延迟的影响</summary><p id="sensitivity"></p>
+     <p>以上幅度分析固定基准成本。下方按下一根开盘、目标和结构失效重算模拟收益，时点不同。</p></details>
+  </section>
+  <details id="clusters" class="panel section" hidden>
+    <summary>重复提醒算几次机会</summary>
+    <div class="row between wide">
+      <label>方向<select id="cluster-side"><option value="both">多空合计</option><option value="long">偏多</option><option value="short">偏空</option></select></label>
+      <label>起点<select id="cluster-start"><option value="immediate">信号收盘</option><option value="later">五分钟后开盘</option></select></label>
+    </div>
+    <p class="small" id="cluster-desc"></p>
+    <div class="scroll"><table aria-label="首次与重叠提醒的方向和成本比较"><thead>
+      <tr><th>30 分钟精选</th><th>方向命中</th><th>命中率</th><th>超过费用</th><th>净均值 bp</th></tr>
+    </thead><tbody id="cluster-body"></tbody></table></div>
+    <p class="small" id="cluster-note"></p>
+    <p class="small">首次指前五根完整且都未出现精选。重叠包括前五根内的异向精选。每边按 7 bp，终点固定在信号后 30 分钟，无止损和目标。仅比较价格变动，和下方开盘模拟分开。</p>
+    <details class="rule"><summary>各强度档的方向与费用 · 多空合计</summary>
+      <div class="scroll"><table aria-label="按强度比较判对与足以抵费的次数"><thead>
+        <tr><th>信号收盘起算</th><th>方向命中</th><th>对但未抵费</th><th>超过费用</th></tr>
+      </thead><tbody id="cluster-bands"></tbody></table></div>
+    </details>
+  </details>
+  <aside class="callout"><strong id="cost-key">模拟入场</strong><p id="cost-note"></p></aside>
+  <section class="panel section">
+   <div class="row between"><div><h2>从方向到模拟入场</h2><p class="small">固定看 30 分钟并要求 45 分钟同向。上方期限切换只影响方向统计。</p></div>
+     <div class="toggles" role="group" aria-label="单边成本" id="costs"><button data-cost="0" aria-pressed="false">毛收益</button><button data-cost="7" aria-pressed="true">每边 7 bp</button><button data-cost="15" aria-pressed="false">每边 15 bp</button></div>
+   </div>
+   <dl class="metrics" id="entry-metrics"></dl>
+   <p id="cancellations" class="small footerrow"></p>
+   <p id="comparison" class="small"></p>
+   <details class="rule"><summary>筛选条件与各步数量</summary><p id="stages"></p><p>先看 30 分钟的绝对分数是否达到训练期第 98 分位，且同一模型的 45 分钟方向相同。前 11 根没有同类原始候选时才计一个名额。每个 UTC 开盘日取最早三个名额，最后要求 G2 的 30 分钟同向。被拦截的名额不会补回。</p><p>模拟按下一根开盘，允许偏离收盘价 0.15%。近三根结构失效距离限制在 0.15% 至 0.45%。目标相对入场价顺向 0.45%。失效和目标同柱出现时先判失效，最迟在信号后 60 分钟退出。</p></details>
+  </section>
+  <div class="replay">
+    <section class="panel">
+     <div class="row between"><h2>逐笔回放</h2><span class="small" id="position"></span></div>
+     <div class="navcase">
+      <div class="row">
+       <select id="which" aria-label="按结果筛选"><option value="all">所有候选</option><option value="win">净盈利</option><option value="loss">未盈利</option><option value="cancel">未入场</option></select>
+       <select id="side" aria-label="按多空筛选"><option value="0">多空全部</option><option value="1">只看多向</option><option value="-1">只看空向</option></select>
+      </div>
+      <div class="row">
+       <button id="prev" aria-label="上一笔">‹</button><select id="choice" aria-label="按信号北京时间选择候选"></select><button id="next-case" aria-label="下一笔">›</button>
+      </div>
+     </div>
+     <figure id="example"><svg class="chart" id="tape" role="img" aria-label="十五根五分钟行情与模拟入场价位"></svg>
+      <figcaption class="small">横轴为相对信号的分钟数。浅蓝为等候柱，虚线分别标出目标和失效价。价格单位为 USDT。</figcaption>
+      <div class="phase"><button id="reset">回到信号</button><input type="range" id="progress" min="0" max="12" step="1" value="12" aria-label="显示后续五分钟行情"><output id="offset" for="progress">+60 分钟</output></div>
+     </figure>
+     <p class="small rule">拖动时间轴，逐根查看当时可用的行情。表内只作历史复盘。候选日期按北京时间显示。</p>
+    </section>
+    <section class="panel"><h2 id="case-title">模拟路径</h2><div id="detail" aria-live="polite"></div></section>
+  </div>
+  <details class="panel section"><summary>数据范围、费用与不确定性</summary>
+    <ul>
+     <li>每五分钟收盘判断一次。G2 仅在局部模型与至少一个原方向模型一致且通过价格保护时给出方向。C1 用历史量价特征排序，分数绝对值进入训练分布前 10% 且与 G2 同向才列为精选。强度排名不能当成下一笔胜率。</li>
+     <li>历史方向按收盘至收盘，平价算错。按 UTC 开盘日归档。滚动一年包含 12 段，每段末 12 根只用于结算。末 90 天与全年重叠，训练期不同。两市场也相关，各段、各期限不能相加。</li>
+     <li>用连续七天为块循环重抽 10,000 次，区间仅反映该历史样本的波动。短窗不报区间。旧数据被多次使用过，不能排除选择偏差或市场变化。</li>
+     <li>入场模拟的费用按入场和退出两次成交额分别扣除。1 bp 为 0.01%。未计资金费、额外滑点、排队或账户条件。毛收益、7 bp、15 bp 是同一组案例的不同费用情景。盈利因子为盈利合计除以亏损绝对值合计。</li>
+     <li>历史 C1 只按结构失效撤回，现场还核对等待柱的方向失效价。币安 11 天中第一天缺跨日冷却资料，只计方向。Q1 直接学习方向正确且可入场并扣费盈利，已保留失败结果。原条件模型只在训练期之后参与对比。各计划的时点不同。</li>
+    </ul>
+  </details>
+ </section>
+ <section id="proof" hidden></section>
+ <footer><div class="small">公开 BTC 永续行情 · 仅作研究 · 无账户连接</div><div class="row">
+ <a href="https://github.com/sin199/btc-v18/pull/18" rel="noopener noreferrer" target="_blank">研究与复核</a>
+ <a href="https://github.com/sin199/btc-v18/tree/research/v23-confidence-d731f21/research/shared/v23/confidence" rel="noopener noreferrer" target="_blank">原始记录与规则</a>
+ </div></footer>
+</main>
+<script type="application/json" id="evidence">@@EVIDENCE@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), text=(id,x)=>{$(id).textContent=x}, html=(id,x)=>{$(id).innerHTML=x};
+const fmt=x=>x==null?"—":x.toLocaleString("en-US"), pct=(x,n=2)=>x==null||!Number.isFinite(x)?"—":(100*x).toFixed(n)+"%";
+const signed=(x,n=2)=>x==null||!Number.isFinite(x)?"—":(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(n);
+const rate=s=>s?.n?pct(s.hits/s.n):"—", count=s=>s?fmt(s.hits)+" / "+fmt(s.n):"—";
+const color=n=>n>0?"up":n<0?"down":"soft", name=s=>s>0?"多向":s<0?"空向":"观望";
+const amount=x=>x==null?"—":x.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:2});
+const bjt=(n,secs=false)=>new Date(n+8*3600000).toISOString().slice(0,secs?19:16).replace("T"," ");
+const day=t=>new Date(t-300000).toISOString().slice(0,10);
+const evidence=JSON.parse($("evidence").textContent);
+let dataset=evidence.history["okx-year"], h=30, fee=7, monthIndex=0, cases=[], at=0, tab="history";
+const decision=()=>dataset.calls[h];
+const multi=(id,attribute,f)=> {
+  const nodes=[...$(id).querySelectorAll("button")];
+  nodes.forEach(node=>node.onclick=()=>{
+    nodes.forEach(n=>n.setAttribute("aria-pressed",n===node?"true":"false"));
+    f(node.dataset[attribute]);
+  });
+};
+const bandNames=[["split","分歧"],["0","低于 50 分位"],["1","50–80 分位"],["2","80–90 分位"],["3","90–98 分位"],["4","前 2%"]];
+function showBands(){
+  const data=decision().bands;
+  const rows=bandNames.map(([key,label])=>[key,label,data.counts[key]]);
+  const ci=rows.some(([k,l,v])=>v.ci);
+  text("level-caption",h+" 分钟 · 竖线为 50% · 命中 / 已给方向"+(ci?" · 七日分块 95% 区间":""));
+  html("level-chart",rows.map(([k,label,v])=>{
+    const width=v.n?100*v.hits/v.n:0;
+    const span=v.ci?'<span class="small">'+v.ci.map(z=>pct(z,1)).join("–")+'</span>':"";
+    return '<div class="level-row'+(+k>=3?' highlight':'')+'"><span>'+label+'</span>'+
+      '<div class="meter" aria-hidden="true"><i style="width:'+width+'%"></i></div>'+
+      '<span class="counts">'+count(v)+span+'</span><b>'+rate(v)+'</b></div>';
+  }).join(""));
+  const value=data.improvement;
+  const train=dataset===evidence.history["okx-year"]?"开发年":"此前滚动一年";
+  text("level-calibration",value==null?"只比较当前市场、当前窗口中的方向命中。":
+    "用"+train+"各档命中频率作为事前参照。统一参照的平均平方误差为 "+
+     data.brier_flat.toFixed(6)+"，分档后为 "+data.brier_band.toFixed(6)+"，"+
+     (value>0?"降低 ":"增加 ")+Math.abs(value).toFixed(6)+"。误差越低越好。"+
+     (data.improvement_ci?"改善量 95% 区间为 "+data.improvement_ci.map(v=>v.toFixed(6)).join(" 至 ")+"。":"样本较短，不作稳定性判断。"));
+}
+function distance() {
+  const show=dataset===evidence.history["okx-year"]&&h===30;
+  $("amplitude").hidden=!show;
+  if(!show)return;
+  const {selected:a,daily:d,minute:m,later:l}=evidence.amplitude;
+  const parts=[[a.positive,"#007568","超过费用"],[a.right-a.positive,"#bd8127","方向对但未抵费"],[a.n-a.right,"#859baa","方向错或持平"]];
+  html("distance",'<div class="track" style="height:12px;margin-bottom:8px" aria-hidden="true">'+parts.map(([n,c])=>
+    '<i style="width:'+n*100/a.n+'%;background:'+c+'"></i>').join("")+'</div><div class="legend">'+
+    parts.map(([n,c,label])=>'<span><i style="background:'+c+'"></i>'+label+' '+fmt(n)+'（'+pct(n/a.n,1)+'）</span>').join("")+'</div>');
+  text("distribution","精选时点的 30 分钟绝对变动中位数为 "+a.abs_median.toFixed(2)+
+    " bp。假设按信号和到期收盘价进出，每边 7 bp，平均净变动 "+signed(a.net_bp)+" bp。收到信号时收盘已过，这里只衡量幅度。");
+  text("sensitivity","每个 UTC 日只取第一条精选，方向命中 "+d.right+"/"+d.n+"（"+pct(d.right/d.n)+
+    "），连续信号可能共享行情。另有 "+m.n+" 个入场候选可逐分复核。按原时点开盘，"+m.fills+
+    " 次模拟入场平均 "+signed(m.avg_net)+" bp。延迟一分钟并核对撤回界限，"+l.fills+" 次模拟入场平均 "+signed(l.avg_net)+" bp。");
+}
+function reminderStudy(){
+  const data=evidence.clusters[$("period").value];
+  $("clusters").hidden=!data||h!==30;
+  if(!data||h!==30)return;
+  const side=$("cluster-side").value||"both",start=$("cluster-start").value||"immediate";
+  const conf=data.groups.first.ci;
+  const limits=start==="later"?conf?.later_hits:conf?.hits;
+  const names=[["all","全部"],["first","首次"],["overlap","重叠"],["unknown","历史不全"]];
+  html("cluster-body",names.map(([k,label])=>{
+    const row=data.groups[k][side][start];
+    return "<tr><th scope='row'>"+label+"</th><td>"+count(row)+"</td><td>"+rate(row)+
+      "</td><td>"+fmt(row.net_wins)+"</td><td>"+signed(row.net_mean)+"</td></tr>";
+  }).join(""));
+  const len=start==="later"?25:30;
+  text("cluster-desc","有效比较时长 "+len+" 分钟 · "+(side==="both"?"多空合计":side==="long"?"仅偏多":"仅偏空")+
+    " · 保留未命中和价格持平的记录");
+  text("cluster-note",side==="both"&&limits?"首次组方向命中率的七日分块 95% 区间 "+limits.map(n=>pct(n)).join("–")+"。":
+    "重复出现的判断可能覆盖同一段行情，不能视为彼此独立。");
+  html("cluster-bands",bandNames.map(([k,label])=>{
+    const r=data.bands[k];
+    return "<tr><th scope='row'>"+label+"</th><td>"+count(r)+"</td><td>"+fmt(r.right_but_short)+
+      "</td><td>"+fmt(r.net_wins)+"</td></tr>";
+  }).join(""));
+}
+function describe(){
+  reminderStudy();
+  showBands();
+  distance();
+  const {groups:g,sparse:b}=decision(), t=g.select, ref=g.g2;
+  const int=t.ci?"周块 95% 区间 "+t.ci.map(x=>pct(x)).join("–"):"短窗不计算置信区间";
+  const comparison=t.diff_ci?"差值区间 "+t.diff_ci.map(v=>signed(v*100)).join(" 至 "):"样本短，只描述当期变化";
+  text("when",day(dataset.first)+" 至 "+day(dataset.last)+" · UTC 开盘日");
+  html("headline",`<div class="hero">
+    <div class="row between"><h3>${h} 分钟精选命中率</h3><span class="badge">C1</span></div>
+    <b>${rate(t)}</b><p>${count(t)} 次判断正确</p><p class="foot">${int}</p></div>
+    <div><h3>比全部 G2 高多少</h3>
+    <b class="${color(t.gain)}">${signed(t.gain*100)} <span>个百分点</span></b>
+    <p>全部 G2 命中 ${rate(ref)}</p><p class="foot soft">${comparison}</p></div>
+    <div><h3>精选占所有时点</h3><b>${pct(t.coverage)}</b>
+    <p>${fmt(t.n)} / ${fmt(dataset.count)} 格</p>
+    <p class="foot soft">保留 G2 方向的 ${pct(t.of_g2)}</p></div>`);
+  html("ranks",[["select","精选 · 前 10%"],["aligned","同向 · 80–90 分位"],["weak","偏弱 · 低于 80 分位"],["split","与 G2 分歧"],["g2","全部 G2"]]
+    .map(([k,label])=>`<tr class="${k==="select"?"chosen":""}"><td>${label}</td><td>${count(g[k])}</td><td>${rate(g[k])}</td></tr>`).join(""));
+  text("side-breakdown",`精选多向 ${fmt(t.up_hits)} / ${fmt(t.up)}，空向 ${fmt(t.down_hits)} / ${fmt(t.down)}。`);
+  text("apples",`同批精选时点，G2 也命中 ${fmt(t.hits)} 次，D1 命中 ${fmt(t.same_d1)} 次。筛选改变了出信号的时机。`);
+  text("nonoverlap",`从首格起每 ${h} 分钟取一格，精选命中 ${count(b)}（${rate(b)}）。连续信号往往共享一段行情。`);
+  const months=decision().months;
+  monthIndex=Math.min(monthIndex,months.length-1);
+  html("month",months.map((m,i)=>`<option value="${i}">${m[0]} 月</option>`).join(""));
+  $("month").value=String(monthIndex);
+  drawMonths();
+}
+function drawMonths() {
+  const rows=decision().months, sample=rows[monthIndex];
+  const W=Math.max(274,$("monthly").clientWidth||545), H=W<480?202:220;
+  const L=36,R=W-12,B=H-30,T=22;
+  const values=rows.flatMap(m=>[m[1]/m[2],m[3]/m[4]]).filter(Number.isFinite);
+  const span=Math.max(.1,Math.ceil((Math.max(...values.map(x=>Math.abs(.5-x)))+.01)*20)/20);
+  const dx=(R-L)/rows.length, x=i=>L+(i+.5)*dx, y=r=>B-(r-.5+span)/(2*span)*(B-T);
+  const tick=span<=.15?.05:.10;
+  let s="";
+  for(let j=-Math.floor(span/tick+1e-6);j<=Math.floor(span/tick+1e-6);j++){
+    const value=.5+j*tick;
+    s+=`<text x="${L-6}" y="${y(value)+4}" text-anchor="end">${pct(value,0)}</text>
+      <path d="M ${L} ${y(value)} H ${R}" stroke="${j===0?"#9aafbe":"#e4ecf1"}" stroke-dasharray="${j===0?"5 3":"none"}"/>`;
+  }
+  s+=`<rect x="${x(monthIndex)-dx*.45}" y="${T-5}" width="${dx*.9}" height="${B-T+10}" fill="#0b876514" rx="5"/>`;
+  for(const [k,col] of [[3,"#8da1b3"],[1,"#007468"]]){
+    let d="";
+    rows.forEach((m,i)=>{if(m[k+1]) d+=(i&&rows[i-1][k+1]?"L":"M")+x(i)+" "+y(m[k]/m[k+1])+" "});
+    s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${k===1?2.5:2}" stroke-linejoin="round"/>`;
+    rows.forEach((m,i)=>{
+      if(m[k+1]) s+=`<circle cx="${x(i)}" cy="${y(m[k]/m[k+1])}" r="${i===monthIndex?4.6:3.3}" fill="${col}" stroke="white" stroke-width="1.25"/>`;
+    });
+  }
+  rows.forEach((m,i)=>{
+    if(rows.length<7||W>460||i%2===0){
+      const caption=rows.length<=3?m[0]:m[0].slice(5);
+      s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" class="${i===monthIndex?"emph":""}">${caption}</text>`;
+    }
+    const label=`${m[0]} 月，精选 ${m[1]}/${m[2]}，G2 ${m[3]}/${m[4]}`;
+    s+=`<rect class="cursor" data-m="${i}" x="${x(i)-dx/2}" y="0" width="${dx}" height="${H}" fill="transparent"><title>${label}</title></rect>`;
+  });
+  const svg=$("monthly");
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=s;
+  text("month-detail",`精选 ${sample[1]}/${sample[2]}（${pct(sample[1]/sample[2],1)}） · G2 ${fmt(sample[3])}/${fmt(sample[4])}（${pct(sample[3]/sample[4],1)}）`);
+}
+$("monthly").onclick=e=>{
+  const m=e.target.closest("[data-m]")?.dataset.m;
+  if(m!=null){monthIndex=+m;$("month").value=m;drawMonths()}
+};
+$("month").onchange=()=>{monthIndex=+$("month").value;drawMonths()};
+const net=(p,bp=fee)=>p.exit==null?null:(10000*p.side*(p.exit-p.open)-bp*(p.open+p.exit))/p.open;
+const metric=(label,value,style="")=>`<div><dt>${label}</dt><dd class="${style}">${value}</dd></div>`;
+function priceStudy(){
+  const a=dataset.entry,q=dataset.q1,o=dataset.original, f=a.stages;
+  const path=dataset.cases.filter(p=>p.status==="filled").map(p=>net(p));
+  const gains=path.filter(v=>v>0).reduce((v,y)=>v+y,0);
+  const loss=-path.filter(v=>v<0).reduce((v,y)=>v+y,0);
+  const mu=path.length?(gains-loss)/path.length:null;
+  const profits=path.filter(v=>v>0).length;
+  text("cost-key","基准费用下的模拟结果");
+  text("cost-note",`每边 7 bp 时，${a.fills} 次模拟入场中有 ${a.wins} 次盈利，平均 ${signed(a.net)} bp。方向命中不保证扣费盈利。`);
+  html("entry-metrics",metric("模拟入场 / 候选",a.fills+" / "+a.issues)+metric((fee?"扣费":"毛")+"盈利 / 入场",profits+" / "+path.length)+
+    metric(fee?"平均净收益":"平均毛收益",signed(mu)+" bp",color(mu))+
+    metric("盈利因子",loss?(gains/loss).toFixed(3):"—"));
+  text("cancellations",`等待期触线 ${a.wait_stop} 次，开盘失效 ${a.open_stop} 次，开盘超出价带 ${a.deviation} 次。入场后 30 分钟方向命中 ${a.after_entry_hits}/${a.fills}，目标先到 ${a.targets} 次。`);
+  text("comparison",`固定按每边 7 bp 对照，Q1 盈利 ${q.wins}/${q.fills}，平均 ${signed(q.net)} bp。`+
+    (o?`原计划盈利 ${o.wins}/${o.fills}，平均 ${signed(o.net)} bp。`:"原计划使用过部分本窗资料，全年不作对照。"));
+  text("stages",`${fmt(dataset.count)} 格中，缺冷却历史 ${fmt(f.missing_history)} 格，未达初筛 ${fmt(f.no_signal)} 格，冷却排除 ${fmt(f.spacing)} 格，配额排除 ${fmt(f.quota)} 格，未获 G2 同向确认 ${fmt(f.no_confirmation)} 格。最终有 ${fmt(f.admitted)} 个候选。`);
+}
+function filterCases(keep=false){
+  const last=keep?cases[at]?.t:null;
+  const w=$("which").value,s=+$("side").value;
+  cases=dataset.cases.filter(p=>(!s||p.side===s)&&
+    (w==="all"||(w==="cancel"?p.status!=="filled":p.status==="filled"&&(w==="win"?net(p)>0:net(p)<=0))));
+  at=Math.max(0,cases.findIndex(p=>p.t===last));
+  html("choice",cases.length?cases.map((p,i)=>`<option value="${i}">${bjt(p.t)} · ${name(p.side)}</option>`).join(""):'<option value="0">暂无案例</option>');
+  $("choice").disabled=cases.length===0;
+  displayCase();
+}
+function displayCase(){
+  const p=cases[at], visible=!!p;
+  $("choice").value=String(at);
+  $("prev").disabled=at===0;
+  $("next-case").disabled=at>=cases.length-1;
+  $("example").hidden=!visible;
+  text("position",visible?(at+1)+" / "+cases.length:"0 笔");
+  text("case-title",visible?"模拟路径 · "+name(p.side):"暂无对应案例");
+  if(!visible){
+    html("detail",'<p class="small rule">这个时间段没有符合当前筛选条件的候选。可切换到所有候选或更长的历史样本。</p>');
+    return;
+  }
+  const k=+$("progress").value, open=k>=1, entered=p.status==="filled"&&open, closed=entered&&k*5>=p.mins;
+  text("offset",k?"+"+(k*5)+" 分钟":"收盘时");
+  text("reset",k?"回到信号":"看结果");
+  const stops={stop:"到达失效价",gap_stop:"跳空失效",target:"达到目标",gap_target:"跳空达标",
+    expiry:"按到期价退出",wait_stop:"等待期触线取消",deviation:"开盘超出价带",open_stop:"开盘已失效"};
+  const min=p.ref*.9985, max=p.ref*1.0015;
+  const after=k>=6?(p.bars[8][3]-p.ref)*p.side>0:null;
+  const settled=entered&&k>=7?(p.bars[9][3]-p.open)*p.side>0:null;
+  const verdict=!open?"等待下一根开盘首笔":entered?(closed?stops[p.why]:"开盘满足条件，观察中"):stops[p.status];
+  const info=`<p class="small disclosure">${bjt(p.t)} · 北京时间</p><p class="small">入场核验 ${bjt(p.t+300000).slice(5)} · 截止 ${bjt(p.t+3600000).slice(5)}</p>
+    <dl class="stats">${metric("信号收盘",amount(p.ref))}${metric("结构失效",amount(p.stop),"down")}
+    ${metric("价带下沿",amount(min))}${metric("价带上沿",amount(max))}
+    ${metric("下根开盘",open?amount(p.open):"—") }${metric("模拟目标",entered?amount(p.target):"—","up")}</dl>
+    <div class="invoice ${closed?(net(p)>0?"result":"fail"):""}">
+    <h3>${verdict}</h3>
+    <p class="small">${closed?`${p.mins} 分钟 · 模拟退出 ${amount(p.exit)}`:entered?"入场后核对失效、目标和到期。":open?"已取消，不参与收益计算。":"尚未核对首笔和等待期。"}</p>
+    ${closed?`<strong class="${color(net(p))}">${signed(net(p))} bp</strong><p class="small">${fee?"单边 "+fee+" bp":"未扣费用"}</p>`:""}</div>
+    ${entered&&fee?`<p class="small disclosure">每边 ${fee} bp 时，打平价约 ${amount(p.open*(10000+p.side*fee)/(10000-p.side*fee))} USDT。</p>`:""}
+    <p class="small rule">信号后 30 分钟方向${after===null?"待核":after?"正确":"错误"}。${entered?"入场后 30 分钟方向"+(settled===null?"待核":settled?"正确":"错误")+"。":""}</p>`;
+  html("detail",info);
+  drawTape(p,k);
+}
+function drawTape(p,k){
+  const svg=$("tape"), W=Math.max(260,svg.clientWidth||575), H=W<450?232:260;
+  const left=W<410?4:10, right=W-(W<410?66:83), high=18, low=H-28, dx=(right-left)/15;
+  const x=i=>left+(i+.5)*dx;
+  const bars=p.bars.slice(0,k+3);
+  const prices=[...bars.flat(),p.stop,p.ref*.9985,p.ref*1.0015];
+  if(k>=1) prices.push(p.open);
+  if(k>=1&&p.target!=null) prices.push(p.target);
+  const top=Math.max(...prices), bottom=Math.min(...prices), span=top-bottom||1;
+  const y=v=>low-(v-bottom)/span*(low-high);
+  let s=`<rect x="${left+dx*3}" y="${high-10}" width="${dx}" height="${low-high+16}" fill="#e5f1fc" rx="4"/>
+    <rect x="${left+dx*3}" y="${y(p.ref*1.0015)}" width="${dx}" height="${y(p.ref*.9985)-y(p.ref*1.0015)}" fill="#a1ceef" opacity=".7"/>`;
+  for(let i=0;i<=4;i++){
+    const px=bottom+span*i/4;
+    s+=`<path d="M ${left} ${y(px)} H ${right}" stroke="#dfe7ed"/>
+      <text x="${W-2}" y="${y(px)+4}" text-anchor="end">${amount(Math.round(px*10)/10)}</text>`;
+  }
+  for(const i of [0,2,5,8,11,14]){
+    s+=`<text x="${x(i)}" y="${H-5}" class="${i===2?"emph":""}" text-anchor="middle">${i===2?"T":(i>2?"+":"")+(i-2)*5}</text>`;
+  }
+  const rule=(start,end,value,c,dashed)=>`<path d="M ${start} ${y(value)} H ${end}" stroke="${c}" stroke-width="1.45" stroke-dasharray="${dashed?"5 3":"none"}"/>`;
+  const valid=p.status==="filled";
+  const endX=k>=1?(valid&&p.mins<=k*5?x(2+p.mins/5):valid?right:x(3.5)):right;
+  s+=rule(x(2),endX,p.stop,"#c1534a",true);
+  if(k>=1&&valid) {
+    s+=rule(x(3.5),endX,p.target,"#007468",true);
+    s+=rule(x(3.5),endX,p.open,"#3575bd",false);
+  }
+  bars.forEach(([open,hi,lo,close],i)=>{
+    const fill=close>open?"#037c6b":close<open?"#bd4948":"#788c99";
+    s+=`<g><title>${bjt(p.t+(i-2)*300000)} 结束 · 开 ${amount(open)} 高 ${amount(hi)} 低 ${amount(lo)} 收 ${amount(close)}</title>
+       <path d="M ${x(i)} ${y(hi)} V ${y(lo)}" stroke="${fill}" stroke-width="1.25"/>
+       <rect x="${x(i)-dx*.275}" y="${y(Math.max(open,close))}" width="${dx*.55}" height="${Math.max(1.3,Math.abs(y(close)-y(open)))}" fill="${fill}" rx="1.2"/></g>`;
+  });
+  const mark=(cx,v,c)=>`<circle cx="${cx}" cy="${y(v)}" r="4.5" stroke="white" stroke-width="1.6" fill="${c}"/>`;
+  s+=mark(x(2),p.ref,"#132d45");
+  if(k>=1) s+=mark(x(3.5),p.open,valid?"#3575bd":"#bb7321");
+  if(valid&&k*5>=p.mins) s+=mark(endX,p.exit,net(p)>0?"#007468":"#aa3631");
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=s;
+}
+function setHistory(){
+  dataset=evidence.history[$("period").value];
+  monthIndex=0;
+  $("side").value="0"; $("which").value="all";
+  $("progress").value="12";
+  describe(); priceStudy(); filterCases();
+}
+multi("horizons","h",v=>{h=+v;describe()});
+multi("costs","cost",v=>{
+  fee=+v;
+  $("which").options[1].textContent=fee?"净盈利":"毛盈利";
+  priceStudy();filterCases(true);
+});
+$("period").onchange=setHistory;
+$("cluster-side").onchange=$("cluster-start").onchange=reminderStudy;
+$("which").onchange=$("side").onchange=()=>filterCases();
+$("choice").onchange=()=>{at=+$("choice").value;displayCase()};
+$("prev").onclick=()=>{if(at>0){at--;displayCase()}};
+$("next-case").onclick=()=>{if(at+1<cases.length){at++;displayCase()}};
+$("progress").oninput=displayCase;
+$("reset").onclick=()=>{$("progress").value=+$("progress").value?"0":"12";displayCase()};
+window.addEventListener("resize",()=>{
+  if(tab==="history"){ drawMonths(); if(cases[at])drawTape(cases[at],+$("progress").value) }
+});
+setHistory();
+// FIELD_WINDOW
+</script>
+</body>
+</html>
