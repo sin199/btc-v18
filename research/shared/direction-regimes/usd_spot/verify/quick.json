@@ -1,0 +1,20 @@
+{
+  "cost_bounds": 28,
+  "errors": 0,
+  "feasible_certificates": 19,
+  "minute_2": {
+    "X": 408,
+    "correct": 408,
+    "early": 167,
+    "n": 725
+  },
+  "minute_5": {
+    "X": 388,
+    "correct": 386,
+    "early": 125,
+    "n": 725
+  },
+  "pair_rows": 136,
+  "predictions": 9756,
+  "stability_groups": 20
+}
