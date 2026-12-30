@@ -36,6 +36,8 @@ assert.match(node('cost-note').textContent,/231.*43.*−13\.95/);
 assert.equal(context.values().cases.length,268);
 assert.equal(node('amplitude').hidden,false);
 assert.match(node('distance').innerHTML,/1,351.*1,820.*2,401/);
+assert.match(node('level-chart').innerHTML,/573 \/ 986.*58\.11%/);
+assert.match(node('level-calibration').textContent,/0\.000437/);
 assert.match(node('distribution').textContent,/11\.29/);
 assert.match(node('sensitivity').textContent,/185.*361/);
 const change=(id,value)=>{node(id).value=String(value);node(id).onchange()};
@@ -63,7 +65,14 @@ for(const [tag,c] of Object.entries(list.history)){
     const h=button.dataset.h, results=c.calls[h], t=results.groups.select;
     assert.equal(node('amplitude').hidden,tag!=='okx-year'||h!=='30');
     assert.ok(title().includes((100*t.hits/t.n).toFixed(2)+'%'));
-    checkText('headline','side-breakdown','apples','ranks','nonoverlap','cost-note');
+    const levels=node('level-chart').innerHTML;
+    assert.equal((levels.match(/class="level-row/g)||[]).length,6);
+    assert.equal((levels.match(/level-row highlight/g)||[]).length,2);
+    for (const k of ['split','0','1','2','3','4']){
+      const row=results.bands.counts[k];
+      assert.ok(levels.includes(row.hits.toLocaleString('en-US')+" / "+row.n.toLocaleString('en-US')));
+    }
+    checkText('level-chart','level-calibration','headline','side-breakdown','apples','ranks','nonoverlap','cost-note');
     for(const width of [274,324,460,545,720]){
       node('monthly').clientWidth=width;
       for(const [i,m] of results.months.entries()){

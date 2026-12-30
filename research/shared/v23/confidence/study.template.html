@@ -22,6 +22,15 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right
 @media(max-width:880px){.duo,.replay{grid-template-columns:minmax(0,1fr)}.tiles{gap:10px}.tiles>*,.panel{padding:16px}.tiles .row{gap:6px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.months{flex-wrap:wrap}.replay .stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:680px){header .wrap{padding:12px 0}header .brand{font-size:1.02rem}header .brand svg{height:28px;width:28px}main{padding-top:18px}.wrap{width:94%}.options,.options label,.toggles{width:100%}.options select,.toggles button{flex:1}.options label{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-column:1/-1}.tiles b{font-size:1.82rem}.tiles .hero b{font-size:2.55rem}.tiles b span{font-size:.88rem}.tiles>*,.panel{padding:15px 13px}.tiles .foot{margin-top:9px;padding-top:8px}.tiles p,.small{font-size:.815rem}.chart text{font-size:11px}.months .small{text-align:left;flex-basis:100%}.navcase .row{width:100%;max-width:100%}.navcase select{flex:1;min-width:0;padding:6px}.navcase button{padding:6px 10px}.stats dd{font-size:.97rem}.replay .stats{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{font-size:.82rem}.title .soft{font-size:.84rem}.metrics>div,.stats>div{padding:10px}.metrics dd{font-size:1.14rem}.phase{gap:8px}.legend{font-size:.79rem}h2{font-size:1.04rem}.toggles button{padding:6px}.options{margin:16px 0 12px}nav{margin-top:8px}nav button{font-size:.9rem}}
 @media(max-width:380px){header .tag{padding:3px 6px;font-size:.75rem}.metrics dd{font-size:1.01rem}.metrics dt{font-size:.77rem}.tiles>*,.panel{padding:12px 10px}.tiles b{font-size:1.68rem}.tiles p{font-size:.79rem}.stats>div{padding:8px}.navcase select{font-size:.81rem}.phase button{min-width:65px;padding:4px}.toggles button{font-size:.8rem}}
+.level-row{display:grid;grid-template-columns:9.3rem minmax(100px,1fr) 7.4rem 5.2rem;gap:12px;align-items:center;font-size:.91rem;font-variant-numeric:tabular-nums;padding:8px 0;border-bottom:1px solid #eff2f5}
+.level-row .meter{height:9px;border-radius:3px;background:#eaf0f5;position:relative}
+.meter>i{display:block;background:#8da1b3;height:100%;border-radius:inherit}
+.meter:after{content:"";position:absolute;left:50%;top:-3px;height:15px;width:1px;background:#425365}
+.level-row b,.level-row .counts{text-align:right}.level-row .counts{color:var(--sub)}
+.level-row.highlight b,.level-row.highlight>span:first-child{color:var(--teal);font-weight:650}
+.level-row.highlight .meter>i{background:var(--teal)}.level-row .small{display:block;font-size:.76rem}
+@media(max-width:680px){.level-row{grid-template-columns:1fr auto auto;font-size:.83rem;gap:4px 10px;padding:10px 0}.level-row .meter{grid-area:2/1/3/4;height:6px;margin:5px 0}.meter:after{height:12px}.level-row .small{font-size:.75rem}}
+@media(max-width:380px){.level-row{grid-template-columns:1fr auto}.level-row .meter{grid-area:3/1/4/3}.level-row b{grid-area:1/2/2/3}.level-row .counts{grid-area:2/1/3/3;text-align:left}.level-row .small{display:inline;margin-left:6px}}
 @media print{body{background:white}.panel,.tiles>*,.callout,figure{break-inside:avoid}button:not([aria-pressed=true]),input{display:none!important}.tiles .hero{background:white;color:#102b40}.hero b,.hero p,.hero h3{color:inherit}.wrap{width:100%}}
 </style>
 </head>
@@ -66,6 +75,16 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right
       <p class="small" id="apples"></p>
     </section>
   </div>
+  <details class="panel section" id="levels">
+   <summary>强度分档的命中率和样本量</summary>
+   <div class="row between wide">
+     <span class="small" id="level-caption"></span>
+     <span class="legend small"><span><i></i>精选的两档</span><span><i class="ref"></i>其余三档和分歧</span></span>
+   </div>
+   <div id="level-chart"></div>
+   <p class="small footerrow" id="level-calibration"></p>
+   <p class="small">档位相对模型最后 30 个训练日划分。前 2% 是强度排名。样本少、行情重叠或年度内波动变化都会影响命中率，不能直接把这张表当作下一笔的胜率。</p>
+  </details>
   <section id="amplitude" class="panel section">
     <div class="row between"><h2>方向判对后，价格走得够远吗</h2><span class="badge warn">只看 30 分钟收盘价差</span></div>
     <div id="distance" class="wide"></div>
@@ -140,6 +159,27 @@ const multi=(id,attribute,f)=> {
     f(node.dataset[attribute]);
   });
 };
+const bandNames=[["split","分歧"],["0","低于 50 分位"],["1","50–80 分位"],["2","80–90 分位"],["3","90–98 分位"],["4","前 2%"]];
+function showBands(){
+  const data=decision().bands;
+  const rows=bandNames.map(([key,label])=>[key,label,data.counts[key]]);
+  const ci=rows.some(([k,l,v])=>v.ci);
+  text("level-caption",h+" 分钟 · 竖线为 50% · 命中 / 已给方向"+(ci?" · 七日分块 95% 区间":""));
+  html("level-chart",rows.map(([k,label,v])=>{
+    const width=v.n?100*v.hits/v.n:0;
+    const span=v.ci?'<span class="small">'+v.ci.map(z=>pct(z,1)).join("–")+'</span>':"";
+    return '<div class="level-row'+(+k>=3?' highlight':'')+'"><span>'+label+'</span>'+
+      '<div class="meter" aria-hidden="true"><i style="width:'+width+'%"></i></div>'+
+      '<span class="counts">'+count(v)+span+'</span><b>'+rate(v)+'</b></div>';
+  }).join(""));
+  const value=data.improvement;
+  const train=dataset===evidence.history["okx-year"]?"开发年":"此前滚动一年";
+  text("level-calibration",value==null?"只比较当前市场、当前窗口中的方向命中。":
+    "用"+train+"各档命中频率作为事前参照。统一参照的平均平方误差为 "+
+     data.brier_flat.toFixed(6)+"，分档后为 "+data.brier_band.toFixed(6)+"，"+
+     (value>0?"降低 ":"增加 ")+Math.abs(value).toFixed(6)+"。误差越低越好。"+
+     (data.improvement_ci?"改善量 95% 区间为 "+data.improvement_ci.map(v=>v.toFixed(6)).join(" 至 ")+"。":"样本较短，不作稳定性判断。"));
+}
 function distance() {
   const show=dataset===evidence.history["okx-year"]&&h===30;
   $("amplitude").hidden=!show;
@@ -156,6 +196,7 @@ function distance() {
     " 次模拟入场平均 "+signed(m.avg_net)+" bp。延迟一分钟并核对撤回界限，"+l.fills+" 次模拟入场平均 "+signed(l.avg_net)+" bp。");
 }
 function describe(){
+  showBands();
   distance();
   const {groups:g,sparse:b}=decision(), t=g.select, ref=g.g2;
   const int=t.ci?"周块 95% 区间 "+t.ci.map(x=>pct(x)).join("–"):"短窗不计算置信区间";

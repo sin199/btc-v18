@@ -84,6 +84,27 @@ def build_case(row, tape):
     return event
 
 
+def levels(tag):
+    """Never substitute another market or period's reference in the replay."""
+    rows = HERE/'results'/tag/'rows.csv.gz'
+    source_hash = 'd2b3ec84923a218c3df7ce4bcd45f5f1b6b0e16e9ab1db1e902f2e1b2aa4f3b6'
+    saved = json.loads(source(HERE/'bands.json', source_hash)).get(tag)
+    if saved:
+        source(rows, saved['rows_sha256'])
+        return {h: saved['scores'][str(h)] for h in HORIZONS}
+    counts = {h: {k: dict(hits=0, n=0) for k in ['split', '0', '1', '2', '3', '4']}
+              for h in HORIZONS}
+    with gzip.open(rows, 'rt') as f:
+        for row in csv.DictReader(f):
+            for h in HORIZONS:
+                side = int(row[f'g2_{h}'])
+                if side:
+                    key = row[f'bin_{h}'] if side*float(row[f'score_{h}']) > 0 else 'split'
+                    counts[h][key]['n'] += 1
+                    counts[h][key]['hits'] += side*int(row[f'actual_{h}']) > 0
+    return {h: dict(counts=counts[h]) for h in HORIZONS}
+
+
 def history():
     output = {}
     source_data = {}
@@ -105,6 +126,7 @@ def history():
               metrics['wins'] == sum(n > 0 for n in costed) and
               abs(metrics['net']-sum(costed)/len(costed)) < 1e-6, 'published totals changed')
         directions = {}
+        bands = levels(tag)
         monthly = records(folder/'months.csv')
         for h in HORIZONS:
             stats = r['directions'][str(h)]
@@ -114,7 +136,13 @@ def history():
             check([sum(x) for x in list(zip(*months))[1:]] == [
                 stat['select']['hits'], stat['select']['n'], stat['g2']['hits'],
                 stat['g2']['n'], r['n']], 'monthly totals changed')
-            directions[h] = dict(groups=stat, sparse=stats['sparse']['select'], months=months)
+            for key, keys in [('split', ['split']), ('weak', ['0','1']), ('aligned', ['2']),
+                              ('select', ['3','4'])]:
+                for name in ('hits', 'n'):
+                    check(sum(bands[h]['counts'][k][name] for k in keys) == stat[key][name],
+                          'inconsistent confidence bands')
+            directions[h] = dict(groups=stat, sparse=stats['sparse']['select'], months=months,
+                                 bands=bands[h])
         output[tag] = dict(first=r['first'], last=r['last'], count=r['n'], calls=directions,
                            entry=metrics, cases=cases, original=r['entries'].get('original'), q1=q['q1'])
     return output
