@@ -1,0 +1,66 @@
+{
+  "blocks": [
+    {
+      "block": 1701388800000,
+      "exact_signs": 3738,
+      "gap": 1453,
+      "heads": 8,
+      "max_abs_error": 6.838973831690964e-14,
+      "n": 57800,
+      "test": 267
+    },
+    {
+      "block": 1717200000000,
+      "exact_signs": 5180,
+      "gap": 1443,
+      "heads": 8,
+      "max_abs_error": 4.0824288394247787e-13,
+      "n": 64128,
+      "test": 370
+    },
+    {
+      "block": 1733011200000,
+      "exact_signs": 5236,
+      "gap": 1443,
+      "heads": 8,
+      "max_abs_error": 9.962308755717686e-13,
+      "n": 66705,
+      "test": 374
+    },
+    {
+      "block": 1748736000000,
+      "exact_signs": 4396,
+      "gap": 1503,
+      "heads": 8,
+      "max_abs_error": 3.2518432391270835e-13,
+      "n": 59577,
+      "test": 314
+    },
+    {
+      "block": 1764547200000,
+      "exact_signs": 4228,
+      "gap": 1443,
+      "heads": 8,
+      "max_abs_error": 3.3123503939691545e-13,
+      "n": 71121,
+      "test": 302
+    },
+    {
+      "block": 1780272000000,
+      "exact_signs": 4270,
+      "gap": 1443,
+      "heads": 8,
+      "max_abs_error": 4.444777879086814e-13,
+      "n": 75113,
+      "test": 305
+    }
+  ],
+  "checked_slots": 315648,
+  "count": {
+    "P": 1044,
+    "Q": 888
+  },
+  "errors": 0,
+  "heads": 48,
+  "sign_cells": 27048
+}
