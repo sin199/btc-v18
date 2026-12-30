@@ -1,0 +1,19 @@
+{
+  "aggregates": {
+    "blocks": 272,
+    "fresh": 143,
+    "monthly": 12240,
+    "summary": 696,
+    "transfer": 288
+  },
+  "bootstrap": {
+    "draws": 20000,
+    "failures": 16,
+    "tests": 18
+  },
+  "diagnostics": {
+    "changes": 672,
+    "latency": 162
+  },
+  "errors": 0
+}
