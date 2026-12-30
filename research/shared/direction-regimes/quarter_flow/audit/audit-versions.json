@@ -1,0 +1,18 @@
+{
+  "age_checks": 1776,
+  "binary_models": 36,
+  "discrepancies": 11787,
+  "errors": 0,
+  "prices": 3864,
+  "raw_fit_rows": [
+    57800,
+    64128,
+    66705,
+    59577,
+    71121,
+    75113
+  ],
+  "score_checks": 5796,
+  "summary_rows": 144,
+  "unique_trades": 159105725
+}
