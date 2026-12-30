@@ -16,8 +16,11 @@ export function contextFor(bars) {
 export function guardFor(prediction, quote) {
   const {d6,context,venue,t,directions} = prediction;
   if (!context || !d6 || context.t !== t || d6.t !== t || d6.venue !== venue ||
-      d6.version !== "V23-D6" || quote.venue !== venue || quote.t < t ||
+      d6.version !== "V23-D6" || quote.venue !== venue || !Number.isSafeInteger(quote.t) || quote.t < t ||
       !Number.isFinite(quote.price) || quote.price <= 0 || directions?.length !== 3 ||
+      !directions.every(x=>x===1 || x===-1) ||
+      ![context.last,context.quarter,context.hour,context.limitBp,context.close].every(Number.isFinite) ||
+      context.close <= 0 || context.limitBp < 15 || context.limitBp > 45 ||
       d6.scores?.length !== 3 || d6.cuts?.length !== 3 ||
       !d6.scores.every(Number.isFinite) || !d6.cuts.every(x=>Number.isFinite(x) && x>0))
     throw Error("两版方向或起点成交不匹配");
