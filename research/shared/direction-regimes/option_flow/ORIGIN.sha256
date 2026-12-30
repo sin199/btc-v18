@@ -1,0 +1,14 @@
+0febcae026a7dff2e2037d71aabcf25e1c2c0f469f7f52de4cd997495fc99296  PLAN.md
+5243352febfe8d0dde482eeac035694ef554474d5825e5f58627fee09a4b3eaa  ../quarter_flow/lock/calls.csv
+c7a47d9957dfea11e880564120c718a2d3655e5e7bee01c33d0b2629997b65c1  ../quarter_flow/lock/models.json
+74a7025d6669dae60a567b999a9295da1b6bb03cc3c8851a29ccc0c3c4554b3a  ../quarter_flow/exact/times.csv.gz
+75ffd96c8519336c372b2483f8dd387a639d69f519e0370278aa593da3a99d79  ../quarter_flow/paths/prices.csv.gz
+cec09f39066f94b92ae4ad728f316aefdc2291dffefc7882a2f8cd153ba43572  ../margin_clock/model.py
+35b366d650cf93be59b5e8f46cb38a406a6701c173b88a54406c52581ae2de84  ../margin_clock/common.py
+dd04e9310ef431e6487224628ad6ba4d8fa902b47357dae689378abd0935c25b  ../onset_clock/settlements.csv
+c81bcad34e5e2f091786015a864c15d7b5ecdc1c4c798f00f804600fe103b520  ../index_gap/rank-market/first.npz
+1f07fcab75be048e239158d54891fa56e0f2a2e63af33b1d4c5ecd0d17c5178d  ../premium/market/waves.csv.gz
+33e6dec3947e47afc2a4c88fa17ff680c9d166a23c99cac7d686b69f65f1ae77  ../quarter_flow/ORIGIN.sha256
+5b41c295401a196daf4031f1286e74816ddc4cfc45db10c9c366325ccdae3391  ../quarter_flow/LOCK.sha256
+dec6add94c4d9b6e4bd932f5442e721084b9ce8a59702f53c96e75589b0143c2  ../quarter_flow/EXACT.sha256
+da4314220f8e05ac5f0b73c07553cbe7c2c9e6af1160df48187627ba15b1f678  ../quarter_flow/PATHS.sha256
