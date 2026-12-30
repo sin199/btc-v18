@@ -1,0 +1,43 @@
+{
+  "candidate": "Q First",
+  "failed": [
+    "end_2_all",
+    "first_2_all",
+    "end_2_long",
+    "first_2_long",
+    "end_2_short",
+    "first_2_short",
+    "end_5_all",
+    "first_5_all",
+    "end_5_long",
+    "first_5_long",
+    "end_5_short",
+    "first_5_short",
+    "beat_first_2",
+    "beat_end_2",
+    "beat_first_5",
+    "beat_end_5"
+  ],
+  "passed": false,
+  "phase": "historical minute",
+  "tests": {
+    "beat_end_2": false,
+    "beat_end_5": false,
+    "beat_first_2": false,
+    "beat_first_5": false,
+    "both_sides": true,
+    "end_2_all": false,
+    "end_2_long": false,
+    "end_2_short": false,
+    "end_5_all": false,
+    "end_5_long": false,
+    "end_5_short": false,
+    "first_2_all": false,
+    "first_2_long": false,
+    "first_2_short": false,
+    "first_5_all": false,
+    "first_5_long": false,
+    "first_5_short": false,
+    "frequency": true
+  }
+}
