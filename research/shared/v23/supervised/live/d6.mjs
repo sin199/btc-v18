@@ -43,12 +43,12 @@ export async function loadD6(venue, fetcher = fetch) {
 }
 
 // Mirror np.rint (ties to even) both at the input scale and at feature rounding.
-function roundEven(x) {
+export function roundEven(x) {
   const floor = Math.floor(x);
   return x - floor === 0.5 && floor % 2 === 0 ? floor : Math.round(x);
 }
 
-function units(value) {
+export function units(value) {
   const n = roundEven(value * 1e6);
   if (!Number.isFinite(value) || n <= 0 || n > Math.floor(Number.MAX_SAFE_INTEGER / DAY)) {
     throw Error('D6 五分钟量价无效或超出计算范围');

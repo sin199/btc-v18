@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a111b">
-<title>V23 · BTC 永续实时观察</title>
-<link rel="stylesheet" href="./style.css">
+<title>V23 · BTC 永续方向与核验</title>
+<meta name="description" content="分开观察 BTC 永续的 30、45、60 分钟方向、同所成交和条件入场。">
+<link rel="stylesheet" href="./style.css?v=g2">
 </head>
 <body>
 <main>
 <header>
   <div class="identity"><span class="symbol" aria-hidden="true">₿</span>
-    <div><h1>V23 实时观察</h1><p id="instrument">BTC-USDT-SWAP · OKX 永续</p></div>
+    <div><h1>V23 方向与核验</h1><p id="instrument">BTC-USDT-SWAP · OKX 永续</p></div>
   </div>
   <div class="choices" role="group" aria-label="交易所">
     <button data-venue="okx" aria-pressed="true">OKX</button><button data-venue="bn" aria-pressed="false">币安</button>
@@ -29,39 +30,53 @@
   </section>
 
   <section class="panel forecast" aria-labelledby="forecast-heading">
-    <div class="row"><h2 id="forecast-heading">未来方向</h2><span class="tag">D1 实验模型</span></div>
+    <div class="row"><h2 id="forecast-heading">未来方向</h2><span class="tag">G2 · 观察版</span></div>
     <div id="directions" role="group" aria-label="各期限方向" aria-live="polite">
-      <div><h3>30 分钟</h3><strong id="dir-30">待核验</strong></div>
-      <div><h3>45 分钟</h3><strong id="dir-45">待核验</strong></div>
-      <div><h3>60 分钟</h3><strong id="dir-60">待核验</strong></div>
+      <div><h3>30 分钟</h3><strong id="dir-30">待核验</strong><span id="why-30" class="why">等待收盘</span></div>
+      <div><h3>45 分钟</h3><strong id="dir-45">待核验</strong><span id="why-45" class="why">等待收盘</span></div>
+      <div><h3>60 分钟</h3><strong id="dir-60">待核验</strong><span id="why-60" class="why">等待收盘</span></div>
     </div>
     <div class="row times"><span id="dir-time">等待首次可见记录</span><span id="dir-base"></span></div>
-    <p id="dir-note" class="dim">三个期限分别判断涨跌。</p>
+    <p id="dir-note" class="dim">局部方向须获 D1 或 D6 确认，否则观望。</p>
   </section>
 
   <section class="panel audit" aria-labelledby="audit-heading">
-    <div class="row"><h2 id="audit-heading">本机方向准确率</h2><button id="export">导出 JSON</button></div>
+    <div class="row"><h2 id="audit-heading">已给方向 · 本机核验</h2><button id="export">导出 JSON</button></div>
     <table aria-label="本浏览器各期限前瞻核验">
-      <thead><tr><th scope="col">分钟</th><th scope="col">准确率</th><th scope="col">正确</th><th scope="col">已核</th><th scope="col">待核</th><th scope="col">缺测</th><th scope="col">漏发</th></tr></thead>
+      <thead><tr><th scope="col">分钟</th><th scope="col">准确率</th><th scope="col">正确</th><th scope="col">已核</th><th scope="col">待核</th><th scope="col">缺测</th><th scope="col">观望</th></tr></thead>
       <tbody>
-        <tr id="audit-30"><th scope="row">30</th><td id="rate-30">待验证</td><td id="correct-30">0</td><td id="verified-30">0</td><td id="pending-30">0</td><td id="missing-30">0</td><td id="missed-30">0</td></tr>
-        <tr id="audit-45"><th scope="row">45</th><td id="rate-45">待验证</td><td id="correct-45">0</td><td id="verified-45">0</td><td id="pending-45">0</td><td id="missing-45">0</td><td id="missed-45">0</td></tr>
-        <tr id="audit-60"><th scope="row">60</th><td id="rate-60">待验证</td><td id="correct-60">0</td><td id="verified-60">0</td><td id="pending-60">0</td><td id="missing-60">0</td><td id="missed-60">0</td></tr>
+        <tr id="audit-30"><th scope="row">30</th><td id="rate-30">待验证</td><td id="correct-30">0</td><td id="verified-30">0</td><td id="pending-30">0</td><td id="missing-30">0</td><td id="skipped-30">0</td></tr>
+        <tr id="audit-45"><th scope="row">45</th><td id="rate-45">待验证</td><td id="correct-45">0</td><td id="verified-45">0</td><td id="pending-45">0</td><td id="missing-45">0</td><td id="skipped-45">0</td></tr>
+        <tr id="audit-60"><th scope="row">60</th><td id="rate-60">待验证</td><td id="correct-60">0</td><td id="verified-60">0</td><td id="pending-60">0</td><td id="missing-60">0</td><td id="skipped-60">0</td></tr>
       </tbody>
     </table>
+    <div class="coverage" aria-label="本次更新后的方向覆盖">
+      <span>方向覆盖</span><span id="coverage-30">30 分 —</span><span id="coverage-45">45 分 —</span><span id="coverage-60">60 分 —</span>
+    </div>
+    <div class="coverage" aria-label="新版比原始 D1 在相同时点多判对的次数">
+      <span>同批比 D1</span><span id="delta-30">30 分 —</span><span id="delta-45">45 分 —</span><span id="delta-60">60 分 —</span>
+    </div>
     <p id="audit-note" class="dim" role="status">仅记录本浏览器中实际可见的判断。</p>
     <details>
-      <summary>撤回与统计口径</summary>
+      <summary>撤回、观望与漏发</summary>
+      <p>新版撤回次数</p>
       <div class="revoked"><span>30 分钟 <b id="withdrawn-30">0</b></span><span>45 分钟 <b id="withdrawn-45">0</b></span><span>60 分钟 <b id="withdrawn-60">0</b></span></div>
+      <p>累计漏发（含旧版）<span id="missed-30">0</span> 组。一个收盘位置对应三个期限，含切换市场、关页或后台错过的时间。</p>
+      <p>局部模型只看最近一小时。它和 D1 或 D6 至少一个同向，才给出方向。单根走势明显反向，或过去 15 和 60 分钟均明显反向时先观望。反向幅度界限为近 12 根平均振幅，限定在 0.15% 至 0.45%。登记前按收盘价检查，登记后按首显起价逐档撤回。撤回后本根不再翻向。</p>
       <p>方向在前台完整可见时登记。滚动离开方向卡后，由底部方向条显示。首次可见取浏览器绘制回执，以交易所校验过的设备 UTC 时钟为准。撤回后仍核验原判断。准确率为正确数除以已核验数，持平计错。</p>
       <p>用同所相邻成交核验到期后 15 秒内的首笔成交，缺少证据记缺测。自本机第一个来得及登记的位置起，每根收盘后 90 秒内未登记计一次漏发。</p>
       <p>记录只保存在本浏览器，清除站点数据会丢失。</p>
     </details>
     <details>
-      <summary>与简单方向对照</summary>
-      <p id="baseline-30">30 分钟 · 待核验</p>
-      <p id="baseline-45">45 分钟 · 待核验</p>
-      <p id="baseline-60">60 分钟 · 待核验</p>
+      <summary>同批基准与涨跌识别</summary>
+      <p>同批只看已给方向且已核验的时点，差值为新版比 D1 多判对的次数。全量对照包含观望，各模型按同一组实际成交独立计分。</p>
+      <p id="baseline-30">30 分钟 · 待核验</p><p class="shadow" id="all-30"></p>
+      <p id="baseline-45">45 分钟 · 待核验</p><p class="shadow" id="all-45"></p>
+      <p id="baseline-60">60 分钟 · 待核验</p><p class="shadow" id="all-60"></p>
+    </details>
+    <details>
+      <summary>原始 D1 记录（含旧版）</summary>
+      <p id="history-30"></p><p id="history-45"></p><p id="history-60"></p>
     </details>
   </section>
 
@@ -81,7 +96,7 @@
   <div class="row"><h2 id="condition-heading">V23 条件入场</h2><span id="signal-time" class="dim">等候行情</span></div>
   <p id="action" class="action">等候核验</p><p id="reason" class="dim">读取同所已收盘行情后计算。</p>
   <dl><div><dt>做多评分 / 门槛</dt><dd id="long">—</dd></div><div><dt>做空评分 / 门槛</dt><dd id="short">—</dd></div></dl>
-  <p class="dim explanation">联合评分只用于筛选入场条件，不代表涨跌概率。上方 D1 独立判断方向。</p>
+  <p class="dim explanation">联合评分只用于筛选入场条件，不代表涨跌概率。上方的局部方向与 D1、D6 独立计算，和条件计划分开核验。</p>
   <p class="dim explanation">入场后的触线只按前台抽样成交记录。中途可能有漏测，导出结果会保留证据。</p>
   <div id="plan" hidden>
     <dl><div><dt>观察价带</dt><dd id="band">—</dd></div><div><dt>失效价</dt><dd id="stop">—</dd></div>
@@ -93,7 +108,7 @@
   <div class="row"><h2>上次条件计划</h2><span class="dim" id="previous-time"></span></div>
   <p id="previous-result" class="open-note" role="status"></p>
 </section>
-<footer><span>模拟观察 · 请保持页面在前台</span><nav><a href="./V23-D4.html">D4 独立核验</a><a href="./V23-training.html">条件入场回放</a><a href="./contribute.html">提交升级</a></nav></footer>
+<footer><span>模拟观察 · 请保持页面在前台</span><nav><a href="./V23-D4.html">D4 独立核验</a><a href="./V23-training.html">条件入场回放</a><a href="https://github.com/sin199/btc-v18/tree/research/shared/research/shared/v23/supervised/live">公开源码</a><a href="./contribute.html">提交升级</a></nav></footer>
 </main>
 <aside id="direction-dock" class="direction-dock" aria-label="当前市场方向" aria-live="polite" hidden>
   <b id="dock-venue">OKX</b>
@@ -101,6 +116,6 @@
   <div><span>45 分钟</span><strong id="dock-45">待核验</strong></div>
   <div><span>60 分钟</span><strong id="dock-60">待核验</strong></div>
 </aside>
-<script type="module" src="./app.mjs"></script>
+<script type="module" src="./app.mjs?v=g2"></script>
 </body>
 </html>

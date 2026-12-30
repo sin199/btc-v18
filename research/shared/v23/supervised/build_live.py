@@ -6,7 +6,7 @@ import shutil
 
 HERE = Path(__file__).resolve().parent
 STATIC = ("index.html", "contribute.html", "style.css", "app.mjs", "market.mjs", "model.mjs",
-          "direction.mjs", "ledger.mjs")
+          "direction.mjs", "d6.mjs", "local.mjs", "guard.mjs", "ledger.mjs")
 
 
 def build(destination):
@@ -16,6 +16,10 @@ def build(destination):
         (HERE / "frozen" / "okx.json", "okx.json"),
         (HERE.parent / "forward" / "weights" / "bn.json", "d1-bn.json"),
         (HERE.parent / "forward" / "weights" / "okx.json", "d1-okx.json"),
+        (HERE.parent / "d6" / "weights" / "bn.json", "d6-bn.json"),
+        (HERE.parent / "d6" / "weights" / "okx.json", "d6-okx.json"),
+        (HERE.parent / "d6" / "local_weights" / "bn.json", "local-bn.json"),
+        (HERE.parent / "d6" / "local_weights" / "okx.json", "local-okx.json"),
         (HERE / "results" / "V23-training.html", "V23-training.html"),
         (HERE.parent / "d4" / "stage" / "V23-D4.html", "V23-D4.html"),
     ]

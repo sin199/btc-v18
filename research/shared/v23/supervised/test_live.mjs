@@ -56,27 +56,33 @@ async function flushFrames() {
   for (let i=0; i<6; i++) await new Promise(resolve=>setImmediate(resolve));
 }
 async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, quoteFails=false,
-  cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false}={}) {
+  cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false,
+  cannotReadD6=false, independent=[.1,-.1,.1], local=[.1,-.1,.1], slope=1}={}) {
   let now=tapNow, view=visible, servedQuote=sameVenue, failure=quoteFails, stopTouched=startStop;
   let shortFailure=fastFails, directionFetches=0;
   let currentEntry=entry, currentDirection=original;
   const handlers = new Map();
+  let downloaded;
+  class TempURL extends URL {
+    static createObjectURL(blob){downloaded=blob;return 'blob:offline';}
+    static revokeObjectURL(){}
+  }
   const elements = new Map(ids.map(id=>[id,{textContent:'',hidden:false,style:{},
     getBoundingClientRect:()=>id==='directions' && view ?
       {left:12,right:310,top:80,bottom:160,width:298,height:80} :
       id==='direction-dock' && dockFits ?
         {left:0,right:320,top:624,bottom:680,width:320,height:56} : {width:0,height:0}}]));
   const venues = [{dataset:{venue:'okx'},setAttribute(){}},{dataset:{venue:'bn'},setAttribute(){}}];
-  const doc = {visibilityState:'visible',getElementById:id=>elements.get(id),
+  const doc = {visibilityState:'visible',getElementById:id=>elements.get(id),createElement:()=>({click(){}}),
     addEventListener:(k,v)=>handlers.set(k,v),querySelectorAll:q=>q==='[data-venue]'?venues:[]};
   class Time extends Date {static now(){return now;}}
   const context = vm.createContext({document:doc,window:{innerWidth:320,innerHeight:680,addEventListener(){}},
-    localStorage:storage,navigator:{},Date:Time,Intl,URL,AbortSignal,TextDecoder,Uint8Array,
+    localStorage:storage,navigator:{},Date:Time,Intl,Blob,URL:TempURL,AbortSignal,TextDecoder,Uint8Array,
     crypto:{subtle:{digest:async()=>Buffer.from('e375a3756d5dd1f526a6482eacce448542790cd19d24233d51d460131c77cdb3','hex')}},
     fetch:async()=>({ok:true,arrayBuffer:async()=>new TextEncoder().encode('{}').buffer}),
     requestAnimationFrame:callback=>setImmediate(callback),setInterval(){},setTimeout,clearTimeout});
   const snapshot = venue=>({venue,bars:Array.from({length:13},(_,i)=>({
-    t:Math.floor(now/step)*step-(12-i)*step,close:48998+i,
+    t:Math.floor(now/step)*step-(12-i)*step,close:49010+(i-12)*slope,high:49011+(i-12)*slope,low:49009+(i-12)*slope,
   })),asOf:now});
   const moduleExports = {
     './market.mjs':{
@@ -95,7 +101,12 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     './model.mjs':{latest:()=>currentEntry},
     './direction.mjs':{loadDirection:async()=>{if (cannotReadDirection) throw Error('测试方向权重缺失'); return {};},
       direction:()=>({...currentDirection})},
-    './ledger.mjs':await import('./live/ledger.mjs'),
+    './guard.mjs':await import('./live/guard.mjs'),
+    './local.mjs':{loadLocal:async()=>({}),
+      predictLocal:(venue,bars)=>({version:'V23-L1',venue,t:bars.at(-1).t,scores:local})},
+    './d6.mjs':{loadD6:async()=>{if(cannotReadD6)throw Error('D6 权重缺失');return {};},
+      predictD6:(venue,bars)=>({version:'V23-D6',venue,t:bars.at(-1).t,scores:independent,cuts:[.04,.04,.04]})},
+    './ledger.mjs?v=g2':await import('./live/ledger.mjs'),
   };
   const src = new vm.SourceTextModule(app+'\nexport {tick,refresh,pollDirection,pollQuote,pollPlans,pollAnswers};',
     {context,initializeImportMeta(meta){meta.url='https://test.invalid/app.mjs';}});
@@ -109,9 +120,12 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
   await src.evaluate();
   await flushFrames();
   return {api:src.namespace,db:createLedger(storage),text:id=>elements.get(id).textContent,
+    exportData:async()=>{elements.get("export").onclick();return JSON.parse(await downloaded.text());},
     hidden:id=>elements.get(id).hidden,fail:()=>{failure=true;},recover:()=>{failure=false;},
     recoverDirection:()=>{shortFailure=false;},directionFetches:()=>directionFetches,stop:()=>{stopTouched=true;},
     now:t=>{now=t;servedQuote={...servedQuote,t:t-10,receivedAt:t-5,trade_id:servedQuote.trade_id+1};},
+    price:p=>{servedQuote={...servedQuote,price:p};},
+    independent:s=>{independent=s;},local:s=>{local=s;},
     view:v=>{view=v;},setDirection:d=>{currentDirection=d;},setEntry:s=>{currentEntry=s;},
     hide:()=>{doc.visibilityState='hidden';handlers.get('visibilitychange')();},
     show:()=>{doc.visibilityState='visible';handlers.get('visibilitychange')();},
@@ -211,3 +225,94 @@ await later.api.pollPlans();
 assert.match(later.text('previous-result'),/错过开盘核验窗口/);
 assert.equal(later.db.find('okx',bar).firstVisibleAt,before);
 console.log('PASS independent close, dock visibility, recovery within 90 seconds, no late backfill, withdrawal, reload and accuracy');
+
+const absentCandidate = await simulate({cannotReadD6:true});
+assert.equal(absentCandidate.db.find('okx',bar),null);
+assert.match(absentCandidate.text('dir-note'),/权重缺失/);
+const noVote = await simulate({local:[-1,1,0]});
+assert.equal(noVote.text('dir-30'),'观望');
+assert.equal(noVote.text('skipped-30'),1);
+assert.equal(noVote.text('missed-30'),0);
+assert.equal(noVote.text('pending-30'),0);
+assert.equal(noVote.text('why-45'),'模型分歧');
+noVote.now(time+4000);
+await noVote.api.pollAnswers();
+assert.equal(noVote.text('verified-30'),0);
+assert.match(noVote.text('all-30'),/放弃 1 次正确判断/);
+
+const rally = await simulate({slope:35});
+assert.equal(rally.text('dir-45'),'观望');
+assert.equal(rally.text('why-45'),'走势冲突');
+assert.equal(rally.text('dir-30'),'看涨');
+const change = await simulate({local:[.1,.1,-.1],independent:[-.2,.2,.2]});
+assert.equal(change.text('dir-30'),'看涨');
+assert.equal(change.text('dir-45'),'看涨');
+assert.equal(change.text('why-45'),'局部 + D6');
+assert.equal(change.text('dir-60'),'观望');
+change.now(before+45*60000+2000);
+await change.api.pollAnswers();
+assert.equal(change.text('delta-45'),'45 分 +1 次');
+assert.match(change.text('baseline-45'),/G2 对 1 .* D1 对 0/);
+assert.equal(change.db.find('okx',bar).guard.context.close,49010);
+const exported=await change.exportData();
+assert.equal(exported.schema,2);
+const logged=exported.markets[0].issues[0];
+assert.equal(logged.calls[1].direction,-1);
+assert.equal(logged.calls[1].shown,1);
+assert.equal(logged.outcomes[1].d1Correct,false);
+assert.equal(logged.outcomes[1].shownCorrect,true);
+assert.equal(logged.outcomes[1].localCorrect,true);
+assert.equal(logged.outcomes[1].d6Correct,true);
+const sticky=memory();
+const tested=await simulate({storage:sticky});
+tested.now(before+1200);
+tested.price(49100);
+await tested.api.pollQuote();
+assert.equal(tested.text('dir-30'),'看涨');
+assert.equal(tested.text('dir-45'),'已撤回');
+assert.equal(tested.text('dock-45'),'已撤回');
+const stored=tested.db.find('okx',bar);
+assert.equal(tested.db.callWithdrawal(stored,stored.calls[1]).trade.price,49100);
+tested.now(before+3600);
+tested.price(49000);
+await tested.api.pollQuote();
+assert.equal(tested.text('dir-45'),'已撤回','no resurrection when price returns');
+const restore=await simulate({storage:sticky});
+await restore.api.pollDirection();
+restore.api.tick();
+assert.equal(restore.text('dir-45'),'已撤回','no resurrection after reload');
+tested.now(bar+step+6000);
+tested.api.tick();
+await flushFrames();
+assert.equal(tested.text('dir-45'),'待核验','new close cannot reuse an old model');
+tested.now(bar+step+12000);
+tested.setDirection({...original,t:bar+step,directions:[1,1,1]});
+tested.independent([1,1,1]);
+tested.local([1,1,1]);
+tested.api.tick();
+await flushFrames();
+assert.equal(tested.text('dir-45'),'看涨','independent confirmation on new close');
+assert.equal(tested.db.issues('okx').length,2);
+tested.now(before+45*60000+2000);
+await tested.api.pollAnswers();
+assert.equal(tested.text('verified-45'),1);
+assert.equal(tested.text('correct-45'),0);
+assert.equal(tested.text('withdrawn-45'),1);
+const stoppedExport=(await tested.exportData()).markets[0].issues[0];
+assert.equal(stoppedExport.callWithdrawals[1].trade.price,49100);
+assert.equal(stoppedExport.outcomes[1].shownCorrect,false);
+const resume = await simulate();
+resume.hide();
+resume.now(before+10000);
+resume.show();
+await flushFrames();
+assert.equal(resume.db.withdrawal(resume.db.find('okx',bar)),null,'wait for quote on return');
+assert.equal(resume.text('dir-30'),'看涨');
+const fullStorage=memory();
+const goodSet=fullStorage.setItem;
+fullStorage.setItem=(k,v)=>{if(k.includes('/end/'))throw Error('storage full');goodSet(k,v);};
+const errorOnWrite=await simulate({storage:fullStorage});
+errorOnWrite.now(time+5000);
+await errorOnWrite.api.pollAnswers();
+assert.match(errorOnWrite.text('audit-note'),/本机保存失败/);
+console.log('PASS local confirmation, trend and disagreement, withdrawal survives rebound & reload, fresh reversal, withdrawal still scored, storage fault');

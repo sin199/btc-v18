@@ -1,7 +1,10 @@
 import {market, directionMarket, opening, quote, settlement, planPath} from "./market.mjs";
 import {latest} from "./model.mjs";
 import {loadDirection, direction} from "./direction.mjs";
-import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs";
+import {loadD6, predictD6} from "./d6.mjs";
+import {loadLocal, predictLocal} from "./local.mjs";
+import {contextFor, guardLocal, invalidated} from "./guard.mjs";
+import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=g2";
 
 const $ = id => document.getElementById(id);
 const hashes = {
@@ -71,6 +74,36 @@ const serialize = (name, fn) => navigator.locks ?
   navigator.locks.request("v23/"+name,{signal:AbortSignal.timeout(1400)},fn) : fn();
 const entries = new Map();
 const models = new Map();
+const d6Models = new Map();
+const localModels = new Map();
+// Fail closed for this page even if a storage quota error prevents persisting the withdrawal.
+const blocked = new Map();
+function withdrawn(issue,call) {
+  if (!issue?.id) return null;
+  const key = issue.id+(call ? "/"+call.minutes : "");
+  return blocked.get(key) || (call ? ledger.callWithdrawal(issue,call) : ledger.withdrawal(issue));
+}
+function withdraw(issue,call,reason,trade) {
+  if (withdrawn(issue,call)) return;
+  const at = clock();
+  const key = issue.id+(call ? "/"+call.minutes : "");
+  try {
+    if (call) ledger.withdrawCall(issue,call,at,reason,trade);
+    else ledger.withdraw(issue,at,reason,trade);
+  } catch {
+    blocked.set(key,{at,reason,trade});
+    ledgerFault = "方向已在本页撤回，但本机存储失败。请导出并检查可用空间。";
+  }
+}
+function inspectLive(issue) {
+  const now = clock();
+  if (!issue?.id || !issue.guard || issue.venue!==venue || !active() || requireQuote ||
+      quoteFault || now>=issue.bar+step || !fresh(quoteNow,venue,now,issue.firstVisibleAt) || withdrawn(issue)) return;
+  for (const call of issue.calls) {
+    if (invalidated(issue,call,quoteNow))
+      withdraw(issue,call,"成交逆向触线",quoteNow);
+  }
+}
 const retry = new Map();
 const planRows = new Map();
 let venue = "okx", generation = 0, hours = 4, candles = [], signal, shownDirection, quoteNow;
@@ -239,14 +272,29 @@ function drawQuote() {
   return ok;
 }
 
+const rationale = {quote:"起价反向",trend:"走势冲突",split:"模型分歧",agree:"两版同向"};
+const percent = (a,b) => b ? (100*a/b).toFixed(1)+"%" : "—";
+
 function drawDirections(group = shownDirection) {
   const now = clock();
   const ok = active() && group && now < group.bar+step && fresh(quoteNow,venue,now) && !quoteFault && !requireQuote;
+  const stopped = ok && withdrawn(group);
+  const cleared = [];
   for (let i=0;i<horizons.length;i++) {
-    const side = ok ? group.calls[i].direction : 0;
-    const caption = side === 1 ? "看涨" : side === -1 ? "看跌" : "待核验";
+    const h = horizons[i], call = group?.calls[i];
+    const revoked = ok && call.shown && withdrawn(group,call);
+    if (revoked) cleared.push(h);
+    const side = ok && !stopped && !revoked && group.guard ? call.shown : 0;
+    const caption = !ok || !group.guard ? "待核验" : stopped || revoked ? "已撤回" :
+      side===1 ? "看涨" : side===-1 ? "看跌" : "观望";
+    const support = side && group.guard.local ?
+      (side === call.direction && side === Math.sign(group.guard.d6.scores[i]) ? "三方同向" :
+        side === call.direction ? "局部 + D1" : "局部 + D6") : "";
+    const reason = !ok ? "等待行情" : stopped ? "行情中断" : revoked ? "逆向触线" :
+      !group.guard ? "旧版原件" : support || rationale[group.guard.reasons[i]] || "等候确认";
+    $("why-"+h).textContent = reason;
     for (const prefix of ["dir-","dock-"]) {
-      const node = $(prefix+horizons[i]);
+      const node = $(prefix+h);
       if (caption !== node.textContent) node.textContent = caption;
       node.className = side === 1 ? "up" : side === -1 ? "down" : "watch";
     }
@@ -254,28 +302,46 @@ function drawDirections(group = shownDirection) {
   $("dir-time").textContent = ok && group.firstVisibleAt ?
     "首次可见 "+preciseDate.format(group.firstVisibleAt) : "首次可见 —";
   $("dir-base").textContent = ok && group.quote ?
-    "同所成交 "+amount(group.quote.price)+" · #"+group.quote.trade_id : "核验起点 —";
-  const disagreement = ok ? group.calls.filter(c=>!c.agreement).map(c=>c.minutes) : [];
-  $("dir-note").textContent = ledgerFault || forecastFault || (ok ?
-    (disagreement.length ? disagreement.join("、")+" 分钟的两种子模型方向不同。" : "各期限按原判断独立核验。") :
-    "等待新确认收盘和五秒内的同所成交。");
+    "起价 "+amount(group.quote.price)+" · #"+group.quote.trade_id : "核验起点 —";
+  let note = "等待新确认收盘和五秒内的同所成交。";
+  if (ok && !group.guard) note = "本根已按旧版登记，下一根启用双重确认。";
+  else if (stopped) note = "本根已撤回，等待下一根重新判断。";
+  else if (ok) {
+    const names = cleared.length ? cleared.join("、")+" 分钟已撤回。" : "";
+    const threshold = (group.guard.limitBp/100).toFixed(3)+"%";
+    note = names+(group.guard.shown.some(Boolean) ?
+      "起价逆向变动 "+threshold+" 时撤回对应方向。下一根重新判断。" :
+      "本组全部观望，各模型仍独立核验。下一根重新评估。");
+  }
+  $("dir-note").textContent = ledgerFault || forecastFault || note;
 }
 
 function drawAudit() {
   const result = ledger ? summarize(ledger,venue,clock()) : [];
+  $("missed-30").textContent = result[0]?.missed ?? "—";
   for (const h of horizons) {
-    const row = result.find(r=>r.minutes === h);
+    const all = result.find(r=>r.minutes === h), row = all?.guard;
     $("rate-"+h).textContent = row?.verified ? (100*row.correct/row.verified).toFixed(2)+"%" :
       row ? "待验证" : "—";
-    for (const stat of ["correct","verified","pending","missing","missed","withdrawn"]) {
+    for (const stat of ["correct","verified","pending","missing","skipped","withdrawn"]) {
       $(stat+"-"+h).textContent = row ? row[stat] : "—";
     }
-    const base = row?.baseline;
-    $("baseline-"+h).textContent = base?.n ?
-      h+" 分钟 · 同批 "+base.n+" 组 · D1 "+base.model+" · 固定涨 "+base.up+" · 固定跌 "+base.down+
-        " · 顺上小时 "+base.trend+" · 逆上小时 "+base.fade : h+" 分钟 · 待核验";
+    $("coverage-"+h).textContent = h+" 分 "+(row ? percent(row.issued,row.issued+row.skipped) : "—");
+    const diff = row ? row.changedRight-row.changedWrong : 0;
+    $("delta-"+h).textContent = h+" 分 "+(row?.verified ? (diff>0?"+":"")+diff+" 次" : "—");
+    $("delta-"+h).className = !row?.verified || !diff ? "" : diff>0 ? "up" : "down";
+    $("baseline-"+h).textContent = row?.verified ?
+      h+" 分钟 · 同批 "+row.verified+" 组 · G2 对 "+row.correct+" · D1 对 "+(row.correct-diff)+" · 固定涨 "+row.up+" · 固定跌 "+row.down+
+        " · 顺上小时 "+row.trend+
+        " · 逆上小时 "+row.fade : h+" 分钟 · 待核验";
+    $("all-"+h).textContent = row?.sample ?
+      "全量 "+row.sample+" 组 · D1 对 "+row.d1+" · D6 对 "+row.d6+" · 局部对 "+row.local+"/"+row.localN+" · 逆势对 "+row.fullFade+
+      "。确认方向识别上涨 "+row.caughtUp+"/"+row.actualUp+"、下跌 "+row.caughtDown+"/"+row.actualDown+
+      "。相比 D1 改对 "+row.changedRight+" 次，改错 "+row.changedWrong+" 次。观望拦下 "+row.blockedWrong+" 次错误，放弃 "+row.blockedRight+" 次正确判断。" : "";
+    $("history-"+h).textContent = h+" 分钟 · "+(all ?
+      "正确 "+all.correct+" / 已核 "+all.verified+" · 待核 "+all.pending+" · 缺测 "+all.missing : "—");
   }
-  $("audit-note").textContent = ledgerFault || "本浏览器 · 首次打开该市场后开始统计 · 重叠时点共享行情";
+  $("audit-note").textContent = ledgerFault || "新版单独统计 · 观望不算漏发 · 撤回仍计分 · 各期样本有重叠";
   $("export").disabled = !ledger;
 }
 
@@ -283,11 +349,13 @@ function draw() {
   syncDirectionDock();
   drawQuote();
   if (shownDirection && clock() >= shownDirection.bar+step) shownDirection = null;
-  if ((quoteFault || !fresh(quoteNow,venue,clock())) && shownDirection?.firstVisibleAt) {
-    try { ledger.withdraw(shownDirection,clock(),quoteFault || "成交超过五秒"); }
-    catch { ledgerFault = "方向撤回状态保存失败。"; }
+  if (active() && shownDirection?.firstVisibleAt && !requireQuote &&
+      (quoteFault || !fresh(quoteNow,venue,clock()))) {
+    withdraw(shownDirection,null,quoteFault || "成交超过五秒",quoteNow ?? null);
+    forecastFault = "本根已撤回 · "+(quoteFault || "成交超过五秒")+"。等待下一根重新判断。";
     shownDirection = null;
   }
+  inspectLive(shownDirection);
   drawDirections();
   drawPlans();
 }
@@ -297,6 +365,7 @@ function acceptQuote(update) {
     quoteNow = update;
     quoteFault = "";
     requireQuote = false;
+    inspectLive(shownDirection);
     for (const record of plansForVenue()) {
       const p = record.signal.plan;
       if (openingStates.includes(record.status) && clock() < p.entry_open_ms &&
@@ -312,7 +381,7 @@ async function admit(prediction,at) {
     if (at !== generation || !active() || !ledger) return;
     const old = ledger.find(prediction.venue,prediction.t);
     if (old) {
-      if (!ledger.withdrawal(old)) shownDirection = old;
+      if (!withdrawn(old)) { shownDirection = old; inspectLive(old); }
       else forecastFault = "本根方向已撤回，等待下一根新判断。";
       drawDirections();
       return;
@@ -326,15 +395,22 @@ async function admit(prediction,at) {
       return;
     }
     // The second foreground animation frame records a browser paint receipt.
-    const provisional = {bar:prediction.t,quote:startQuote,
-      calls:horizons.map((minutes,i)=>({minutes,direction:prediction.directions[i],agreement:prediction.agreement[i]}))};
+    const guard = {...guardLocal(prediction,startQuote),context:prediction.context};
+    const provisional = {bar:prediction.t,quote:startQuote,guard,
+      calls:horizons.map((minutes,i)=>({minutes,direction:prediction.directions[i],shown:guard.shown[i],agreement:prediction.agreement[i]}))};
     shownDirection = provisional;
+    forecastFault = "";
     drawQuote();
     drawDirections();
-    if (await visibleFrame() && at === generation) {
+    provisional.painted = visibleFrame();
+    if (await provisional.painted && at === generation) {
       try {
         if (shownDirection !== provisional || quoteFault || requireQuote) throw Error("显示前成交证据失效。");
-        shownDirection = ledger.issue(prediction,startQuote,clock());
+        if (quoteNow.trade_id !== startQuote.trade_id && guard.shown.some(side=>
+            side && side*(quoteNow.price/startQuote.price-1)*10000 <= -guard.limitBp+1e-8))
+          throw Error("首显前价格已反向触线，重新核对起点。");
+        shownDirection = ledger.issue({...prediction,guard},startQuote,clock());
+        inspectLive(shownDirection);
         forecastFault = "";
       } catch (error) {
         shownDirection = null;
@@ -363,9 +439,12 @@ async function pollDirection() {
   if (directionJob === at || !active() || !ledger) return;
   const existing = ledger.find(selected,slot);
   if (existing || pendingDirection?.t === slot) {
-    const needsRestore = existing && !shownDirection && !ledger.withdrawal(existing);
+    const hasStopped = existing && withdrawn(existing);
+    if (hasStopped) forecastFault = "本根已撤回 · "+hasStopped.reason+"。等待下一根重新判断。";
+    const needsRestore = existing && !shownDirection && !hasStopped;
     if (needsRestore && !quoteFault && !requireQuote && fresh(quoteNow,selected,now,slot)) {
       shownDirection = existing;
+      inspectLive(existing);
     }
     nextDirection = needsRestore && !shownDirection ? now+500 : slot+step+1000;
     return;
@@ -381,12 +460,17 @@ async function pollDirection() {
   }
   directionJob = at;
   try {
-    const [read,m] = await Promise.all([
+    const [read,m,independent,local] = await Promise.all([
       directionMarket(selected), memo(models,selected,()=>loadDirection(selected)),
+      memo(d6Models,selected,()=>loadD6(selected)),
+      memo(localModels,selected,()=>loadLocal(selected)),
     ]);
     if (at !== generation || !active()) return;
     const prediction = direction(selected,read.bars,read.asOf,m);
     if (prediction.t !== slot || clock() >= slot+issueWindow) throw Error("收盘数据未在本根时限内就绪。");
+    prediction.d6 = predictD6(selected,read.bars,read.asOf,independent);
+    prediction.local = predictLocal(selected,read.bars,read.asOf,local);
+    prediction.context = contextFor(read.bars);
     prediction.hourSide = Math.sign(read.bars.at(-1).close-read.bars.at(-13).close);
     chartSnapshot(read.bars);
     forecastFault = "";
@@ -440,6 +524,9 @@ async function tryAdmit() {
 async function updateEntry(selected,read,at) {
   try {
     const m = await entryModel(selected);
+    // Keep the heavier entry scan out of the two direction receipt frames.
+    if (shownDirection?.painted) await shownDirection.painted;
+    if (at !== generation || !active()) return;
     let next = latest(selected,read.bars,read.asOf,m);
     if (at !== generation || !active() || clock() >= next.valid_before) return;
     next = plansForVenue().find(r=>r.signal.t === next.t)?.signal || next;
@@ -507,7 +594,10 @@ async function pollQuote() {
     const q = await quote(venue);
     if (at === generation && active()) acceptQuote(q);
   } catch (error) {
-    if (at === generation && !fresh(quoteNow,venue,clock())) quoteFault = error.message || "行情连接中断";
+    if (at === generation && (!fresh(quoteNow,venue,clock()) || requireQuote)) {
+      quoteFault = error.message || "行情连接中断";
+      requireQuote = false;
+    }
   } finally {
     if (quoteJob === at) quoteJob = null;
     if (at === generation) {
@@ -603,7 +693,11 @@ async function pollAnswers() {
       if (!active()) return;
       try {
         const end = await settlement(issue.venue,call.due);
-        if (end) await serialize("end/"+key,()=>checkedLedger.settle(issue,call,end,clock()));
+        if (end && active()) await serialize("end/"+key,()=>{
+          if (!active()) return;
+          try { checkedLedger.settle(issue,call,end,clock()); }
+          catch { ledgerFault = "已取到到期成交，校验或本机保存失败，请检查存储空间。"; }
+        });
       } catch {
         // An answer requires the two adjacent trades.
       } finally {
@@ -663,10 +757,19 @@ $("export").onclick = () => {
     return {venue:key,trackingFrom:ledger.start(key),stats:summarize(ledger,key,clock()),
       plans:ledger.plans(key),issues:issues.map(issue => ({...issue,
         withdrawal:ledger.withdrawal(issue),
-        outcomes:issue.calls.map(call=>ledger.answer(issue,call)),
+        callWithdrawals:issue.calls.map(call=>ledger.callWithdrawal(issue,call)),
+        outcomes:issue.calls.map((call,i)=>{
+          const end = ledger.answer(issue,call);
+          if (!end || !issue.guard) return end;
+          return {...end,d1Correct:end.correct,
+            shownCorrect:call.shown ? end.actual===call.shown : null,
+            d6Correct:end.actual!==0 && Math.sign(issue.guard.d6.scores[i])===end.actual,
+            localCorrect:issue.guard.local ?
+              end.actual!==0 && Math.sign(issue.guard.local.scores[i])===end.actual : null};
+        }),
       }))};
   });
-  const payload = {schema:1,exportedAt:clock(),clock:"Browser UTC with exchange clock check; first visible frame receipt",
+  const payload = {schema:2,displayPolicy:"V23-G2",exportedAt:clock(),clock:"Browser UTC with exchange clock check; first visible frame receipt",
     markets:items};
   const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const href = URL.createObjectURL(blob), a = document.createElement("a");
@@ -696,7 +799,10 @@ window.addEventListener("online",()=>{
 window.addEventListener("storage",()=>{
   planRows.clear();
   nextAudit = 0;
-  if (shownDirection?.id && ledger?.withdrawal(shownDirection)) shownDirection = null;
+  if (shownDirection?.id && ledger?.withdrawal(shownDirection)) {
+    shownDirection = null;
+    forecastFault = "本根已撤回，等待下一根重新判断。";
+  }
   draw();
   drawAudit();
 });

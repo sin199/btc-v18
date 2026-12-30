@@ -7,9 +7,11 @@ import {direction, loadDirection} from '../supervised/live/direction.mjs';
 import {loadD6, predictD6} from '../supervised/live/d6.mjs';
 import {contextFor, guardFor} from '../supervised/live/guard.mjs';
 
-const [stream, comparison] = process.argv.slice(2);
-assert(stream && isAbsolute(stream) && process.argv.length <= 4,
-  'node diagnose.mjs /absolute/path/to/d5/stream [comparison.csv]');
+const g2 = process.argv[2] === '--g2';
+const args = process.argv.slice(g2 ? 3 : 2);
+const [stream, comparison] = args;
+assert(stream && isAbsolute(stream) && args.length <= 2,
+  'node diagnose.mjs [--g2] /absolute/path/to/d5/stream [comparison.csv]');
 const venue = 'okx', step = 300000, horizons = [30, 45, 60];
 const cols = ['t', 'open', 'high', 'low', 'close', 'volume'];
 const read = name => readFileSync(new URL(name, import.meta.url));
@@ -17,6 +19,10 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const local = path => async () => new Response(read(path));
 const d1Model = await loadDirection(venue, local('../forward/weights/okx.json'));
 const d6Model = await loadD6(venue, local('weights/okx.json'));
+// The G1 reproduction does not depend on L1 or G2.
+const extra = g2 ? await import('../supervised/live/local.mjs') : null;
+const guardLocal = g2 ? (await import('../supervised/live/guard.mjs')).guardLocal : null;
+const l1Model = g2 ? await extra.loadLocal(venue, local('local_weights/okx.json')) : null;
 
 function toBar(row) {
   assert.equal(row.length, cols.length);
@@ -29,10 +35,14 @@ function toBar(row) {
 function simulate(bars, now, directions, quote) {
   const context = contextFor(bars);
   const d6 = predictD6(venue, bars, now, d6Model);
-  const guard = guardFor({venue, t:context.t, context, directions, d6}, {...quote,venue});
+  const prediction = {venue, t:context.t, context, directions, d6};
+  const guard = guardFor(prediction, {...quote,venue});
+  const local = g2 ? extra.predictLocal(venue, bars, now, l1Model) : null;
+  const next = g2 ? guardLocal({...prediction,local}, {...quote,venue}) : null;
   return horizons.map((h,i) => ({
     h, t:context.t, d1:directions[i], d6:Math.sign(d6.scores[i]),
-    g1:guard.shown[i], reason:guard.reasons[i], prior:Math.sign(context.hour)
+    g1:guard.shown[i], reason:guard.reasons[i], prior:Math.sign(context.hour),
+    ...(g2 ? {l1:Math.sign(local.scores[i]),g2:next.shown[i]} : {})
   }));
 }
 
@@ -205,4 +215,5 @@ const output = {
       last_issued:run.at(-1).issued, last_price:run.at(-1).start, last_end:run.at(-1).end,
       ...compare(run,[60])[0]}}
 };
-process.stdout.write(JSON.stringify(output,null,2) + '\n');
+// G2 exposes checked rows to check_g2.py via stdout, without touching the G1 output file.
+process.stdout.write((g2 ? JSON.stringify({recent,historical}) : JSON.stringify(output,null,2)) + '\n');
