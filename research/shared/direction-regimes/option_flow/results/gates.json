@@ -1,0 +1,45 @@
+{
+  "candidate": false,
+  "primary": {
+    "checks": {
+      "2": {
+        "all_accuracy": false,
+        "fifty_each_resolved": true,
+        "long_accuracy": false,
+        "lower_above_zero": false,
+        "short_accuracy": false,
+        "twenty_per_month": true
+      },
+      "5": {
+        "all_accuracy": false,
+        "fifty_each_resolved": true,
+        "long_accuracy": false,
+        "lower_above_zero": false,
+        "short_accuracy": false,
+        "twenty_per_month": true
+      }
+    },
+    "pass_all": false
+  },
+  "recent": {
+    "checks": {
+      "2": {
+        "all_accuracy": false,
+        "fifty_each_resolved": false,
+        "long_accuracy": false,
+        "positive_over_best": true,
+        "short_accuracy": false,
+        "twenty_per_month": true
+      },
+      "5": {
+        "all_accuracy": false,
+        "fifty_each_resolved": false,
+        "long_accuracy": false,
+        "positive_over_best": false,
+        "short_accuracy": false,
+        "twenty_per_month": true
+      }
+    },
+    "pass_all": false
+  }
+}
