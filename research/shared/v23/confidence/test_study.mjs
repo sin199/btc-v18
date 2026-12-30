@@ -34,6 +34,10 @@ assert.match(title(),/\+4\.66/);
 assert.match(title(),/5\.31%/);
 assert.match(node('cost-note').textContent,/231.*43.*−13\.95/);
 assert.equal(context.values().cases.length,268);
+assert.equal(node('amplitude').hidden,false);
+assert.match(node('distance').innerHTML,/1,351.*1,820.*2,401/);
+assert.match(node('distribution').textContent,/11\.29/);
+assert.match(node('sensitivity').textContent,/185.*361/);
 const change=(id,value)=>{node(id).value=String(value);node(id).onchange()};
 const phase=k=>{node('progress').value=String(k);node('progress').oninput()};
 const checkText=(...ids)=>{
@@ -57,6 +61,7 @@ for(const [tag,c] of Object.entries(list.history)){
   for(const button of node('horizons').buttons){
     button.onclick();
     const h=button.dataset.h, results=c.calls[h], t=results.groups.select;
+    assert.equal(node('amplitude').hidden,tag!=='okx-year'||h!=='30');
     assert.ok(title().includes((100*t.hits/t.n).toFixed(2)+'%'));
     checkText('headline','side-breakdown','apples','ranks','nonoverlap','cost-note');
     for(const width of [274,324,460,545,720]){
@@ -100,6 +105,7 @@ for(const [tag,c] of Object.entries(list.history)){
         assert.match(content,/等待下一根/);
         assert.doesNotMatch(content,/触线取消|bp|跳空|开盘已失效|观察中/);
       }
+      assert.equal(content.includes('打平价'),k>0&&p.status==='filled');
       if(k===12&&p.status==='filled') assert.ok(content.includes(Math.abs(p.net).toFixed(2)+' bp'));
       if(k===12&&p.status!=='filled') assert.match(content,/不参与收益计算/);
       for(const width of [260,350,650]){

@@ -9,7 +9,7 @@ import {loadLocal,predictLocal} from './live/local.mjs';
 import {loadD6,predictD6} from './live/d6.mjs';
 import {contextFor,guardLocal} from './live/guard.mjs';
 import {directionGroup,step} from './live/ledger.mjs';
-import {atPaint,assess,storageTagOK,renderConfidence} from './live/advisor.mjs';
+import {atPaint,assess,storageTagOK,renderConfidence,breakEven} from './live/advisor.mjs';
 
 const read=target=>readFile(new URL(target,import.meta.url));
 const site=async url=>{
@@ -93,3 +93,14 @@ for(const venue of ['okx','bn']) {
   if(venue==='okx') assert.equal(admitted,2);
   console.log('PASS',venue,admitted,'archived cases, checksums, G2 vs C1 integrity, live limits and adverse discontinuity');
 }
+
+for(const s of [-1,1]) {
+  for(const bp of [0,7,15]) {
+    const x=breakEven(s,49000,bp);
+    assert.ok(Math.abs(10000*s*(x-49000)-bp*(49000+x))<1e-6);
+    assert.ok(s*(x-49000)>=0);
+  }
+}
+assert.throws(()=>breakEven(0,100));
+assert.throws(()=>breakEven(1,0));
+console.log("PASS exact two-leg cost threshold for both sides");

@@ -19,6 +19,13 @@ const count=x=>x?.n?x.hits.toLocaleString("en-US")+" / "+x.n.toLocaleString("en-
 const pct=x=>(100*x).toFixed(1)+"%";
 const cost=v=>v==null?"—":(v>=0?"+":"")+v.toFixed(2)+" bp";
 
+// Reference only. Two notional fees, without funding or further market impact.
+export function breakEven(s,opening,fee=7){
+  assert((s===1||s===-1)&&Number.isFinite(opening)&&opening>0&&
+    Number.isFinite(fee)&&fee>=0&&fee<10000,"缺少有效方向、开盘或费用。");
+  return opening*(10000+s*fee)/(10000-s*fee);
+}
+
 export function atPaint(m,read,guard) {
   if(!m||!read) return null;
   const c=strength(read.venue,read.bars,read.asOf,m);
@@ -72,18 +79,27 @@ export function summary(book,venue,now) {
   return horizons.map((minutes,j)=>{
     const total=sample.length;
     let n=0,hits=0,calls=0,missing=0,withdrawn=0;
+    let g2_n=0,g2_hits=0,g2_calls=0,aboveCost=0;
     for(const issue of sample){
-      if(issue.guard.c1.groups[j]!=="select") continue;
       const call=issue.calls[j];
+      if(!call.shown) continue;
+      g2_calls++;
       const answer=book.answer(issue,call);
+      if(answer) {
+        g2_n++;
+        if(call.shown===answer.actual) g2_hits++;
+      }
+      if(issue.guard.c1.groups[j]!=="select") continue;
       calls++;
       if(book.withdrawal(issue)||book.callWithdrawal(issue,call)) withdrawn++;
       if(answer){
         n++;
         if(call.shown===answer.actual) hits++;
+        if(call.shown*(answer.trade.price-breakEven(call.shown,issue.quote.price))>1e-8) aboveCost++;
       } else if(now>call.due+grace) missing++;
     }
-    return {minutes,total,n,hits,calls,missing,withdrawn,pending:calls-n-missing};
+    return {minutes,total,n,hits,calls,missing,withdrawn,pending:calls-n-missing,
+      g2_n,g2_hits,g2_calls,aboveCost};
   });
 }
 
@@ -145,6 +161,10 @@ export function renderConfidence(ui,state) {
   text("focus-risk",active&&side&&group.quote?
     (side>0?"跌至 ":"升至 ")+amount(group.quote.price*(1-side*group.guard.limitBp/1e4))+" USDT 撤回 30 分钟判断":
     "下一根收盘会重新判断。");
+  const hurdle=active&&side&&group.quote?breakEven(side,group.quote.price):null;
+  text("hurdle",hurdle?"按方向起价测算，单边 7 bp 时，"+(side>0?"涨至 ":"跌至 ")+amount(hurdle)+
+    " USDT 才能覆盖往返费用。这个价位只作费用对照。":"");
+  $("hurdle").hidden=!hurdle;
   text("focus-next",stamp((Math.floor(now/step)+1)*step)+" 重新核验");
   const rank=active?c.levels[0]:null;
   text("strength-text",rank==null?"—":rank===4?ranks[rank]:ranks[rank]+" 分位");
@@ -156,6 +176,8 @@ export function renderConfidence(ui,state) {
   text("history-caption",market+" · "+period+"历史回放");
   text("history-summary",long?.n?"30 分钟精选 "+rate(long)+"（"+count(long)+"），G2 全部 "+rate(base)+
     "（"+count(base)+"）。精选覆盖所有时点的 "+pct(long.coverage)+"。":"等待历史资料校验。");
+  text("historical-cost",venue==="okx"&&history?.n===104976?
+    "OKX 一年精选的 30 分钟绝对变动中位数为 11.29 bp。按收盘至收盘、单边 7 bp 计算，1,351 / 5,572 次超过成本。每日只留首个精选则方向命中 185 / 361。":"");
   text("history-ci",long?.ci?"精选命中率的周块 95% 区间 "+long.ci.map(pct).join("–")+
     "。同一批精选时点，方向和原 G2 完全相同。":"");
   const short=recent?.horizons?.[0]?.select;
@@ -180,7 +202,8 @@ export function renderConfidence(ui,state) {
   if(previous){
     const p=previous.signal.plan,fill=previous.openTrade?.price;
     const opened=["entry_confirmed","observed_stop","observed_target","path_unverified","end_unverified"].includes(previous.status);
-    const open=fill?" · 首笔 "+amount(fill)+(opened?" · 目标 "+amount(fill*(1+p.side*.0045))+" · 失效 "+amount(p.stop):""):"";
+    const open=fill?" · 首笔 "+amount(fill)+(opened?" · 费后打平约 "+amount(breakEven(p.side,fill))+
+      " · 目标 "+amount(fill*(1+p.side*.0045))+" · 失效 "+amount(p.stop):""):"";
     const end=previous.pathTrade?.price?" · 观察价 "+amount(previous.pathTrade.price):
       previous.endTrade?.price?" · 到期 "+amount(previous.endTrade.price):"";
     text("c1-last",stamp(p.wait_start)+(p.side>0?" 多向":" 空向")+" · "+

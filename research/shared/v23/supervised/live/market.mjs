@@ -14,19 +14,36 @@ const liveMarket = (() => {
     return +x
   }
 
+  // Denial on one venue stops all further requests there for this page session.
+  const halted=new Map(), retryAfter=new Map()
   function client(venue, fetcher, requestTimeout = 7000) {
     check(venue === 'okx' || venue === 'bn', '不支持的交易所')
     const okx = venue === 'okx'
     const base = okx ? 'https://www.okx.com/api/v5/' : 'https://fapi.binance.com/fapi/'
 
     async function get(path) {
+      if(halted.has(venue)) throw Error(halted.get(venue))
+      if(Date.now()<(retryAfter.get(venue)??0)) throw Error('行情限流，稍后重新核验')
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), requestTimeout)
       try {
         const res = await fetcher(base + path, {signal: controller.signal, cache: 'no-store',
           credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'})
+        if([401,403,418,451].includes(res.status)) {
+          const reason='交易所拒绝访问，本页已停止该市场的请求。HTTP '+res.status
+          halted.set(venue,reason)
+          throw Error(reason)
+        }
+        if(res.status===429) {
+          const delay=res.headers?.get('Retry-After')
+          const when=delay&&/^\d+$/.test(delay)?Date.now()+Number(delay)*1000:Date.parse(delay)
+          retryAfter.set(venue,Math.max(Date.now()+60000,Number.isFinite(when)?when:0))
+          throw Error('公开行情限流，暂停请求')
+        }
+        if(halted.has(venue)) throw Error(halted.get(venue))
         check(res.ok && !res.redirected, '行情接口 HTTP ' + res.status)
         const data = await res.json()
+        if(halted.has(venue)) throw Error(halted.get(venue))
         if (!okx) {
           check(data && data.code == null, '币安行情接口异常')
           return data

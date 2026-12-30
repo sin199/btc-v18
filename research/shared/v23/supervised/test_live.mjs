@@ -394,6 +394,8 @@ reloadC1.now(time+4000);
 await reloadC1.api.pollAnswers();
 const realized=(await reloadC1.exportData()).markets[0].confidence.stats[0];
 assert.deepEqual([realized.n,realized.hits,realized.withdrawn,realized.calls],[1,1,1,1]);
+assert.deepEqual([realized.aboveCost,realized.g2_n,realized.g2_hits,realized.g2_calls],[1,1,1,1]);
+assert.match(reloadC1.text('c1-fee-audit'),/超过往返费用 1 \/ 1/);
 reloadC1.switchVenue();
 await flushFrames();
 assert.equal(reloadC1.hidden('c1-plan'),true);

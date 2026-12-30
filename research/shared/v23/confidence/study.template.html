@@ -66,6 +66,13 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right
       <p class="small" id="apples"></p>
     </section>
   </div>
+  <section id="amplitude" class="panel section">
+    <div class="row between"><h2>方向判对后，价格走得够远吗</h2><span class="badge warn">只看 30 分钟收盘价差</span></div>
+    <div id="distance" class="wide"></div>
+    <p class="small" id="distribution"></p>
+    <details class="rule"><summary>连续信号和入场延迟的影响</summary><p id="sensitivity"></p>
+     <p>以上幅度分析固定基准成本。下方按下一根开盘、目标和结构失效重算模拟收益，时点不同。</p></details>
+  </section>
   <aside class="callout"><strong id="cost-key">模拟入场</strong><p id="cost-note"></p></aside>
   <section class="panel section">
    <div class="row between"><div><h2>从方向到模拟入场</h2><p class="small">固定看 30 分钟并要求 45 分钟同向。上方期限切换只影响方向统计。</p></div>
@@ -133,7 +140,23 @@ const multi=(id,attribute,f)=> {
     f(node.dataset[attribute]);
   });
 };
+function distance() {
+  const show=dataset===evidence.history["okx-year"]&&h===30;
+  $("amplitude").hidden=!show;
+  if(!show)return;
+  const {selected:a,daily:d,minute:m,later:l}=evidence.amplitude;
+  const parts=[[a.positive,"#007568","超过费用"],[a.right-a.positive,"#bd8127","方向对但未抵费"],[a.n-a.right,"#859baa","方向错或持平"]];
+  html("distance",'<div class="track" style="height:12px;margin-bottom:8px" aria-hidden="true">'+parts.map(([n,c])=>
+    '<i style="width:'+n*100/a.n+'%;background:'+c+'"></i>').join("")+'</div><div class="legend">'+
+    parts.map(([n,c,label])=>'<span><i style="background:'+c+'"></i>'+label+' '+fmt(n)+'（'+pct(n/a.n,1)+'）</span>').join("")+'</div>');
+  text("distribution","精选时点的 30 分钟绝对变动中位数为 "+a.abs_median.toFixed(2)+
+    " bp。假设按信号和到期收盘价进出，每边 7 bp，平均净变动 "+signed(a.net_bp)+" bp。收到信号时收盘已过，这里只衡量幅度。");
+  text("sensitivity","每个 UTC 日只取第一条精选，方向命中 "+d.right+"/"+d.n+"（"+pct(d.right/d.n)+
+    "），连续信号可能共享行情。另有 "+m.n+" 个入场候选可逐分复核。按原时点开盘，"+m.fills+
+    " 次模拟入场平均 "+signed(m.avg_net)+" bp。延迟一分钟并核对撤回界限，"+l.fills+" 次模拟入场平均 "+signed(l.avg_net)+" bp。");
+}
 function describe(){
+  distance();
   const {groups:g,sparse:b}=decision(), t=g.select, ref=g.g2;
   const int=t.ci?"周块 95% 区间 "+t.ci.map(x=>pct(x)).join("–"):"短窗不计算置信区间";
   const comparison=t.diff_ci?"差值区间 "+t.diff_ci.map(v=>signed(v*100)).join(" 至 "):"样本短，只描述当期变化";
@@ -257,6 +280,7 @@ function displayCase(){
     <h3>${verdict}</h3>
     <p class="small">${closed?`${p.mins} 分钟 · 模拟退出 ${amount(p.exit)}`:entered?"入场后核对失效、目标和到期。":open?"已取消，不参与收益计算。":"尚未核对首笔和等待期。"}</p>
     ${closed?`<strong class="${color(net(p))}">${signed(net(p))} bp</strong><p class="small">${fee?"单边 "+fee+" bp":"未扣费用"}</p>`:""}</div>
+    ${entered&&fee?`<p class="small disclosure">每边 ${fee} bp 时，打平价约 ${amount(p.open*(10000+p.side*fee)/(10000-p.side*fee))} USDT。</p>`:""}
     <p class="small rule">信号后 30 分钟方向${after===null?"待核":after?"正确":"错误"}。${entered?"入场后 30 分钟方向"+(settled===null?"待核":settled?"正确":"错误")+"。":""}</p>`;
   html("detail",info);
   drawTape(p,k);

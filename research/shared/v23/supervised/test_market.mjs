@@ -183,6 +183,20 @@ try {
     await assert.rejects(settlement(k,due,client(k,{due,wrong:true})))
   }
   await assert.rejects(quote('bn',async()=>new Response('',{status:451})),/451/)
+  let retries=0
+  const checkBlocked=async()=>{retries++;throw Error('unexpected network retry')}
+  await assert.rejects(quote('bn',checkBlocked),/451/)
+  await assert.rejects(market('bn',checkBlocked),/451/)
+  await assert.rejects(settlement('bn',opened,checkBlocked),/451/)
+  await assert.rejects(quote('okx',async()=>new Response('',{status:429,headers:{'Retry-After':'120'}})),/限流/)
+  now+=61000
+  await assert.rejects(quote('okx',checkBlocked),/限流/)
+  now+=60000
+  assert.equal((await quote('okx',client('okx'))).price,100)
+  await assert.rejects(quote('okx',async()=>new Response('',{status:403})),/403/)
+  await assert.rejects(directionMarket('okx',checkBlocked),/403/)
+  assert.equal(retries,0)
+  console.log('PASS venue restrictions stop all subsequent requests, rate limits apply across feeds')
   console.log('PASS both venue clocks, 289/1152 closed snapshots, fresh trades, wait path, opening precedence, adjacent-trade settlement')
 } finally {
   Date.now=original

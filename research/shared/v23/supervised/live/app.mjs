@@ -457,7 +457,9 @@ function drawAudit() {
   $("export").disabled = !ledger;
   for(const r of c1Summary(ledger,venue,clock())) {
     $("c1-local-"+r.minutes).textContent=r.minutes+" 分钟 · 精选 "+r.calls+" / 标记 "+r.total+
-      " · 命中 "+r.hits+" / 已核 "+r.n+" · 待核 "+r.pending+" · 缺测 "+r.missing+" · 撤回 "+r.withdrawn;
+      " · 命中 "+r.hits+" / 已核 "+r.n+"（"+percent(r.hits,r.n)+"） · 待核 "+r.pending+
+      " · 缺测 "+r.missing+" · 撤回 "+r.withdrawn+" · 同批 G2 "+r.g2_hits+"/"+r.g2_n+"（"+percent(r.g2_hits,r.g2_n)+"）";
+    if(r.minutes===30) $("c1-fee-audit").textContent="30 分钟精选方向超过往返费用 "+r.aboveCost+" / "+r.n+"。";
   }
 }
 

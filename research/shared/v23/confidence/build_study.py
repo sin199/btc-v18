@@ -122,6 +122,13 @@ def history():
 
 def build(dest):
     data = dict(history=history(), proof=None)
+    annual = load(HERE/'impact/metrics.json')['year']
+    a = annual['direction']['selected']['both']
+    b = data['history']['okx-year']['calls'][30]['groups']['select']
+    check((a['n'], a['right']) == (b['n'], b['hits']), 'different amplitude cohort')
+    data['amplitude'] = dict(selected=a, daily=annual['direction']['first_each_day']['both'],
+                             minute=annual['trades']['aggregates']['minute'],
+                             later=annual['trades']['aggregates']['later'])
     encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     template = (HERE/'study.template.html').read_text()
     check(template.count('@@EVIDENCE@@') == 1, 'missing template insert point')
