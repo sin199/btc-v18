@@ -57,7 +57,9 @@ async function flushFrames() {
   for (let i=0; i<6; i++) await new Promise(resolve=>setImmediate(resolve));
 }
 async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, quoteFails=false, alternate,
-  cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false}={}) {
+  cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false, entryAtPaint=false}={}) {
+  let releaseEntry, queued=0, entryDuringPaint=false, entryCalls=0;
+  const frameStarted=new Promise(resolve=>{releaseEntry=resolve;});
   let now=tapNow, view=visible, servedQuote=sameVenue, failure=quoteFails, stopTouched=startStop;
   let shortFailure=fastFails, directionFetches=0;
   let currentEntry=entry, currentDirection=original;
@@ -79,9 +81,16 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
   class Time extends Date {static now(){return now;}}
   const context = vm.createContext({document:doc,window:{innerWidth:320,innerHeight:680,addEventListener(){}},
     localStorage:storage,navigator:{},Date:Time,Intl,URL:TestURL,Blob,AbortSignal,TextDecoder,Uint8Array,
-    crypto:{subtle:{digest:async()=>Buffer.from('e375a3756d5dd1f526a6482eacce448542790cd19d24233d51d460131c77cdb3','hex')}},
+    crypto:{subtle:{digest:async()=>{
+      if (entryAtPaint) await frameStarted;
+      return Buffer.from('e375a3756d5dd1f526a6482eacce448542790cd19d24233d51d460131c77cdb3','hex');
+    }}},
     fetch:async()=>({ok:true,arrayBuffer:async()=>new TextEncoder().encode('{}').buffer}),
-    requestAnimationFrame:callback=>setImmediate(callback),setInterval(){},setTimeout,clearTimeout});
+    requestAnimationFrame:callback=>{
+      queued++;
+      releaseEntry();
+      setImmediate(()=>{queued--; callback();});
+    },setInterval(){},setTimeout,clearTimeout});
   const snapshot = venue=>({venue,bars:Array.from({length:13},(_,i)=>({
     t:Math.floor(now/step)*step-(12-i)*step,close:48998+i,
   })),asOf:now});
@@ -99,7 +108,11 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
       settlement:async(venue,due)=>({venue,t:due+1,price:49100,trade_id:2000,
         previous_trade_id:1999,previous_t:due-1,receivedAt:now}),
     },
-    './model.mjs':{latest:()=>currentEntry},
+    './model.mjs':{latest:()=>{
+      entryCalls++;
+      entryDuringPaint ||= queued>0;
+      return currentEntry;
+    }},
     './direction.mjs':{loadDirection:async()=>{if (cannotReadDirection) throw Error('测试方向权重缺失'); return {};},
       direction:venue=>({...currentDirection,venue})},
     './d5.mjs':{...d5, loadD5:async()=>{if (!alternate) throw Error('模拟 D5 不可用'); return {};},
@@ -118,6 +131,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
   await src.evaluate();
   await flushFrames();
   return {api:src.namespace,db:createLedger(storage),text:id=>elements.get(id).textContent,
+    entryTiming:()=>({entryCalls,entryDuringPaint}),
     hidden:id=>elements.get(id).hidden,fail:()=>{failure=true;},recover:()=>{failure=false;},
     recoverDirection:()=>{shortFailure=false;},directionFetches:()=>directionFetches,stop:()=>{stopTouched=true;},
     now:t=>{now=t;servedQuote={...servedQuote,t:t-10,receivedAt:t-5,trade_id:servedQuote.trade_id+1};},
@@ -235,8 +249,14 @@ for (const changes of [{t:bar+step},{venue:'bn'},{version:'V23-D4'},{cuts:[.1,.1
   assert.throws(()=>directionGroup({...both,d5:{...alternate,...changes}},sameVenue,before),/D5/);
 }
 const pairedStorage=memory();
+// Release the entry model exactly when the first direction paint is requested.
+// Its synchronous history scan must not occupy either frame of the receipt.
+const paintPriority=await simulate({entryAtPaint:true, alternate});
+assert.deepEqual(paintPriority.entryTiming(),{entryCalls:1,entryDuringPaint:false});
+assert.equal(paintPriority.db.find('okx',bar).firstVisibleAt,before);
 const compared = await simulate({storage:pairedStorage,alternate,visible:false});
 assert.equal(compared.text('forecast-tag'),'D5 主判 · D1 对照');
+assert.match(compared.text('study-note'),/OKX.*137\/240.*132\/240/);
 assert.equal(compared.text('dir-45'),'看涨');
 assert.equal(compared.text('dock-45'),'看涨');
 assert.equal(compared.text('quality-45'),'D1 看跌');
@@ -308,6 +328,8 @@ assert.equal(switching.text('dir-45'),'看跌');
 assert.equal(switching.text('quality-45'),'D5 看涨');
 assert.equal(switching.text('quality-60'),'精选 · 同向');
 assert.match(switching.text('forecast-tag'),/^D1 主判/);
+assert.match(switching.text('study-note'),/币安 180 日/);
+assert.doesNotMatch(switching.text('study-note'),/137\/240/);
 assert.equal(switching.db.find('bn',bar).quote.venue,'bn');
 assert.equal(switching.db.find('okx',bar).quote.venue,'okx');
 switching.switchVenue(0);

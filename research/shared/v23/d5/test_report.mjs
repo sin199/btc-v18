@@ -44,6 +44,15 @@ function csv(path){
 }
 const percent=n=>(100*n).toFixed(2)+"%";
 const n=v=>v.toLocaleString("zh-CN");
+function verifyRemainder(r) {
+  const line=$("remaining").textContent;
+  assert.ok(!/NaN|Infinity|undefined/.test(line));
+  if (+r.n===0) return assert.ok(line.includes("全部已核"));
+  for (const key of ["d1","d5"]) {
+    const fraction=n(+r[key])+"/"+n(+r.n);
+    assert.ok(line.includes(key.toUpperCase()+" 判对 "+fraction+"（"+percent(+r[key]/+r.n)+"）"));
+  }
+}
 const price=v=>Number(v).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:8});
 let checked=0,records=0;
 const phases=csv("./results/robustness/phases.csv");
@@ -107,6 +116,8 @@ for (const venue of ["bn","okx"]) {
       const j=["30","45","60"].indexOf(h);
       const one=(source,group)=>source.find(r=>r.h===h && r.period===period && r.group===group);
       const r=one(rows,"all"), c=one(agrees,"agree"), s=one(rows,"separate");
+      const thin=one(agrees,"separate_agree");
+      assert.ok($("thin-subset").textContent.includes(n(+thin.d5)+"/"+n(+thin.n)));
       assert.equal(primaryModel(venue),gates[j].primary?"D5":"D1");
       assert.equal($("primary").textContent,"看板主判 "+primaryModel(venue));
       assert.equal($("rate1").textContent,percent(+r.d1/+r.n));
@@ -120,6 +131,7 @@ for (const venue of ["bn","okx"]) {
       assert.equal($("choice").textContent.includes("可标精选"),hasHighlight(venue,j));
       assert.ok($("highlight").innerHTML.includes(percent(+c.d5/+c.n)));
       assert.ok($("highlight").innerHTML.includes(percent(+c.n/+r.n)));
+      verifyRemainder(one(agrees,"other"));
       assert.equal($("later").hidden,venue!=="okx");
       assert.equal($("review").hidden,period!=="recent");
       assert.equal($("revisit").hidden,period==="recent");
@@ -154,6 +166,10 @@ if(existsSync(packetPath+"/summary.json")) {
     assert.equal($("rate5").textContent,percent(stats[h].all.rate));
     assert.ok($("published").textContent.includes("漏发 "+stats[h].missed+" 格"));
     assert.ok($("published").textContent.includes("缺测 "+stats[h].missing+" 格"));
+    verifyRemainder(stats[h].other);
+    const thinned=recordsTable.filter(v=>v.h===h && v.separate==="True" && v.consensus==="True");
+    const right=thinned.filter(v=>v.d1_hit==="True").length;
+    assert.ok($("thin-subset").textContent.includes(thinned.length?right+"/"+thinned.length:"没有两版同向"));
     verifySelection(recordsTable.filter(r=>r.h===h),h!=="60",true);
     checked++;
   }

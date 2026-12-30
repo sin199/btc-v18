@@ -87,7 +87,7 @@ const retry = new Map();
 const planRows = new Map();
 let venue = "okx", generation = 0, hours = 4, candles = [], signal, shownDirection, quoteNow;
 let nextMarket = 0, nextDirection = 0, nextQuote = 0, nextAudit = 0, nextPlan = 0, nextAdmit = 0, lastVenueStart;
-let pendingDirection;
+let pendingDirection, pendingPaint;
 let marketJob, directionJob, admitJob, quoteJob, planBusy = false, auditBusy = false, pathPending = false;
 let requireQuote = false;
 let quoteFault = "", forecastFault = "", entryFault = "", ledgerFault = "", ledger;
@@ -116,6 +116,9 @@ function accountForVenue() {
   if (!active() || lastVenueStart === venue) return;
   lastVenueStart = venue;
   prepareD5(venue);
+  $("study-note").textContent = venue==="okx" ?
+    "研究版 · OKX 20 小时前瞻中，D5 三个期限均落后。60 分钟 D1 命中 137/240，D5 命中 132/240。原站仍用 D1。" :
+    "研究版 · 币安 180 日回放中，D1 三个期限均领先。20 小时前瞻仅覆盖 OKX。";
   $("selection-rule").textContent = venue==="okx" ?
     "OKX 由 D5 主判。只在 30、45 分钟标精选。近 11 天回放中，60 分钟筛选后命中率下降。若起止价都晚一分钟，45 分钟精选也低于全量（52.79% 对 53.74%）。" :
     "币安在较长回放里 D1 更准，沿用 D1 主判。三个期限都可标精选。";
@@ -423,7 +426,12 @@ async function admit(prediction,at) {
     shownDirection = provisional;
     drawQuote();
     drawDirections();
-    if (await visibleFrame() && at === generation) {
+    const paint = {at, ready:visibleFrame()};
+    pendingPaint = paint;
+    let painted;
+    try { painted = await paint.ready; }
+    finally { if (pendingPaint === paint) pendingPaint = null; }
+    if (painted && at === generation) {
       try {
         if (shownDirection !== provisional || quoteFault || requireQuote) throw Error("显示前成交证据失效。");
         shownDirection = ledger.issue(prediction,startQuote,clock());
@@ -538,6 +546,10 @@ async function tryAdmit() {
 async function updateEntry(selected,read,at) {
   try {
     const m = await entryModel(selected);
+    // A synchronous entry-history scan can otherwise block both direction frames.
+    // Use the existing paint deadline. Never wait on an unrelated venue or generation.
+    if (pendingPaint?.at === at) await pendingPaint.ready;
+    if (at !== generation || !active() || refused.has(selected)) return;
     let next = latest(selected,read.bars,read.asOf,m);
     if (at !== generation || !active() || clock() >= next.valid_before) return;
     next = plansForVenue().find(r=>r.signal.t === next.t)?.signal || next;

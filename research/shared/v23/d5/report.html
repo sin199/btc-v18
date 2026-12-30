@@ -133,14 +133,16 @@ details p{margin-top:10px}
 <section><h2>两版同向且 D5 较强</h2>
 <div id="highlight" class="compare"></div>
 <p id="choice"></p>
+<p id="remaining"></p>
 <p class="muted" id="share"></p>
-<p class="muted">筛选会减少信号。两版在这个子集的方向相同，精选标记本身没有改对任何一次判断。全量仍保留全部失误。</p></section>
+<p class="muted">两版在这个子集上方向相同。筛选会减少信号，全量统计仍包含所有失误。</p></section>
 <section><h2>上涨、下跌分别看</h2>
 <table><thead><tr><th>口径</th><th>D1</th><th>D5</th></tr></thead><tbody id="sides"></tbody></table>
 <p class="muted">识别率按实际涨跌分组。命中率按模型判涨、判跌分组。</p></section>
 <section><h2>减少样本重叠后</h2>
 <table><thead><tr><th>方法</th><th>正确 / 已核</th><th>命中率</th></tr></thead><tbody id="separate"></tbody></table>
 <p id="sample" class="muted"></p>
+<p id="thin-subset"></p>
 <p id="shifts" class="muted"></p>
 <p class="muted" id="qualification"></p></section>
 </div>
@@ -151,9 +153,9 @@ details p{margin-top:10px}
 <p id="delay-note" class="muted"></p>
 </section>
 <details open><summary>如何读这些结果</summary>
-<p>各市场单独核验，两个交易所高度相关。两版读取相同的 289 根闭合五分钟线，D5 用成交量、波动和不同时间尺度的价格偏离判断。D1 和 D5 每根都给出涨跌，平价算错。每段最后 12 根只用于结算。</p>
-<p>滚动检验每段只用以前的行情重新拟合两版。新增 11 日使用截至 2026 年 12 月 15 日的固定权重。历史窗口曾用于其他研究。配对区间按日分块重抽 10,000 次，长窗块长 7 日，短窗块长 2 日，未对多次比较作校正。</p>
-<p>实际可见时刻、起点价与这里的收盘价可能不同。模拟观察不涉及交易、资金费或收益。分数不代表单次成功概率。</p>
+<p>两个交易所的行情高度相关，按市场单独核验。两版读取相同的 289 根已收盘五分钟线。D5 用成交量、波动和不同时间尺度的价格偏离判断。D1 和 D5 每根都给出涨跌，平价算错。</p>
+<p>历史回放每段最后 12 根只用于结算。滚动检验用每段之前的行情重新拟合两版。新增 11 日和 OKX 前瞻使用截至 2026 年 12 月 15 日的固定权重。历史窗口曾用于其他研究。配对区间重抽 10,000 次，滚动窗每块 7 日，11 日窗每块 2 日，前瞻每块 2 小时。未对多次比较作校正。</p>
+<p>收盘回放、研究机签发后按逐笔成交核验、用户在浏览器里首次看见方向，三者的起点价可能不同。模拟观察不涉及交易、资金费或收益。分数不代表单次成功概率。</p>
 <p><a href="https://github.com/sin199/btc-v18/tree/research/v23-direction-accuracy-3f8bebc/research/shared/v23/d5">查看预先登记的规则、计算程序和核验表 ↗</a></p>
 </details>
 </main>
@@ -276,11 +278,19 @@ function draw() {
     .map(([label,val])=>"<div><small>"+label+"</small><b>"+val+"</b></div>").join("");
   set("choice",group.eligible ? "该期限可标精选。长短两窗中，这个子集的命中率均高于两版各自的全量，覆盖均超过 10%。":
     "该期限不标精选。新增 11 日中，这个子集没有超过 D5 全量。");
+  const rest=r.n-c.n;
+  const otherRate=key=>number(r[key]-c[key],rest)+"（"+pct((r[key]-c[key])/rest)+"）";
+  set("remaining",rest ? "其余 "+n(rest)+" 个时点，D1 判对 "+otherRate("d1")+"，D5 判对 "+otherRate("d5")+"。" :
+    "该窗口全部已核时点都在子集内。");
   set("share","只按 D5 分数强度筛选时，D5 判对 "+number(a.d5,a.n)+"，同批 D1 判对 "+number(a.d1,a.n)+"。");
   tab("sides",[["上涨识别率","up_recall"],["下跌识别率","down_recall"],["判涨命中率","up_precision"],["判跌命中率","down_precision"]].map(([label,k])=>[label,pct(r["d1_"+k]),pct(r["d5_"+k])]));
   tab("separate",rows(s,models));
   set("sample",live?"只按时间挑选。下一次起价不早于上次到期加 15 秒。全量每五分钟一次，样本高度重叠。":
     "从首个位置起，每 "+h+" 分钟取一个位置。全量每五分钟一次，不能视为独立样本。");
+  const thin=group[state.window].separate_agree;
+  set("thin-subset",thin.n ? "以上 "+n(s.n)+" 次中，两版同向且 D5 较强的时点命中 "+
+      number(thin.d5,thin.n)+"。"+(thin.n<10?"样本很少，无法推断长期命中率。":"") :
+      "这次抽样中没有两版同向且 D5 较强的时点。");
   const alignments=group[state.window].phases;
   $("shifts").hidden=live;
   if(!live) set("shifts","每次把起点后移 5 分钟，"+number(alignments.filter(x=>x>0).length,alignments.length)+

@@ -55,6 +55,7 @@ def display(folder):
     result = {}
     for h,day in stats.items():
         pts = []
+        subset = dict(n=0, d5=0)
         for row in records:
             if row['h'] != h or row['status']!='verified':
                 continue
@@ -62,6 +63,9 @@ def display(folder):
             one, five = int(row['d1']), int(row['d5'])
             require((b>a)-(a>b)==int(row['actual']) and one in (-1,1) and five in (-1,1)
                     and row['strong'] in ('True','False'), 'directions')
+            if one == five and row['strong']=='True' and row['separate']=='True':
+                subset['n'] += 1
+                subset['d5'] += int((b-a)*five>0)
             pts.append([a,b,one,five,int(row['strong']=='True'),int(row['issued']),
                         int(row['end_t']),int(row['early']=='True')])
         g = day['all']
@@ -69,7 +73,8 @@ def display(folder):
                 sum((r[1]-r[0])*r[2]>0 for r in pts)==g['d1'] and
                 sum((r[1]-r[0])*r[3]>0 for r in pts)==g['d5'], 'example counts')
         result[h] = dict(all=dict(g,delta_lo=day['interval'][0],delta_hi=day['interval'][1]),
-                         separate=day['separate'], strong=day['strong'], agree=day['agreement_strong'],
+                         separate=day['separate'], separate_agree=subset,
+                         strong=day['strong'], agree=day['agreement_strong'],
                          examples=dict(points=pts), issued=day['issued'], missed=day['missed'],
                          missing=day['missing'], early=meta['early'], post=day.get('post'),
                          id_pages=meta['pages'], wait=meta['max_issue_ms'], age=meta['browser']['maxAge'])

@@ -49,7 +49,7 @@ def comparisons(folder):
         for horizon in ('30','45','60'):
             group = {}
             for r in stats:
-                if r['h']!=horizon or r['group'] not in ('all','strong','separate','agree'):
+                if r['h']!=horizon or r['group'] not in ('all','strong','separate','agree','separate_agree'):
                     continue
                 group.setdefault(r['period'],{})[r['group']] = {
                     key:float(v) for key,v in r.items() if v and key not in ('venue','period','h','group')}

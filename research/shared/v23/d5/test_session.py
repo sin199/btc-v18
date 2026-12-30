@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import test_prospect as fixture
+import audit_overlap
 import review_session
 import session_table
 
@@ -80,6 +81,10 @@ class Session(unittest.TestCase):
             result = review_session.audit(self.folder,self.packet,True,True)
         self.assertEqual(result['early'],1)
         self.assertEqual(result['github']['confirmed_batches'],48)
+        overlap = audit_overlap.audit(self.folder,self.packet)
+        self.assertEqual(overlap['distinct_bars'],289)
+        self.assertEqual(overlap['no_closed_bar'],7)
+        self.assertEqual(overlap['end_ids_by_reuse'],{1:3})
         # Accepted by the verifier only for this fixture. Never manufacture a publishable study file.
         self.assertTrue(result['last_commit'].startswith('test-only-'))
         with patch.object(session_table,'packet',return_value=(
@@ -94,6 +99,20 @@ class Session(unittest.TestCase):
         verify.csv_out(self.packet/'comparison.csv',records)
         with self.assertRaisesRegex(ValueError,'wrong due'):
             review_session.audit(self.folder,self.packet,False)
+
+
+class TickHistory(unittest.TestCase):
+    def test_boundary_and_contradictions(self):
+        bars = {300000: [300000,10,15,8,12,20], 600000: [600000,16,18,16,17,25]}
+        ticks = {1: (299999,15), 2: (300000,16), 3: (610000,30)}
+        audit_overlap.remember(ticks, 1, (299999,15))
+        self.assertEqual(audit_overlap.check_ticks(ticks, bars), 2)
+        with self.assertRaisesRegex(ValueError, 'inconsistent'):
+            audit_overlap.remember(ticks, 1, (299999,16))
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            audit_overlap.check_ticks({4: (302000,8)}, bars)
+        with self.assertRaisesRegex(ValueError, 'order'):
+            audit_overlap.check_ticks({4: (302000,18), 5: (300000,18)}, bars)
 
 
 if __name__ == '__main__':
