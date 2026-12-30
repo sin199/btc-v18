@@ -1,0 +1,95 @@
+// Replay archived candles through the actual public panel's model loaders and decision path.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {gunzipSync} from 'node:zlib';
+import {loadConfidence,band} from './live/confidence.mjs';
+import {loadOpportunity} from './live/opportunity.mjs';
+import {loadDirection,direction} from './live/direction.mjs';
+import {loadLocal,predictLocal} from './live/local.mjs';
+import {loadD6,predictD6} from './live/d6.mjs';
+import {contextFor,guardLocal} from './live/guard.mjs';
+import {directionGroup,step} from './live/ledger.mjs';
+import {atPaint,assess,storageTagOK,renderConfidence} from './live/advisor.mjs';
+
+const read=target=>readFile(new URL(target,import.meta.url));
+const site=async url=>{
+  const dir={c1:'confidence/reference',q1:'confidence/q1results/reference',
+    d1:'forward/weights',d6:'d6/weights',local:'d6/local_weights'};
+  const [_,model,venue]=url.pathname.match(/\/(c1|q1|d1|d6|local)-(okx|bn)\.json$/);
+  return new Response(await read('../'+dir[model]+'/'+venue+'.json'));
+};
+const tamper=async url=>{
+  const buf=new Uint8Array(await (await site(url)).arrayBuffer());
+  buf[1]^=1;
+  return new Response(buf);
+};
+const keys=['open','high','low','close','volume'];
+const readTape=async venue=>gunzipSync(await read('../joint-target/inputs/'+venue+'.csv.gz'))
+  .toString('utf8').trim().split('\n').slice(1).map(line=>{
+    const [t,...f]=line.split(',').map(Number);
+    return {venue,t,...Object.fromEntries(keys.map((k,i)=>[k,f[i]]))};
+  });
+const rows=new Map();
+const ui={$:id=>{if(!rows.has(id)) rows.set(id,{}); return rows.get(id);},amount:n=>n.toFixed(2),stamp:String};
+for(const venue of ['okx','bn']) {
+  const [c1,q1,d1,d6,l1]=await Promise.all(
+    [loadConfidence,loadOpportunity,loadDirection,loadD6,loadLocal].map(f=>f(venue,site)));
+  assert.equal(c1.entry_support,false);
+  assert.equal(q1.entry_support,false);
+  assert.ok(Object.isFrozen(c1.reference[0].horizons[0].select));
+  await assert.rejects(loadConfidence(venue,tamper),/校验/);
+  await assert.rejects(loadOpportunity(venue,tamper),/校验/);
+  const tape=await readTape(venue);
+  const result=await read('../confidence/results/'+venue+'-recent/p98.csv');
+  const cases=result.toString().trim().split('\n').slice(1).map(x=>x.split(',').slice(0,4).map(Number));
+  let admitted=0;
+  for(const [t,side,ref,stop] of cases) {
+    const bars=tape.filter(c=>c.t<=t).slice(-1152), asOf=t+5000;
+    const read={venue,bars,asOf}, fast={...read,bars:bars.slice(-289)};
+    const q={t:t+5010,venue,price:ref,trade_id:12345,receivedAt:t+5100};
+    const d=direction(venue,fast.bars,asOf,d1);
+    d.context=contextFor(fast.bars);
+    d.d6=predictD6(venue,fast.bars,asOf,d6);
+    d.local=predictLocal(venue,fast.bars,asOf,l1);
+    d.guard={...guardLocal(d,q),context:d.context};
+    d.guard.c1=atPaint(c1,fast,d.guard);
+    const issue=directionGroup(d,q,t+5300);
+    const now=t+5800;
+    const signal=assess(c1,read,issue,now,q);
+    const record={signal,status:'pending_open',seenAt:now+10};
+    assert.equal(signal.side,side);
+    assert.equal(signal.plan.reference,ref);
+    assert.ok(Math.abs(signal.plan.stop-stop)<1e-7);
+    assert.deepEqual(signal.plan,band(bars,side));
+    assert.ok(storageTagOK(record,issue));
+    assert.equal(storageTagOK({...record,seenAt:t+90000},issue),false);
+    assert.equal(storageTagOK({...record,signal:{...signal,used:4}},issue),false);
+    assert.equal(storageTagOK({...record,signal:{...signal,initial:{...q,venue:'wrong'}}},issue),false);
+    assert.equal(storageTagOK({...record,signal:{...signal,plan:{...signal.plan,stop:ref}}},issue),false);
+    assert.throws(()=>assess(c1,read,issue,t+90000,{...q,t:t+89990,receivedAt:t+89995}),/限时/);
+    assert.throws(()=>assess(c1,read,issue,t+11000,q),/限时/);
+    assert.throws(()=>assess(c1,{...read,bars:bars.slice(0,-1)},issue,now,q),/同一根/);
+    assert.throws(()=>assess(c1,{...read,bars:bars.slice(-289)},issue,now,q),/冷却/);
+    const changed=structuredClone(read);
+    changed.bars.at(-2).volume*=3;
+    assert.throws(()=>assess(c1,changed,issue,now,q),/不一致/);
+    const bad=structuredClone(d);
+    bad.guard.c1.groups[0]='split';
+    assert.throws(()=>directionGroup(bad,q,t+5300),/不一致/);
+    const state={model:c1,historyOnly:q1,group:issue,live:true,venue,withdrawn:[false,false,false],
+      statusText:{},decision:signal,checking:false,now,quote:q,record};
+    renderConfidence(ui,state);
+    assert.equal(ui.$('c1-plan').hidden,false);
+    assert.match(ui.$('focus-status').textContent,side>0?/多向/:/空向/);
+    assert.match(ui.$('q1-note').textContent,/扣费盈利/);
+    for(const diff of [{checking:true},{live:false},{withdrawn:[true,false,false]},{paused:true},
+      {now:t+step},{now:t+11000},{quote:{...q,price:stop}},{venue:'wrong'}]) {
+      renderConfidence(ui,{...state,...diff});
+      assert.equal(ui.$('c1-plan').hidden,true);
+      assert.equal(ui.$('c1-past').hidden,true);
+    }
+    admitted++;
+  }
+  if(venue==='okx') assert.equal(admitted,2);
+  console.log('PASS',venue,admitted,'archived cases, checksums, G2 vs C1 integrity, live limits and adverse discontinuity');
+}

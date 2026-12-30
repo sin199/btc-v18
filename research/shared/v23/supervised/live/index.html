@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a111b">
-<title>V23 · BTC 永续方向与核验</title>
+<title>V23 · BTC 方向与模拟入场</title>
 <meta name="description" content="分开观察 BTC 永续的 30、45、60 分钟方向、同所成交和条件入场。">
-<link rel="stylesheet" href="./style.css?v=g2">
+<link rel="stylesheet" href="./style.css?v=c1">
 </head>
 <body>
 <main>
 <header>
   <div class="identity"><span class="symbol" aria-hidden="true">₿</span>
-    <div><h1>V23 方向与核验</h1><p id="instrument">BTC-USDT-SWAP · OKX 永续</p></div>
+    <div><h1>V23 方向与入场</h1><p id="instrument">BTC-USDT-SWAP · OKX 永续</p></div>
   </div>
   <div class="choices" role="group" aria-label="交易所">
     <button data-venue="okx" aria-pressed="true">OKX</button><button data-venue="bn" aria-pressed="false">币安</button>
@@ -30,14 +30,71 @@
   </section>
 
   <section class="panel forecast" aria-labelledby="forecast-heading">
-    <div class="row"><h2 id="forecast-heading">未来方向</h2><span class="tag">G2 · 观察版</span></div>
+    <div class="row"><h2 id="forecast-heading">未来方向</h2><span class="tag">G2 方向 · C1 分组</span></div>
     <div id="directions" role="group" aria-label="各期限方向" aria-live="polite">
-      <div><h3>30 分钟</h3><strong id="dir-30">待核验</strong><span id="why-30" class="why">等待收盘</span></div>
-      <div><h3>45 分钟</h3><strong id="dir-45">待核验</strong><span id="why-45" class="why">等待收盘</span></div>
-      <div><h3>60 分钟</h3><strong id="dir-60">待核验</strong><span id="why-60" class="why">等待收盘</span></div>
+      <div><h3>30 分钟</h3><strong id="dir-30">待核验</strong><span id="why-30" class="why">等待收盘</span><span id="grade-30" class="grade">—</span></div>
+      <div><h3>45 分钟</h3><strong id="dir-45">待核验</strong><span id="why-45" class="why">等待收盘</span><span id="grade-45" class="grade">—</span></div>
+      <div><h3>60 分钟</h3><strong id="dir-60">待核验</strong><span id="why-60" class="why">等待收盘</span><span id="grade-60" class="grade">—</span></div>
     </div>
     <div class="row times"><span id="dir-time">等待首次可见记录</span><span id="dir-base"></span></div>
     <p id="dir-note" class="dim">局部方向须获 D1 或 D6 确认，否则观望。</p>
+  </section>
+
+  <section class="panel focus-panel" aria-labelledby="focus-heading">
+    <div class="row">
+      <h2 id="focus-heading">精选信号与模拟入场</h2>
+      <span id="focus-time" class="dim">等待收盘</span>
+    </div>
+    <div class="focus-columns">
+      <div class="focus-side">
+        <h3>30 分钟方向</h3>
+        <strong id="focus-direction">待核验</strong>
+        <p id="focus-metric" class="focus-metric">等待同类方向记录</p>
+        <p id="focus-by-side" class="dim"></p>
+        <div class="focus-strength">
+          <span>信号强度</span>
+          <div aria-hidden="true" class="strength-bars"><i id="strength-bit-0"></i><i id="strength-bit-1"></i><i id="strength-bit-2"></i><i id="strength-bit-3"></i><i id="strength-bit-4"></i></div>
+          <b id="strength-text">—</b>
+        </div>
+        <p id="focus-risk" class="dim">下一根收盘重新判断。</p>
+      </div>
+      <div class="focus-call">
+        <h3>入场条件</h3>
+        <strong id="focus-status" role="status">暂不入场</strong>
+        <p id="focus-reason">等待同一时点的方向和价格核验。</p>
+        <p class="focus-cost"><span id="fee-flag">历史待核</span><span id="focus-fee">正在读取样本。</span></p>
+      </div>
+    </div>
+    <div id="c1-plan" hidden>
+      <dl><div><dt>模拟价带 · USDT</dt><dd id="c1-band">—</dd></div><div><dt>结构失效</dt><dd id="c1-stop">—</dd></div>
+      <div><dt>下次开盘核验</dt><dd id="c1-open">—</dd></div><div><dt>最迟到期</dt><dd id="c1-deadline">—</dd></div></dl>
+      <p id="c1-price-note" class="open-note"></p>
+    </div>
+    <div id="c1-past" hidden>
+      <h3>最近一次模拟记录</h3>
+      <p id="c1-last" class="open-note"></p>
+    </div>
+    <div class="row focus-footer">
+      <span id="focus-next">每五分钟更新</span>
+      <span>分位表示强弱排名，不代表下一笔胜率。</span>
+    </div>
+    <details>
+      <summary>同类行情的历史表现与入场规则</summary>
+      <p id="history-caption"></p>
+      <table class="similar" aria-label="对应当前各期限分组的历史方向样本">
+        <tbody>
+          <tr><th scope="row">30 分钟</th><td id="same-30">—</td></tr>
+          <tr><th scope="row">45 分钟</th><td id="same-45">—</td></tr>
+          <tr><th scope="row">60 分钟</th><td id="same-60">—</td></tr>
+        </tbody>
+      </table>
+      <p id="history-summary"></p><p id="history-ci"></p><p id="history-recent"></p>
+      <p>以收盘时的同所量价排序，与冻结模型末 30 个训练日相比，强度排前 10% 且与 G2 同向才列为精选。历史按收盘价比较，本机用首显和到期成交。两个口径分开统计。</p>
+      <p>入场还要求 30 分钟强度排前 2%，C1 的 45 分钟同向，前 55 分钟没有达到门槛的同类候选，每个 UTC 开盘日最多三次。须有 G2 同向确认。现场增加保护，等待柱触及结构或方向失效价就取消。历史原规则只按结构失效价取消。</p>
+      <p>下一次开盘首笔必须和新柱开盘价一致，且在收盘价上下 0.15% 以内。结构失效距离为 0.15% 至 0.45%。模拟目标为入场后顺向 0.45%，最迟在信号后一小时到期。断流不追价，前台抽样可能漏掉中途触线。</p>
+      <p>历史模拟每边计 7 个基点，1 个基点为 0.01%。未计资金费、排队和额外冲击。同柱不明顺序时先计失效。结果仅作研究。</p>
+      <p id="q1-note"></p>
+    </details>
   </section>
 
   <section class="panel audit" aria-labelledby="audit-heading">
@@ -68,6 +125,11 @@
       <p>记录只保存在本浏览器，清除站点数据会丢失。</p>
     </details>
     <details>
+      <summary>C1 精选在本机的核验</summary>
+      <p>只计入方向首次出现时已标记的记录，原有方向不补标。撤回后的结果照常核验。</p>
+      <p id="c1-local-30"></p><p id="c1-local-45"></p><p id="c1-local-60"></p>
+    </details>
+    <details>
       <summary>同批基准与涨跌识别</summary>
       <p>同批只看已给方向且已核验的时点，差值为新版比 D1 多判对的次数。全量对照包含观望，各模型按同一组实际成交独立计分。</p>
       <p id="baseline-30">30 分钟 · 待核验</p><p class="shadow" id="all-30"></p>
@@ -93,7 +155,7 @@
 </div>
 
 <section class="panel conditions" aria-labelledby="condition-heading">
-  <div class="row"><h2 id="condition-heading">V23 条件入场</h2><span id="signal-time" class="dim">等候行情</span></div>
+  <div class="row"><h2 id="condition-heading">原版条件计划 · 独立对照</h2><span id="signal-time" class="dim">等候行情</span></div>
   <p id="action" class="action">等候核验</p><p id="reason" class="dim">读取同所已收盘行情后计算。</p>
   <dl><div><dt>做多评分 / 门槛</dt><dd id="long">—</dd></div><div><dt>做空评分 / 门槛</dt><dd id="short">—</dd></div></dl>
   <p class="dim explanation">联合评分只用于筛选入场条件，不代表涨跌概率。上方的局部方向与 D1、D6 独立计算，和条件计划分开核验。</p>
@@ -108,14 +170,14 @@
   <div class="row"><h2>上次条件计划</h2><span class="dim" id="previous-time"></span></div>
   <p id="previous-result" class="open-note" role="status"></p>
 </section>
-<footer><span>模拟观察 · 请保持页面在前台</span><nav><a href="./V23-D4.html">D4 独立核验</a><a href="./V23-training.html">条件入场回放</a><a href="https://github.com/sin199/btc-v18/tree/research/shared/research/shared/v23/supervised/live">公开源码</a><a href="./contribute.html">提交升级</a></nav></footer>
+<footer><span>模拟观察 · 请保持页面在前台</span><nav><a href="./study.html">精选样本回放</a><a href="https://github.com/sin199/btc-v18/pull/18">C1 研究</a><a href="./V23-D4.html">D4 独立核验</a><a href="./V23-training.html">条件入场回放</a><a href="https://github.com/sin199/btc-v18/tree/research/shared/research/shared/v23/supervised/live">原版源码</a><a href="./contribute.html">提交升级</a></nav></footer>
 </main>
 <aside id="direction-dock" class="direction-dock" aria-label="当前市场方向" aria-live="polite" hidden>
   <b id="dock-venue">OKX</b>
-  <div><span>30 分钟</span><strong id="dock-30">待核验</strong></div>
-  <div><span>45 分钟</span><strong id="dock-45">待核验</strong></div>
-  <div><span>60 分钟</span><strong id="dock-60">待核验</strong></div>
+  <div><span>30 分钟</span><strong id="dock-30">待核验</strong><span id="dock-grade-30"></span></div>
+  <div><span>45 分钟</span><strong id="dock-45">待核验</strong><span id="dock-grade-45"></span></div>
+  <div><span>60 分钟</span><strong id="dock-60">待核验</strong><span id="dock-grade-60"></span></div>
 </aside>
-<script type="module" src="./app.mjs?v=g2"></script>
+<script type="module" src="./app.mjs?v=c1"></script>
 </body>
 </html>

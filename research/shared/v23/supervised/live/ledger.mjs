@@ -4,7 +4,7 @@ export const issueWindow = 90000;
 export const quoteAge = 5000;
 export const grace = 15000;
 
-const prefix = 'v23-forward-v1/';
+const standardPrefix = 'v23-forward-v1/';
 const groupId = (venue, bar) => venue + '/' + bar;
 const check = (ok, message) => { if (!ok) throw new Error(message); };
 const epoch = t => Number.isSafeInteger(t) && t > 0;
@@ -18,6 +18,20 @@ export function fresh(quote, venue, now, notBefore = 0) {
   return quote?.venue === venue && epoch(quote.t) && tradeId(quote.trade_id) && price(quote.price) &&
     epoch(quote.receivedAt) && quote.receivedAt <= now && quote.t >= notBefore &&
     quote.t <= quote.receivedAt && now - quote.t <= quoteAge;
+}
+
+function confidenceSnapshot(guard,venue,t) {
+  const c=guard.c1;
+  if(c===undefined) return {};
+  check(guard.version==="V23-G2"&&c?.version==="V23-C1"&&c?.venue===venue&&c.t===t&&
+    vector(c.scores,Number.isFinite)&&vector(c.levels,x=>Number.isInteger(x)&&x>=0&&x<=4)&&
+    vector(c.groups,(label,i)=>{
+      const side=guard.shown[i],level=c.levels[i];
+      return label===(!side?"quiet":side*c.scores[i]<=0?"split":
+        level>=3?"select":level===2?"aligned":"weak");
+    }), "C1 记录与首显方向不一致");
+  return {c1:{version:c.version,venue,t,scores:c.scores.slice(),levels:c.levels.slice(),
+              groups:c.groups.slice()}};
 }
 
 function guardSnapshot({guard,venue,t,directions}) {
@@ -39,6 +53,7 @@ function guardSnapshot({guard,venue,t,directions}) {
     }), '方向筛选原件不符');
   return {
     version:guard.version, limitBp:guard.limitBp,
+    ...confidenceSnapshot(guard,venue,t),
     ...(context && {context:{...context}}),
     d6:{version:d6.version,venue,t,scores:d6.scores.slice(),cuts:d6.cuts.slice()},
     ...(g2 && {local:{version:local.version,venue,t,scores:local.scores.slice()}}),
@@ -100,7 +115,8 @@ function validateWithdrawal(record,issue,call) {
   return record;
 }
 
-export function createLedger(storage, onInvalid = () => {}) {
+export function createLedger(storage, onInvalid = () => {}, prefix = standardPrefix) {
+  check(prefix===standardPrefix||prefix==="v23-c1-shadow-v1/","未知的记录类型");
   function parse(text) {
     if (text === null) return null;
     try { return JSON.parse(text); }
@@ -191,7 +207,11 @@ export function createLedger(storage, onInvalid = () => {}) {
       return once('start/'+venue,now-bar >= issueWindow ? bar+step : bar);
     },
     start:venue => get('start/'+venue),
-    plans:venue => rows('plan',venue).sort((a,b)=>a.signal.t-b.signal.t),
+    plans:venue => rows('plan',venue).filter(row=>{
+      if(row?.signal?.venue===venue&&Number.isSafeInteger(row.signal.t)&&row.signal.plan&&
+         typeof row.status==="string") return true;
+      onInvalid(); return false;
+    }).sort((a,b)=>a.signal.t-b.signal.t),
     plan:(signal,seenAt) => once('plan/'+groupId(signal.venue,signal.t),
       {signal,status:'pending_open',seenAt}),
     updatePlan:(record,expected,next) => {

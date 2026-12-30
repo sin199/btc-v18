@@ -6,12 +6,13 @@ import shutil
 
 HERE = Path(__file__).resolve().parent
 STATIC = ("index.html", "contribute.html", "style.css", "app.mjs", "market.mjs", "model.mjs",
-          "direction.mjs", "d6.mjs", "local.mjs", "guard.mjs", "ledger.mjs", "confidence.mjs", "opportunity.mjs")
+          "direction.mjs", "d6.mjs", "local.mjs", "guard.mjs", "ledger.mjs", "confidence.mjs", "opportunity.mjs", "advisor.mjs")
 
 
 def build(destination):
     assets = [(HERE / "live" / name, name) for name in STATIC]
     assets += [
+        (HERE.parent / "confidence" / "results" / "study.html", "study.html"),
         (HERE.parent / "confidence" / "reference" / "okx.json", "c1-okx.json"),
         (HERE.parent / "confidence" / "reference" / "bn.json", "c1-bn.json"),
         (HERE.parent / "confidence" / "q1results/reference" / "okx.json", "q1-okx.json"),

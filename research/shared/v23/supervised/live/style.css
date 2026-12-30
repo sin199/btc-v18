@@ -147,3 +147,44 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(94px + env(sa
   .coverage { display:grid; grid-template-columns:repeat(3,1fr); text-align:center }
   .coverage span:first-child { grid-column:1/-1; text-align:left }
 }
+
+/* Keep the extra screen adjacent to the original, independently settled direction. */
+.workspace { grid-template-areas:"quote" "forecast" "focus" "chart" "audit" }
+.focus-panel { grid-area:focus; border-color:#395365; background:#101d2b }
+.focus-columns { display:grid; grid-template-columns:1fr; gap:14px; padding:14px 0 12px }
+.focus-columns>div { min-width:0 }
+.focus-columns strong { display:block; font-size:clamp(1.38rem,4.8vw,1.72rem); line-height:1.28; margin:5px 0 7px }
+#focus-status { color:var(--gold) }
+.focus-call { border-top:1px solid var(--line); padding-top:14px }
+.focus-metric,#focus-reason { font-size:1rem; line-height:1.55; color:#d6e5f4 }
+.focus-strength,.focus-cost,.focus-footer { font-size:.875rem; line-height:1.6; color:var(--dim) }
+.focus-strength { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:12px 0 6px }
+.strength-bars { display:flex; gap:4px; min-width:78px; flex:1; max-width:190px }
+.strength-bars i { flex:1; height:6px; border-radius:2px; background:#31475e }
+.strength-bars i.lit { background:#70ddc9 }
+.focus-strength b { color:#daedef; font-weight:550 }
+.focus-cost { margin:10px 0 0 }
+#fee-flag { display:block; color:#f2c887; font-weight:560; margin-bottom:2px }
+.focus-footer { border-top:1px solid var(--line); padding-top:10px; gap:4px 10px }
+#focus-next { color:#cce9f1 }
+#directions .grade { display:inline-block; margin:6px 0 0; color:#becde0; font-size:.875rem;
+  padding:1px 9px; background:#1b2a3c; border-radius:5px }
+#directions .grade.select { background:#184844; color:#a3f8df; font-weight:600 }
+#directions .grade.split { color:#f1c683; background:#3b332c }
+#directions .grade.aligned { color:#b3d9ff; background:#213b57 }
+#c1-past,#c1-plan { margin-bottom:12px }
+.similar tr th { width:33%; text-align:left }
+.similar tr td { width:67%; text-align:right }
+.focus-panel summary,.audit summary { min-height:38px }
+body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(110px + env(safe-area-inset-bottom)) }
+@media(min-width:800px) {
+  .workspace { grid-template-areas:"quote forecast" "focus focus" "chart audit" }
+  .focus-columns { grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:26px }
+  .focus-call { border-top:0; border-left:1px solid var(--line); padding-top:0; padding-left:24px }
+  #c1-plan dl { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+@media(max-width:390px) {
+  .focus-strength { gap:5px }
+  .strength-bars { min-width:58px; gap:2px }
+  .tag { padding:3px 6px }
+}

@@ -133,6 +133,16 @@ try {
     const p=await planPath(k,plan(),client(k,{noQuote:true}),q)
     assert.equal(p.stopTouched,false)
     assert.equal(p.bar,bar)
+    const c1=side=>({version:'V23-C1',venue:k,t:bar,side,plan:plan(side),initial:q,limitBp:15})
+    assert.equal((await planPath(k,c1(1),client(k),q)).guardTouched,false)
+    for(const side of [1,-1]) {
+      const opts=side===1?{low:99.85}:{high:100.15}
+      const veto=await planPath(k,c1(side),client(k,opts),q)
+      assert.equal(veto.stopTouched,false)
+      assert.equal(veto.guardTouched,true)
+      await assert.rejects(planPath(k,{...c1(side),limitBp:1},client(k),q))
+      await assert.rejects(planPath(k,{...c1(side),initial:{...q,venue:'wrong'}},client(k),q))
+    }
     assert.equal((await planPath(k,plan(),client(k,{low:99.8}))).stopTouched,true)
     assert.equal((await planPath(k,plan(-1),client(k,{high:100.2}))).stopTouched,true)
     // Current trade may have moved just beyond the still-changing candle.
@@ -144,6 +154,14 @@ try {
     assert.equal(await settlement(k,opened,client(k)),null)
     now=opened+1000
     await assert.rejects(planPath(k,plan(),client(k)))
+    for(const side of [1,-1]) {
+      const opts=side===1?{low:99.85}:{high:100.15}
+      assert.equal((await opening(k,c1(side),client(k))).status,'awaiting_open_evidence')
+      assert.equal((await opening(k,c1(side),client(k,{candleT:opened}))).status,'entry_confirmed')
+      assert.equal((await opening(k,c1(side),client(k,{candleT:opened,entry:100.05}))).status,'opening_mismatch')
+      assert.equal((await opening(k,c1(side),client(k,{...opts,offline:true}))).status,'guard_touch')
+      assert.equal((await opening(k,plan(side),client(k,opts))).status,'entry_confirmed')
+    }
     for (const [opts,status] of [
       [{},'entry_confirmed'],[{low:99.8,missing:true},'wait_stop'],
       [{low:99.8,offline:true},'wait_stop'],[{missing:true},'awaiting_open_evidence'],
