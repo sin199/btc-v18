@@ -63,13 +63,20 @@ def hourly(b, start, stop):
     return threshold,live
 
 
-def enrich(b,z):
-    if len(b)!=2*YEAR or len(z)!=YEAR-len(FOLD_LIST)*H or not z.t.is_unique:
-        raise ValueError('incomplete year')
-    validate(b)
+def enrich(b,z,eligible=None):
+    folds=FOLD_LIST if eligible is None else eligible
+    if eligible is not None and eligible!=[(i,j) for i,j in FOLD_LIST
+                                  if (b.volume.iloc[i-YEAR:j]>0).all()]:
+        raise ValueError('eligible folds must be determined by the complete input alone')
+    expected=sum(j-i-H for i,j in folds)
+    if len(b)!=2*YEAR or len(z)!=expected or not z.t.is_unique or not expected:
+        raise ValueError('incomplete year or invalid available range')
+    if eligible is None:
+        validate(b)
     bounds,returns=[],[]
     off=0
-    for start,stop in FOLD_LIST:
+    for start,stop in folds:
+        validate(b.iloc[start-YEAR:stop].reset_index(drop=True))
         n=stop-start-H
         check_fold(b,z.iloc[off:off+n],start,stop)
         cutoff,move=hourly(b,start,stop)
@@ -125,12 +132,12 @@ def compare(z,w,days):
     return report
 
 
-def evaluate(b,q,period,folder):
-    z=enrich(b,q)
+def evaluate(b,q,period,folder,eligible=None):
+    z=enrich(b,q,eligible)
     days=(z.t.values-STEP)//DAY
-    first=int(days.min())
+    first=int((b.t.iat[YEAR]-STEP)//DAY)
     days=days-first
-    if days.max()!=364 or len(set(days))!=365:
+    if days.min()<0 or days.max()>364 or (eligible is None and len(set(days))!=365):
         raise ValueError('incorrect opening day')
     w=resample(365)
     monthly=[]
@@ -140,6 +147,10 @@ def evaluate(b,q,period,folder):
     for h in HORIZONS:
         dense=summarize(z,METHOD,h,w,days)
         sparse=summarize(z.iloc[::h//5],METHOD,h,None,None)
+        if eligible is not None:
+            dense['select']['coverage_planned']=dense['select']['n']/(YEAR-len(FOLD_LIST)*H)
+            if len(eligible)<len(FOLD_LIST):
+                dense['select']['supported']=None
         results[str(h)]={'all':dense,'sparse':sparse}
         out[f'g2_{h}']=z[f'g2_{h}']
         out[f'd1_{h}']=z[f'd1_{h}']
@@ -174,6 +185,9 @@ def evaluate(b,q,period,folder):
         summary=dict(period=period,n=len(z),first=int(z.t.iat[0]),last=int(z.t.iat[-1]),
                method=METHOD,gate=GATE,directions=results,entries=entries,
                comparisons=comparison)
+    if eligible is not None:
+        summary.update(complete=len(eligible)==len(FOLD_LIST),planned=YEAR-len(FOLD_LIST)*H,
+                        folds=len(eligible),available_days=len(set(days)))
     out.to_csv(folder/'rows.csv.gz',index=False,compression={'method':'gzip','mtime':0})
     summary['checksums']={p.name:digest(p) for p in sorted(folder.iterdir())}
     save(folder/'summary.json',summary)

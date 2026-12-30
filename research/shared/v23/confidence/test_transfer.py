@@ -1,12 +1,15 @@
 """Run without network calls, historical files or a live clock."""
-from pathlib import Path
 from unittest import TestCase, main
 from unittest.mock import patch
 from urllib.error import HTTPError
 
 from transfer import (FOLD_LIST, D, H, pd, np, hourly, first_each, compare,
                       check_fold, HORIZONS, fixed_choices, STEP)
-from transfer_inputs import YEAR, BOUNDARY, page_frame, ranges, acquire, feeds
+from transfer_inputs import (YEAR, BOUNDARY, page_frame, ranges, acquire, feeds,
+                             inventory_page, validate_inventory)
+from availability import schedule, PLANNED
+from transfer import enrich, validate, HERE
+from capture import read
 
 
 class TransferTests(TestCase):
@@ -24,6 +27,44 @@ class TransferTests(TestCase):
             self.assertEqual(e-n*STEP,BOUNDARY-YEAR*years*STEP)
         with self.assertRaises(ValueError):
             list(ranges(YEAR))
+
+    def test_zeros_only_in_inventory(self):
+        r=read(HERE/'inputs/zero-page.json.gz')
+        rows=inventory_page(r['rows'],r['end'],300)
+        self.assertEqual(sum(x[-1]==0 for x in rows),7)
+        bad=next(row.copy() for row in r['rows'] if row[5]=='0')
+        bad[2]=str(float(bad[2])+10)
+        with self.assertRaises(feeds.FeedError):
+            inventory_page([bad],int(bad[0])+STEP,1)
+
+    def test_fold_quarantine(self):
+        b=pd.DataFrame(dict(t=BOUNDARY+np.arange(2*YEAR)*STEP,
+            open=100.,high=100.,low=100.,close=100.,volume=1.))
+        self.assertEqual(PLANNED,104976)
+        self.assertTrue(all(f['eligible'] for f in schedule(b)))
+        b.loc[YEAR+35*D,'volume']=0
+        validate_inventory(b)
+        with self.assertRaises(ValueError):
+            validate(b)
+        rows=schedule(b)
+        self.assertTrue(rows[0]['eligible'])
+        self.assertEqual(rows[1]['test_zero'],1)
+        self.assertFalse(rows[1]['eligible'])
+        self.assertTrue(all(f['train_zero']==1 for f in rows[2:]))
+        self.assertFalse(any(f['eligible'] for f in rows[2:]))
+        with self.assertRaisesRegex(ValueError,'eligible folds'):
+            enrich(b,pd.DataFrame(),[])
+        b.loc[YEAR+35*D,'volume']=1
+        b.loc[10*D,'volume']=0
+        early=schedule(b)
+        self.assertFalse(early[0]['eligible'])
+        self.assertTrue(all(f['eligible'] for f in early[1:]))
+        b.loc[10*D,'high']=110
+        with self.assertRaises(ValueError):
+            schedule(b)
+        b.loc[10*D,'volume']=-1
+        with self.assertRaises(ValueError):
+            schedule(b)
 
     def test_corrupt_page(self):
         rows=[[BOUNDARY-STEP,1.,2.,1.,2.,30.],[BOUNDARY,2.,3.,2.,2.,40.]]
