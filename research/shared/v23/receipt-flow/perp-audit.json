@@ -1,0 +1,16 @@
+{
+  "archives": 181,
+  "checked_columns": 7,
+  "checked_klines": 2629440,
+  "count_difference": 239,
+  "empty": 33,
+  "errors": 0,
+  "flagged": 239,
+  "late": 3,
+  "no_volume": 308,
+  "off_boundary": 1177,
+  "open_difference": 149,
+  "public_trade_day_digests": 1096,
+  "public_trade_minutes": 1578240,
+  "settlements": 3288
+}
