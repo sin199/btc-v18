@@ -1,0 +1,22 @@
+{
+  "alerts": 806,
+  "errors": 0,
+  "flagged_pairs": 0,
+  "funding_intervals": 203,
+  "lags": [
+    2,
+    5,
+    7,
+    10
+  ],
+  "links": 1935,
+  "prices": 6448,
+  "raw_sample_days": 36,
+  "rules": 11,
+  "tables": 5016,
+  "verified_days": 1096,
+  "waves": {
+    "primary": 13418,
+    "recent": 2479
+  }
+}
