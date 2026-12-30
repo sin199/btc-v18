@@ -1,0 +1,8 @@
+3d5584bc2826117c61e869e19a8dd8b53cc4de5b1a27cde2b9f3c05cac28a10d  REPLAY.sha256
+62309722099428ff0c08e033a94757f2e405abc02c3f5a8deac2041abb4f9e12  pulse/precision/SCOPE.md
+2d51032e1ef214649d1e9b4851f8017e3a951e158b39fff68d1164b1e383dc7a  pulse/timing/paths.csv.gz
+1f07fcab75be048e239158d54891fa56e0f2a2e63af33b1d4c5ecd0d17c5178d  ../premium/market/waves.csv.gz
+c81bcad34e5e2f091786015a864c15d7b5ecdc1c4c798f00f804600fe103b520  ../index_gap/rank-market/first.npz
+c79327118e19c0c9e82af6252a220fcbbf5811e4715198d297a008f660080b68  ../index_gap/rank-days.csv
+80f4aaf20c29d5c1b87f42f433f3587e807817742ab1d5498224c77a39cb5b9c  ../index_gap/rank-lock/days.csv
+b070674e13656e77468a7a7a23bb313b01a9ea1fe25086c5840d3a98b881d33d  ../margin_clock/raw_days.py
