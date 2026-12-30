@@ -173,8 +173,9 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(94px + env(sa
 #directions .grade.split { color:#f1c683; background:#3b332c }
 #directions .grade.aligned { color:#b3d9ff; background:#213b57 }
 #c1-past,#c1-plan { margin-bottom:12px }
-.similar tr th { width:33%; text-align:left }
-.similar tr td { width:67%; text-align:right }
+.similar tr th { width:26%; text-align:left; vertical-align:top }
+.similar tr td { width:74%; text-align:right; line-height:1.55; overflow-wrap:anywhere; white-space:normal }
+#strength-sample { font-size:.875rem; line-height:1.6; margin:4px 0 6px }
 .focus-panel summary,.audit summary { min-height:38px }
 body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(110px + env(safe-area-inset-bottom)) }
 @media(min-width:800px) {

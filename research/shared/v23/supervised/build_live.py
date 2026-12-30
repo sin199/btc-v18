@@ -12,6 +12,7 @@ STATIC = ("index.html", "contribute.html", "style.css", "app.mjs", "market.mjs",
 def build(destination):
     assets = [(HERE / "live" / name, name) for name in STATIC]
     assets += [
+        (HERE.parent / "confidence" / "bands.json", "bands.json"),
         (HERE.parent / "confidence" / "results" / "study.html", "study.html"),
         (HERE.parent / "confidence" / "reference" / "okx.json", "c1-okx.json"),
         (HERE.parent / "confidence" / "reference" / "bn.json", "c1-bn.json"),

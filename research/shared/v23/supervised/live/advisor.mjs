@@ -19,6 +19,26 @@ const count=x=>x?.n?x.hits.toLocaleString("en-US")+" / "+x.n.toLocaleString("en-
 const pct=x=>(100*x).toFixed(1)+"%";
 const cost=v=>v==null?"—":(v>=0?"+":"")+v.toFixed(2)+" bp";
 
+// Optional, descriptive history, independent of the forecast, ledger and position logic.
+export async function loadBands(read=fetch) {
+  const response=await read(new URL("./bands.json",import.meta.url),{cache:"no-store"});
+  assert(response.ok,"分档资料暂缺。");
+  const bytes=await response.arrayBuffer();
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+  assert(hash==="d2b3ec84923a218c3df7ce4bcd45f5f1b6b0e16e9ab1db1e902f2e1b2aa4f3b6","分档资料校验失败。");
+  const data=JSON.parse(new TextDecoder().decode(bytes));
+  // Expose only documented historical counts for the appropriate market.
+  return (venue,h,g,level)=>{
+    const table=venue==="okx"?data["okx-year"]:venue==="bn"?data["bn-hold90"]:null;
+    if(!table||!horizons.includes(h)||!Number.isInteger(level)||level<0||level>4||
+        (g!=="split"&&g!==["weak","weak","aligned","select","select"][level])) return null;
+    const row=table.scores[h].counts[g==="split"?"split":String(level)];
+    const label=g==="split"?"方向分歧":level===4?"同向，前 2%":"同向，"+ranks[level]+" 分位";
+    return {label,n:row.n,hits:row.hits,ci:row.ci?.slice()};
+  };
+}
+
 // Reference only. Two notional fees, without funding or further market impact.
 export function breakEven(s,opening,fee=7){
   assert((s===1||s===-1)&&Number.isFinite(opening)&&opening>0&&
@@ -108,7 +128,7 @@ export function renderConfidence(ui,state) {
   const {$,amount,stamp}=ui;
   const {model,group,record,live,withdrawn,paused,decision,now,quote,historyOnly,
          venue,checking,note,statusText}=state;
-  const shown=live&&group?.guard?.c1&&!paused;
+  const shown=live&&group?.venue===venue&&group?.guard?.c1&&!paused;
   const c=shown?group.guard.c1:null;
   const history=model?.reference?.[0], recent=model?.reference?.[1];
   const period=venue==="okx"?"滚动一年":"末 90 天";
@@ -121,7 +141,10 @@ export function renderConfidence(ui,state) {
     text("grade-"+h,grade);
     text("dock-grade-"+h,g&&g!=="quiet"?grade:"");
     $("grade-"+h).className="grade "+(g||"");
-    text("same-"+h,row?.n?rate(row)+" · "+count(row):"—");
+    const fine=active&&state.bands?.(venue,h,g,c.levels[i]);
+    const detail=fine?.ci?" · 95% 区间 "+fine.ci.map(pct).join("–"):"";
+    text("same-"+h,fine?.n?fine.label+" · "+rate(fine)+"（"+count(fine)+"）"+detail:
+      row?.n?grade+" · "+rate(row)+"（"+count(row)+"）":"—");
   }
   const active=c&&!withdrawn[0],type=active?c.groups[0]:null;
   const side=active?group.calls[0].shown:0;
@@ -155,9 +178,15 @@ export function renderConfidence(ui,state) {
     c.levels[0]<4?labels.strength:note||
     (now>=group.bar+issueWindow?"已过登记窗口，不能补发计划。":"核对同所价格、冷却和当日名额。"));
   text("focus-metric",reference?.n?
-    market+" "+period+"同类方向命中 "+rate(reference)+"（"+count(reference)+"）":
+    market+" "+period+grades[type]+"组命中 "+rate(reference)+"（"+count(reference)+"）":
     "本根暂无可核对的同类方向");
   text("focus-by-side",sided?"其中"+sideName(side)+"命中 "+rate(sided)+"（"+count(sided)+"）":"");
+  const fine30=active&&side&&state.bands?.(venue,30,type,c.levels[0]);
+  const separate=fine30?.n&&fine30.n!==reference?.n;
+  const bandNote=separate?"同一强度档历史命中 "+rate(fine30)+"（"+count(fine30)+"）":"";
+  const interval=fine30?.ci?"七日分块 95% 区间 "+fine30.ci.map(pct).join("–"):"";
+  text("strength-sample",[bandNote,interval].filter(Boolean).join("，"));
+  $("strength-sample").hidden=!bandNote&&!interval;
   text("focus-risk",active&&side&&group.quote?
     (side>0?"跌至 ":"升至 ")+amount(group.quote.price*(1-side*group.guard.limitBp/1e4))+" USDT 撤回 30 分钟判断":
     "下一根收盘会重新判断。");
@@ -173,7 +202,8 @@ export function renderConfidence(ui,state) {
     market+" "+period+"原规则模拟入场 "+stats.fills+" 次，扣费盈利 "+stats.wins+" 次，净均值 "+cost(stats.net)+"。":
     "正在核对费后历史。");
   text("fee-flag",!model?"历史待核":model.entry_support?"历史费后条件达标":"无费后优势证据");
-  text("history-caption",market+" · "+period+"历史回放");
+  text("history-caption",market+" · "+period+"历史回放 · "+
+    (state.bands?"按本次方向与强度分档":"按本次方向分组")+"，命中 / 已给方向");
   text("history-summary",long?.n?"30 分钟精选 "+rate(long)+"（"+count(long)+"），G2 全部 "+rate(base)+
     "（"+count(base)+"）。精选覆盖所有时点的 "+pct(long.coverage)+"。":"等待历史资料校验。");
   text("historical-cost",venue==="okx"&&history?.n===104976?

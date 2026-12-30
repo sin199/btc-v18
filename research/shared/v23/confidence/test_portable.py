@@ -83,6 +83,7 @@ class Pack(unittest.TestCase):
         self.assertIn(b'Content-Security-Policy', handle(self.files, '/')[1])
         self.assertEqual(handle(self.files, '/index.html', method='HEAD')[2], b'')
         self.assertEqual(handle(self.files, '/app.mjs?v=c1')[0], 200)
+        self.assertIn(sha256(self.files['bands.json'][1]).hexdigest().encode(), self.files['advisor.mjs'][1])
         for v in ('okx', 'bn'):
             for prefix, module in [('c1-', 'confidence'), ('d1-', 'direction'), ('d6-', 'd6'),
                                    ('local-', 'local'), ('q1-', 'opportunity'), ('', 'app')]:

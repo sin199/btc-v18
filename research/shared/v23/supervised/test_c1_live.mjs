@@ -9,10 +9,11 @@ import {loadLocal,predictLocal} from './live/local.mjs';
 import {loadD6,predictD6} from './live/d6.mjs';
 import {contextFor,guardLocal} from './live/guard.mjs';
 import {directionGroup,step} from './live/ledger.mjs';
-import {atPaint,assess,storageTagOK,renderConfidence,breakEven} from './live/advisor.mjs';
+import {loadBands,atPaint,assess,storageTagOK,renderConfidence,breakEven} from './live/advisor.mjs';
 
 const read=target=>readFile(new URL(target,import.meta.url));
 const site=async url=>{
+  if(url.pathname.endsWith('/bands.json')) return new Response(await read('../confidence/bands.json'));
   const dir={c1:'confidence/reference',q1:'confidence/q1results/reference',
     d1:'forward/weights',d6:'d6/weights',local:'d6/local_weights'};
   const [_,model,venue]=url.pathname.match(/\/(c1|q1|d1|d6|local)-(okx|bn)\.json$/);
@@ -23,6 +24,17 @@ const tamper=async url=>{
   buf[1]^=1;
   return new Response(buf);
 };
+const bands=await loadBands(site);
+await assert.rejects(loadBands(tamper),/校验/);
+await assert.rejects(loadBands(async()=>new Response("",{status:404})),/暂缺/);
+assert.deepEqual(bands('okx',30,'select',4),{label:'同向，前 2%',hits:573,n:986,ci:[.53645091,.62579975]});
+assert.notEqual(bands('bn',30,'select',4).n,986);
+assert.equal(bands('okx',30,'split',4).hits,6229);
+assert.equal(bands('okx',30,'weak',0).n,26330);
+assert.equal(bands('okx',45,'select',1),null);
+assert.equal(bands('wrong',30,'weak',1),null);
+assert.equal(bands('bn',5,'select',4),null);
+assert.equal(bands('okx',30,'quiet',4),null);
 const keys=['open','high','low','close','volume'];
 const readTape=async venue=>gunzipSync(await read('../joint-target/inputs/'+venue+'.csv.gz'))
   .toString('utf8').trim().split('\n').slice(1).map(line=>{
@@ -76,10 +88,17 @@ for(const venue of ['okx','bn']) {
     const bad=structuredClone(d);
     bad.guard.c1.groups[0]='split';
     assert.throws(()=>directionGroup(bad,q,t+5300),/不一致/);
-    const state={model:c1,historyOnly:q1,group:issue,live:true,venue,withdrawn:[false,false,false],
+    const state={model:c1,historyOnly:q1,bands,group:issue,live:true,venue,withdrawn:[false,false,false],
       statusText:{},decision:signal,checking:false,now,quote:q,record};
     renderConfidence(ui,state);
     assert.equal(ui.$('c1-plan').hidden,false);
+    assert.match(ui.$('same-30').textContent,/前 2%/);
+    assert.equal(ui.$('strength-sample').hidden,false);
+    if(venue==='okx') assert.match(ui.$('strength-sample').textContent,/573 \/ 986/);
+    renderConfidence(ui,{...state,bands:null});
+    assert.equal(ui.$('strength-sample').hidden,true);
+    assert.equal(ui.$('c1-plan').hidden,false);
+    assert.match(ui.$('same-30').textContent,/精选/);
     assert.match(ui.$('focus-status').textContent,side>0?/多向/:/空向/);
     assert.match(ui.$('q1-note').textContent,/扣费盈利/);
     for(const diff of [{checking:true},{live:false},{withdrawn:[true,false,false]},{paused:true},
@@ -87,6 +106,8 @@ for(const venue of ['okx','bn']) {
       renderConfidence(ui,{...state,...diff});
       assert.equal(ui.$('c1-plan').hidden,true);
       assert.equal(ui.$('c1-past').hidden,true);
+      if(diff.withdrawn||diff.paused||diff.live===false||diff.venue)
+        assert.equal(ui.$('strength-sample').hidden,true);
     }
     admitted++;
   }
