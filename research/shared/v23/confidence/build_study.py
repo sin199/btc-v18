@@ -148,8 +148,50 @@ def history():
     return output
 
 
+def field_data(folder):
+    """Only embed a closed, fully checked ledger. Never display provisional rows as final."""
+    if not folder.exists():
+        return None
+    audit=load(folder/'field.json')
+    proof=load(folder/'summary.json')
+    cal=load(folder/'calibration.json')
+    closure=load(folder/'closed.json')
+    price=load(folder/'prices.json') if (folder/'prices.json').is_file() else None
+    check(audit['partial'] is False and audit['root']==proof['root']==closure['root']==
+          '3d63d9654854da9095491b991b1cbcef3ff19258' and closure['lock']==proof['lock']==
+          'ba573bf9a764ace1569edb0ce4d21105e01b8700d24391dbe518ad4d786887b8', 'unverified field data')
+    check(audit['tip']==cal['tip']==proof['tip'] and (not price or price['tip']==proof['tip'])
+          and cal['table']==hashlib.sha256((HERE/'bands.json').read_bytes()).hexdigest(),
+          'field revision changed')
+    check(len(audit['observations'])==proof['slots']==closure['slots']==240
+          and len(audit['batches'])==closure['batches'] and proof['first']==1798650000000
+          and proof['last']==proof['first']+239*STEP, 'wrong evidence period')
+    check([r['t'] for r in audit['observations'] if r.get('missing')]==closure['missing_issues']
+          and 240-len(closure['missing_issues'])==proof['observed']==proof['published']==closure['issued'],
+          'wrong slot accounting')
+    for j,r in enumerate(audit['observations']):
+        check(r['t']==proof['first']+j*STEP and 1<=r['batch']<=len(audit['batches']),'slot chronology')
+        if not r.get('missing'):
+            check(tuple(c['h'] for c in r['calls'])==HORIZONS,'term order')
+    for h in map(str,HORIZONS):
+        score=proof['directions'][h]['all']
+        check(score['g2']['n']==cal['scores'][h]['counts']['g2']['n'],'calibration denominator')
+        for group in ('g2','select'):
+            hit=score[group]
+            levels=audit['directions'][h]['all'][group]
+            check((hit['n'],hit['hits'])==(levels['n'],levels['same_g2']),'incorrect G2 comparison')
+            if price:
+                start=price['totals'][h][group]
+                check(hit['n']==start['n']+start['missing'],'price comparison denominator')
+    if price:
+        price={k:v for k,v in price.items() if k!='observations'}
+    return dict(first=proof['first'],last=proof['last'],observed=proof['observed'],
+                timely=proof['timely'],before=proof['before_open'],stats=proof['directions'],
+                closed=closure['closed'],calibration=cal['scores'],prices=price,**audit)
+
+
 def build(dest):
-    data = dict(history=history(), proof=None)
+    data = dict(history=history(), proof=field_data(HERE/'new-window'))
     annual = load(HERE/'impact/metrics.json')['year']
     a = annual['direction']['selected']['both']
     b = data['history']['okx-year']['calls'][30]['groups']['select']
@@ -159,6 +201,12 @@ def build(dest):
                              later=annual['trades']['aggregates']['later'])
     encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     template = (HERE/'study.template.html').read_text()
+    if data['proof'] is not None:
+        blocks={'<section id="proof" hidden></section>': 'field.template.html',
+                '// FIELD_WINDOW': 'field.js', '/* FIELD_CSS */':'field.css'}
+        for mark,file in blocks.items():
+            check(template.count(mark)==1,'missing field insert point')
+            template=template.replace(mark,(HERE/file).read_text(encoding='utf-8'))
     check(template.count('@@EVIDENCE@@') == 1, 'missing template insert point')
     doc = template.replace('@@EVIDENCE@@', encoded.replace('<', r'\u003c'))
     dest.parent.mkdir(parents=True, exist_ok=True)

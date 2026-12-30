@@ -1,0 +1,19 @@
+.field-key{margin:2px 0 12px}.field-key i.miss,.timegrid .miss{background:#f7d9d8;color:#882620}
+.field-key i:first-child{box-sizing:border-box}.field-key i.idle,.timegrid .idle{background:#e8edf0;color:#637689}
+.field-key i.unverified,.timegrid .unverified{background:var(--gold);color:#804501}
+.field-key i.missing,.timegrid .missing{background:repeating-linear-gradient(-45deg,#ecf0f3,#ecf0f3 3px,#c2cdd6 3px,#c2cdd6 4px);color:#596973}
+.field-key i.outline,.timegrid .picked{box-shadow:inset 0 0 0 2px #173a51}.field-key i.outline{background:white}
+.timegrid{display:grid;grid-template-columns:29px repeat(12,minmax(0,1fr));gap:4px;font-size:.78rem;text-align:center;align-items:center;font-variant-numeric:tabular-nums;color:var(--sub)}
+.timegrid .tick{padding:0;min-height:24px;font-size:.95rem;font-weight:590;border:0;border-radius:4px;line-height:1.1}
+.timegrid .hit{background:#bfebdd;color:#025a4f}.timegrid .tick:hover{filter:brightness(.94)}
+.timegrid button:focus-visible,.timegrid .tick[aria-pressed=true]{outline:2px solid #c67b12;outline-offset:1px;position:relative;z-index:1}
+.timegrid button:focus-visible{outline-color:#2d5cf5}.timegrid .tick[aria-pressed=true]{background:#14354d;color:white}
+.timegrid button.dimmed{opacity:.44}.timegrid .tick[aria-pressed=true]{opacity:1}
+.review{border:1px solid var(--line);background:#f8fafc;border-radius:12px;padding:14px;min-width:0;align-self:start}
+.pager{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px;margin:12px 0}.pager button{padding:0}.pager select{width:100%;min-width:0}
+#field-detail h3{margin:12px 0 6px;color:var(--ink);font-size:1.05rem}#field-detail .small{margin:4px 0 6px}#field-detail p{overflow-wrap:anywhere}
+#field-detail .audit-line{display:flex;gap:8px 12px;justify-content:space-between;font-size:.87rem;padding:6px 0;border-bottom:1px solid var(--line)}
+.audit-line dt{color:var(--sub)}.audit-line dd{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#field-order-list button{min-height:32px;padding:2px 6px;color:var(--teal);text-decoration:underline;text-underline-offset:4px;background:none;border:0}
+#field-tiles b small{font-size:.98rem;letter-spacing:0}#field-score{margin-bottom:4px}
+@media(max-width:580px){.timegrid{gap:3px;font-size:.72rem;grid-template-columns:23px repeat(12,minmax(0,1fr))}.timegrid .tick{min-height:25px;font-size:.83rem}.review{padding:10px}.field-key{gap:6px 10px}#field-detail .audit-line{font-size:.79rem}}
