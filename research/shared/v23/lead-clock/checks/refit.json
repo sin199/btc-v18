@@ -1,0 +1,130 @@
+{
+  "decisions": 4042,
+  "folds": [
+    {
+      "block": 4,
+      "calibration": 296,
+      "positives": 8981,
+      "rows": 79188,
+      "side": -1
+    },
+    {
+      "block": 4,
+      "calibration": 178,
+      "positives": 9408,
+      "rows": 79188,
+      "side": 1
+    },
+    {
+      "block": 5,
+      "calibration": 182,
+      "positives": 8987,
+      "rows": 79082,
+      "side": -1
+    },
+    {
+      "block": 5,
+      "calibration": 174,
+      "positives": 9238,
+      "rows": 79082,
+      "side": 1
+    },
+    {
+      "block": 6,
+      "calibration": 294,
+      "positives": 9035,
+      "rows": 78393,
+      "side": -1
+    },
+    {
+      "block": 6,
+      "calibration": 186,
+      "positives": 9211,
+      "rows": 78393,
+      "side": 1
+    },
+    {
+      "block": 7,
+      "calibration": 332,
+      "positives": 9433,
+      "rows": 78393,
+      "side": -1
+    },
+    {
+      "block": 7,
+      "calibration": 250,
+      "positives": 9520,
+      "rows": 78393,
+      "side": 1
+    },
+    {
+      "block": 8,
+      "calibration": 251,
+      "positives": 9461,
+      "rows": 78735,
+      "side": -1
+    },
+    {
+      "block": 8,
+      "calibration": 227,
+      "positives": 9523,
+      "rows": 78735,
+      "side": 1
+    },
+    {
+      "block": 9,
+      "calibration": 268,
+      "positives": 9588,
+      "rows": 79136,
+      "side": -1
+    },
+    {
+      "block": 9,
+      "calibration": 255,
+      "positives": 9567,
+      "rows": 79136,
+      "side": 1
+    },
+    {
+      "block": 10,
+      "calibration": 307,
+      "positives": 9118,
+      "rows": 78560,
+      "side": -1
+    },
+    {
+      "block": 10,
+      "calibration": 278,
+      "positives": 8893,
+      "rows": 78560,
+      "side": 1
+    },
+    {
+      "block": 11,
+      "calibration": 293,
+      "positives": 9235,
+      "rows": 78612,
+      "side": -1
+    },
+    {
+      "block": 11,
+      "calibration": 255,
+      "positives": 8824,
+      "rows": 78612,
+      "side": 1
+    }
+  ],
+  "max_abs_score_error": {
+    "L": 0.0,
+    "S": 0.0,
+    "V": 0.0
+  },
+  "max_abs_threshold_error": 0.0,
+  "models_refit": 32,
+  "selected": {
+    "L": 619,
+    "S": 665,
+    "V": 614
+  },
+  "thresholds": 48
+}
