@@ -168,7 +168,7 @@ def review(folder,out,weights,period,venue):
             continue
         prior=None if name!='original' else old_calls(venue,b,z)
         path=plans(b,z,method,name,prior)
-        if name=='original' and len(path):
+        if name=='original':
             path=path[path.t>=z.loc[z[f'{method}_{gate}']>=0,'t'].min()]
         else:
             col=z[f'{method}_{name}'].values
