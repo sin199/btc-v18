@@ -8,6 +8,7 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
+import audit_forward
 import forward_q as f
 import replay
 import v23q as q
@@ -85,6 +86,16 @@ class V23QTest(unittest.TestCase):
             p=replay.paired(frame,"q_gate","g2")
             self.assertEqual(p["more_correct"],p["changed_right"]-p["changed_wrong"]+
                              p["added_right"]-p["dropped_right"])
+
+    def test_static_results_and_pilot_issues(self):
+        lock=json.loads((q.HERE/"results"/"lock.json").read_text())
+        for path in (q.HERE/"results").glob("*.csv"):
+            self.assertEqual(q.digest(path),lock[path.name])
+        rows=list(audit_forward.rows(q.HERE/"pilot",q.HERE/"frozen",q.NEW_END+3*q.DAY))
+        self.assertEqual(len(rows),6)
+        for row in rows:
+            self.assertEqual(row["first_visible"]+row["h"]*60_000,row["due"])
+            self.assertIn(row["status"],("missing","verified"))
 
     def test_foreground_time_and_never_overwrite(self):
         t=q.NEW_START

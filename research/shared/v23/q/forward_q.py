@@ -217,8 +217,10 @@ def run(frozen, path, pilot=False):
             close=original["closed_candles"][-1]["close"]
             price_low,price_high=(close*np.exp(x/1e4) for x in (lower,upper))
             net=max(c["expected_long_net_bp"],c["expected_short_net_bp"])
-            lines.append(f"{c['h']}m   {p}   {price_low:,.1f}–{price_high:,.1f} USDT   {bias}   best net {net:+.1f} bp")
-        panels[venue].set("Large up / Up / Flat / Down / Large down     80% price interval\n"+"\n".join(lines))
+            lines.append(f"{c['h']}m   {p}   {price_low:,.1f} to {price_high:,.1f} USDT   {bias}   best net {net:+.1f} bp")
+        close_utc=time.strftime("%Y-%m-%d %H:%M UTC",time.gmtime(original["bar"]/1000))
+        panels[venue].set(f"{close_utc} | Large up / Up / Flat / Down / Large down | 80% price interval\n"+
+                          "\n".join(lines))
         root.update_idletasks()
 
         def receipt():
@@ -253,7 +255,7 @@ def run(frozen, path, pilot=False):
         receipts=issue_files() if pilot else []
         captured={p.stem.split("-")[0] for p in receipts}
         if pilot and (now>=pilot_deadline or (len(captured)==len(q.VENUES) and
-                all(p.with_suffix(".60m.json").exists() for p in receipts))):
+                all(p.with_suffix(f".{h}m.json").exists() for p in receipts for h in q.HORIZONS))):
             root.destroy()
             return
         for venue in q.VENUES:
