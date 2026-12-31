@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a111b">
 <title>V23 · BTC 永续方向与核验</title>
 <meta name="description" content="分开观察 BTC 永续的 30、45、60 分钟方向、同所成交和条件入场。">
-<link rel="stylesheet" href="./style.css?v=g2r2">
+<link rel="stylesheet" href="./style.css?v=g2r2-side1">
 </head>
 <body>
 <main>
@@ -65,6 +65,37 @@
       <span>同批比 D1</span><span id="delta-30">30 分 —</span><span id="delta-45">45 分 —</span><span id="delta-60">60 分 —</span>
     </div>
     <p id="audit-note" class="dim" role="status">仅记录本浏览器中实际可见的判断。</p>
+    <details class="sides">
+      <summary>多空分开看 <span id="side-glance"></span></summary>
+      <div class="choices" role="group" aria-label="多空核验期限">
+        <button id="side-30" aria-pressed="true">30 分钟</button>
+        <button id="side-45" aria-pressed="false">45 分钟</button>
+        <button id="side-60" aria-pressed="false">60 分钟</button>
+      </div>
+      <p id="side-caption" role="status"></p>
+        <table class="side-table">
+          <thead><tr><th scope="col">看多</th><th scope="col">全部首显</th><th scope="col">间隔 ≥ 60 分</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">准确率</th><td id="side-long-all">—</td><td id="side-long-spaced">—</td></tr>
+            <tr><th scope="row">正确 / 已核</th><td id="side-long-all-n">—</td><td id="side-long-spaced-n">—</td></tr>
+            <tr><th scope="row">D1 对 / 已核</th><td id="side-long-all-d1">—</td><td id="side-long-spaced-d1">—</td></tr>
+            <tr><th scope="row">待核 / 缺测 / 撤回</th><td id="side-long-all-states">—</td><td id="side-long-spaced-states">—</td></tr>
+            <tr><th scope="row">缺测上下界</th><td id="side-long-all-range">—</td><td id="side-long-spaced-range">—</td></tr>
+          </tbody>
+        </table>
+        <table class="side-table">
+          <thead><tr><th scope="col">看空</th><th scope="col">全部首显</th><th scope="col">间隔 ≥ 60 分</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">准确率</th><td id="side-short-all">—</td><td id="side-short-spaced">—</td></tr>
+            <tr><th scope="row">正确 / 已核</th><td id="side-short-all-n">—</td><td id="side-short-spaced-n">—</td></tr>
+            <tr><th scope="row">D1 对 / 已核</th><td id="side-short-all-d1">—</td><td id="side-short-spaced-d1">—</td></tr>
+            <tr><th scope="row">待核 / 缺测 / 撤回</th><td id="side-short-all-states">—</td><td id="side-short-spaced-states">—</td></tr>
+            <tr><th scope="row">缺测上下界</th><td id="side-short-all-range">—</td><td id="side-short-spaced-range">—</td></tr>
+          </tbody>
+        </table>
+      <p>折叠栏显示全部首显。两表只看本机 G2 实际给出的方向，不受上表开关影响。右列从首条起，每次间隔至少 60 分钟再取下一条，多空共用间隔。观望不占位，撤回仍核验。减少重叠不能保证样本独立。</p>
+      <p>准确率按已核计算，持平算错。D1 只比同一批。缺测上下界是假设已到期的缺测全部判错或全部判对时的准确率，排除待核。无缺测时不显示范围。撤回可与其他状态重合。</p>
+    </details>
     <details>
       <summary>撤回、观望与漏发</summary>
       <p>新版撤回次数</p>
@@ -160,6 +191,6 @@
   <div><span>60 分钟</span><strong id="dock-60">连接中</strong></div>
   <small id="dock-status"></small>
 </aside>
-<script type="module" src="./app.mjs?v=g2r2"></script>
+<script type="module" src="./app.mjs?v=g2r2-side1"></script>
 </body>
 </html>

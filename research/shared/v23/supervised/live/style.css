@@ -184,3 +184,15 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(114px + env(s
 }
 
 #dir-next { color:#a1d9e8; margin-top:5px; font-size:.85rem }
+
+.sides summary { color:var(--accent) }
+#side-glance { display:inline-block; margin-left:4px; color:var(--dim); font-size:.82rem }
+.sides .choices { margin-top:10px; flex-wrap:wrap }
+.sides button { flex:1; min-height:40px }
+.side-table { text-align:center; font-size:.83rem }
+.side-table :is(th,td) { padding:6px 0; overflow-wrap:anywhere }
+.side-table th:first-child { width:34% }
+.side-table :is(th,td):nth-child(2) { width:33%; color:inherit; font-size:inherit; font-weight:500 }
+.side-table thead th:first-child { font-weight:650; color:var(--accent) }
+.side-table tbody tr:first-child td { color:#b1dfef; font-size:1rem; font-weight:650 }
+.side-table tbody tr:last-child td { color:var(--gold); font-size:.78rem }

@@ -6,7 +6,7 @@ import {loadD6, predictD6} from "./d6.mjs";
 import {loadLocal, predictLocal} from "./local.mjs";
 import {contextFor, guardLocal, invalidated} from "./guard.mjs";
 import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=g2r1";
-import {review} from "./review.mjs";
+import {review} from "./review.mjs?v=side1";
 import {createStorage} from "./storage.mjs";
 
 const $ = id => document.getElementById(id);
@@ -401,7 +401,7 @@ function auditSnapshot(now) {
       return ends.get(key);
     }};
   const history = summarize(source,venue,now);
-  audit = {venue,at:now,expires,history,...review(source,venue,now)};
+  audit = {venue,at:now,expires,history,...review(source,venue,now,{bySide:true})};
   return audit;
 }
 
@@ -454,6 +454,41 @@ function drawReceipt(rows) {
   }
 }
 
+let sideMinutes = 30;
+
+function drawSides(data) {
+  const rows = data?.horizons.find(row=>row.minutes === sideMinutes)?.receipts;
+  const rate = row => row?.verified ? percent(row.correct,row.verified) : "—";
+  const fraction = row => row?.verified ? row.correct+"/"+row.verified : "—";
+  $("side-glance").textContent = sideMinutes+" 分 · 判对 / 已核　多 "+fraction(rows?.all.long)+"　空 "+fraction(rows?.all.short);
+  for (const side of ["long","short"]) {
+    for (const mode of ["all","spaced"]) {
+      const row = rows?.[mode][side];
+      const id = "side-"+side+"-"+mode;
+      $(id).textContent = rate(row);
+      $(id+"-n").textContent = row ? row.correct+" / "+row.verified : "—";
+      $(id+"-d1").textContent = row?.verified ? row.d1+" / "+row.verified : "—";
+      $(id+"-states").textContent = row ? row.pending+" / "+row.missing+" / "+row.withdrawn : "—";
+      // Extreme outcomes for outstanding expired calls only. Future calls stay out.
+      const due = row && row.verified+row.missing;
+      $(id+"-range").textContent = row?.missing ?
+        percent(row.correct,due)+"–"+percent(row.correct+row.missing,due) : "—";
+    }
+  }
+  $("side-caption").textContent = !rows ? "本机记录不可用" :
+    (venue === "bn" ? "币安" : "OKX")+" · "+sideMinutes+" 分钟 · 初次显示 "+
+      (rows.all.long.issued+rows.all.short.issued)+" 次，间隔筛选后 "+
+      (rows.spaced.long.issued+rows.spaced.short.issued)+" 次";
+}
+
+for (const minutes of horizons) {
+  $("side-"+minutes).onclick = () => {
+    sideMinutes = minutes;
+    for (const h of horizons) $("side-"+h).setAttribute("aria-pressed",h===minutes);
+    drawSides(ledger ? auditSnapshot(clock()) : null);
+  };
+}
+
 function drawAudit() {
   const data = ledger ? auditSnapshot(clock()) : null;
   const n = data?.horizons[0].all.total || 0;
@@ -483,6 +518,7 @@ function drawAudit() {
   $("audit-note").textContent = ledgerFault || (sample==="all" ? "各组可能重叠" : "按期限分别选取不重叠样本")+
     " · 观望不算漏发 · 撤回仍计分 · 小样本仅供观察";
   $("export").disabled = !ledger;
+  drawSides(data);
   drawReceipt(data?.recent ?? []);
 }
 
