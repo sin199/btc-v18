@@ -8,7 +8,7 @@ import {contextFor, guardLocal, invalidated} from "./guard.mjs";
 import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=g2r1";
 import {review} from "./review.mjs?v=side1";
 import {createStorage} from "./storage.mjs";
-import {createPaperDesk} from "./paper-desk.mjs";
+import {createPaperDesk} from "./paper-desk.mjs?v=price1";
 
 const $ = id => document.getElementById(id);
 const hashes = {
@@ -275,7 +275,10 @@ function drawPlans() {
   }
   const awaitingOpen = recent && openingStates.includes(recent.status) &&
     now >= recent.signal.plan.entry_open_ms && now <= recent.signal.plan.entry_open_ms+grace;
-  paperDesk.render({venue,now,signal:conditionFresh ? signal : null,ready:canShowPlan,
+  const close = candles.at(-1);
+  const reference = usableQuote(null,now) ? {price:quoteNow.price,t:quoteNow.t,label:"最新成交"} :
+    close ? {price:close.close,t:close.t,label:"最近已确认收盘"} : null;
+  paperDesk.render({venue,now,signal:conditionFresh ? signal : null,ready:canShowPlan,reference,
     locked:awaitingOpen,note:awaitingOpen ? "正在核验下一根开盘首笔成交。" : $("reason").textContent});
   $("previous").hidden = !recent || !!canShowPlan;
   if (recent) {

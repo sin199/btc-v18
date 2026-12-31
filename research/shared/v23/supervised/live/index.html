@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a111b">
 <title>V23 · BTC 永续信号与交易计划</title>
 <meta name="description" content="查看 BTC 永续实时方向、条件入场、交易计划与模拟费后账本。">
-<link rel="stylesheet" href="./style.css?v=paper1">
+<link rel="stylesheet" href="./style.css?v=paper2">
 </head>
 <body>
 <main>
@@ -45,31 +45,36 @@
     <div class="row"><h2 id="paper-heading">交易计划</h2><span class="tag" id="paper-venue">OKX</span></div>
     <p class="action watch" id="paper-action" role="status">等候收盘</p>
     <p class="dim" id="paper-note">等候同所条件数据。</p>
-    <div id="paper-levels" hidden>
-      <dl>
-        <div><dt id="paper-reference">入场价带</dt><dd id="paper-entry">—</dd></div>
-        <div><dt>初始持仓止损</dt><dd id="paper-stop">—</dd></div>
-        <div><dt>第一目标（1R）</dt><dd id="paper-tp1">—</dd></div>
-        <div><dt>第二目标（2R）</dt><dd id="paper-tp2">—</dd></div>
-        <div><dt>移动方案当前止损</dt><dd id="paper-trail-price">—</dd></div>
-        <div><dt>最晚退出</dt><dd id="paper-expiry">—</dd></div>
-        <div><dt>模拟仓位</dt><dd id="paper-size">—</dd></div>
-        <div><dt>预计止损含成本</dt><dd id="paper-loss">—</dd></div>
-        <div><dt>固定方案费后盈亏比</dt><dd id="paper-rr">—</dd></div>
-      </dl>
-      <p id="paper-model-note" class="dim explanation"></p>
+    <div class="paper-market-ref">
+      <span class="dim">市场参考价</span>
+      <strong id="paper-market-price">—</strong>
+      <span class="dim" id="paper-market-source">等待交易所行情</span>
     </div>
+    <dl id="paper-prices" aria-label="系统计算的入场与退出价格">
+      <div><dt id="paper-reference">计算入场价带</dt><dd id="paper-entry">—</dd></div>
+      <div><dt>初始止损价</dt><dd id="paper-stop">—</dd></div>
+      <div><dt>第一止盈价（1R）</dt><dd id="paper-tp1">—</dd></div>
+      <div><dt>第二止盈价（2R）</dt><dd id="paper-tp2">—</dd></div>
+    </dl>
+    <p id="paper-model-note" class="dim explanation">入场条件满足时自动计算价位。</p>
+    <dl id="paper-levels" hidden>
+      <div><dt>移动方案当前止损</dt><dd id="paper-trail-price">—</dd></div>
+      <div><dt>最晚退出</dt><dd id="paper-expiry">—</dd></div>
+      <div><dt>固定方案费后盈亏比</dt><dd id="paper-rr">—</dd></div>
+      <div><dt>模拟仓位</dt><dd id="paper-size">—</dd></div>
+      <div><dt>预计止损含成本</dt><dd id="paper-loss">—</dd></div>
+    </dl>
     <details>
-      <summary>设置模拟风险与成本</summary>
+      <summary>可选：仓位预算与成本</summary>
       <form id="paper-form" class="paper-form">
-        <label>单笔风险预算（USDT）<input id="paper-risk" type="number" inputmode="decimal" step="any" min="0.01" max="10000000" placeholder="填写预算"></label>
+        <label>单笔风险预算（USDT）<input id="paper-risk" type="number" inputmode="decimal" step="any" min="0.01" max="10000000" placeholder="可选，用于算仓位"></label>
         <label>手续费（bp／边）<input id="paper-fee" type="number" inputmode="decimal" step="any" min="0" max="200" value="5" required></label>
         <label>价差（bp／边）<input id="paper-spread" type="number" inputmode="decimal" step="any" min="0" max="200" value="1" required></label>
         <label>滑点（bp／边）<input id="paper-slip" type="number" inputmode="decimal" step="any" min="0" max="200" value="1" required></label>
         <button type="submit" class="paper-button">保存设置</button>
         <span class="dim" id="paper-save" role="status"></span>
       </form>
-      <p>参数仅存本机，开盘确认时锁定。纸面止损按手续费、价差与滑点估算，跳空成交可能超过预算。</p>
+      <p>仅填写仓位测算所需的预算和成本。设置存本机，开盘确认时锁定。跳空成交可能超过预算。</p>
     </details>
   </section>
 
@@ -237,6 +242,6 @@
   <div><span>60 分钟</span><strong id="dock-60">连接中</strong></div>
   <small id="dock-status"></small>
 </aside>
-<script type="module" src="./app.mjs?v=paper1"></script>
+<script type="module" src="./app.mjs?v=paper2"></script>
 </body>
 </html>

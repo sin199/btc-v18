@@ -138,7 +138,7 @@ export function createPaperDesk({storage,byId,settlement,stamp}) {
     return {version:1,clock:"CT/venue; 5m close OHLC, stop first; adjacent expiry trade",venue,records:complete};
   }
 
-  function render({venue,now,signal,ready,locked,note}) {
+  function render({venue,now,signal,ready,locked,note,reference}) {
     const recent=rows().filter(r=>r.plan.venue===venue);
     const open=recent.findLast(r=>r.plan.due>now && !ended(r));
     let plan=open?.plan, model=open?live(open):null;
@@ -154,13 +154,16 @@ export function createPaperDesk({storage,byId,settlement,stamp}) {
     byId("paper-action").className="action "+(plan?(plan.side===1?"up":"down"):"watch");
     byId("paper-note").textContent=accessError || (open ?
       (ready?"已有模拟仓位。原条件入场卡也会显示本根的新计划。":"使用已核验开盘成交。移动价随闭合柱更新。") : note);
+    byId("paper-market-price").textContent=reference ? value(reference.price,1)+" USDT" : "—";
+    byId("paper-market-source").textContent=reference ? reference.label+" · "+stamp(reference.t) : "等待交易所行情";
     byId("paper-levels").hidden=!plan;
+    byId("paper-reference").textContent=open?"核验入场价":"计算入场价带";
+    byId("paper-prices").classList.toggle("paper-pending",!plan);
     if (plan) {
-      byId("paper-entry").textContent=open?value(plan.entry,1)+" · "+(plan.side===1?"多":"空"):
-        value(plan.lower,1)+" – "+value(plan.upper,1);
-      byId("paper-reference").textContent=open?"模拟入场价":"入场价带";
+      byId("paper-entry").textContent=open?value(plan.entry,1)+" USDT · "+(plan.side===1?"多":"空"):
+        value(plan.lower,1)+" – "+value(plan.upper,1)+" USDT";
       byId("paper-stop").textContent=value(plan.stop,1)+" USDT";
-      byId("paper-tp1").textContent=value(plan.tp1,1)+" · 平 50%";
+      byId("paper-tp1").textContent=value(plan.tp1,1)+" USDT · 平 50%";
       byId("paper-tp2").textContent=value(plan.tp2,1)+" USDT";
       byId("paper-trail-price").textContent=model?value(model.paths.trail.stop,1)+" USDT":"1R 后下一根生效";
       byId("paper-expiry").textContent=stamp(plan.due);
@@ -168,9 +171,12 @@ export function createPaperDesk({storage,byId,settlement,stamp}) {
       byId("paper-loss").textContent=planRisk(plan.size===null?null:plan.size*plan.stopLoss);
       byId("paper-rr").textContent=value(plan.rr)+"R";
       byId("paper-model-note").textContent=open?
-        "费 "+plan.costs.fee+" bp · 价差 "+plan.costs.spread+" bp · 滑点 "+plan.costs.slip+" bp（每边）"+
-          (model.barThrough?" · 路径核到 "+stamp(model.barThrough):" · 等待首根已闭合路径"):
-        "开盘 "+stamp(plan.open)+" · 暂按信号参考价估计，确认后按模拟入场价计算。";
+        "已按核验入场价计算"+(model.barThrough?" · 路径核到 "+stamp(model.barThrough):" · 等待首根已闭合路径"):
+        "系统按参考收盘价 "+value(plan.entry,1)+" 自动计算 · 开盘 "+stamp(plan.open)+" 后按核验成交价重算。";
+    } else {
+      for (const field of ["entry","stop","tp1","tp2"]) byId("paper-"+field).textContent="—";
+      byId("paper-model-note").textContent=locked?"开盘核验通过后自动计算止损与止盈。":
+        "入场条件满足时自动计算价位。";
     }
     const paint=()=>{
       const side=Number(byId("paper-side").value);

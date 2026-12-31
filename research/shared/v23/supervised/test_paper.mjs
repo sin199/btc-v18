@@ -54,7 +54,7 @@ assert.equal(mirrored.paths.trail.fills[1].price,99.3);
 assert.ok(metrics([{result:staged},{result:simulate(r,gapBars,end)}],"fixed").drawdown>0);
 
 const nodes=new Map(), payload=new Map();
-const node=()=>({value:"0",children:[],append(child){this.children.push(child)},replaceChildren(){this.children=[]}});
+const node=()=>({value:"0",children:[],classList:{toggle(){}},append(child){this.children.push(child)},replaceChildren(){this.children=[]}});
 const $=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)};
 const store={get length(){return payload.size},key:i=>[...payload.keys()][i],
   getItem:k=>payload.get(k)??null,setItem:(k,v)=>payload.set(k,v)};
@@ -63,8 +63,18 @@ const desk=createPaperDesk({storage:()=>store,byId:$,settlement:async(v,at)=>{
   assert.equal(v,"okx");assert.equal(at,due);return end;
 },stamp:String});
 const draw=(now,patch={})=>desk.render({venue:"okx",now,signal:null,note:"等待",...patch});
-draw(t,{signal:{side:0}});
+draw(t,{signal:{side:0},reference:{price:100.6,t,label:"最新成交"}});
 assert.equal($("paper-action").textContent,"继续观望");
+assert.equal($("paper-market-price").textContent,"100.6 USDT");
+assert.equal($("paper-tp1").textContent,"—");
+draw(t,{signal:signal(),ready:true});
+assert.match($("paper-entry").textContent,/99.0.*101.0/);
+assert.equal($("paper-stop").textContent,"99.0 USDT");
+assert.match($("paper-tp1").textContent,/101.0 USDT/);
+assert.equal($("paper-tp2").textContent,"102.0 USDT");
+assert.equal($("paper-size").textContent,"填写预算后计算");
+draw(t,{signal:{side:0}});
+assert.equal($("paper-stop").textContent,"—");
 $("paper-risk").value="10";
 $("paper-form").onsubmit({preventDefault(){}});
 draw(t,{signal:signal(),ready:true});
@@ -78,6 +88,8 @@ assert.equal(desk.exportRows("okx").records[0].plan.costs.risk,10);
 desk.observe("okx",bars);
 draw(opened+1000);
 assert.equal($("paper-action").textContent,"模拟已入场");
+assert.equal($("paper-reference").textContent,"核验入场价");
+assert.equal($("paper-entry").textContent,"100.0 USDT · 多");
 desk.tick("okx",due+1000);
 await new Promise(resolve=>setImmediate(resolve));
 desk.tick("okx",due+1200);
