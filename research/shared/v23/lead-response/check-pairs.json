@@ -1,0 +1,11 @@
+{
+  "alerts": 614,
+  "block_days": 7,
+  "calendar_days": 730,
+  "changed_rows": 12,
+  "max_abs_error": 0.0,
+  "paired_rows": 10,
+  "seed": 2305,
+  "silent_days": 369,
+  "trials": 10000
+}

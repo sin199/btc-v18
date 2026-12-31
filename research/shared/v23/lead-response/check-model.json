@@ -1,0 +1,203 @@
+{
+  "agreement": 560,
+  "calls": 614,
+  "fallback": 0,
+  "fit_rows": 16,
+  "folds": [
+    {
+      "block": 4,
+      "cut": 1733011200000,
+      "first": 1701389400000,
+      "first_test_ms": 1733215800000,
+      "last": 1732406100000,
+      "latest_label_ms": 1732408269999,
+      "n": 50551,
+      "n_test": 25,
+      "trend": -1
+    },
+    {
+      "block": 4,
+      "cut": 1733011200000,
+      "first": 1701388800000,
+      "first_test_ms": 1733262600000,
+      "last": 1732405500000,
+      "latest_label_ms": 1732407669999,
+      "n": 52776,
+      "n_test": 27,
+      "trend": 1
+    },
+    {
+      "block": 5,
+      "cut": 1740787200000,
+      "first": 1709251200000,
+      "first_test_ms": 1741254900000,
+      "last": 1740174300000,
+      "latest_label_ms": 1740176469999,
+      "n": 50614,
+      "n_test": 54,
+      "trend": -1
+    },
+    {
+      "block": 5,
+      "cut": 1740787200000,
+      "first": 1709251800000,
+      "first_test_ms": 1740846600000,
+      "last": 1740182100000,
+      "latest_label_ms": 1740184269999,
+      "n": 52376,
+      "n_test": 40,
+      "trend": 1
+    },
+    {
+      "block": 6,
+      "cut": 1748736000000,
+      "first": 1717205700000,
+      "first_test_ms": 1748993700000,
+      "last": 1748130900000,
+      "latest_label_ms": 1748133069999,
+      "n": 50546,
+      "n_test": 28,
+      "trend": -1
+    },
+    {
+      "block": 6,
+      "cut": 1748736000000,
+      "first": 1717200000000,
+      "first_test_ms": 1748814900000,
+      "last": 1748119800000,
+      "latest_label_ms": 1748121969999,
+      "n": 52442,
+      "n_test": 56,
+      "trend": 1
+    },
+    {
+      "block": 7,
+      "cut": 1756684800000,
+      "first": 1725148800000,
+      "first_test_ms": 1756955100000,
+      "last": 1756079700000,
+      "latest_label_ms": 1756081869999,
+      "n": 50655,
+      "n_test": 28,
+      "trend": -1
+    },
+    {
+      "block": 7,
+      "cut": 1756684800000,
+      "first": 1725149400000,
+      "first_test_ms": 1756781100000,
+      "last": 1756079400000,
+      "latest_label_ms": 1756081569999,
+      "n": 52341,
+      "n_test": 34,
+      "trend": 1
+    },
+    {
+      "block": 8,
+      "cut": 1764547200000,
+      "first": 1733011200000,
+      "first_test_ms": 1764573000000,
+      "last": 1763942100000,
+      "latest_label_ms": 1763944269999,
+      "n": 51072,
+      "n_test": 57,
+      "trend": -1
+    },
+    {
+      "block": 8,
+      "cut": 1764547200000,
+      "first": 1733011800000,
+      "first_test_ms": 1764584100000,
+      "last": 1763938800000,
+      "latest_label_ms": 1763940969999,
+      "n": 51930,
+      "n_test": 49,
+      "trend": 1
+    },
+    {
+      "block": 9,
+      "cut": 1772323200000,
+      "first": 1740789300000,
+      "first_test_ms": 1772394000000,
+      "last": 1771718100000,
+      "latest_label_ms": 1771720269999,
+      "n": 51053,
+      "n_test": 37,
+      "trend": -1
+    },
+    {
+      "block": 9,
+      "cut": 1772323200000,
+      "first": 1740787200000,
+      "first_test_ms": 1772854500000,
+      "last": 1771711800000,
+      "latest_label_ms": 1771713969999,
+      "n": 51998,
+      "n_test": 40,
+      "trend": 1
+    },
+    {
+      "block": 10,
+      "cut": 1780272000000,
+      "first": 1748736000000,
+      "first_test_ms": 1780350900000,
+      "last": 1779665100000,
+      "latest_label_ms": 1779667269999,
+      "n": 51267,
+      "n_test": 28,
+      "trend": -1
+    },
+    {
+      "block": 10,
+      "cut": 1780272000000,
+      "first": 1748736300000,
+      "first_test_ms": 1781171700000,
+      "last": 1779666900000,
+      "latest_label_ms": 1779669069999,
+      "n": 51786,
+      "n_test": 36,
+      "trend": 1
+    },
+    {
+      "block": 11,
+      "cut": 1788220800000,
+      "first": 1756684800000,
+      "first_test_ms": 1788229200000,
+      "last": 1787613600000,
+      "latest_label_ms": 1787615769999,
+      "n": 51414,
+      "n_test": 37,
+      "trend": -1
+    },
+    {
+      "block": 11,
+      "cut": 1788220800000,
+      "first": 1756688100000,
+      "first_test_ms": 1788241800000,
+      "last": 1787615700000,
+      "latest_label_ms": 1787617869999,
+      "n": 51660,
+      "n_test": 38,
+      "trend": 1
+    }
+  ],
+  "models": {
+    "B": {
+      "long": 298,
+      "neighbors_checked": 157184,
+      "short": 316,
+      "ties_at_cutoff": 0,
+      "zero_vote_sums": 7
+    },
+    "Y": {
+      "long": 309,
+      "neighbors_checked": 157184,
+      "short": 305,
+      "ties_at_cutoff": 0,
+      "zero_vote_sums": 2
+    }
+  },
+  "ok": true,
+  "radii_checked": 1228,
+  "votes_checked": 2456
+}

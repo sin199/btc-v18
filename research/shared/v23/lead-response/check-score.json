@@ -1,0 +1,144 @@
+{
+  "Y": [
+    {
+      "both": 282,
+      "by_side": [
+        {
+          "first_hits": 225,
+          "hits": 337,
+          "n": 614,
+          "side": 0,
+          "strict": 153
+        },
+        {
+          "first_hits": 107,
+          "hits": 159,
+          "n": 309,
+          "side": 1,
+          "strict": 77
+        },
+        {
+          "first_hits": 118,
+          "hits": 178,
+          "n": 305,
+          "side": -1,
+          "strict": 76
+        }
+      ],
+      "coverage": {
+        "caught": 78,
+        "late": 43,
+        "silent": 10177,
+        "waves": 10314,
+        "wrong": 59
+      },
+      "funding": -0.00420037,
+      "gross": 2.20658088,
+      "joint": 104,
+      "lag": 3,
+      "net14": -11.78921875,
+      "net30": -27.78921875,
+      "upper": 111
+    },
+    {
+      "both": 282,
+      "by_side": [
+        {
+          "first_hits": 229,
+          "hits": 328,
+          "n": 614,
+          "side": 0,
+          "strict": 133
+        },
+        {
+          "first_hits": 118,
+          "hits": 159,
+          "n": 309,
+          "side": 1,
+          "strict": 66
+        },
+        {
+          "first_hits": 111,
+          "hits": 169,
+          "n": 305,
+          "side": -1,
+          "strict": 67
+        }
+      ],
+      "coverage": {
+        "caught": 75,
+        "late": 47,
+        "silent": 10185,
+        "waves": 10314,
+        "wrong": 54
+      },
+      "funding": -0.00617506,
+      "gross": 1.68980072,
+      "joint": 104,
+      "lag": 6,
+      "net14": -12.30402422,
+      "net30": -28.30402422,
+      "upper": 111
+    }
+  ],
+  "agree": 560,
+  "bp_atol": 1e-10,
+  "calls": 614,
+  "clocks": [
+    {
+      "fifth_minute": 26,
+      "flat": 1,
+      "fresh": 596,
+      "funding_events": 36,
+      "lag": 2,
+      "paths": 614,
+      "priced": 614,
+      "uncertain": 8
+    },
+    {
+      "fifth_minute": 20,
+      "flat": 1,
+      "fresh": 578,
+      "funding_events": 36,
+      "lag": 3,
+      "paths": 614,
+      "priced": 614,
+      "uncertain": 8
+    },
+    {
+      "fifth_minute": 23,
+      "flat": 1,
+      "fresh": 543,
+      "funding_events": 32,
+      "lag": 5,
+      "paths": 614,
+      "priced": 614,
+      "uncertain": 9
+    },
+    {
+      "fifth_minute": 33,
+      "flat": 0,
+      "fresh": 513,
+      "funding_events": 32,
+      "lag": 6,
+      "paths": 614,
+      "priced": 614,
+      "uncertain": 16
+    }
+  ],
+  "independent_market_paths": 2456,
+  "matched": {
+    "agree": 28,
+    "month": 336,
+    "paths": 8596,
+    "recent": 42,
+    "summary": 42,
+    "waves": 42
+  },
+  "ok": true,
+  "reconstructed_waves": {
+    "primary": 13418,
+    "recent": 2479
+  },
+  "test_waves": 10314
+}
