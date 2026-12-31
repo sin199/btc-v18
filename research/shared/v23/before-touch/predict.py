@@ -83,7 +83,7 @@ def main(folder, arc, out):
     p, s = bars(folder, "perp"), bars(folder, "spot")
     q, grid = pool(p, s)
     check(q.t.diff().dropna().ge(60*M).all(), "cooldown")
-    calls, fits, cuts = forecast(q, p[(CUT[0]-EPOCH)//M:], quotes(arc, p))
+    calls, fits, cuts = forecast(q, p[(CUT[0]-EPOCH)//M-1:], quotes(arc, p))
     out.mkdir()
     for name, frame in (("calls", calls), ("grid", grid), ("fit", fits), ("thresholds", cuts)):
         save(frame, out, name)

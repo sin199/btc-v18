@@ -38,7 +38,14 @@ class Clock(unittest.TestCase):
         self.bad = np.zeros(40, bool)
 
     def value(self):
-        return observe(self.q, 2, self.bars, (self.p, self.ms, self.bad)).iloc[0]
+        return observe(self.q, 2, np.vstack([self.bars[0], self.bars]), (self.p, self.ms, self.bad)).iloc[0]
+
+    def test_first_reference_never_wraps(self):
+        self.q["t"] = CUT[0]
+        self.bars[-1, 3] = 9000
+        self.assertEqual(self.value().fresh, 1)
+        with self.assertRaisesRegex(ValueError, "prior bar"):
+            observe(self.q, 2, self.bars, (self.p, self.ms, self.bad))
 
     def test_boundary(self):
         self.assertEqual(self.value().usable_side, 1)

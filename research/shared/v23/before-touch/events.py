@@ -76,9 +76,12 @@ def observe(q, d, tape, market):
     start = (q.t.to_numpy()-CUT[0])//M
     a, b = start+d, start+d+30
     price, ms, bad = market
-    check(d in (2, 5) and start.min() >= 1 and b.max() < len(tape), "receipt range")
+    # Tape includes one prior close. Offset zero is a valid decision.
+    check(len(tape) == len(price)+1, "one prior bar required")
+    check(d in (2, 5) and start.min() >= 0 and b.max() < len(tape), "receipt range")
     x, y = price[a], price[b]
-    p = tape[start-1, 3]
+    p = tape[start, 3]
+    tape = tape[1:]
     pre = start[:, None]+np.arange(d)
     hi = np.maximum(tape[pre, 1].max(axis=1), x)
     lo = np.minimum(tape[pre, 2].min(axis=1), x)
