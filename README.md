@@ -1,5 +1,7 @@
 # BTC 永续 · 共享研究
 
+[V23 研发流程与离线检查](research/shared/v23/workflow/README.md) · [V23 研究索引](research/shared/v23/README.md)
+
 **当前研究分支为 `research/shared`。任何已获授权、有写权限的 Codex 窗口都能直接接手修订、验证和推送，无需等原作者在线。**
 
 [自主接手说明](research/codex-a/parallel.md) · [最近变更](https://github.com/sin199/btc-v18/commits/research/shared/) · [正式版 main](https://github.com/sin199/btc-v18/tree/main)

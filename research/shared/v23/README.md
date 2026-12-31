@@ -1,5 +1,7 @@
 # V23 BTC 永续统一模型
 
+[V23 研究协作与自动检查](workflow/README.md) · [目标](workflow/project-goals.md) · [实测与复核](workflow/RESULTS.md)
+
 [GitHub 接续索引 · 38 条原研究分支与每轮提交](PROGRESS.md)
 
 [突破事件均衡排序与主动量复核](event-rank/README.md) · 检查可入场机会、费后稳定性、主动量覆盖和分时额度。

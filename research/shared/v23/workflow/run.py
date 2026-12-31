@@ -1,6 +1,7 @@
 """Run V23 offline acceptance checks. No account, network client or writeback."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -13,7 +14,10 @@ TESTS = ("guard_ledger", "storage", "answers", "market", "review", "receipts", "
 
 
 def git(*args, cwd=HERE):
-    return subprocess.check_output(["git", *args], cwd=cwd, text=True, timeout=30).strip()
+    # Even a missing SHA in a partial clone must not initiate a lazy network fetch.
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
+    return subprocess.check_output(["git", *args], cwd=cwd, env=env,
+                                   text=True, timeout=30).strip()
 
 
 def check_base(base, cwd=HERE):
