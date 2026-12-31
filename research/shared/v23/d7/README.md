@@ -88,3 +88,15 @@ python -B audit_workbook.py "$bundle" "$result" "$workbook"
 ```
 
 audit_workbook.py 在写出后重新打开文件，核对主判概览、逐个位置、各档原判、正确性和每一组相邻成交信息。它与主报告共用数据，未检查每款客户端的渲染效果。测试用临时记录与正式发布严格分开。
+
+## 只读研究页
+
+在包含工作簿和证据包的提交完成后，从同一版数据生成 `V23-D7.html`。研究页面与本站当前方向、手机浏览器存储均分开。模型与行情只来自已审计原件，打开页面、切换筛选、下载表格都不联网重新评分。下载附件使用明确提交的 GitHub 公开文件。浏览器导出仅生成当前筛选的研究行。
+
+```sh
+python -B test_reader.py
+python -B reader_page.py "$bundle" "$result" "$diagnostics" "$page" --index "$index" --commit "$attachments_sha" --root results
+node test_reader.mjs "$page"
+```
+
+`--root` 下的 V23-OKX-D7-evidence.zip、V23-OKX-D7.xlsx 要与指定已推送提交的字节一致。内部测试只在临时目录运行 `--preview`，不提供附件链接。交互回归用合成 DOM 执行实际脚本，检查 576 个筛选组合及最多 96 份导出。它不涵盖手机排版、内嵌浏览器下载限制或连接质量。

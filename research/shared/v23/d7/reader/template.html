@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>V23 · OKX 方向前瞻复核</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="row">
+    <div class="brand"><span class="symbol" aria-hidden="true">₿</span>V23 <i>/</i> 前瞻研究</div>
+    <span class="tag">@@BADGE@@</span>
+  </div>
+  <h1>BTC 永续方向复核</h1>
+  <p class="lead">OKX · BTC-USDT-SWAP <span>北京时间</span></p>
+  <p class="date">2026-12-31 17:00 至 2027-01-01 15:00</p>
+  <p class="boundary">本页只读研究机提前保存的原判。与手机首显和本机成绩分开，未模拟手机中途撤回。币安接口返回 HTTP 451，未核验。</p>
+  <nav aria-label="报告导航"><a href="#verdict">结果</a><a href="#compare">对比</a><a href="#evidence">逐条核查</a><a href="#notes">证据包</a></nav>
+</header>
+<noscript>交互明细需要 JavaScript。可直接查看下方汇总和配套证据包。</noscript>
+<section id="verdict" class="card hero">
+  <div class="eyebrow">预先约定的两项检验</div>
+  <h2>@@TITLE@@</h2>
+  <p>G3 从签发后第 2、5 分钟分别取起价，再各持满 30 分钟。</p>
+  <div class="pair">@@DELAYS@@</div>
+  <div class="pillars">@@SCOPE@@</div>
+  <p>各期结果高度重叠。一次不足一天的窗口无法确定稳定胜率。</p>
+  <details>
+    <summary>为什么得到这个结论？</summary>
+    <div class="scroll">@@GATE@@</div>
+    <p>两档的所有条件都要成立。过关只支持追加验证。共同表态时与 G2 比，其余基准与 G3 自己表态的同一批比。</p>
+  </details>
+</section>
+<section class="card">
+  <h2>签发当时的报价起算</h2>
+  <p>各模型按自己的表态计算，显示正确数 / 已核数和准确率。</p>
+  @@NOW@@
+  <p>两版给出方向的时点不完全相同。请同时看下方共同表态的差值、缺测数和覆盖率。</p>
+</section>
+<section id="compare" class="card">
+  <div class="row"><h2>同批比较</h2><span class="small">持平计错</span></div>
+  <div class="inputs">
+    <label>持有时间<select id="h"><option value="30">30 分钟</option><option value="45">45 分钟</option><option value="60">60 分钟</option></select></label>
+    <label>起价规则<select id="clock"><option value="display">签发报价</option><option value="first">签发后首笔</option><option value="delay2">晚 2 分钟</option><option value="delay5">晚 5 分钟</option></select></label>
+    <label>样本<select id="scope"><option value="all">全部</option><option value="separate">错开持有期</option></select></label>
+    <label>重点查看<select id="model"><option value="g2">G2 对照</option><option value="g3">G3 候选</option><option value="d1">D1 原始</option><option value="d7">D7 原始</option></select></label>
+  </div>
+  <div id="selected" aria-live="polite"></div>
+  <div class="sub" id="common"></div>
+  <details open><summary>同一批记录，固定看涨或看跌能对多少？</summary><div id="baselines"></div></details>
+  <details><summary>多空分布与模拟计费</summary><div id="sides"></div></details>
+  <p id="sampling"></p>
+</section>
+<section class="card">
+  <div class="eyebrow" id="extra-scope"></div>
+  <h2>连续同向与剩余空间</h2>
+  <p>本区按所选模型和期限的全部签发报价分析，另比较三档都核到的同批记录。</p>
+  <div id="pattern"></div>
+  <details><summary>上涨时误判跌了几次？</summary><div id="regime"></div></details>
+  <details><summary>前五分钟过后还剩多少？</summary><div id="remaining"></div></details>
+</section>
+<section class="card" id="evidence">
+  <div class="row"><h2>逐条核查</h2><a href="#compare">调整期限</a></div>
+  <p id="detail-scope"></p>
+  <div class="inputs">
+    <label>筛选记录<select id="filter"><option value="all">全部位置</option><option value="correct">判对</option><option value="wrong">判错或持平</option><option value="watch">观望</option><option value="missing">取价缺测</option><option value="absent">缺输入或漏发</option></select></label>
+    <label>跳到匹配项<select id="slot" aria-label="签发序号和北京时间"></select></label>
+  </div>
+  <div class="row pager"><button id="prev">上一条</button><span id="page" aria-live="polite"></span><button id="next">下一条</button></div>
+  <div id="proof"></div>
+  <button id="export" class="download">导出筛选结果 CSV</button>
+  <p>导出只包含当前筛选的研究记录。完整逐笔、前笔、原始响应和收据在证据包中。</p>
+</section>
+<section id="notes" class="card">
+  <h2>证据与边界</h2>
+  <p>每根收盘后 90 秒内只接受一份同所签发，起价的成交不早于收盘，价龄至多五秒。延迟终点按签发毫秒加延迟和期限计算。每个目标都须有严格早于它的前笔及其后编号相邻的首笔，后者最多迟 15 秒。</p>
+  <p>前四组文件和收据的摘要在首个 30 分钟目标之前公开。其余为本机签发留存。两个核验实现由同一研究窗口编写，不能证明第三方授时。</p>
+  <p>每五分钟取样无法还原两点之间的所有波动，途中最好价差不可当作实际成交利润。费用用两种双边总摩擦假设，跨资金时点时计同所实际费率及标记收盘近似值。</p>
+  <p>G2 是对照规则，G3 是候选规则。D1 和 D7 保留筛选前的原始方向。观望、缺输入和漏发都不能算成正确。</p>
+  <div id="archive">@@LINKS@@</div>
+  <p class="hash">@@HASH@@</p>
+  <p>证据截止于北京时间 @@CUTOFF@@。仅供模拟研究，未接入账户或下单。</p>
+</section>
+<footer><span>V23 · OKX 研究记录</span> <a href="#verdict">回到结果 ↑</a></footer>
+</main>
+<script type="application/json" id="dataset">@@DATA@@</script>
+<script>@@APP@@</script>
+</body>
+</html>
