@@ -44,6 +44,8 @@ python -B windows.py "$out/windows.json"
 cmp windows.json "$out/windows.json"
 python -B frequency.py "$out/overlap.json"
 cmp overlap.json "$out/overlap.json"
+python -B agreement.py "$out/agreement.json"
+cmp agreement.json "$out/agreement.json"
 python -B sensitivity.py "$out/impact"
 diff -qr impact "$out/impact"
 python -B availability.py inputs/early "$f" "$out/transfer"
@@ -55,4 +57,15 @@ python -B build_study.py "$out/study.html"
 cmp results/study.html "$out/study.html"
 node test_study.mjs "$out/study.html"
 node test_field_display.mjs
+(
+  cd ../supervised
+  node test_c1_live.mjs
+  node test_guard_ledger.mjs
+  node test_market.mjs
+  node --experimental-vm-modules test_live.mjs
+  python -B test_direction.py
+  python -B test_d6.py
+  python -B test_local_live.py
+  python -B test_observe.py
+)
 printf '%s\n' 'Verified historical models, walks, entries, cost checks, bands, earlier windows and local study.'

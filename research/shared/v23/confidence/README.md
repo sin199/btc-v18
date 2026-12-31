@@ -10,6 +10,7 @@ C1 按预测前的量价强度筛选 V23 已有方向，保留弱信号、分歧
 |---|---|
 | 哪些方向值得再核对 | [原计划](PLAN.md)、[开发选择](weights/selection.json)、[全年与两所短窗](HISTORY.md) |
 | 强度和命中率怎样对应 | [分档方案](CALIBRATION.md)、[分档表现与误差](BANDS.md) |
+| 三个期限都确认会更准吗 | [同一时点的比较](AGREEMENT.md)、[对方向和模拟入场的影响](AGREEMENT-RESULTS.md) |
 | 多次提醒是否重复 | [首条与重叠的定义](FREQUENCY.md)、[多空和延迟对照](CLUSTERS.md) |
 | 20 小时里没有入场是否常见 | [时段定义](WINDOWS.md)、[历史次数及被拦截的原因](WINDOW-RESULTS.md) |
 | 为什么判对也可能亏 | [幅度、逐分路径、延迟和资金费](COSTS.md)、[第二种入场办法的负结果](Q1-RESULTS.md) |

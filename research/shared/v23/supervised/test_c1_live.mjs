@@ -62,6 +62,11 @@ const readTape=async venue=>gunzipSync(await read('../joint-target/inputs/'+venu
     const [t,...f]=line.split(',').map(Number);
     return {venue,t,...Object.fromEntries(keys.map((k,i)=>[k,f[i]]))};
   });
+const historical=JSON.parse(await read('../confidence/agreement.json')).year;
+assert.equal(historical.all.triple.now.hits,2822);
+assert.equal(historical.all.triple.now.n,4925);
+assert.equal(historical.all.agree.now.hits,3149);
+assert.equal(historical.all.agree.now.n,5539);
 const rows=new Map();
 const ui={$:id=>{if(!rows.has(id)) rows.set(id,{}); return rows.get(id);},amount:n=>n.toFixed(2),stamp:String};
 for(const venue of ['okx','bn']) {
@@ -130,10 +135,22 @@ for(const venue of ['okx','bn']) {
     const veto=waitLimit(side,q.price,issue.guard.limitBp,stop);
     assert.ok(ui.$('c1-veto').textContent.includes(veto.toFixed(2)));
     assert.match(ui.$('c1-veto').textContent,side>0?/跌至/:/升至/);
+    if(venue==="okx"){
+      assert.equal(ui.$('same-horizons').hidden,false);
+      assert.match(ui.$('same-horizons').textContent,/2,822 \/ 4,925.*57\.30%/);
+      const one=structuredClone(issue);
+      one.guard.c1.groups[2]='aligned';
+      renderConfidence(ui,{...state,group:one,record:null,decision:null});
+      assert.match(ui.$('same-horizons').textContent,/3,149 \/ 5,539.*56\.85%/);
+      renderConfidence(ui,{...state,withdrawn:[false,true,false]});
+      assert.equal(ui.$('same-horizons').hidden,true);
+      assert.equal(ui.$('same-horizons').textContent,'');
+    } else assert.doesNotMatch(ui.$('same-horizons').textContent,/OKX|4,925|5,539/);
     const noVote=structuredClone(issue);
     noVote.guard.c1.scores[0]*=-1;
     noVote.guard.c1.groups[0]="split";
     renderConfidence(ui,{...state,group:noVote,record:null,decision:null});
+    assert.equal(ui.$('same-horizons').hidden,true);
     assert.equal(ui.$('focus-direction').textContent,'分歧 · 观望');
     assert.match(ui.$('focus-reason').textContent,side>0?/G2 偏多，C1 偏空/:/G2 偏空，C1 偏多/);
     assert.equal(ui.$('gate-vote').className,'hold');
@@ -161,6 +178,7 @@ for(const venue of ['okx','bn']) {
         assert.equal(ui.$('gates').hidden,true);
         assert.equal(ui.$('gate-rank').textContent,'—');
         assert.equal(ui.$('alert-cluster').hidden,true);
+        assert.equal(ui.$('same-horizons').hidden,true);
         assert.equal(ui.$('strength-cost').hidden,true);
       }
     }

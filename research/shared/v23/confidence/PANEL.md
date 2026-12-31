@@ -14,6 +14,8 @@
 
 6. 在历史复盘选择 OKX 一年，展开「等 20 小时，有几次入场机会？」查看[固定时段统计](WINDOW-RESULTS.md)。下拉框按北京时间选日。缺格时整段独立标记，日期表采用固定的每边 7 bp，不随逐笔回放的费用按钮变化。
 
+7. 在 OKX 一年或 11 天的 30 分钟复盘里展开「三个期限都确认，30 分钟会更准吗」，可分别看全部和首次，起价选收盘或下一次开盘。当前看板在三个期限同向且 30 分钟精选时提醒行情重叠。用 [三项对照](AGREEMENT-RESULTS.md) 核对历史差异。
+
 ## 现场与历史的差异
 
 - [历史主窗](HISTORY.md)方向以收盘价计。历史计划沿用[冻结办法](PLAN.md)。现场额外核对等候柱相对起点的整柱最差价格，触及方向界限也会取消。方向判定和条件计划分开。触线取消条件并不删除方向分母。[Q1 补充模型](Q1-RESULTS.md)只展示历史对照。
@@ -29,6 +31,7 @@ sha256sum -c OBSERVE.sha256
 python -B build_study.py /tmp/C1-study.html
 cmp /tmp/C1-study.html results/study.html
 node test_study.mjs
+node test_field_display.mjs
 python -B test_portable.py -v
 python -B portable.py /tmp/V23-C1.zip
 cd ../supervised

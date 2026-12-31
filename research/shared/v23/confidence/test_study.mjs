@@ -41,6 +41,10 @@ assert.match(node('level-calibration').textContent,/0\.000437/);
 assert.match(node('distribution').textContent,/11\.29/);
 assert.match(node('sensitivity').textContent,/185.*361/);
 const change=(id,value)=>{node(id).value=String(value);node(id).onchange()};
+assert.equal(node("agreement").hidden,false);
+assert.match(node("agree-rows").innerHTML,/3,171 \/ 5,572.*3,149 \/ 5,539.*2,822 \/ 4,925.*57\.30%/);
+assert.match(node("agree-comparison").textContent,/349 .*298 .*0\.39 .*−0\.12 至 \+0\.91/);
+assert.match(node("agree-plans").textContent,/268 .*37 .*231 .*43 /);
 assert.equal(node("clusters").hidden,false);
 assert.match(node("cluster-body").innerHTML,/1,248 \/ 2,190.*56\.99%.*560/);
 assert.match(node("cluster-bands").innerHTML,/573 \/ 986.*324.*249/);
@@ -94,6 +98,18 @@ for(const [tag,c] of Object.entries(list.history)){
   for(const button of node('horizons').buttons){
     button.onclick();
     const h=button.dataset.h, results=c.calls[h], t=results.groups.select;
+    assert.equal(node("agreement").hidden,!["okx-year","okx-recent"].includes(tag)||h!=="30");
+    if(!node("agreement").hidden){
+      for(const sample of ["first","all"])for(const start of ["later","now"]){
+        change("agree-sample",sample);change("agree-start",start);
+        for(const part of ["selected","agree","triple"]){
+          const row=c.agreement[sample][part][start];
+          assert.ok(node("agree-rows").innerHTML.includes(row.hits.toLocaleString("en-US")+" / "+row.n.toLocaleString("en-US")));
+        }
+        assert.equal(node("agree-comparison").textContent.includes("95%"),start==="now"&&tag==="okx-year");
+        checkText("agree-rows","agree-comparison","agree-plans");
+      }
+    }
     assert.equal(node('amplitude').hidden,tag!=='okx-year'||h!=='30');
     assert.equal(node('clusters').hidden,!['okx-year','bn-hold90'].includes(tag)||h!=='30');
     if(!node('clusters').hidden) {

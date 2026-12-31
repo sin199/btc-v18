@@ -254,6 +254,18 @@ def watch_counts(history, proof):
 def build(dest):
     data = dict(history=history(), proof=field_data(HERE/'new-window'))
     data['clusters'] = clusters(data['history'])
+    together = json.loads(source(HERE/'agreement.json',
+        'c8463e897b493c48f571819975b98339c0c114f418b6f02e8e035161f319fb8c'))
+    for key,rows in together.items():
+        hist = data['history']['okx-'+key]
+        control = hist['calls'][30]['groups']['select']
+        full = rows['all']['selected']['now']
+        check((full['n'],full['hits']) == (control['n'],control['hits']) and
+              hist['count'] == rows['n'], 'agreement control')
+        check(all((v['issues'],v['n'],v['wins']) ==
+                  (hist['entry']['issues'],hist['entry']['fills'],hist['entry']['wins'])
+                  for v in rows['plans'].values()), 'plan alignment changed')
+        hist['agreement'] = rows
     data['opportunities'] = watch_counts(data['history'], data['proof'])
     annual = load(HERE/'impact/metrics.json')['year']
     a = annual['direction']['selected']['both']

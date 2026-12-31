@@ -93,6 +93,21 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right
     <details class="rule"><summary>连续信号和入场延迟的影响</summary><p id="sensitivity"></p>
      <p>以上幅度分析固定基准成本。下方按下一根开盘、目标和结构失效重算模拟收益，时点不同。</p></details>
   </section>
+  <details id="agreement" class="panel section" hidden>
+    <summary>三个期限都确认，30 分钟会更准吗</summary>
+    <div class="row between wide">
+      <label>取样<select id="agree-sample"><option value="all">全部 30 分钟精选</option><option value="first">只看本轮首次</option></select></label>
+      <label>起价<select id="agree-start"><option value="now">信号收盘</option><option value="later">五分钟后开盘</option></select></label>
+    </div>
+    <p class="small">以下各行逐步增加条件，只看原来的 30 分钟方向，终点固定在信号后 30 分钟。按每边 7 bp 测算。首次要求前五个收盘均有记录且无 30 分钟精选。</p>
+    <div class="scroll"><table aria-label="同一时点增加期限确认后的方向与费用">
+      <thead><tr><th>保留的信号</th><th>命中 / 已给方向</th><th>命中率</th><th>超过费用</th><th>净均值 bp</th></tr></thead>
+      <tbody id="agree-rows"></tbody>
+    </table></div>
+    <p id="agree-comparison" class="wide"></p>
+    <p id="agree-plans" class="small"></p>
+    <p class="small">多项判断共用行情。相同方向不能当成多条独立证据。该对照不改变入场条件。</p>
+  </details>
   <details id="clusters" class="panel section" hidden>
     <summary>重复提醒算几次机会</summary>
     <div class="row between wide">
@@ -251,7 +266,27 @@ function reminderStudy(){
       "</td><td>"+fmt(r.net_wins)+"</td></tr>";
   }).join(""));
 }
+function agreementStudy(){
+  const stats=dataset.agreement;
+  $("agreement").hidden=!stats||h!==30;
+  if(!stats||h!==30)return;
+  const sample=$("agree-sample").value||"all", start=$("agree-start").value||"now";
+  const rows=stats[sample], a=rows.selected[start], b=rows.triple[start];
+  html("agree-rows",[["selected","30 分钟精选"],["agree","再要求 G2 三项同向"],["triple","再要求三项都精选"]].map(([k,label])=>{
+    const r=rows[k][start];
+    return "<tr><th scope='row'>"+label+"</th><td>"+count(r)+"</td><td>"+rate(r)+
+      "</td><td>"+fmt(r.net_wins)+"</td><td>"+signed(r.net_mean)+"</td></tr>";
+  }).join(""));
+  const delta=rows.triple.delta_ci?.hit, ci=start==="now"&&delta?
+    "按七日分块配对的 95% 区间为 "+delta.map(x=>signed(x*100)).join(" 至 ")+" 个百分点。":"";
+  text("agree-comparison","第三行比第一行少 "+fmt(a.hits-b.hits)+" 个正确判断、"+fmt(a.n-a.hits-b.n+b.hits)+
+    " 个错误判断，命中率变化 "+signed(100*(b.rate-a.rate))+" 个百分点。"+ci);
+  const p=stats.plans.triple;
+  text("agree-plans","单独核对原计划。这个窗口全部 "+p.issues+" 个候选本来就满足三项同向且都精选。"+
+    p.cancelled+" 个取消，"+p.n+" 次进入模拟，"+p.wins+" 次扣费盈利。上方取样与起价只影响方向对照。");
+}
 function describe(){
+  agreementStudy();
   reminderStudy();
   showBands();
   distance();
@@ -467,6 +502,7 @@ multi("costs","cost",v=>{
 });
 $("period").onchange=setHistory;
 $("cluster-side").onchange=$("cluster-start").onchange=reminderStudy;
+$("agree-sample").onchange=$("agree-start").onchange=agreementStudy;
 $("which").onchange=$("side").onchange=()=>filterCases();
 $("choice").onchange=()=>{at=+$("choice").value;displayCase()};
 $("prev").onclick=()=>{if(at>0){at--;displayCase()}};

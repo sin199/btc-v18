@@ -275,6 +275,15 @@ export function renderConfidence(ui,state) {
     tag.key==="unknown"?"本机前五根记录不全，首次与否待核。":
     "与 "+tag.minutes+" 分钟前的"+(tag.same?"同向":"反向")+"精选重叠，不重复增加把握。");
   $("alert-cluster").hidden=!tag;
+  const together=type==="select"&&side&&group.calls.length===3&&group.calls.every(
+    (call,i)=>!withdrawn[i]&&call.shown===side);
+  const triple=together&&c.groups.every(g=>g==="select");
+  const sameStudy=venue==="okx"&&history?.n===104976&&long?.n===5572&&long?.hits===3171;
+  const counts=triple?"同向且都精选的 30 分钟命中 2,822 / 4,925（57.30%）。":
+    "30 分钟精选且三个方向一致时，30 分钟命中 3,149 / 5,539（56.85%）。";
+  text("same-horizons",!together?"":(triple?"三项同向且都精选。":"三项 G2 同向。")+
+    "三个期限共用行情，只算一次判断。"+(sameStudy?"OKX 全年"+counts+"与 30 分钟精选整体的差异尚不明确。":""));
+  $("same-horizons").hidden=!together;
   const ref30=fine30&&state.overlap?.(venue,type,c.levels[0]);
   const statsOK=ref30?.band?.n>0&&ref30.band.n===fine30.n&&ref30.band.hits===fine30.hits;
   text("strength-cost",statsOK?"同档 "+fmtN(ref30.band.net_wins)+" / "+fmtN(ref30.band.n)+
