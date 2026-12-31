@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "pool": "AUV",
+      "floor": 480,
+      "groups": 8,
+      "n": 496,
+      "hits": 276,
+      "rate": "69/124",
+      "relaxed": "5899/10560"
+    },
+    {
+      "pool": "AUV",
+      "floor": 670,
+      "groups": 8,
+      "n": 670,
+      "hits": 362,
+      "rate": "181/335",
+      "relaxed": "733/1340"
+    },
+    {
+      "pool": "ADUV",
+      "floor": 480,
+      "groups": 16,
+      "n": 485,
+      "hits": 275,
+      "rate": "55/97",
+      "relaxed": "1199/2096"
+    },
+    {
+      "pool": "ADUV",
+      "floor": 670,
+      "groups": 16,
+      "n": 670,
+      "hits": 368,
+      "rate": "184/335",
+      "relaxed": "743/1340"
+    },
+    {
+      "pool": "ADUVG",
+      "floor": 480,
+      "groups": 32,
+      "n": 480,
+      "hits": 279,
+      "rate": "93/160",
+      "relaxed": "7/12"
+    },
+    {
+      "pool": "ADUVG",
+      "floor": 670,
+      "groups": 32,
+      "n": 670,
+      "hits": 375,
+      "rate": "75/134",
+      "relaxed": "151/268"
+    }
+  ],
+  "mismatches": []
+}
