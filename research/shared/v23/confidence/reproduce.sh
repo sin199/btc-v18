@@ -40,6 +40,8 @@ done
 diff -qr q1results "$out/q1results"
 python -B calibration.py "$f" "$out/bands.json"
 cmp bands.json "$out/bands.json"
+python -B windows.py "$out/windows.json"
+cmp windows.json "$out/windows.json"
 python -B frequency.py "$out/overlap.json"
 cmp overlap.json "$out/overlap.json"
 python -B sensitivity.py "$out/impact"

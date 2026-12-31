@@ -153,6 +153,13 @@ function renderField(f){
       const v=f.entries[k], a=v.net;
       return `<tr><td>${modalities[k]}</td><td>${v.n}</td><td>${a.n}</td><td>${ratio(a.wins,a.n)}</td><td>${bp(a.mean)}</td><td>${a.pf==null?"—":a.pf.toFixed(2)}</td></tr>`;
     }).join(""));
+    if(f.gate_counts){
+      const p=f.gate_counts.passed;
+      text("field-funnel","按实际签发的 "+p.observed+" 格检查 C1。30 分钟强度达前 2% 的有 "+p.strong+
+        " 格，其中 45 分钟也同向 "+p.aligned+" 格，经过冷却剩 "+p.spaced+" 格，仍有名额 "+p.quota+
+        " 格，获 G2 确认 "+p.admitted+" 格。开盘前有回执的 C1 计划 "+f.gate_counts.plans_before_open+
+        " 个。缺测 "+f.gate_counts.missing+" 格未计为观望。");
+    }
     const v=f.entries.c1;
     const why=Object.entries(v.status).filter(([k])=>k!=="filled").map(([k,n])=>terminal[k]+" "+n+" 次").join("，");
     text("field-counts",!v.n?"观察期间没有 C1 条件计划。没有入场样本，无法估计盈利概率。":

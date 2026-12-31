@@ -67,9 +67,30 @@ const checkChart=id=>{
   }
 };
 const list=JSON.parse(node('evidence').textContent);
+const w=list.opportunities.windows;
+assert.equal(node("watch-counts").hidden,false);
+assert.match(node("watch-total").textContent,/353 .*192 .*215 .*60\.91%.*11/);
+assert.match(node("watch-agreement").textContent,/2,225.*2,225/);
+assert.match(node("watch-histogram").innerHTML,/215<.*80<.*38<.*19<.*1</);
+assert.equal((node("watch-day").innerHTML.match(/<option /g)||[]).length,364);
+assert.match(node("watch-day").innerHTML,/2025-12-17.*2026-01-15 · 不完整.*2026-12-15/);
+const counts=Object.fromEntries(Object.keys(w.bins).map(k=>[k,[0,0,0,0,0]]));
+for (const [i,r] of w.rows.entries()) {
+  change("watch-day",i);
+  if(!r.complete) {
+    assert.match(node("watch-day-note").textContent,/228 \/ 240 格/);
+    continue;
+  }
+  assert.deepEqual(node("watch-day-note").textContent.match(/\d+/g).map(Number),
+    ["selected","admitted","filled","won"].map(k=>r[k]));
+  for(const k of Object.keys(counts)) counts[k][Math.min(4,r[k])]++;
+}
+assert.deepEqual(counts,w.bins);
+change("watch-day",0);
 let n=0;
 for(const [tag,c] of Object.entries(list.history)){
   change('period',tag);
+  assert.equal(node("watch-counts").hidden,tag!=='okx-year');
   for(const button of node('horizons').buttons){
     button.onclick();
     const h=button.dataset.h, results=c.calls[h], t=results.groups.select;

@@ -114,6 +114,7 @@ for(const venue of ['okx','bn']) {
     renderConfidence(ui,state);
     assert.equal(ui.$('c1-plan').hidden,false);
     assert.equal(ui.$('gates').hidden,false);
+    assert.equal(ui.$('historical-cost').textContent.includes('353 个时段中 215 个没有模拟入场'),venue==='okx');
     assert.match(ui.$('alert-cluster').textContent,/记录不全/);
     assert.match(ui.$('strength-cost').textContent,venue==="okx"?/249 \/ 986/:/45 \/ 187/);
     renderConfidence(ui,{...state,book:visible});

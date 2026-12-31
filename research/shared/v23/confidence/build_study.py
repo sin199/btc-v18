@@ -210,9 +210,30 @@ def clusters(history):
     return result
 
 
+def watch_counts(history, proof):
+    from windows import field
+    annual = json.loads(source(HERE/'windows.json',
+        '4a80112f5549eb3babe28b4de00b5d5754d8e7111b924df707566f0a353d3e9f'))
+    counts = annual['passed']
+    e = history['okx-year']['entry']
+    check((counts['admitted'], counts['filled'], counts['won'], counts['selected']) ==
+          (e['issues'], e['fills'], e['wins'], history['okx-year']['calls'][30]['groups']['select']['n']),
+          'annual window denominator')
+    check(annual['first']['guard'] == e['stages']['no_confirmation']
+          and annual['first']['spacing'] == e['stages']['spacing'], 'annual gate accounting')
+    if proof:
+        current = field(proof)
+        check(current == load(HERE/'new-window/windows.json'), 'field stage counts differ')
+        check(current['passed']['selected'] == proof['stats']['30']['all']['select']['calls'],
+              'field selection mismatch')
+        proof['gate_counts'] = current
+    return annual
+
+
 def build(dest):
     data = dict(history=history(), proof=field_data(HERE/'new-window'))
     data['clusters'] = clusters(data['history'])
+    data['opportunities'] = watch_counts(data['history'], data['proof'])
     annual = load(HERE/'impact/metrics.json')['year']
     a = annual['direction']['selected']['both']
     b = data['history']['okx-year']['calls'][30]['groups']['select']

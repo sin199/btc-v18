@@ -300,7 +300,7 @@ export function renderConfidence(ui,state) {
   text("history-summary",long?.n?"30 分钟精选 "+rate(long)+"（"+count(long)+"），G2 全部 "+rate(base)+
     "（"+count(base)+"）。精选覆盖所有时点的 "+pct(long.coverage)+"。":"等待历史资料校验。");
   text("historical-cost",venue==="okx"&&history?.n===104976?
-    "OKX 一年精选的 30 分钟绝对变动中位数为 11.29 bp。按收盘至收盘、单边 7 bp 计算，1,351 / 5,572 次超过成本。每日只留首个精选则方向命中 185 / 361。":"");
+    "OKX 一年精选的 30 分钟绝对变动中位数为 11.29 bp。按收盘至收盘、单边 7 bp 计算，1,351 / 5,572 次超过成本。每日只留首个精选则方向命中 185 / 361。按北京时间每天 01:00 至 20:55 的完整 20 小时统计，353 个时段中 215 个没有模拟入场。强信号中的 30 和 45 分钟方向高度相关，同向不能算两次独立确认。":"");
   text("history-ci",long?.ci?"精选命中率的周块 95% 区间 "+long.ci.map(pct).join("–")+
     "。同一批精选时点，方向和原 G2 完全相同。":"");
   const short=recent?.horizons?.[0]?.select;

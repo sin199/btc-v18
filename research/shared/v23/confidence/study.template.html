@@ -121,6 +121,19 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right
    <p id="comparison" class="small"></p>
    <details class="rule"><summary>筛选条件与各步数量</summary><p id="stages"></p><p>先看 30 分钟的绝对分数是否达到训练期第 98 分位，且同一模型的 45 分钟方向相同。前 11 根没有同类原始候选时才计一个名额。每个 UTC 开盘日取最早三个名额，最后要求 G2 的 30 分钟同向。被拦截的名额不会补回。</p><p>模拟按下一根开盘，允许偏离收盘价 0.15%。近三根结构失效距离限制在 0.15% 至 0.45%。目标相对入场价顺向 0.45%。失效和目标同柱出现时先判失效，最迟在信号后 60 分钟退出。</p></details>
   </section>
+  <details class="panel section" id="watch-counts" hidden>
+   <summary>等 20 小时，有几次入场机会？</summary>
+   <p id="watch-total"></p>
+   <p class="small">OKX 年度回放，按北京时间 01:00 至 20:55 的 240 个收盘计数。方向看 30 分钟，盈利固定按进出各 7 bp，独立于上面的期限和成本按钮。表格每一行统计出现相应次数的时段数。</p>
+   <div class="scroll"><table aria-label="每个完整观察时段的机会次数">
+    <thead><tr><th>检查项目</th><th>0 次</th><th>1 次</th><th>2 次</th><th>3 次</th><th>至少 4 次</th></tr></thead>
+    <tbody id="watch-histogram"></tbody>
+   </table></div>
+   <p class="small" id="watch-agreement"></p>
+   <label class="row small">按北京时间选择日期<select id="watch-day"></select></label>
+   <p id="watch-day-note" aria-live="polite"></p>
+   <p class="small">按信号出现日统计，其后才完成的结算也计回当日。单笔盈利不能说明该日总收益为正。历史频率不能保证下一次机会。</p>
+  </details>
   <div class="replay">
     <section class="panel">
      <div class="row between"><h2>逐笔回放</h2><span class="small" id="position"></span></div>
@@ -309,6 +322,34 @@ $("monthly").onclick=e=>{
 $("month").onchange=()=>{monthIndex=+$("month").value;drawMonths()};
 const net=(p,bp=fee)=>p.exit==null?null:(10000*p.side*(p.exit-p.open)-bp*(p.open+p.exit))/p.open;
 const metric=(label,value,style="")=>`<div><dt>${label}</dt><dd class="${style}">${value}</dd></div>`;
+function watchDay(){
+  const w=evidence.opportunities.windows;
+  const row=w.rows[+$("watch-day").value];
+  if(!row)return;
+  text("watch-day-note",row.complete?
+    "精选 "+row.selected+" 格，候选 "+row.admitted+" 次，模拟入场 "+row.filled+" 次，扣费盈利 "+row.won+" 次。":
+    "仅有 "+row.present+" / 240 格。训练分段末尾保留的格子只作结算，整段不计入次数分布。");
+}
+function showWindows(){
+  $("watch-counts").hidden=$("period").value!=="okx-year";
+  if($("watch-counts").hidden)return;
+  const {windows:w,passed:p}=evidence.opportunities;
+  text("watch-total",w.complete+" 个完整时段中，"+w.bins.admitted[0]+" 个没有候选，"+w.bins.filled[0]+
+    " 个没有模拟入场（"+pct(w.bins.filled[0]/w.complete)+"）。另有 "+(w.n-w.complete)+" 个时段资料不齐。");
+  const labels={selected:"精选方向",admitted:"条件候选",filled:"模拟入场",won:"扣费盈利"};
+  html("watch-histogram",Object.entries(labels).map(([key,label])=>
+    '<tr><td>'+label+'</td>'+w.bins[key].map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join(''));
+  text("watch-agreement","全年 "+fmt(p.strong)+" 格达到 30 分钟前 2% 的强度门槛，其中 "+fmt(p.aligned)+
+    " 格的 C1 在 45 分钟也同向。这两个判断高度相关，同向不能算两次独立确认。");
+  const saved=$("watch-day").value||"0";
+  // Date in the file is UTC at 17:00. The first close in Beijing is the following calendar day.
+  html("watch-day",w.rows.map((r,i)=>'<option value="'+i+'">'+
+    new Date(Date.parse(r.date+'T17:00:00Z')+28800000).toISOString().slice(0,10)+
+    (r.complete?'':' · 不完整')+'</option>').join(''));
+  $("watch-day").value=saved;
+  watchDay();
+}
+$("watch-day").onchange=watchDay;
 function priceStudy(){
   const a=dataset.entry,q=dataset.q1,o=dataset.original, f=a.stages;
   const path=dataset.cases.filter(p=>p.status==="filled").map(p=>net(p));
@@ -416,7 +457,7 @@ function setHistory(){
   monthIndex=0;
   $("side").value="0"; $("which").value="all";
   $("progress").value="12";
-  describe(); priceStudy(); filterCases();
+  describe(); priceStudy(); showWindows(); filterCases();
 }
 multi("horizons","h",v=>{h=+v;describe()});
 multi("costs","cost",v=>{

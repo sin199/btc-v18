@@ -34,6 +34,7 @@ function fixture(){
                {...plan,t:observations[17].t,model:'original',status:'wait_stop'}];
   const batches=Array.from({length:48},(_,i)=>({batch:i+1,event:10023+i,commit:"e".repeat(40),push:first+(5*i+4)*300000+15000}));
   return {observations,first,last:observations.at(-1).t,batches,entries,directions,stats,
+    gate_counts:{missing:16,plans_before_open:1,passed:{observed:224,strong:9,aligned:8,spaced:6,quota:5,admitted:1}},
     tip:"a".repeat(40),observed:224,timely:223,plans,prices:null,calibration:byTerm(()=>({brier_flat:.25,brier_band:.249}))};
 }
 let doc=read('results/study.html');
@@ -65,6 +66,10 @@ vm.runInContext(source,context);
 assert.equal(get('tabs').hidden,false);
 get('tabs').buttons[1].onclick();
 const f=data.proof;
+const gates=f.gate_counts;
+assert.ok(get("field-funnel").textContent.includes("强度达前 2% 的有 "+gates.passed.strong+" 格"));
+assert.ok(get("field-funnel").textContent.includes("获 G2 确认 "+gates.passed.admitted+" 格"));
+assert.ok(get("field-funnel").textContent.includes("缺测 "+gates.missing+" 格"));
 const check=(...good)=>{
   for(const id of good) {
     const e=get(id);
