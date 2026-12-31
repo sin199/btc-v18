@@ -95,7 +95,10 @@ def render(data,*,commit=None,root=None):
     counts=[('合格签发',m['issues']),('漏发',m['missingIssues']),('候选缺源',m['missingInputs']),
             ('相邻成交对',data['states'].get('verified',0))]
     payload={'report':report,'metrics':data['brief']['metrics'],'slots':r.signals(data)}
-    replacements={'STYLE':(TEMPLATE/'style.css').read_text(encoding='utf8'),
+    proof=data.get('external')
+    note=(f"合格原件中，{proof['confirmed']} / {proof['accepted']} 份的摘要在各自 30 分钟目标前已到达远端。"
+          if proof else '提前摘要的全窗口核对尚未完成。')
+    replacements={'STAMPS':note,'STYLE':(TEMPLATE/'style.css').read_text(encoding='utf8'),
                   'APP':(TEMPLATE/'app.js').read_text(encoding='utf8'),
                   'DATA':safe(payload),'BADGE':'研究结束' if m['final'] else '内部试算',
                   'TITLE':r.gate_summary(report),'SCOPE':''.join(

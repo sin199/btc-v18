@@ -33,6 +33,7 @@ def verify_manifest(root):
 def main():
     root=Path(__file__).resolve().parent
     count=verify_manifest(root)
+    import attest
     import audit_diagnostics
     import evidence_rows
     import independent
@@ -46,11 +47,19 @@ def main():
         if (root/key).read_bytes()!=body:
             raise ValueError('changed index '+key)
     evidence_rows.check_initial(root)
+    externally_timed=None
+    if doc['summary']['final']:
+        public=json.loads((root/'timestamps.json').read_bytes())
+        audited=attest.tally(tables['issues.tsv'],(root/'commitments.tsv').read_bytes(),
+                              (root/'initial-digests.tsv').read_bytes(),public['events'])
+        if audited!=public['verification'] or audited['accepted']!=doc['summary']['issues']:
+            raise ValueError('receipt commitments')
+        externally_timed=audited['confirmed']
     stats=independent.audit(ledger,result)
     check=audit_diagnostics.audit(ledger,result,diag)
     if states.get('verified',0)!=stats['distinct_pairs'] or 18*stats['verified']!=sum(states.values()):
         raise ValueError('trade count')
-    print(json.dumps(dict(files=count,final=doc['summary']['final'],states=states,**stats,**check)))
+    print(json.dumps(dict(files=count,externally_timed=externally_timed,final=doc['summary']['final'],states=states,**stats,**check)))
 
 
 if __name__=='__main__':

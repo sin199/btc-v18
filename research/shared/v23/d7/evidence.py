@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import time
 import zipfile
 
+import attest
 import audit_diagnostics
 import diagnostics
 from evidence_rows import issue_list, require, tables
@@ -54,7 +55,7 @@ ALLOWED={
     'final-funding-mark.json':SAFE_KEYS | {'purpose','event'},
 }
 COPY_FILES=('PLAN.md','SCORING.md','DIAGNOSTICS.md','AUDIT.md','LOCK.sha256','CHECKS.sha256',
-            'initial-digests.tsv','evidence_rows.py','independent.py','audit_diagnostics.py','verify_package.py')
+            'TIMESTAMPS.md','attest.py','initial-digests.tsv','evidence_rows.py','independent.py','audit_diagnostics.py','verify_package.py')
 
 
 def digest(body):
@@ -100,10 +101,17 @@ def validate(folder,primary,extra,*,preview=False,index=None):
     exports,states=tables(folder,now)
     require(audit['pairs']==checked['distinct_pairs']==states.get('verified',0),'priced count')
     require(audit['verified']==checked['verified']==cross['bars']==len(obs),'signed count')
+    external=None
     if not preview:
         require(index and index.read_bytes()==exports['issues.tsv'],'check fixed complete index')
         require(states.get('pending',0)==0,'open targets')
-    return dict(report=report,brief=brief,states=states,checked=checked,cross=cross,exports=exports,obs=obs)
+        exports['commitments.tsv']=(HERE/'commitments.tsv').read_bytes()
+        exports['timestamps.json']=(index.parent/'timestamps.json').read_bytes()
+        stamps=json.loads(exports['timestamps.json'])
+        external=attest.tally(exports['issues.tsv'],exports['commitments.tsv'],
+                              (HERE/'initial-digests.tsv').read_bytes(),stamps['events'])
+        require(external==stamps['verification'] and external['accepted']==len(obs),'batch timestamps')
+    return dict(report=report,brief=brief,states=states,checked=checked,cross=cross,exports=exports,obs=obs,external=external)
 
 
 def check_attachment(data,group):
@@ -165,18 +173,20 @@ def select_attachments(ledger):
     return public,omitted
 
 
-def readme(report,states,ref,excluded):
+def readme(report,states,ref,excluded,external):
     meta=report['summary']
     status='仅内部测试，尚未到期' if not meta['final'] else '完整窗口，主判'+('通过' if report['outcome']['passed'] else '未通过')
+    note=(f"按 GitHub 现有检查的服务端建立时间，{external['confirmed']}/{external['accepted']} 份合格原件的摘要早于各自最早 30 分钟目标。"
+          if external else '临时试算未核对全窗口的远端时间。')
     return f"""# V23 D7 · OKX BTC-USDT-SWAP 逐笔复核包
 
 {status}。北京时间 2026-12-31 17:00 至 2027-01-01 15:00，每五分钟一个位置，预定 265 组。核验截止 {score.beijing(meta['asOf'])}。合格原件 {meta['issues']} 组。18 个取价偏移共取得 {states.get('verified',0)} 对相邻成交，缺测 {states.get('missing',0)}，等待 {states.get('pending',0)}。币安公共接口在本次环境返回 HTTP 451，没有借用其他交易所的价格。
 
-研究机按交易所校准时间签发，不代表用户浏览器实际首显、连续展示或真实交易。未模拟手机撤回。各时点高度重叠，样本不足一天，不能当稳定胜率。前四份原件摘要在首个到期前公开，其余为本机原件及收据。本包不包含任何用户浏览器账本。
+研究机按交易所校准时间签发，不代表用户浏览器实际首显、连续展示或真实交易。未模拟手机撤回。各时点高度重叠，样本不足一天，不能当稳定胜率。{note}这是摘要到达的上界，不是每条首显毫秒的外部证明。本包不包含任何用户浏览器账本。
 
 ## 查看方式
 
-- issues.tsv 包含全部预定位置和每份原件、收据的 SHA-256。initial-digests.tsv 是预先公布的首四份摘要。ledger 目录按原字节保存公开签发和逐笔证据。异常响应排除 {excluded} 份，见 omitted.json。独立存档的最后一份标记价只做资金计价。
+- issues.tsv 包含全部预定位置和每份原件、收据的 SHA-256。initial-digests.tsv 是预先公布的首四份摘要。完整包另附 commitments.tsv 和 timestamps.json，含其余位置的批次摘要与 GitHub 运行记录元数据。ledger 目录按原字节保存公开签发和逐笔证据。异常响应排除 {excluded} 份，见 omitted.json。独立存档的最后一份标记价只做资金计价。
 - trades.csv 每行是一组原件的一个目标时点，保留目标、前后成交编号和毫秒、报价和收到证据的时间。第一笔必须满足前笔严格早于目标，首笔落在目标至其后 15 秒，且编号相邻。时间均以 Unix 毫秒表示。
 - score/report.json 包含预定主判、同批基准、区块重抽、成本和非重叠抽样。observations.csv 的 display 指研究签发时可见的同所报价。first、delay2、delay5 分别按签发后首笔、晚 2 分钟及晚 5 分钟首笔起算。真实成交迟到毫秒不顺延名义终点。
 - diagnostics/diagnostics.json 及 directions.csv 是解释用补充分析。延期持满与第五分钟至原终点分开。每五分钟的最好价差不能当作可成交收益。完整协议见 PLAN.md、SCORING.md 和 DIAGNOSTICS.md。
@@ -226,7 +236,7 @@ def package(ledger,primary,extra,checked,output,*,preview=False):
         for name in names:
             files[sub+'/'+name]=(folder/name).read_bytes()
     files['omitted.json']=(json.dumps(omitted,indent=2)+'\n').encode()
-    files['README.md']=readme(report,checked['states'],ref,len(omitted))
+    files['README.md']=readme(report,checked['states'],ref,len(omitted),checked['external'])
     files['SHA256SUMS']=''.join(f'{digest(b)}  {k}\n' for k,b in sorted(files.items())).encode('utf8')
     dt=datetime.fromtimestamp(report['summary']['asOf']/1000,timezone.utc).timetuple()[:6]
     with zipfile.ZipFile(output,mode='x') as z:
