@@ -1,0 +1,7 @@
+choices,n,both,fast_only,slow_only,either,neither,fast_ceiling,slow_ceiling,max_weaker_hits,max_weaker_pct,hits_needed
+early,614,296,48,41,0,229,344,337,337,54.886,430
+response,614,282,55,46,0,231,337,328,328,53.42,430
+wait+response,614,339,45,34,22,174,406,395,389,63.355,430
+early+response,614,367,38,37,14,158,419,418,411,66.938,430
+early+wait+response,614,371,33,32,20,158,424,423,413,67.264,430
+early+wait+response+before,614,395,28,28,26,137,449,449,436,71.01,430
