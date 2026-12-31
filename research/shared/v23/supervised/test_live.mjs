@@ -108,7 +108,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
       predictD6:(venue,bars)=>({version:'V23-D6',venue,t:bars.at(-1).t,scores:independent,cuts:[.04,.04,.04]})},
     './answers.mjs':await import('./live/answers.mjs'),
     './storage.mjs':await import('./live/storage.mjs'),
-    './review.mjs':await import('./live/review.mjs'),
+    './review.mjs?v=side1':await import('./live/review.mjs'),
     './ledger.mjs?v=g2r1':await import('./live/ledger.mjs'),
   };
   const src = new vm.SourceTextModule(app+'\nexport {tick,refresh,pollDirection,pollQuote,pollPlans,pollAnswers};',
@@ -143,6 +143,12 @@ assert.equal(top.text('dir-30'),'看涨');
 assert.equal(top.text('dir-45'),'看跌');
 assert.equal(top.text('dir-60'),'看涨');
 assert.equal(top.text('pending-45'),1);
+assert.equal(top.text('side-long-all-states'),'1 / 0 / 0');
+assert.equal(top.text('side-short-all-states'),'0 / 0 / 0');
+top.click('side-45');
+assert.equal(top.text('side-short-spaced-states'),'1 / 0 / 0');
+assert.equal(top.text('side-short-spaced'),'—');
+top.click('side-30');
 assert.equal(top.text('action'),'条件多');
 top.stop();
 await top.api.pollPlans();
@@ -357,6 +363,11 @@ assert.match(firstPage.text('bias-45'),/跌 2/);
 assert.equal(firstPage.text('position'),'1 / 2');
 firstPage.click('sample-separate');
 assert.equal(firstPage.text('pending-30'),1);
+assert.equal(firstPage.text('side-long-all-states'),'2 / 0 / 0');
+assert.equal(firstPage.text('side-long-spaced-states'),'1 / 0 / 0');
+firstPage.click('side-45');
+assert.equal(firstPage.text('side-short-all-states'),'2 / 0 / 1');
+assert.equal(firstPage.text('side-short-spaced-states'),'1 / 0 / 1');
 assert.equal(firstPage.text('withdrawn-45'),1);
 assert.match(firstPage.text('audit-note'),/不重叠/);
 firstPage.click('older');
@@ -372,6 +383,8 @@ firstPage.switchVenue();
 await flushFrames();
 assert.equal(firstPage.hidden('receipt-body'),true);
 assert.equal(firstPage.text('pending-30'),0);
+assert.equal(firstPage.text('side-short-all-states'),'0 / 0 / 0');
+assert.match(firstPage.text('side-caption'),/^币安 · 45 分钟/);
 assert.equal(firstPage.disabled('older'),true);
 assert.equal(firstPage.disabled('newer'),true);
 assert.equal(change.text('verdict-45'),'正确');
@@ -420,3 +433,24 @@ assert.equal(stopped.text('dir-30'),'待核验');
 assert.equal(stopped.directionFetches(),0);
 assert.equal(broken.getItem('v23-forward-v1/issue/okx/'+bar),'{');
 console.log('PASS unreadable issue cannot trigger a second display');
+
+change.click('side-45');
+assert.equal(change.text('side-long-all'),'100.0%');
+assert.equal(change.text('side-long-spaced-n'),'1 / 1');
+assert.equal(change.text('side-long-all-d1'),'0 / 1');
+assert.equal(change.text('side-long-all-range'),'—');
+assert.ok(!('receipts' in exported.markets[0].g2[1]));
+change.click('side-60');
+assert.equal(change.text('side-long-all-n'),'0 / 0');
+assert.equal(change.text('side-short-all-n'),'0 / 0');
+const expiredSide = await simulate();
+expiredSide.now(before+30*60000+15000);
+expiredSide.click('side-30');
+assert.equal(expiredSide.text('side-long-all-states'),'1 / 0 / 0');
+expiredSide.now(before+30*60000+15001);
+expiredSide.click('side-30');
+assert.equal(expiredSide.text('side-long-all-states'),'0 / 1 / 0');
+assert.equal(expiredSide.text('side-long-all'),'—');
+assert.equal(expiredSide.text('side-long-all-range'),'0.0%–100.0%');
+assert.equal(expiredSide.text('side-short-all-range'),'—');
+console.log('PASS by-side display, matched D1, spacing, missing bounds, withdrawal, venue and compatible export');
