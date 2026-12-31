@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "calls": 12135,
+  "selected": {
+    "A": 670,
+    "B": 612
+  },
+  "ties": {
+    "A": 0,
+    "B": 0
+  },
+  "paths": 7808,
+  "summary": {
+    "rows": 36,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "missing"
+    ],
+    "max_abs_net_error": 7.105427357601002e-15
+  },
+  "recent": {
+    "rows": 36,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "missing"
+    ],
+    "max_abs_net_error": 7.105427357601002e-15
+  },
+  "intervals": {
+    "rows": 24,
+    "days": 730,
+    "replicates": 10000,
+    "max_abs_error": 0.0,
+    "empty_draws_by_contrast": {}
+  }
+}
