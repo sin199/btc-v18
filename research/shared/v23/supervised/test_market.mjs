@@ -1,11 +1,14 @@
 // Node-only synthetic exchange responses. No real network, model or signal records.
 import assert from 'node:assert/strict'
-import {market, directionMarket, opening, planPath, quote, priorQuotes, settlement} from './live/market.mjs'
+import {market, directionMarket, opening, planPath, quote, priorQuotes, settlement, exchangeTime} from './live/market.mjs'
 
 const step = 300000, bar = 1798528500000, opened = bar + step
 const original = Date.now
-let now
+const originalPerformance = Object.getOwnPropertyDescriptor(globalThis,'performance')
+let now, frozenMonotonic
 Date.now = () => now
+Object.defineProperty(globalThis,'performance',{configurable:true,value:{now:()=>frozenMonotonic ?? now}})
+const withoutClock = ({clock,...rest}) => rest
 
 function plan(side=1) {
   return {side,reference:100,stop:100-side*.2,wait_start:bar,entry_open_ms:opened}
@@ -29,7 +32,10 @@ function client(venue, opts={}) {
     assert.equal(config.redirect,'error')
     assert.equal(hostname,okx?'www.okx.com':'fapi.binance.com')
     const json=data=>Response.json(okx?{code:'0',data}:data)
-    if (pathname.endsWith('/time')) return json(okx?[{ts:now}]:{serverTime:now})
+    if (pathname.endsWith('/time')) {
+      const time=now+(opts.skew ?? 0)
+      return json(okx?[{ts:time}]:{serverTime:time})
+    }
     assert.equal(p.get(okx?'instId':'symbol'),okx?'BTC-USDT-SWAP':'BTCUSDT')
     const limit=+p.get('limit')
     if(pathname.endsWith('/trades') && [1,5].includes(limit)) {
@@ -73,6 +79,9 @@ async function testFreshQuote(venue) {
     const u=new URL(url)
     const n=+u.searchParams.get('limit')
     assert.equal(u.hostname,okx?'www.okx.com':'fapi.binance.com')
+    if (u.pathname.endsWith('/time')) {
+      return Response.json(okx ? {code:'0',data:[{ts:now}]} : {serverTime:now})
+    }
     assert.equal(u.pathname,okx?'/api/v5/market/trades':'/fapi/v1/trades')
     assert.equal(u.searchParams.get(okx?'instId':'symbol'),okx?'BTC-USDT-SWAP':'BTCUSDT')
     assert.equal(opts.cache,'no-store')
@@ -87,8 +96,8 @@ async function testFreshQuote(venue) {
   }
   const results=await Promise.all([quote(venue,fetcher),quote(venue,fetcher)])
   assert.deepEqual(req.splice(0),[1,5])
-  for(const q of results) assert.deepEqual(q,{venue,price:102,t:base-200,trade_id:22,receivedAt:base})
-  assert.deepEqual(priorQuotes(results[0]),[
+  for(const q of results) assert.deepEqual(withoutClock(q),{venue,price:102,t:base-200,trade_id:22,receivedAt:base})
+  assert.deepEqual(priorQuotes(results[0]).map(withoutClock),[
     {venue,price:100,t:base-4300,trade_id:20,receivedAt:base},
     {venue,price:101,t:base-200,trade_id:21,receivedAt:base}])
   assert.deepEqual(priorQuotes(JSON.parse(JSON.stringify(results[0]))),[])
@@ -206,7 +215,64 @@ async function testDirectionMarket(venue, full) {
   now=initial
 }
 
+async function testClockSkew() {
+  const venue='bn'
+  // The phone still thinks the preceding bar is open. Binance already
+  // closed the new bar and returned a real trade ahead of device time.
+  now=bar-500
+  const ahead=client(venue,{skew:1400,at:bar+800})
+  const snapshot=await directionMarket(venue,ahead)
+  assert.equal(snapshot.bars.at(-1).t,bar)
+  const q=await quote(venue,ahead)
+  assert.ok(q.t>now)
+  assert.equal(q.receivedAt,bar+900)
+  assert.equal(q.clock.deviceReceivedAt,bar-500)
+  assert.equal(q.clock.serverAt,bar+900)
+  assert.equal(exchangeTime(venue,ahead),bar+900)
+  assert.equal(exchangeTime('okx',ahead),null)
+
+  const aheadPhone=client(venue,{skew:-1500,at:bar+3000})
+  now=bar+4700
+  const negative=await quote(venue,aheadPhone)
+  assert.equal(negative.receivedAt-negative.t,200)
+  assert.equal(negative.clock.serverAt,bar+3200)
+  await assert.rejects(quote(venue,client(venue,{at:bar+1000,skew:1400})),/超过五秒/)
+  await assert.rejects(quote(venue,client(venue,{skew:2100})),/校时失败/)
+
+  // Disagreement between the held time sample and the subsequent raw page
+  // requires another same-venue time check to confirm its newest trade.
+  now=bar+8000
+  const observed=now+400
+  const requests=[]
+  const drifting=async url=>{
+    const u=new URL(url)
+    assert.equal(u.hostname,'fapi.binance.com')
+    requests.push(u.pathname)
+    if (u.pathname.endsWith('/time')) {
+      const recheck=requests.length>1
+      return Response.json({serverTime:now+(recheck?500:0)})
+    }
+    assert.equal(u.pathname,'/fapi/v1/trades')
+    assert.equal(u.searchParams.get('symbol'),'BTCUSDT')
+    return Response.json([{id:29,price:'49100',qty:'1',time:observed}])
+  }
+  const verified=await quote(venue,drifting)
+  assert.deepEqual(requests,['/fapi/v1/time','/fapi/v1/trades','/fapi/v1/trades','/fapi/v1/time'])
+  assert.equal(verified.t,observed)
+  assert.equal(verified.receivedAt,now+500)
+  assert.equal(verified.clock.tradePageDeviceReceivedAt,now)
+  assert.equal(exchangeTime(venue,drifting),now+500)
+
+  // A sleep or wall-clock jump invalidates the earlier projection.
+  frozenMonotonic=now
+  now+=30000
+  assert.equal(exchangeTime(venue,drifting),null)
+  frozenMonotonic=undefined
+  await assert.rejects(quote(venue,client(venue,{at:now+600,skew:0})),/交易所尚未确认/)
+}
+
 try {
+  await testClockSkew()
   for (const k of ['okx','bn']) {
     now=bar+4000
     const snap=await market(k,client(k))
@@ -215,7 +281,7 @@ try {
     await testDirectionMarket(k,snap)
     await testFreshQuote(k)
     const q=await quote(k,client(k))
-    assert.deepEqual(q,{venue:k,t:now-200,price:100,trade_id:7,receivedAt:now})
+    assert.deepEqual(withoutClock(q),{venue:k,t:now-200,price:100,trade_id:7,receivedAt:now})
     for (const opts of [{at:now-5001},{at:now+1},{wrong:true},{price:NaN}])
       await assert.rejects(quote(k,client(k,opts)))
     assert.equal((await quote(k,client(k,{at:now-5000}))).t,now-5000)
@@ -255,15 +321,17 @@ try {
   }
   const sharedRequests=[]
   const sharedFetch=(url,options)=>{
-    const venue=new URL(url).hostname==='www.okx.com'?'okx':'bn'
-    sharedRequests.push(venue)
+    const endpoint=new URL(url)
+    const venue=endpoint.hostname==='www.okx.com'?'okx':'bn'
+    sharedRequests.push([venue,endpoint.pathname.split('/').at(-1)])
     return client(venue)(url,options)
   }
   const joint=await Promise.all(['okx','bn','okx'].map(k=>quote(k,sharedFetch)))
-  assert.deepEqual(sharedRequests,['okx','bn'])
+  assert.deepEqual(sharedRequests,[['okx','time'],['bn','time'],['okx','trades'],['bn','trades']])
   assert.deepEqual(joint.map(q=>q.venue),['okx','bn','okx'])
   await assert.rejects(quote('bn',async()=>new Response('',{status:451})),/451/)
   console.log('PASS both venue clocks, 289/1152 closed snapshots, single-flight and rechecked fresh trades, wait path, opening precedence, adjacent-trade settlement')
 } finally {
   Date.now=original
+  Object.defineProperty(globalThis,'performance',originalPerformance)
 }

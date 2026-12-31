@@ -55,7 +55,7 @@ assert.equal(new Set(ids).size,ids.length);
 async function flushFrames() {
   for (let i=0; i<6; i++) await new Promise(resolve=>setImmediate(resolve));
 }
-async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, quoteFails=false, firstQuote=sameVenue, tab=memory(),
+async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, clockOffset=0, quoteFails=false, firstQuote=sameVenue, tab=memory(),
   cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false,
   cannotReadD6=false, independent=[.1,-.1,.1], local=[.1,-.1,.1], slope=1}={}) {
   let now=tapNow, view=visible, servedQuote=firstQuote, failure=quoteFails, stopTouched=startStop;
@@ -82,10 +82,11 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     fetch:async()=>({ok:true,arrayBuffer:async()=>new TextEncoder().encode('{}').buffer}),
     requestAnimationFrame:callback=>setImmediate(callback),setInterval(){},setTimeout,clearTimeout});
   const snapshot = venue=>({venue,bars:Array.from({length:13},(_,i)=>({
-    t:Math.floor(now/step)*step-(12-i)*step,close:49010+(i-12)*slope,high:49011+(i-12)*slope,low:49009+(i-12)*slope,
-  })),asOf:now});
+    t:Math.floor((now+clockOffset)/step)*step-(12-i)*step,close:49010+(i-12)*slope,high:49011+(i-12)*slope,low:49009+(i-12)*slope,
+  })),asOf:now+clockOffset});
   const moduleExports = {
-    './market.mjs?v=g2r2':{
+    './market.mjs?v=g2r3':{
+      exchangeTime:()=>now+clockOffset,
       priorQuotes:()=>extra,
       market:async venue=>{if (fullFails) throw Error("历史分页 HTTP 503"); return snapshot(venue);},
       directionMarket:async venue=>{
@@ -97,7 +98,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
       planPath:async()=>({...servedQuote,stopTouched}),
       opening:async()=>({status:'entry_confirmed',open_trade:{price:49000,trade_id:900}}),
       settlement:async(venue,due)=>({venue,t:due+1,price:49100,trade_id:2000,
-        previous_trade_id:1999,previous_t:due-1,receivedAt:now}),
+        previous_trade_id:1999,previous_t:due-1,receivedAt:now+clockOffset}),
     },
     './model.mjs':{latest:()=>currentEntry},
     './direction.mjs':{loadDirection:async()=>{if (cannotReadDirection) throw Error('测试方向权重缺失'); return {};},
@@ -127,7 +128,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     exportData:async()=>{elements.get("export").onclick();return JSON.parse(await downloaded.text());},
     hidden:id=>elements.get(id).hidden,fail:()=>{failure=true;},recover:()=>{failure=false;},
     recoverDirection:()=>{shortFailure=false;},directionFetches:()=>directionFetches,stop:()=>{stopTouched=true;},
-    now:t=>{now=t;servedQuote={...servedQuote,t:t-10,receivedAt:t-5,trade_id:servedQuote.trade_id+1};},
+    now:t=>{now=t;servedQuote={...servedQuote,t:t+clockOffset-10,receivedAt:t+clockOffset-5,trade_id:servedQuote.trade_id+1};},
     id:trade_id=>{servedQuote={...servedQuote,trade_id};},
     prior:quotes=>{extra=quotes;},
     price:p=>{servedQuote={...servedQuote,price:p};},
@@ -558,3 +559,27 @@ assert.equal(expiredSide.text('side-long-all'),'—');
 assert.equal(expiredSide.text('side-long-all-range'),'0.0%–100.0%');
 assert.equal(expiredSide.text('side-short-all-range'),'—');
 console.log('PASS by-side display, matched D1, spacing, missing bounds, withdrawal, venue and compatible export');
+
+// The browser's wall clock is behind Binance by 1.4 s. The raw trade is
+// ahead of that clock, but is fresh on the market clock. The displayed
+// origin and actual paint time must drive all three due times.
+const clockOffset=1400, deviceAt=before-clockOffset;
+const skewed=await simulate({tapNow:deviceAt,clockOffset});
+skewed.setDirection({...original,venue:'bn'});
+skewed.setEntry({...entry,venue:'bn'});
+skewed.switchVenue();
+await flushFrames();
+assert.ok(sameVenue.t>deviceAt);
+assert.equal(skewed.text('trade'),'49,000.0');
+assert.match(skewed.text('trade-age'),/价龄 0.0 秒/);
+assert.equal(skewed.text('dir-30'),'看涨');
+const bn=skewed.db.find('bn',bar);
+assert.equal(bn.quote.t,sameVenue.t);
+assert.equal(bn.quote.venue,'bn');
+assert.equal(bn.firstVisibleAt,before);
+for (const call of bn.calls) assert.equal(call.due,bn.firstVisibleAt+call.minutes*60000);
+skewed.now(bn.calls[0].due+1500-clockOffset);
+await skewed.api.pollAnswers();
+assert.equal(skewed.db.answer(bn,bn.calls[0]).checkedAt,bn.calls[0].due+1500);
+assert.equal(skewed.text('verified-30'),1);
+console.log('PASS Binance quote, first paint and expiry with device clock behind the exchange');

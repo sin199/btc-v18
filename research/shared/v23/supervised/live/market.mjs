@@ -1,8 +1,34 @@
-// Read-only V23 observations. The browser contacts only the selected exchange.
+// Read-only V23 observations from the official exchange endpoints.
 // Keep intermediate trades out of the immutable origin quote and JSON ledger.
 const priorByQuote = new WeakMap()
 export function priorQuotes(q) {
   return priorByQuote.get(q) ?? []
+}
+
+const clocks = new WeakMap()
+const CLOCK_LIFETIME = 90000
+const MAX_CLOCK_SKEW = 2000
+const mark = () => ({device:Date.now(), monotonic:performance.now()})
+
+function clockState(venue, fetcher) {
+  if (!clocks.has(fetcher)) clocks.set(fetcher,new Map())
+  const venues = clocks.get(fetcher)
+  if (!venues.has(venue)) venues.set(venue,{})
+  return venues.get(venue)
+}
+
+function projectedTime(sample, at) {
+  if (!sample) return null
+  const elapsed = at.monotonic-sample.read.monotonic
+  const wallElapsed = at.device-sample.read.device
+  // Sleep or a manual clock change can take the wall and monotonic clocks
+  // out of agreement. The next request must resync before accepting a price.
+  if (elapsed < 0 || elapsed > CLOCK_LIFETIME || Math.abs(wallElapsed-elapsed) > 500) return null
+  return Math.round(sample.asOf+sample.rtt/2+elapsed)
+}
+
+export function exchangeTime(venue, fetcher=fetch) {
+  return projectedTime(clockState(venue,fetcher).sample,mark())
 }
 
 const liveMarket = (() => {
@@ -25,6 +51,7 @@ const liveMarket = (() => {
     check(venue === 'okx' || venue === 'bn', '不支持的交易所')
     const okx = venue === 'okx'
     const base = okx ? 'https://www.okx.com/api/v5/' : 'https://fapi.binance.com/fapi/'
+    const timing = clockState(venue,fetcher)
 
     async function get(path) {
       const controller = new AbortController()
@@ -46,18 +73,41 @@ const liveMarket = (() => {
     }
 
     async function clock(previous) {
-      const start = Date.now()
+      const start = mark()
       const data = await get(okx ? 'public/time' : 'v1/time')
-      const receivedAt = Date.now()
+      const read = mark(), rtt = read.monotonic-start.monotonic
       if (okx) check(data.length === 1, '交易所校时异常')
       const asOf = integer(okx ? data[0].ts : data.serverTime)
-      check(receivedAt >= start && receivedAt-start <= 5000 &&
-        asOf >= start-2000 && asOf <= receivedAt+2000, '交易所校时失败，请检查设备时间和网络')
+      check(rtt >= 0 && rtt <= 2500 && Math.abs(read.device-start.device-rtt) <= 250 &&
+        asOf >= start.device-MAX_CLOCK_SKEW && asOf <= read.device+MAX_CLOCK_SKEW,
+        '交易所校时失败，请检查设备自动时间或网络')
       if (previous) {
-        check(asOf >= previous.asOf && start >= previous.receivedAt &&
-          (asOf > previous.asOf || receivedAt-previous.receivedAt < 1000), '交易所时间倒退或缓存过期')
+        check(asOf >= previous.asOf && start.monotonic >= previous.read.monotonic &&
+          (asOf > previous.asOf || read.monotonic-previous.read.monotonic < 1000),
+          '交易所时间倒退或缓存过期')
       }
-      return {asOf, receivedAt}
+      const sample = {asOf,start,read,rtt}
+      // Concurrent candle requests can complete out of order.
+      const saved = timing.sample
+      if (projectedTime(saved,read) === null || asOf > saved.asOf) timing.sample = sample
+      return {...sample,receivedAt:projectedTime(sample,read)}
+    }
+
+    async function syncClock() {
+      if (projectedTime(timing.sample,mark()) !== null) return
+      timing.sync ??= clock().finally(() => { timing.sync = null })
+      await timing.sync
+    }
+
+    function stamped(at) {
+      const sample = timing.sample
+      const receivedAt = projectedTime(sample,at)
+      check(receivedAt !== null, '设备时间已变化，正在重新校时')
+      return {receivedAt,clock:{
+        deviceReceivedAt:at.device, serverAt:sample.asOf,
+        deviceClockSentAt:sample.start.device, deviceClockReceivedAt:sample.read.device,
+        roundTripMs:Math.round(sample.rtt),
+      }}
     }
 
     function candle(row, closed) {
@@ -106,19 +156,21 @@ const liveMarket = (() => {
       // verify against one small page from the very same route and contract.
       const route = okx ? 'market/trades?instId=BTC-USDT-SWAP&limit=' :
         'v1/trades?symbol=BTCUSDT&limit='
-      const start = Date.now()
+      await syncClock()
+      const start = mark()
       const rows = await get(route+1)
-      let receivedAt = Date.now()
+      const firstRead = mark()
+      let stamp = stamped(firstRead)
       check(Array.isArray(rows) && rows.length === 1, '无最新逐笔成交')
       let latest = trade(rows[0])
       let prior
-      const record = (tick,receivedAt) => ({venue,t:tick.t,price:tick.price,trade_id:tick.id,receivedAt})
-      check(start <= receivedAt && receivedAt-start <= FRESH && latest.t <= receivedAt,
-        '最新成交时间异常')
-      if (receivedAt-latest.t >= REFRESH_AT) {
+      const record = (tick,evidence) => ({venue,t:tick.t,price:tick.price,trade_id:tick.id,...evidence})
+      check(firstRead.monotonic-start.monotonic <= FRESH, '最新逐笔响应超时')
+      if (latest.t > stamp.receivedAt || stamp.receivedAt-latest.t >= REFRESH_AT) {
         const page = await get(route+RECENT)
-        const checked = Date.now()
-        check(checked >= receivedAt && checked-start <= FRESH, '逐笔核对超时')
+        const checked = mark()
+        check(checked.monotonic-start.monotonic <= FRESH, '逐笔核对超时')
+        let verified = stamped(checked)
         check(Array.isArray(page) && page.length > 0 && page.length <= RECENT, '缺少近期逐笔成交')
         const trades = page.map(trade).sort((a,b) => a.id-b.id)
         check(trades.every((t,i) =>
@@ -127,17 +179,28 @@ const liveMarket = (() => {
             t.id < latest.id ? t.t <= latest.t : t.t >= latest.t)), '近期逐笔成交不一致')
         const newest = trades.at(-1)
         check(newest.id >= latest.id, '最新成交编号倒退')
+        if (newest.t > verified.receivedAt) {
+          // The time reply follows receipt of the trade page. Confirm the
+          // trade has actually occurred on the exchange's clock.
+          const proof = await clock()
+          const validated = mark()
+          check(validated.monotonic-start.monotonic <= FRESH, '逐笔核对超时')
+          check(newest.t <= proof.asOf, '逐笔时间超前，交易所尚未确认该成交时间')
+          verified = stamped(validated)
+          verified.clock.tradePageDeviceReceivedAt = checked.device
+        }
         // A still-fresh touch followed by a rebound must not disappear when
         // we replace the original quote. Keep the first receipt per trade ID.
-        prior = [record(latest,receivedAt),
-          ...trades.filter(t => t.id !== latest.id).map(t => record(t,checked))]
-          .filter(t => t.trade_id < newest.id && checked-t.t <= FRESH)
+        prior = [record(latest,stamp),
+          ...trades.filter(t => t.id !== latest.id).map(t => record(t,verified))]
+          .filter(t => t.trade_id < newest.id && t.t <= t.receivedAt && verified.receivedAt-t.t <= FRESH)
           .sort((a,b) => a.trade_id-b.trade_id)
         latest = newest
-        receivedAt = checked
+        stamp = verified
       }
-      check(latest.t <= receivedAt && receivedAt-latest.t <= FRESH, '最新成交已过期或时间异常')
-      const q = record(latest,receivedAt)
+      check(latest.t <= stamp.receivedAt, '逐笔时间超前，正在核对交易所时间')
+      check(stamp.receivedAt-latest.t <= FRESH, '最新逐笔已超过五秒')
+      const q = record(latest,stamp)
       if (prior?.length) priorByQuote.set(q,Object.freeze(prior.map(t => Object.freeze(t))))
       return q
     }
@@ -169,7 +232,7 @@ const liveMarket = (() => {
         previous_trade_id:prev.id, previous_t:prev.t}
     }
 
-    return {clock, page, pair, last, activeCandle}
+    return {clock, syncClock, stamped, page, pair, last, activeCandle}
   }
 
   async function snapshot(venue, fetcher, directionOnly=false) {
@@ -190,7 +253,7 @@ const liveMarket = (() => {
     const after = await clock(before)
     check(after.asOf < end+STEP && after.receivedAt >= end && after.receivedAt < end+STEP,
       '采集跨越收盘，请刷新行情')
-    return {venue, ...after, bars}
+    return {venue,asOf:after.asOf,receivedAt:after.receivedAt,bars}
   }
 
   function planFields(venue, signal) {
@@ -208,11 +271,13 @@ const liveMarket = (() => {
   }
 
   async function path(venue, signal, fetcher, observedQuote) {
-    const {activeCandle,last} = client(venue,fetcher)
+    const {activeCandle,last,syncClock,stamped} = client(venue,fetcher)
     const {opened,t,side,stop} = planFields(venue,signal)
-    check(t <= Date.now() && Date.now() < opened, '不在等待柱内')
+    await syncClock()
+    const now = stamped(mark()).receivedAt
+    check(t <= now && now < opened, '不在等待柱内')
     const [q,bar] = await Promise.all([observedQuote ?? last(),activeCandle()])
-    const checkedAt = Date.now()
+    const checkedAt = stamped(mark()).receivedAt
     check(q.venue === venue && integer(q.trade_id) &&
       t <= integer(q.t) && q.t <= integer(q.receivedAt) &&
       q.receivedAt <= checkedAt && checkedAt-q.t <= FRESH &&
@@ -225,13 +290,14 @@ const liveMarket = (() => {
   }
 
   async function settle(venue,dueMs,fetcher) {
-    const {pair} = client(venue,fetcher)
+    const {pair,syncClock,stamped} = client(venue,fetcher)
     const due = integer(dueMs)
-    if (Date.now() < due) return null
+    await syncClock()
+    if (stamped(mark()).receivedAt < due) return null
     const first = await pair(due)
-    const receivedAt = Date.now()
+    const {receivedAt,clock} = stamped(mark())
     if (!first || first.t > receivedAt) return null
-    return {venue,...first,receivedAt}
+    return {venue,...first,receivedAt,clock}
   }
 
   async function confirm(venue, signal, fetcher) {

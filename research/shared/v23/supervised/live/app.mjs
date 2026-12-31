@@ -1,4 +1,4 @@
-import {market, directionMarket, opening, quote, priorQuotes, settlement, planPath} from "./market.mjs?v=g2r2";
+import {exchangeTime, market, directionMarket, opening, quote, priorQuotes, settlement, planPath} from "./market.mjs?v=g2r3";
 import {createAnswerQueue} from "./answers.mjs";
 import {latest} from "./model.mjs";
 import {loadDirection, direction} from "./direction.mjs";
@@ -61,7 +61,7 @@ function syncDirectionDock() {
 function directionsInView() {
   return inView($("directions")) || inView($("direction-dock"));
 }
-const clock = () => Date.now();
+const clock = (selected=venue) => exchangeTime(selected) ?? Date.now();
 const visibleFrame = () => new Promise(resolve => {
   const timeout = setTimeout(() => resolve(false), 800);
   requestAnimationFrame(() => {
@@ -122,16 +122,22 @@ let quoteFault = "", forecastFault = "", entryFault = "", ledgerFault = "", ledg
 
 function accountForVenue() {
   if (!active() || lastVenueStart === venue) return;
-  lastVenueStart = venue;
-  invalidateAudit();
-  invalidateQueue();
   try {
-    let tab = null;
-    try { tab = sessionStorage; } catch { /* Tab backup unavailable. */ }
-    store ??= createStorage(localStorage,tab,msg=>{ledgerFault = msg;});
-    ledger ??= createLedger(store,()=>{ledgerFault = "发现损坏的浏览器记录，已排除。";});
-    ledger.seenVenue(venue,clock());
+    if (!ledger) {
+      let tab = null;
+      try { tab = sessionStorage; } catch { /* Tab backup unavailable. */ }
+      store ??= createStorage(localStorage,tab,msg=>{ledgerFault = msg;});
+      ledger = createLedger(store,()=>{ledgerFault = "发现损坏的浏览器记录，已排除。";});
+    }
+    const now = exchangeTime(venue);
+    if (now !== null) {
+      ledger.seenVenue(venue,now);
+      lastVenueStart = venue;
+      invalidateAudit();
+      invalidateQueue();
+    }
   } catch {
+    lastVenueStart = venue;
     ledger = null;
     ledgerFault = "浏览器存储不可用，无法登记或核验。";
   }
@@ -274,12 +280,14 @@ function drawPlans() {
 }
 
 function drawQuote() {
-  const ok = !quoteFault && !requireQuote && fresh(quoteNow,venue,clock());
+  const now = exchangeTime(venue);
+  const ok = now !== null && !quoteFault && !requireQuote && fresh(quoteNow,venue,now);
   $("trade").textContent = ok ? amount(quoteNow.price) : "—";
   $("trade-time").textContent = quoteNow ? preciseDate.format(quoteNow.t) : "—";
   $("trade-age").className = ok ? "ready" : "stale";
-  $("trade-age").textContent = ok ? "价龄 "+((clock()-quoteNow.t)/1000).toFixed(1)+" 秒" :
-    quoteFault || (requireQuote ? "正在重新核验成交" : quoteNow ? "成交已过期" : "等待同所成交");
+  $("trade-age").textContent = ok ? "价龄 "+((now-quoteNow.t)/1000).toFixed(1)+" 秒" :
+    quoteFault || (now === null ? "正在校对交易所时间" :
+      requireQuote ? "正在重新核验成交" : quoteNow ? "成交已过期" : "等待同所成交");
   return ok;
 }
 
@@ -287,7 +295,8 @@ const rationale = {quote:"起价反向",trend:"走势冲突",split:"模型分歧
 const percent = (a,b) => b ? (100*a/b).toFixed(1)+"%" : "—";
 
 function usableQuote(issue,now) {
-  if (!active() || requireQuote || quoteFault || !fresh(quoteNow,venue,now,issue?.bar || 0)) return false;
+  if (!active() || requireQuote || quoteFault || exchangeTime(venue) === null ||
+      !fresh(quoteNow,venue,now,issue?.bar || 0)) return false;
   if (!issue?.quote) return true;
   // After a reload the ticker may briefly lag the original. Never approve a
   // direction using a trade older than its evidence or an inconsistent replay.
@@ -558,11 +567,14 @@ function acceptQuote(update) {
 }
 
 function acceptTrade(update) {
-  if (!fresh(update,venue,clock())) return;
+  const now = exchangeTime(venue);
+  if (now === null || !fresh(update,venue,now)) return;
   if (!quoteNow || (update.trade_id >= quoteNow.trade_id && update.t >= quoteNow.t)) {
+    if (update.trade_id === quoteNow?.trade_id && (update.t !== quoteNow.t || update.price !== quoteNow.price)) return;
     quoteNow = update;
     quoteFault = "";
     requireQuote = false;
+    accountForVenue();
     // The first trade on reload can cross a stop before the next scheduled tick.
     const slot = Math.floor(clock()/step)*step;
     if (ledger && shownDirection?.bar !== slot) {
@@ -607,7 +619,7 @@ async function admit(prediction,at) {
     syncDirectionDock();
     if (!directionsInView()) return;
     const startQuote = quoteNow;
-    if (clock() >= prediction.t+issueWindow || !fresh(startQuote,prediction.venue,clock(),prediction.t)) {
+    if (clock() >= prediction.t+issueWindow || !usableQuote({bar:prediction.t},clock())) {
       forecastFault = "未取得登记窗口内的同所新成交。";
       drawDirections();
       return;
@@ -623,11 +635,13 @@ async function admit(prediction,at) {
     provisional.painted = visibleFrame();
     if (await provisional.painted && at === generation) {
       try {
-        if (shownDirection !== provisional || quoteFault || requireQuote) throw Error("显示前成交证据失效。");
+        const seenAt = exchangeTime(prediction.venue);
+        if (seenAt === null || shownDirection !== provisional || quoteFault || requireQuote)
+          throw Error("显示前成交证据失效。");
         if (quoteNow.trade_id !== startQuote.trade_id && guard.shown.some(side=>
             side && side*(quoteNow.price/startQuote.price-1)*10000 <= -guard.limitBp+1e-8))
           throw Error("首显前价格已反向触线，重新核对起点。");
-        shownDirection = ledger.issue({...prediction,guard},startQuote,clock());
+        shownDirection = ledger.issue({...prediction,guard},startQuote,seenAt);
         invalidateQueue(shownDirection);
         invalidateAudit();
         inspectLive(shownDirection);
@@ -729,7 +743,7 @@ async function tryAdmit() {
     nextAdmit = clock()+500;
     return;
   }
-  if (!fresh(quoteNow,venue,clock(),prediction.t) || requireQuote || quoteFault) {
+  if (!usableQuote({bar:prediction.t},clock())) {
     nextAdmit = clock()+500;
     if (clock() >= nextQuote) void pollQuote();
     return;
@@ -812,15 +826,17 @@ async function refresh() {
 }
 
 async function pollQuote() {
-  const at = generation, started = clock();
+  const at = generation, started = Date.now();
   if (quoteJob === at || !active()) return;
   quoteJob = at;
   try {
     const q = await quote(venue);
     if (at === generation && active()) acceptQuote(q);
   } catch (error) {
-    if (at === generation && (!fresh(quoteNow,venue,clock()) || requireQuote)) {
-      quoteFault = error.message || "行情连接中断";
+    const message = error.message || "行情连接中断";
+    if (at === generation && (/HTTP (403|429|451)/.test(message) || !usableQuote(null,clock()))) {
+      quoteFault = message.includes("HTTP 451") ? "当前网络无法访问该交易所（HTTP 451）" :
+        error.name === "AbortError" ? "逐笔请求超时，正在重试" : message;
       requireQuote = false;
     }
   } finally {
@@ -829,9 +845,11 @@ async function pollQuote() {
       // Leave time for another round trip before the 5 s cutoff. A slow
       // response alone must not consume the remaining quote lifetime.
       const now = clock();
-      const retryAt = quoteNow && fresh(quoteNow,venue,now) ? quoteNow.t+3000 : now+700;
+      const earliest = now+Math.max(100,800-(Date.now()-started));
+      const paced = now+Math.max(100,1600-(Date.now()-started));
+      const retryAt = quoteNow && usableQuote(null,now) ? quoteNow.t+3000 : now+700;
       nextQuote = /HTTP (403|429|451)/.test(quoteFault) ? now+15000 :
-        Math.max(now+100,started+800,Math.min(started+1600,retryAt));
+        Math.max(earliest,Math.min(paced,retryAt));
       draw();
       if (pendingDirection && !quoteFault && !requireQuote &&
           fresh(quoteNow,venue,clock(),pendingDirection.t)) void tryAdmit();
@@ -930,7 +948,7 @@ async function pollAnswers() {
           // A reset or a second tab must not create an orphan outcome.
           const saved = checkedLedger.find(issue.venue,issue.bar);
           if (saved?.firstVisibleAt === issue.firstVisibleAt) {
-            if (!checkedLedger.answer(issue,call)) checkedLedger.settle(issue,call,end,clock());
+            if (!checkedLedger.answer(issue,call)) checkedLedger.settle(issue,call,end,clock(issue.venue));
           }
           done = true;
         } catch {
@@ -1009,7 +1027,7 @@ $("export").onclick = () => {
         }),
       }))};
   });
-  const payload = {schema:2,displayPolicy:"V23-G2",quotePolicy:"pause-until-fresh-v1",exportedAt,storage:store.status(),clock:"Browser UTC with exchange clock check; first visible frame receipt",
+  const payload = {schema:2,displayPolicy:"V23-G2",quotePolicy:"pause-until-fresh-v1",exportedAt,storage:store.status(),clock:"Exchange-calibrated browser UTC; first visible frame receipt",
     markets:items};
   const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const href = URL.createObjectURL(blob), a = document.createElement("a");
