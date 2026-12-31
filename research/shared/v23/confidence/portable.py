@@ -25,7 +25,9 @@ def add_review(root):
     (dest/'new-window').mkdir(parents=True)
     for name in (*FILES, 'SHA256SUMS'):
         (dest/'new-window'/name).write_bytes((data/name).read_bytes())
-    for name in ('field_audit.py', 'windows.py', 'verify_window.py', 'review_export.py'):
+    (dest/'weights').mkdir()
+    (dest/'weights'/'okx.json').write_bytes((HERE/'weights'/'okx.json').read_bytes())
+    for name in ('check_strength.py', 'field_audit.py', 'windows.py', 'verify_window.py', 'review_export.py'):
         (dest/name).write_bytes((HERE/name).read_bytes())
     (dest/CSV_NAME).write_bytes(render(field))
 

@@ -14,6 +14,7 @@ import sys
 from field_audit import (GRID, LOCK, ROOT, REF, T, TERMS, audit, check_chain, costs,
                          direction_report, eq, fee, git, load, plan_report, require, sign)
 from windows import field as stages
+from check_strength import check as check_strength
 
 HERE = Path(__file__).resolve().parent
 FILES = ('calibration.json', 'candles.json.gz', 'closed.json', 'directions.csv', 'field.json',
@@ -157,7 +158,7 @@ def tables(base, field, summary):
             eq(counts, summary['directions'][str(h)]['all'][group], 'direction summary '+group)
 
 
-def verify_files(base):
+def verify_files(base, source=None):
     manifest(base)
     field = load(base/'field.json')
     closed = load(base/'closed.json')
@@ -165,6 +166,8 @@ def verify_files(base):
     pushes(field, closed, load(base/'pushes.json'))
     accounting(field, summary, closed)
     tables(base, field, summary)
+    tested, _, _ = check_strength(field['observations'], load(base/'candles.json.gz')['bars'], source)
+    require(tested == len(TERMS)*summary['observed'], 'rank verification incomplete')
     require(stages(field) == load(base/'windows.json'), 'different admission counts')
     for name in ('calibration.json','prices.json'):
         require(load(base/name)['tip'] == field['tip'], 'unrelated report '+name)
@@ -213,9 +216,10 @@ def main():
     parser.add_argument('--evidence', type=Path, help='confidence directory of the full evidence checkout')
     args = parser.parse_args()
     base = HERE/'new-window'
-    field, summary = verify_files(base)
-    if args.evidence:
-        check_source(args.evidence.resolve(), base, field, summary)
+    source = args.evidence.resolve() if args.evidence else None
+    field, summary = verify_files(base, source)
+    if source:
+        check_source(source, base, field, summary)
     print('Verified', summary['observed'], 'of', len(GRID), 'slots at', summary['tip'],
           'with source replay' if args.evidence else 'from archived reports')
 
