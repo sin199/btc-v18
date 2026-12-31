@@ -1,0 +1,53 @@
+name: V23 research checks
+
+on:
+  pull_request:
+    branches: [research/shared]
+    paths:
+      - "research/shared/v23/**"
+      - ".github/workflows/v23-research.yml"
+  push:
+    branches: [research/shared]
+    paths:
+      - "research/shared/v23/**"
+      - ".github/workflows/v23-research.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline replay (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          # PR merge parents are at depth two. A push may span many commits.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /research/shared/v23/workflow/
+            /research/shared/v23/supervised/live/
+            /research/shared/v23/supervised/test_*.mjs
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Test the exact checkout and guard previously accepted cases
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          python -B research/shared/v23/workflow/run.py --base "$BASE_SHA" --expect-head "$GITHUB_SHA"
