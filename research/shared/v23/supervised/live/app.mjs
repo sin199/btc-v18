@@ -1,10 +1,13 @@
 import {market, directionMarket, opening, quote, settlement, planPath} from "./market.mjs";
+import {createAnswerQueue} from "./answers.mjs";
 import {latest} from "./model.mjs";
 import {loadDirection, direction} from "./direction.mjs";
 import {loadD6, predictD6} from "./d6.mjs";
 import {loadLocal, predictLocal} from "./local.mjs";
 import {contextFor, guardLocal, invalidated} from "./guard.mjs";
-import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=g2";
+import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=g2r1";
+import {review} from "./review.mjs";
+import {createStorage} from "./storage.mjs";
 
 const $ = id => document.getElementById(id);
 const hashes = {
@@ -91,9 +94,10 @@ function withdraw(issue,call,reason,trade) {
     if (call) ledger.withdrawCall(issue,call,at,reason,trade);
     else ledger.withdraw(issue,at,reason,trade);
   } catch {
-    blocked.set(key,{at,reason,trade});
+    blocked.set(key,{issue:issue.id,...(call && {minutes:call.minutes}),at,reason,trade});
     ledgerFault = "方向已在本页撤回，但本机存储失败。请导出并检查可用空间。";
   }
+  invalidateAudit();
 }
 function inspectLive(issue) {
   const now = clock();
@@ -104,21 +108,25 @@ function inspectLive(issue) {
       withdraw(issue,call,"成交逆向触线",quoteNow);
   }
 }
-const retry = new Map();
+const answerQueue = createAnswerQueue(grace);
 const planRows = new Map();
 let venue = "okx", generation = 0, hours = 4, candles = [], signal, shownDirection, quoteNow;
 let nextMarket = 0, nextDirection = 0, nextQuote = 0, nextAudit = 0, nextPlan = 0, nextAdmit = 0, lastVenueStart;
 let pendingDirection;
-let marketJob, directionJob, admitJob, quoteJob, planBusy = false, auditBusy = false, pathPending = false;
+let marketJob, directionJob, admitJob, quoteJob, planBusy = false, pathPending = false;
 let requireQuote = false;
-let quoteFault = "", forecastFault = "", entryFault = "", ledgerFault = "", ledger;
+let quoteFault = "", forecastFault = "", entryFault = "", ledgerFault = "", ledger, store;
 
 function accountForVenue() {
   if (!active() || lastVenueStart === venue) return;
   lastVenueStart = venue;
+  invalidateAudit();
+  invalidateQueue();
   try {
-    ledgerFault = "";
-    ledger = createLedger(localStorage,()=>{ledgerFault = "发现损坏的浏览器记录，已排除。";});
+    let tab = null;
+    try { tab = sessionStorage; } catch { /* Tab backup unavailable. */ }
+    store ??= createStorage(localStorage,tab,msg=>{ledgerFault = msg;});
+    ledger ??= createLedger(store,()=>{ledgerFault = "发现损坏的浏览器记录，已排除。";});
     ledger.seenVenue(venue,clock());
   } catch {
     ledger = null;
@@ -293,6 +301,11 @@ function drawDirections(group = shownDirection) {
     const reason = !ok ? "等待行情" : stopped ? "行情中断" : revoked ? "逆向触线" :
       !group.guard ? "旧版原件" : support || rationale[group.guard.reasons[i]] || "等候确认";
     $("why-"+h).textContent = reason;
+    const threshold = side && group.quote.price*(1-side*group.guard.limitBp/10000);
+    // Round outwards to the first actionable 0.1 USDT tick, never round toward the origin.
+    const trigger = side>0 ? Math.floor(threshold*10+1e-7)/10 : Math.ceil(threshold*10-1e-7)/10;
+    $("limit-"+h).textContent = side ? (side>0?"≤ ":"≥ ")+amount(trigger) :
+      revoked ? amount(revoked.trade.price)+" 撤" : "";
     for (const prefix of ["dir-","dock-"]) {
       const node = $(prefix+h);
       if (caption !== node.textContent) node.textContent = caption;
@@ -310,39 +323,135 @@ function drawDirections(group = shownDirection) {
     const names = cleared.length ? cleared.join("、")+" 分钟已撤回。" : "";
     const threshold = (group.guard.limitBp/100).toFixed(3)+"%";
     note = names+(group.guard.shown.some(Boolean) ?
-      "起价逆向变动 "+threshold+" 时撤回对应方向。下一根重新判断。" :
+      "成交触及上方界限即撤回对应方向（逆向 "+threshold+"）。下一根重新判断。" :
       "本组全部观望，各模型仍独立核验。下一根重新评估。");
   }
   $("dir-note").textContent = ledgerFault || forecastFault || note;
+  const dockText = ledgerFault || (ok && group.firstVisibleAt ?
+    timeOfDay(group.firstVisibleAt)+" 首显 · 起价 "+amount(group.quote.price) :
+    forecastFault || (ok ? "正在登记" : "等待同所新成交"));
+  if ($("dock-status").textContent !== dockText) $("dock-status").textContent = dockText;
+  $("dock-status").className = ledgerFault ? "warning" : "dim";
+}
+
+// Only refresh a completed snapshot when the ledger or a deadline changes.
+let audit, sample = "all", selectedReceipt = null;
+function invalidateAudit() { audit = null; }
+function auditSnapshot(now) {
+  if (audit && audit.venue === venue && now >= audit.at && now < audit.expires) return audit;
+  let expires = (Math.floor((now-issueWindow)/step)+1)*step+issueWindow;
+  const groups = ledger.issues(venue);
+  const ends = new Map(), stops = new Map();
+  const readStop = (issue,call) => {
+    const key = issue.id+(call ? "/"+call.minutes : "");
+    if (!stops.has(key)) stops.set(key,withdrawn(issue,call));
+    return stops.get(key);
+  };
+  const source = {start:ledger.start, issues:()=>groups, withdrawal:readStop, callWithdrawal:readStop,
+    answer:(issue,call)=>{
+      const key = issue.id+"/"+call.minutes;
+      if (!ends.has(key)) ends.set(key,ledger.answer(issue,call));
+      if (!ends.get(key) && call.due+grace >= now) expires = Math.min(expires,call.due+grace+1);
+      return ends.get(key);
+    }};
+  const history = summarize(source,venue,now);
+  audit = {venue,at:now,expires,history,...review(source,venue,now)};
+  return audit;
+}
+
+const directionName = side => side>0 ? "看涨" : side<0 ? "看跌" : "观望";
+const timeOfDay = t => preciseDate.format(t).split(" ").at(-1);
+function drawReceipt(rows) {
+  const index = Math.max(0,rows.findIndex(r=>r.issue.id === selectedReceipt));
+  if (!index) selectedReceipt = null;
+  $("newer").disabled = !index;
+  $("older").disabled = index+1 >= rows.length;
+  $("position").textContent = rows.length ? (index+1)+" / "+rows.length : "0 组";
+  $("receipt-body").hidden = !rows.length;
+  $("recent-bias").hidden = !rows.length;
+  if (!rows.length) {
+    $("receipt").textContent = ledger ? "本浏览器暂无该市场的 G2 首显。请保持页面在前台，等待下一根五分钟收盘。" : "无法读取本机账本。";
+    return;
+  }
+  $("bias-size").textContent = "最近 "+rows.length+" 组";
+  for (const [i,h] of horizons.entries()) {
+    const signs = rows.map(r=>r.calls[i].shown);
+    const n = side => signs.filter(d=>d===side).length;
+    $("bias-"+h).textContent = h+" 分 · 涨 "+n(1)+" / 跌 "+n(-1)+" / 观望 "+n(0);
+  }
+  const {issue,calls,withdrawal} = rows[index], q = issue.quote;
+  $("receipt").textContent = (venue==="okx"?"OKX":"币安")+" · "+preciseDate.format(issue.firstVisibleAt)+
+    " 首显 · 起价 "+amount(q.price)+" USDT";
+  $("receipt-source").textContent = "起点成交 #"+q.trade_id+" · "+timeOfDay(q.t)+" 成交 · "+timeOfDay(q.receivedAt)+
+    " 收到。最近 20 组按首显倒序，含观望与撤回。";
+  for (const [i,c] of calls.entries()) {
+    const h = c.minutes, t = c.end?.trade, actual = c.end?.actual;
+    const hit = t && c.shown && c.shown === actual;
+    const stop = c.shown && (c.withdrawal || withdrawal);
+    $("given-"+h).textContent = directionName(c.shown);
+    $("given-"+h).className = c.shown>0 ? "up" : c.shown<0 ? "down" : "watch";
+    $("verdict-"+h).textContent = !t ? c.state==="missing" ? "缺测" : "待核" :
+      !c.shown ? "不计分" : hit ? "正确" : actual === 0 ? "持平计错" : "错误";
+    $("verdict-"+h).className = !t || !c.shown ? "dim" : hit ? "up" : "down";
+    $("ending-"+h).textContent = timeOfDay(c.due)+" 到期"+(t ? " · "+amount(t.price)+" · "+
+      (actual>0?"涨":actual<0?"跌":"平")+" "+Math.abs((t.price/q.price-1)*100).toFixed(3)+"%" :
+      c.state==="missing" ? " · 暂缺相邻成交" : "");
+    $("revocation-"+h).textContent = stop ? timeOfDay(stop.at)+" 撤回 · "+stop.reason+
+      (c.withdrawal ? " · "+amount(stop.trade.price)+" #"+stop.trade.trade_id : "") : "";
+    $("votes-"+h).textContent = "局部 "+directionName(c.local)+" · D1 "+directionName(c.d1)+" · D6 "+directionName(c.d6)+
+      (c.shown ? "" : " · "+(rationale[issue.guard.reasons[i]] || "未确认"));
+    $("pair-"+h).textContent = t ? "前笔 #"+t.previous_trade_id+" "+timeOfDay(t.previous_t)+
+      " → 首笔 #"+t.trade_id+" "+timeOfDay(t.t)+"。"+preciseDate.format(c.end.checkedAt)+" 核验。" :
+      "须取得同所到期后 15 秒内的首笔和到期前的相邻成交。";
+  }
 }
 
 function drawAudit() {
-  const result = ledger ? summarize(ledger,venue,clock()) : [];
-  $("missed-30").textContent = result[0]?.missed ?? "—";
-  for (const h of horizons) {
-    const all = result.find(r=>r.minutes === h), row = all?.guard;
+  const data = ledger ? auditSnapshot(clock()) : null;
+  const n = data?.horizons[0].all.total || 0;
+  $("sample-size").textContent = "本机共 "+n+" 组 G2";
+  $("missed-30").textContent = data?.history[0].missed ?? "—";
+  for (const [i,h] of horizons.entries()) {
+    const all = data?.history[i], row = data?.horizons[i][sample];
     $("rate-"+h).textContent = row?.verified ? (100*row.correct/row.verified).toFixed(2)+"%" :
       row ? "待验证" : "—";
     for (const stat of ["correct","verified","pending","missing","skipped","withdrawn"]) {
       $(stat+"-"+h).textContent = row ? row[stat] : "—";
     }
-    $("coverage-"+h).textContent = h+" 分 "+(row ? percent(row.issued,row.issued+row.skipped) : "—");
-    const diff = row ? row.changedRight-row.changedWrong : 0;
+    $("coverage-"+h).textContent = h+" 分 "+(row ? percent(row.issued,row.total) : "—");
+    const diff = row ? row.correct-row.sameD1 : 0;
     $("delta-"+h).textContent = h+" 分 "+(row?.verified ? (diff>0?"+":"")+diff+" 次" : "—");
     $("delta-"+h).className = !row?.verified || !diff ? "" : diff>0 ? "up" : "down";
-    $("baseline-"+h).textContent = row?.verified ?
-      h+" 分钟 · 同批 "+row.verified+" 组 · G2 对 "+row.correct+" · D1 对 "+(row.correct-diff)+" · 固定涨 "+row.up+" · 固定跌 "+row.down+
-        " · 顺上小时 "+row.trend+
-        " · 逆上小时 "+row.fade : h+" 分钟 · 待核验";
+    $("baseline-"+h).textContent = h+" 分钟 · "+(row ? "判涨 "+row.upCalls+" · 判跌 "+row.downCalls : "—")+
+      (row?.verified ? " · 同批 "+row.verified+" 组 · G2 对 "+row.correct+" · D1 对 "+row.sameD1+" · 固定涨 "+row.up+" · 固定跌 "+row.down+
+        " · 顺上小时 "+row.trend+" · 逆上小时 "+row.fade : " · 待核验");
     $("all-"+h).textContent = row?.sample ?
-      "全量 "+row.sample+" 组 · D1 对 "+row.d1+" · D6 对 "+row.d6+" · 局部对 "+row.local+"/"+row.localN+" · 逆势对 "+row.fullFade+
+      "含观望已核 "+row.sample+" 组 · D1 对 "+row.d1+" · D6 对 "+row.d6+" · 局部对 "+row.local+"/"+row.localN+" · 逆势对 "+row.fullFade+
       "。确认方向识别上涨 "+row.caughtUp+"/"+row.actualUp+"、下跌 "+row.caughtDown+"/"+row.actualDown+
       "。相比 D1 改对 "+row.changedRight+" 次，改错 "+row.changedWrong+" 次。观望拦下 "+row.blockedWrong+" 次错误，放弃 "+row.blockedRight+" 次正确判断。" : "";
     $("history-"+h).textContent = h+" 分钟 · "+(all ?
       "正确 "+all.correct+" / 已核 "+all.verified+" · 待核 "+all.pending+" · 缺测 "+all.missing : "—");
   }
-  $("audit-note").textContent = ledgerFault || "新版单独统计 · 观望不算漏发 · 撤回仍计分 · 各期样本有重叠";
+  $("audit-note").textContent = ledgerFault || (sample==="all" ? "各组可能重叠" : "按期限分别选取不重叠样本")+
+    " · 观望不算漏发 · 撤回仍计分 · 小样本仅供观察";
   $("export").disabled = !ledger;
+  drawReceipt(data?.recent ?? []);
+}
+
+for (const mode of ["all","separate"]) {
+  $("sample-"+mode).onclick = () => {
+    sample = mode;
+    for (const id of ["all","separate"]) $("sample-"+id).setAttribute("aria-pressed",id===sample);
+    drawAudit();
+  };
+}
+for (const [id,stepBy] of [["older",1],["newer",-1]]) {
+  $(id).onclick = () => {
+    const rows = audit?.recent || [];
+    const index = Math.max(0,rows.findIndex(r=>r.issue.id===selectedReceipt));
+    if (rows[index+stepBy]) selectedReceipt = rows[index+stepBy].issue.id;
+    drawReceipt(rows);
+  };
 }
 
 function draw() {
@@ -365,6 +474,15 @@ function acceptQuote(update) {
     quoteNow = update;
     quoteFault = "";
     requireQuote = false;
+    // The first trade on reload can cross a stop before the next scheduled tick.
+    const slot = Math.floor(clock()/step)*step;
+    if (ledger && shownDirection?.bar !== slot) {
+      const item = ledger.find(venue,slot);
+      if (item && !withdrawn(item)) {
+        shownDirection = item;
+        forecastFault = "";
+      }
+    }
     inspectLive(shownDirection);
     for (const record of plansForVenue()) {
       const p = record.signal.plan;
@@ -380,6 +498,12 @@ async function admit(prediction,at) {
   await serialize("issue/"+prediction.venue+"/"+prediction.t,async () => {
     if (at !== generation || !active() || !ledger) return;
     const old = ledger.find(prediction.venue,prediction.t);
+    if (!old && ledger.hasIssue(prediction.venue,prediction.t)) {
+      pendingDirection = null;
+      nextDirection = prediction.t+step;
+      forecastFault = "本根原件损坏，停止重复登记。";
+      return;
+    }
     if (old) {
       if (!withdrawn(old)) { shownDirection = old; inspectLive(old); }
       else forecastFault = "本根方向已撤回，等待下一根新判断。";
@@ -410,6 +534,8 @@ async function admit(prediction,at) {
             side && side*(quoteNow.price/startQuote.price-1)*10000 <= -guard.limitBp+1e-8))
           throw Error("首显前价格已反向触线，重新核对起点。");
         shownDirection = ledger.issue({...prediction,guard},startQuote,clock());
+        invalidateQueue(shownDirection);
+        invalidateAudit();
         inspectLive(shownDirection);
         forecastFault = "";
       } catch (error) {
@@ -437,7 +563,14 @@ async function pollDirection() {
   const at = generation, selected = venue, now = clock();
   const slot = Math.floor(now/step)*step;
   if (directionJob === at || !active() || !ledger) return;
+  if (shownDirection && shownDirection.bar !== slot) shownDirection = null;
   const existing = ledger.find(selected,slot);
+  if (!existing && ledger.hasIssue(selected,slot)) {
+    pendingDirection = null;
+    nextDirection = slot+step;
+    forecastFault = "本根原件损坏，停止重复登记。";
+    return;
+  }
   if (existing || pendingDirection?.t === slot) {
     const hasStopped = existing && withdrawn(existing);
     if (hasStopped) forecastFault = "本根已撤回 · "+hasStopped.reason+"。等待下一根重新判断。";
@@ -678,44 +811,52 @@ async function pollPlans() {
   }
 }
 
+function invalidateQueue(issue) {
+  answerQueue.invalidate(issue);
+  nextAudit = 0;
+}
+
 async function pollAnswers() {
-  if (!ledger || auditBusy || !active()) return;
-  const checkedLedger = ledger, now = clock();
-  const due = ["okx","bn"].flatMap(key=>checkedLedger.issues(key)).flatMap(issue =>
-    issue.calls.filter(call=>now >= call.due+1000 && !checkedLedger.answer(issue,call))
-      .map(call=>({issue,call,key:issue.id+"/"+call.minutes})),
-  ).filter(row=>now >= (retry.get(row.key)?.at || 0))
-    .sort((a,b)=>b.call.due-a.call.due).slice(0,6);
-  if (!due.length) { nextAudit = now+1300; return; }
-  auditBusy = true;
-  try {
-    await Promise.all(due.map(async ({issue,call,key}) => {
-      if (!active()) return;
-      try {
-        const end = await settlement(issue.venue,call.due);
-        if (end && active()) await serialize("end/"+key,()=>{
-          if (!active()) return;
-          try { checkedLedger.settle(issue,call,end,clock()); }
-          catch { ledgerFault = "已取到到期成交，校验或本机保存失败，请检查存储空间。"; }
-        });
-      } catch {
-        // An answer requires the two adjacent trades.
-      } finally {
-        const count = (retry.get(key)?.count || 0)+1;
-        const delay = now > call.due+grace ? Math.min(7200000,60000*2**Math.min(count-1,7)) : 3000;
-        retry.set(key,{count,at:clock()+delay});
-      }
-    }));
-  } finally {
-    auditBusy = false;
-    nextAudit = clock()+1000;
-    drawAudit();
-  }
+  if (!ledger || !active()) return;
+  const checkedLedger = ledger;
+  const {jobs,next} = answerQueue.take(checkedLedger,clock());
+  nextAudit = next;
+  let changed = false;
+  await Promise.all(jobs.map(async job => {
+    const {issue,call,key} = job;
+    let done = false;
+    try {
+      const end = await settlement(issue.venue,call.due);
+      if (end && active()) await serialize("end/"+key,()=>{
+        if (!active()) return;
+        try {
+          // A reset or a second tab must not create an orphan outcome.
+          const saved = checkedLedger.find(issue.venue,issue.bar);
+          if (saved?.firstVisibleAt === issue.firstVisibleAt) {
+            if (!checkedLedger.answer(issue,call)) checkedLedger.settle(issue,call,end,clock());
+          }
+          done = true;
+        } catch {
+          ledgerFault = "已取到到期成交，校验或本机保存失败，请检查存储空间。";
+        }
+        changed = true;
+        invalidateAudit();
+      });
+    } catch {
+      // Retry when adjacent trades or the write lock are unavailable.
+    } finally {
+      answerQueue.finish(job,clock(),done,!active());
+      // Release capacity without waiting for other jobs or delaying an earlier deadline.
+      nextAudit = Math.min(nextAudit,clock()+1000);
+    }
+  }));
+  if (changed && active()) drawAudit();
 }
 
 function switchVenue(selected) {
   if (venue === selected) return;
   venue = selected;
+  selectedReceipt = null;
   generation++;
   for (const button of document.querySelectorAll("[data-venue]")) {
     button.setAttribute("aria-pressed",button.dataset.venue === selected);
@@ -752,12 +893,14 @@ for (const button of document.querySelectorAll("[data-hours]")) {
 $("refresh").onclick = () => { nextMarket = nextDirection = nextQuote = nextAdmit = 0; tick(); };
 $("export").onclick = () => {
   if (!ledger) return;
+  const exportedAt = clock();
   const items = ["okx","bn"].map(key=>{
     const issues = ledger.issues(key);
-    return {venue:key,trackingFrom:ledger.start(key),stats:summarize(ledger,key,clock()),
+    return {venue:key,trackingFrom:ledger.start(key),stats:summarize(ledger,key,exportedAt),
+      g2:review(ledger,key,exportedAt).horizons,
       plans:ledger.plans(key),issues:issues.map(issue => ({...issue,
-        withdrawal:ledger.withdrawal(issue),
-        callWithdrawals:issue.calls.map(call=>ledger.callWithdrawal(issue,call)),
+        withdrawal:withdrawn(issue),
+        callWithdrawals:issue.calls.map(call=>withdrawn(issue,call)),
         outcomes:issue.calls.map((call,i)=>{
           const end = ledger.answer(issue,call);
           if (!end || !issue.guard) return end;
@@ -769,7 +912,7 @@ $("export").onclick = () => {
         }),
       }))};
   });
-  const payload = {schema:2,displayPolicy:"V23-G2",exportedAt:clock(),clock:"Browser UTC with exchange clock check; first visible frame receipt",
+  const payload = {schema:2,displayPolicy:"V23-G2",exportedAt,storage:store.status(),clock:"Browser UTC with exchange clock check; first visible frame receipt",
     markets:items};
   const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const href = URL.createObjectURL(blob), a = document.createElement("a");
@@ -796,18 +939,26 @@ window.addEventListener("online",()=>{
   nextMarket = nextDirection = nextQuote = nextAdmit = 0;
   tick();
 });
-window.addEventListener("storage",()=>{
+function syncLedger() {
+  store?.invalidate();
   planRows.clear();
-  nextAudit = 0;
+  invalidateAudit();
+  invalidateQueue();
+  nextDirection = 0;
+  if (!active()) return;
   if (shownDirection?.id && ledger?.withdrawal(shownDirection)) {
     shownDirection = null;
     forecastFault = "本根已撤回，等待下一根重新判断。";
   }
-  draw();
-  drawAudit();
+}
+window.addEventListener("storage",()=>{
+  syncLedger();
+  if (active()) draw(); // The next tick batches history changes. Stops apply immediately.
 });
 document.addEventListener("visibilitychange",()=>{
   if (active()) {
+    // Frozen tabs can miss storage events. Rebuild the due queue before polling.
+    syncLedger();
     nextMarket = nextDirection = nextQuote = nextAudit = nextPlan = nextAdmit = 0;
     tick();
   } else {
@@ -832,10 +983,9 @@ function tick() {
   if (now >= nextAudit) void pollAnswers();
   if (now >= nextAdmit) void tryAdmit();
   draw();
-  const auditFrame = Math.floor(now/3000);
-  if (auditFrame !== tick.lastAudit) {
+  if (!audit || now >= audit.expires || now < audit.at || ledgerFault !== tick.lastFault) {
     drawAudit();
-    tick.lastAudit = auditFrame;
+    tick.lastFault = ledgerFault;
   }
 }
 setInterval(tick,650);
