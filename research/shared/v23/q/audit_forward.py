@@ -90,6 +90,7 @@ if __name__=="__main__":
     if not records:
         print("No valid visible receipts",file=sys.stderr)
     else:
-        writer=csv.DictWriter(sys.stdout,fieldnames=list(dict.fromkeys(k for r in records for k in r)))
+        fields=list(dict.fromkeys(k for r in records for k in r))
+        writer=csv.DictWriter(sys.stdout,fieldnames=fields,lineterminator="\n")
         writer.writeheader()
         writer.writerows(records)
