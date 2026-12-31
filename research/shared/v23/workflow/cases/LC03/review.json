@@ -1,0 +1,12 @@
+{
+  "plan": "439562c941b141c1b68ac86e4bbd869fe5c926f3",
+  "predictions": "9d53b2806fdd9c05ed2dcc56d5deb141076f9ee8",
+  "outcomes": "b7bf0e2b38e2149953ad5034b2075ba082be5b10",
+  "review": "6b75744622adf021fe87ec54776511a7d40ddbd1",
+  "sha256": {
+    "plan.json": "5d546359f30fb2c30ac06dbec5d29cd8c254afeac7d8bc6f6ad0831a471cdb03",
+    "locked.csv": "cf1b212c722a5fd1a1900deab5c2b3b18d5d0bc3604bfb90f38ce8957b3bef9c",
+    "observed.csv": "28025b8f6a4b3baffda38e1accd54d10f7ba9fd8a50c24341871ced86021f600",
+    "expected.json": "8a3bd4abb9869ccd22a9af6c710862a0e21327961cb33995fe09b765bc348b0c"
+  }
+}

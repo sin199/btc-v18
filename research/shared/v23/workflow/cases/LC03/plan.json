@@ -1,0 +1,10 @@
+{
+  "id": "LC03",
+  "question": "在原先的固定预警时点上，多观察一分钟再判向能否在两档送达时钟都改善方向判断？",
+  "baseline": "同一批时点，原判向立即发送。两组均按各自发送时间计延迟。",
+  "evidence": "historical_replay",
+  "start": "2024-12",
+  "end_exclusive": "2026-12",
+  "expected_n": 614,
+  "wait_minutes": {"A": 1, "B": 0}
+}
