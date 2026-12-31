@@ -20,12 +20,13 @@ HASH = {
 
 
 def spaced(t, given):
+    candidates = t[given]
     picked = []
     pos = 0
     while pos < len(given):
         i = given[pos]
         picked.append(i)
-        pos = np.searchsorted(t, t[i] + 3600000)
+        pos = np.searchsorted(candidates, t[i] + 3600000)
     return np.array(picked, dtype=int)
 
 
@@ -78,7 +79,7 @@ def verify(venue):
                     summary = dict(issued=len(view), verified=len(ok), missing=len(view)-len(ok),
                                    pending=0, withdrawn=0, correct=int(sum(actual == sign)),
                                    d1=int(sum(actual == d[ok,j])))
-                    assert counts[side] == summary, (venue,h,field,mode,side)
+                    assert counts[side] == summary, (venue,h,field,mode,side,counts[side],summary)
                     yield dict(venue=venue, minutes=h, sample=mode, side=side,
                                delay_min=shift*5, slots=len(t), skipped=len(t)-len(given),
                                **summary, hits_pct=round(100*summary['correct']/len(ok), 3),
@@ -88,6 +89,7 @@ def verify(venue):
 if __name__ == '__main__':
     if not __debug__:
         raise ValueError('Keep assertions enabled')
+    np.testing.assert_array_equal(spaced(np.arange(40)*300000, np.array([2,4,14,19,29])), [2,14,29])
     rows = [row for venue in HASH for row in verify(venue)]
     assert len(rows) == 48
     pd.DataFrame(rows).to_csv(sys.stdout, index=False)
