@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 printf '%s  %s\n' ba573bf9a764ace1569edb0ce4d21105e01b8700d24391dbe518ad4d786887b8 OBSERVE.sha256 | sha256sum -c -
 sha256sum -c --quiet OBSERVE.sha256
+python -S -B verify_window.py
 mkdir -- "$1"
 out=$(cd "$1" && pwd)
 f="$out/folds"
@@ -56,7 +57,7 @@ python -B test_q1.py "$f" bn
 python -B build_study.py "$out/study.html"
 cmp results/study.html "$out/study.html"
 node test_study.mjs "$out/study.html"
-node test_field_display.mjs
+node test_field_display.mjs "$out/study.html"
 (
   cd ../supervised
   node test_c1_live.mjs
@@ -68,4 +69,4 @@ node test_field_display.mjs
   python -B test_local_live.py
   python -B test_observe.py
 )
-printf '%s\n' 'Verified historical models, walks, entries, cost checks, bands, earlier windows and local study.'
+printf '%s\n' 'Verified sealed observations and ranks, historical models, walks, entries, costs, bands, earlier windows and local study.'

@@ -83,7 +83,7 @@ function change(k,v){
   get(k).value=String(v);
   get(k).onchange();
 }
-const names=['field-tiles','field-groups','field-side','field-score','field-limit','field-baseline','field-scope',
+const names=['field-tiles','field-groups','field-matched','field-side','field-score','field-limit','field-baseline','field-scope',
   'field-second','field-cover','field-timing','field-files','field-detail','field-counts','field-plans',
   'field-order-list','field-map','field-choice','field-candles','path-heading','path-first','path-summary','path-note'];
 assert.equal(get('proof').hidden,false);
@@ -108,6 +108,11 @@ for(const [j,button] of get('field-terms').buttons.entries()){
     if(q.select.n>0&&q.select.n<10)assert.match(get('field-groups').innerHTML,/样本少/);
     assert.ok(get('field-scope').textContent.includes('取到 '+q.observations+' 格'));
     assert.equal(get('field-second').hidden,group!=='all');
+    if(q.g2.n) {
+      const pair=get('field-matched').textContent;
+      assert.ok(pair.includes("同一批 "+q.g2.n+" 格"));
+      assert.ok(pair.includes("D1 命中 "+q.g2.same_d1+" 次，G2 命中 "+q.g2.hits+" 次"));
+    }
     check(...names);
   }
   for(const [op,take] of [

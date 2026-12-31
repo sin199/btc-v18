@@ -18,8 +18,6 @@ from verify_window import FILES, verify_files
 
 def add_review(root):
     data = HERE/'new-window'
-    if not data.exists():
-        return
     field, _ = verify_files(data)
     dest = root/'review'
     (dest/'new-window').mkdir(parents=True)

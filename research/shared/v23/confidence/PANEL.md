@@ -30,6 +30,7 @@
 
 ```sh
 sha256sum -c OBSERVE.sha256
+python -S -B verify_window.py
 python -B build_study.py /tmp/C1-study.html
 cmp /tmp/C1-study.html results/study.html
 node test_study.mjs

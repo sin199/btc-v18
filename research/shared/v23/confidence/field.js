@@ -64,6 +64,8 @@ function renderField(f){
     $("field-examples").hidden=j!==0||sample!=="all";
     html("field-groups",["select","aligned","weak","split","g2","d1"].map(k=>
       `<tr class="${k==="select"?"chosen":""}"><td>${groupTitle(k)}</td><td>${s[k].calls}</td><td>${ratio(s[k].hits,s[k].n)}</td><td>${s[k].n&&s[k].n<10?"样本少":rate(s[k])}</td></tr>`).join(""));
+    text("field-matched",ref.n?"只看 G2 已给方向且结算的同一批 "+ref.n+" 格，原始 D1 命中 "+
+      ref.same_d1+" 次，G2 命中 "+ref.hits+" 次。":"没有可对照的 G2 方向。");
     text("field-side",sel.n?"已结算的精选中，多向命中 "+ratio(sel.up_hits,sel.up)+"，空向命中 "+ratio(sel.down_hits,sel.down)+"。":"");
     text("field-baseline",sel.n?"同一批精选时点，G2 命中 "+sel.hits+" 次，原始 D1 命中 "+sel.same_d1+
       " 次，按上小时反向命中 "+sel.reverse_hits+" 次。":"当前抽样没有已结算的精选。");

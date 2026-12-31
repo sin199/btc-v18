@@ -100,7 +100,6 @@ class Pack(unittest.TestCase):
         self.assertEqual(handle(self.files, '/', 'example.invalid')[0], 403)
         self.assertEqual(handle(self.files, '/', method='POST')[0], 501)
 
-    @unittest.skipUnless((portable.HERE/'new-window').exists(), 'waiting for sealed evidence')
     def test_review(self):
         base = self.root/'review'
         for script in ('verify_window.py', 'review_export.py'):
