@@ -8,6 +8,8 @@ import subprocess
 import sys
 import time
 
+import trust
+
 HERE = Path(__file__).resolve().parent
 SUPERVISED = HERE.parent / "supervised"
 TESTS = ("guard_ledger", "storage", "answers", "market", "review", "receipts", "live")
@@ -74,11 +76,17 @@ def main():
     head = None
     if args.base or args.expect_head is not None:
         head = check_checkout(args.expect_head)
-        if args.base:
-            check_base(args.base)
         print("Testing commit", head, flush=True)
+        trust.verify_history(trust.Git(HERE), head, base=args.base)
+    else:
+        print("Draft/local replay only; use --expect-head and --base for trusted archive acceptance",
+              flush=True)
     jobs = [(HERE, [sys.executable, "-B", "gate.py"], 30),
-            (HERE, [sys.executable, "-B", "-m", "unittest", "discover", "-v"], 60)]
+            (HERE, [sys.executable, "-B", "-m", "unittest", "-v",
+                    "test_boundaries", "test_faults"], 60),
+            # Discover all tests so future Agent additions are not silently omitted.
+            # The old regression suite keeps its original independent 60s budget.
+            (HERE, [sys.executable, "-B", "-m", "unittest", "discover", "-v"], 240)]
     for name in TESTS:
         flags = ["--experimental-vm-modules"] if name == "live" else []
         jobs.append((SUPERVISED, ["node", *flags, f"test_{name}.mjs"], 30))
