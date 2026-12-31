@@ -76,3 +76,15 @@ python -B evidence.py export "$bundle" "$result" "$diagnostics" "$archive" --ind
 完整导出需要干净、已发布的研究版本和 `score.py --final`、`diagnostics.py` 的对应结果。输出文件要求原先不存在。包内校验程序在解压后可用 Python 3 和 NumPy 离线复核，不依赖 Node、Git 或实时网络。它独立检查原始逐笔、票面逻辑、评分与补充统计，但不会独立重训或重跑区块重抽。原模型重放需保留研究代码完整 Git 历史。中途只能用 `--preview` 对快照测试导出，内部草稿不公开。
 
 取价索引保留每组十八个取价点和失败次数，未到期和缺失不合并。仅打包指定目录和文件名的公开交易所响应。异常响应若包含无法确认适合公开的数据，仅在 omitted.json 保留失败文件名、摘要与排除说明；不能排除成功原件或修改其字节。压缩后即时解压复核。交付前还要核对压缩包外部摘要。
+
+## 工作簿与逐条核查
+
+阅读版基于已通过核验的同一组数据。生成使用 XlsxWriter 3.2.9，回读使用 openpyxl 3.1.5。时间按 UTC+8 写入，保留至毫秒。原始 UTC 毫秒与精确成交价在证据包中。表内没有公式、网络连接或宏。统计区的筛选功能只选行，没有重新训练和计分功能。
+
+```sh
+python -B test_workbook.py
+python -B workbook.py "$bundle" "$result" "$diagnostics" "$workbook" --index "$index"
+python -B audit_workbook.py "$bundle" "$result" "$workbook"
+```
+
+audit_workbook.py 在写出后重新打开文件，核对主判概览、逐个位置、各档原判、正确性和每一组相邻成交信息。它与主报告共用数据，未检查每款客户端的渲染效果。测试用临时记录与正式发布严格分开。
