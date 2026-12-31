@@ -1,0 +1,29 @@
+{
+  "baseline_subset_sha256": "10e98a8583dc886440a813ce20b9545dca7f87fab4822966cfd05cd4655fc41c",
+  "calls_sha256": "d21e11a848fe52204aeadbdf6dfe0a7b3075e0e3ab70a4398b0329afcd7c77c0",
+  "event_count": 693,
+  "max_absolute_error_bp": {
+    "funding": 2.220446049250313e-16,
+    "gross": 1.4210854715202004e-14,
+    "net14": 2.842170943040401e-14,
+    "net30": 2.842170943040401e-14
+  },
+  "missing_pairs": 0,
+  "path_rows": 9380,
+  "paths_sha256": "0c3ae6db0ca241caf61b15193d3c306d05c9704dbe56d09f74ca5c0a128be2b4",
+  "selections": {
+    "A": 670,
+    "D": 670,
+    "F": 670,
+    "G": 670,
+    "S": 670,
+    "U": 670,
+    "V": 670
+  },
+  "sources": 4,
+  "test_waves": 10314,
+  "tolerance_bp": 1e-08,
+  "verified": true,
+  "wave_rows": 42,
+  "waves_sha256": "db55d6535263ac3d2a543914064a09bf7229ad21690e8e5e8c310f873e995e59"
+}

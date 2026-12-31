@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "calls": 670,
+  "fallback": 0,
+  "paths": 9380,
+  "summary": {
+    "rows": 42,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "ready_hits",
+      "missing",
+      "events"
+    ],
+    "max_abs_bp_error": 7.105427357601002e-15
+  },
+  "recent": {
+    "rows": 42,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "ready_hits",
+      "missing",
+      "events"
+    ],
+    "max_abs_bp_error": 7.105427357601002e-15
+  },
+  "month": {
+    "rows": 336,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "ready_hits",
+      "missing",
+      "events",
+      "longs"
+    ],
+    "max_abs_bp_error": 1.4210854715202004e-14
+  },
+  "flips": {
+    "rows": 48
+  },
+  "intervals": {
+    "rows": 28,
+    "days": 730,
+    "replicates": 10000,
+    "max_abs_error": 0.0,
+    "empty_draws_by_contrast": {}
+  },
+  "ceiling": {
+    "AS": 395,
+    "AUV": 472,
+    "ADUV": 479,
+    "shorts": 519,
+    "any": 623
+  }
+}
