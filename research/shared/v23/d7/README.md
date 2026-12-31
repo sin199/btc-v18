@@ -50,3 +50,15 @@ python -B independent.py "$bundle" "$result"
 score.py 会先调用离线原件复核。报告采用 UTC 毫秒，issues.csv 另有北京时间，observations.csv 各条件一行。最终完整窗口附加 `--final` 才给出判断和区块重抽。independent.py 直接读原文，逐项核对价格、费用、配对、两张时钟表及各分母，使用同一份稳定的全量快照。若用早于快照的 --asof 检验旧报告，应当先另行保留对应时点的完整快照。实时签发尚未到期时不判胜负。
 
 mark.mjs 只用于最后一笔资金费计价。2027-01-01 08:01:30 至 08:20 UTC 在签发结束后运行一次 `node --use-env-proxy mark.mjs "$bundle"`。校验时间、收盘确认和品种。此项之外的资金时点取当时研究原件中已经保存的标记价格。无所需证据时不假设零费率。
+
+## 补充诊断
+
+[用途与局限](DIAGNOSTICS.md)在首个 30 分钟终点之前登记。只描述连续同向、分行情误判、三档都具备证据的结果与剩余空间，不影响主项。运行以下命令时须使用同一份包含前四张原件和收据的稳定副本。原始报告与补充输出放在不同目录。
+
+```sh
+python -B test_diagnostics.py
+python -B diagnostics.py "$bundle" "$result" "$diagnostics"
+python -B audit_diagnostics.py "$bundle" "$result" "$diagnostics"
+```
+
+diagnostics.py 先检查四组文件摘要，再核对全部原件、主报告和逐笔证明。directions.csv 含方向、时刻、原价编号和每组分段数据，diagnostics.json 分项汇总。audit_diagnostics.py 另从已审计的主表、原件内的闭合价格和签发方向交叉重算，不调用模型或主计分函数。仍由同一研究窗口编写，不能称为第三方审计。
