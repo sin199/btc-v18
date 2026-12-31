@@ -183,6 +183,8 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(114px + env(s
   #recent-bias span:not(:first-child) { text-align:right }
 }
 
+#dir-next { color:#a1d9e8; margin-top:5px; font-size:.85rem }
+
 .sides summary { color:var(--accent) }
 #side-glance { display:inline-block; margin-left:4px; color:var(--dim); font-size:.82rem }
 .sides .choices { margin-top:10px; flex-wrap:wrap }

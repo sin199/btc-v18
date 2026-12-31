@@ -59,7 +59,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
   cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false,
   cannotReadD6=false, independent=[.1,-.1,.1], local=[.1,-.1,.1], slope=1}={}) {
   let now=tapNow, view=visible, servedQuote=firstQuote, failure=quoteFails, stopTouched=startStop;
-  let shortFailure=fastFails, directionFetches=0;
+  let shortFailure=fastFails, directionFetches=0, extra=[];
   let currentEntry=entry, currentDirection=original;
   const handlers = new Map();
   let downloaded;
@@ -85,7 +85,8 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     t:Math.floor(now/step)*step-(12-i)*step,close:49010+(i-12)*slope,high:49011+(i-12)*slope,low:49009+(i-12)*slope,
   })),asOf:now});
   const moduleExports = {
-    './market.mjs':{
+    './market.mjs?v=g2r2':{
+      priorQuotes:()=>extra,
       market:async venue=>{if (fullFails) throw Error("历史分页 HTTP 503"); return snapshot(venue);},
       directionMarket:async venue=>{
         directionFetches++;
@@ -127,6 +128,8 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     hidden:id=>elements.get(id).hidden,fail:()=>{failure=true;},recover:()=>{failure=false;},
     recoverDirection:()=>{shortFailure=false;},directionFetches:()=>directionFetches,stop:()=>{stopTouched=true;},
     now:t=>{now=t;servedQuote={...servedQuote,t:t-10,receivedAt:t-5,trade_id:servedQuote.trade_id+1};},
+    id:trade_id=>{servedQuote={...servedQuote,trade_id};},
+    prior:quotes=>{extra=quotes;},
     price:p=>{servedQuote={...servedQuote,price:p};},
     independent:s=>{independent=s;},local:s=>{local=s;},
     view:v=>{view=v;},setDirection:d=>{currentDirection=d;},setEntry:s=>{currentEntry=s;},
@@ -160,8 +163,9 @@ top.now(before+6000);
 await top.api.pollQuote();
 assert.equal(top.text('trade'),'—');
 assert.equal(top.text('price'),'49,010.0');
-assert.equal(top.text('dir-30'),'待核验');
-assert.equal(top.db.withdrawal(top.db.find('okx',bar)).reason,'测试报价中断');
+assert.equal(top.text('dir-30'),'已暂停');
+assert.match(top.text('dir-note'),/测试报价中断/);
+assert.equal(top.db.withdrawal(top.db.find('okx',bar)),null);
 top.now(time+4000);
 await top.api.pollAnswers();
 assert.equal(top.text('verified-30'),1);
@@ -217,7 +221,7 @@ assert.equal(hiddenUntilLate.db.find('okx',bar),null);
 assert.equal(hiddenUntilLate.text('missed-30'),1);
 
 const absentModel = await simulate({cannotReadDirection:true});
-assert.equal(absentModel.text('dir-60'),'待核验');
+assert.equal(absentModel.text('dir-60'),'重试中');
 assert.equal(absentModel.text('action'),'条件多');
 
 const restartStorage=memory();
@@ -294,7 +298,7 @@ assert.equal(restore.text('dir-45'),'已撤回','no resurrection after reload');
 tested.now(bar+step+6000);
 tested.api.tick();
 await flushFrames();
-assert.equal(tested.text('dir-45'),'待核验','new close cannot reuse an old model');
+assert.equal(tested.text('dir-45'),'重试中','new close cannot reuse an old model');
 tested.now(bar+step+12000);
 tested.setDirection({...original,t:bar+step,directions:[1,1,1]});
 tested.independent([1,1,1]);
@@ -355,6 +359,7 @@ const nextGuard = {...g,d6:{...g.d6,t:nextBar},local:{...g.local,t:nextBar},cont
 firstPage.db.issue({...original,guard:nextGuard,t:nextBar},
   {...sameVenue,trade_id:126,t:nextTime-30,receivedAt:nextTime-20},nextTime);
 firstPage.now(nextTime+1000);
+firstPage.id(127);
 firstPage.show();
 await flushFrames();
 assert.equal(firstPage.text('dir-45'),'看跌');
@@ -429,10 +434,109 @@ console.log('PASS first returned trade, multi-tab reload, sample toggle, evidenc
 const broken = memory();
 broken.setItem('v23-forward-v1/issue/okx/'+bar,'{');
 const stopped = await simulate({storage:broken});
-assert.equal(stopped.text('dir-30'),'待核验');
+assert.equal(stopped.text('dir-30'),'未登记');
 assert.equal(stopped.directionFetches(),0);
 assert.equal(broken.getItem('v23-forward-v1/issue/okx/'+bar),'{');
 console.log('PASS unreadable issue cannot trigger a second display');
+
+// A watch is a registered outcome, not an active directional call. Reproduce
+// the screenshot with 4.3s of age, a >5s outage, and recovery after +90s.
+const watchStorage=memory();
+const watches=await simulate({storage:watchStorage,local:[-1,1,-1]});
+const watchOrigin=watches.db.find('okx',bar);
+for (const h of horizons) assert.equal(watches.text('dir-'+h),'观望');
+watches.fail();
+watches.now(bar+109000);
+await watches.api.pollQuote();
+assert.equal(watches.text('dir-60'),'观望');
+assert.equal(watches.text('dock-60'),'观望');
+assert.equal(watches.db.withdrawal(watchOrigin),null);
+watches.recover();
+watches.now(bar+117000);
+await watches.api.pollQuote();
+for (const h of horizons) assert.equal(watches.text('dir-'+h),'观望');
+assert.equal(watches.db.issues('okx').length,1);
+assert.match(watches.text('dir-next'),/3:03$/);
+assert.match(watches.text('dir-base'),/#120/);
+assert.doesNotMatch(watches.text('dir-note'),/已撤回|待核验/);
+
+// Previous clients may have withdrawn the whole group, including watches.
+// Never reactivate a withdrawn call, and preserve its actual first display.
+watches.db.withdraw(watchOrigin,bar+117100,'成交超过五秒');
+const reOpen=await simulate({storage:watchStorage,tapNow:bar+117200,
+  firstQuote:{...sameVenue,t:bar+112900,receivedAt:bar+117200,trade_id:1001}});
+assert.equal(reOpen.text('trade-age'),'价龄 4.3 秒');
+assert.equal(reOpen.text('dir-30'),'观望');
+assert.equal(reOpen.text('why-45'),'模型分歧');
+assert.match(reOpen.text('dir-time'),/首次可见/);
+assert.match(reOpen.text('dir-base'),/#120/);
+assert.equal(reOpen.db.find('okx',bar).firstVisibleAt,before);
+
+const outage=await simulate();
+const start=outage.db.find('okx',bar);
+const initialTime=outage.text('dir-time');
+for (let n=1;n<=3;n++) {
+  outage.fail();
+  outage.now(before+n*40000);
+  await outage.api.pollQuote();
+  assert.equal(outage.text('dir-45'),'已暂停');
+  assert.equal(outage.text('dock-30'),'已暂停');
+  assert.equal(outage.text('dir-time'),initialTime);
+  assert.equal(outage.text('trade'),'—');
+  outage.recover();
+  outage.now(before+n*40000+1200);
+  await outage.api.pollQuote();
+  assert.equal(outage.text('dir-30'),'看涨');
+  assert.equal(outage.text('dir-45'),'看跌');
+  assert.equal(outage.text('dir-time'),initialTime);
+  assert.match(outage.text('dir-note'),/已用新成交复核/);
+  assert.deepEqual(outage.db.find('okx',bar),start);
+  assert.equal(outage.db.withdrawal(start),null);
+  assert.equal(outage.db.issues('okx').length,1);
+}
+outage.fail();
+outage.now(bar+151000);
+await outage.api.pollQuote();
+outage.recover();
+outage.now(bar+152000);
+outage.price(49100);
+await outage.api.pollQuote();
+assert.equal(outage.text('dir-45'),'已撤回');
+assert.equal(outage.text('dir-30'),'看涨');
+outage.now(bar+155000);
+outage.price(49000);
+await outage.api.pollQuote();
+assert.equal(outage.text('dir-45'),'已撤回');
+assert.equal(outage.db.callWithdrawal(start,start.calls[1]).trade.price,49100);
+
+const touch=await simulate();
+touch.now(before+10000);
+touch.id(130);
+touch.prior([{...sameVenue,t:before+5700,receivedAt:before+9900,trade_id:129,price:49100}]);
+await touch.api.pollQuote();
+assert.equal(touch.text('trade'),'49,000.0');
+assert.equal(touch.text('dir-45'),'已撤回');
+assert.equal(touch.db.callWithdrawal(touch.db.find('okx',bar),start.calls[1]).trade.trade_id,129);
+
+const oldStopDB=memory();
+const oldStop=await simulate({storage:oldStopDB,local:[1,-1,-1]});
+oldStop.db.withdraw(oldStop.db.find('okx',bar),before+5100,'成交超过五秒');
+const migrated=await simulate({storage:oldStopDB,tapNow:bar+117200,
+  firstQuote:{...sameVenue,t:bar+112900,receivedAt:bar+117200,trade_id:1001}});
+assert.equal(migrated.text('dir-30'),'已撤回');
+assert.equal(migrated.text('dir-60'),'观望');
+assert.equal(migrated.text('dock-45'),'已撤回');
+assert.match(migrated.text('dir-note'),/成交超过五秒/);
+assert.equal(migrated.db.issues('okx').length,1);
+assert.equal(firstOpenedLate.text('dir-45'),'本根未发');
+firstOpenedLate.setDirection({...original,t:bar+step});
+firstOpenedLate.now(bar+step+6000);
+firstOpenedLate.api.tick();
+await flushFrames();
+assert.equal(firstOpenedLate.text('dir-45'),'看跌');
+assert.equal(firstOpenedLate.db.issues('okx').length,1);
+assert.equal(firstOpenedLate.db.find('okx',bar),null);
+console.log('PASS 4.3s screenshot, three outages, original due preserved, stop on reconnect, retained touch, next eligible close');
 
 change.click('side-45');
 assert.equal(change.text('side-long-all'),'100.0%');

@@ -1,6 +1,6 @@
 // Node-only synthetic exchange responses. No real network, model or signal records.
 import assert from 'node:assert/strict'
-import {market, directionMarket, opening, planPath, quote, settlement} from './live/market.mjs'
+import {market, directionMarket, opening, planPath, quote, priorQuotes, settlement} from './live/market.mjs'
 
 const step = 300000, bar = 1798528500000, opened = bar + step
 const original = Date.now
@@ -32,7 +32,7 @@ function client(venue, opts={}) {
     if (pathname.endsWith('/time')) return json(okx?[{ts:now}]:{serverTime:now})
     assert.equal(p.get(okx?'instId':'symbol'),okx?'BTC-USDT-SWAP':'BTCUSDT')
     const limit=+p.get('limit')
-    if(pathname.endsWith('/trades')&&limit===1) {
+    if(pathname.endsWith('/trades') && [1,5].includes(limit)) {
       if(opts.noQuote) throw Error('unexpected second request')
       return json([tick(7,opts.at??now-200,opts.price)])
     }
@@ -54,6 +54,94 @@ function client(venue, opts={}) {
       assert.equal(limit,2)
     } else assert.equal(limit,1000)
     return json([first,prior])
+  }
+}
+
+// Ticker and condition jobs may coincide. A stale but successful one-row
+// response permits one recent-trade lookup, never a switch of venue or symbol.
+async function testFreshQuote(venue) {
+  const okx=venue==='okx'
+  const tick=(n,t,price=100)=>okx ?
+    {instId:'BTC-USDT-SWAP',tradeId:String(n),px:String(price),ts:String(t),sz:'1'} :
+    {id:n,price:String(price),time:t,qty:'1'}
+  const base=now
+  const req=[]
+  let first=tick(20,base-4300)
+  let more=[tick(21,base-200,101),tick(22,base-200,102)]
+  let lag=0
+  const fetcher=async (url,opts)=>{
+    const u=new URL(url)
+    const n=+u.searchParams.get('limit')
+    assert.equal(u.hostname,okx?'www.okx.com':'fapi.binance.com')
+    assert.equal(u.pathname,okx?'/api/v5/market/trades':'/fapi/v1/trades')
+    assert.equal(u.searchParams.get(okx?'instId':'symbol'),okx?'BTC-USDT-SWAP':'BTCUSDT')
+    assert.equal(opts.cache,'no-store')
+    assert.equal(opts.credentials,'omit')
+    assert.equal(opts.redirect,'error')
+    assert.ok([1,5].includes(n))
+    req.push(n)
+    if(n===5) now+=lag
+    const data=n===1 ? [first] : more
+    if(data instanceof Response) return data
+    return Response.json(okx ? {code:'0',data} : data)
+  }
+  const results=await Promise.all([quote(venue,fetcher),quote(venue,fetcher)])
+  assert.deepEqual(req.splice(0),[1,5])
+  for(const q of results) assert.deepEqual(q,{venue,price:102,t:base-200,trade_id:22,receivedAt:base})
+  assert.deepEqual(priorQuotes(results[0]),[
+    {venue,price:100,t:base-4300,trade_id:20,receivedAt:base},
+    {venue,price:101,t:base-200,trade_id:21,receivedAt:base}])
+  assert.deepEqual(priorQuotes(JSON.parse(JSON.stringify(results[0]))),[])
+  // A completed request cannot seed another. Even an expired single-row
+  // response can be replaced by a verified fresh trade in a same-venue page.
+  first=tick(20,base-6001)
+  more=[tick(22,base-1,103),tick(21,base-5)]
+  const replaced=await quote(venue,fetcher)
+  assert.equal(replaced.price,103)
+  assert.deepEqual(priorQuotes(replaced).map(t=>t.trade_id),[21])
+  assert.deepEqual(req.splice(0),[1,5])
+  // Preserve the earlier receipt for overlaps, oldest trade first. A transient
+  // adverse trade in the recent page is available separately from the new price.
+  first=tick(20,base-4300,101)
+  more=[tick(22,base-10),tick(21,base-20,99),first,tick(19,base-4600),tick(18,base-4901)]
+  lag=200
+  const rebounded=await quote(venue,fetcher)
+  assert.equal(rebounded.price,100)
+  assert.deepEqual(priorQuotes(rebounded).map(q=>[q.trade_id,q.price,q.receivedAt]),
+    [[19,100,base+200],[20,101,base],[21,99,base+200]])
+  lag=0
+  now=base
+  assert.deepEqual(req.splice(0),[1,5])
+  first=tick(20,base-2499)
+  const primary=await quote(venue,fetcher)
+  assert.equal(primary.trade_id,20)
+  assert.deepEqual(priorQuotes(primary),[])
+  assert.deepEqual(req.splice(0),[1])
+  first=tick(20,base-2500)
+  const wrong=okx ? {instId:'ETH-USDT-SWAP'} : {symbol:'ETHUSDT'}
+  for(const bad of [[],[tick(19,base-2600)],[tick(21,base-2700)],
+    [tick(20,base-2500,102)],[tick(21,base-200),tick(21,base-200)],
+    [tick(21,base-200),tick(22,base-300)],[tick(21,base+1)],
+    [{...tick(22,base-10),...wrong}],[{a:10,p:'99',q:'1',f:3,l:6,T:base-1}],
+    new Response('',{status:429}),new Response('',{status:503})]) {
+    more=bad
+    await assert.rejects(quote(venue,fetcher))
+    assert.deepEqual(req.splice(0),[1,5])
+  }
+  more=[tick(21,base-100)]
+  lag=200
+  const newer=await quote(venue,fetcher)
+  assert.equal(newer.t,base-100)
+  assert.equal(newer.receivedAt,base+200)
+  assert.deepEqual(req.splice(0),[1,5])
+  lag=5001
+  await assert.rejects(quote(venue,fetcher),/超时/)
+  assert.deepEqual(req.splice(0),[1,5])
+  now=base
+  for(const status of [403,429,451,503]) {
+    let n=0
+    await assert.rejects(quote(venue,async()=>{ n++; return new Response('',{status}) }),new RegExp(String(status)))
+    assert.equal(n,1)
   }
 }
 
@@ -125,6 +213,7 @@ try {
     assert.equal(snap.bars.length,1152)
     assert.equal(snap.bars.at(-1).t,bar)
     await testDirectionMarket(k,snap)
+    await testFreshQuote(k)
     const q=await quote(k,client(k))
     assert.deepEqual(q,{venue:k,t:now-200,price:100,trade_id:7,receivedAt:now})
     for (const opts of [{at:now-5001},{at:now+1},{wrong:true},{price:NaN}])
@@ -164,8 +253,17 @@ try {
       assert.equal(await settlement(k,due,client(k,{due,...opts})),null)
     await assert.rejects(settlement(k,due,client(k,{due,wrong:true})))
   }
+  const sharedRequests=[]
+  const sharedFetch=(url,options)=>{
+    const venue=new URL(url).hostname==='www.okx.com'?'okx':'bn'
+    sharedRequests.push(venue)
+    return client(venue)(url,options)
+  }
+  const joint=await Promise.all(['okx','bn','okx'].map(k=>quote(k,sharedFetch)))
+  assert.deepEqual(sharedRequests,['okx','bn'])
+  assert.deepEqual(joint.map(q=>q.venue),['okx','bn','okx'])
   await assert.rejects(quote('bn',async()=>new Response('',{status:451})),/451/)
-  console.log('PASS both venue clocks, 289/1152 closed snapshots, fresh trades, wait path, opening precedence, adjacent-trade settlement')
+  console.log('PASS both venue clocks, 289/1152 closed snapshots, single-flight and rechecked fresh trades, wait path, opening precedence, adjacent-trade settlement')
 } finally {
   Date.now=original
 }

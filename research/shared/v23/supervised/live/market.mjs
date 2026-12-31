@@ -1,6 +1,13 @@
 // Read-only V23 observations. The browser contacts only the selected exchange.
+// Keep intermediate trades out of the immutable origin quote and JSON ledger.
+const priorByQuote = new WeakMap()
+export function priorQuotes(q) {
+  return priorByQuote.get(q) ?? []
+}
+
 const liveMarket = (() => {
   const STEP = 300000, COUNT = 1152, WINDOW = 15000, FRESH = 5000, EPS = 1e-8
+  const REFRESH_AT = FRESH/2, RECENT = 5
   function check(ok, reason) {
     if (!ok) throw new Error(reason)
   }
@@ -95,18 +102,44 @@ const liveMarket = (() => {
     }
 
     async function last() {
-      // Both endpoints return public, individual trades. Binance scopes the
-      // instrument via the request URL and does not always include a symbol.
+      // Both routes return individual trades. If the one-row response is ageing,
+      // verify against one small page from the very same route and contract.
+      const route = okx ? 'market/trades?instId=BTC-USDT-SWAP&limit=' :
+        'v1/trades?symbol=BTCUSDT&limit='
       const start = Date.now()
-      const rows = await get(okx ?
-        'market/trades?instId=BTC-USDT-SWAP&limit=1' :
-        'v1/trades?symbol=BTCUSDT&limit=1')
-      const receivedAt = Date.now()
+      const rows = await get(route+1)
+      let receivedAt = Date.now()
       check(Array.isArray(rows) && rows.length === 1, '无最新逐笔成交')
-      const {t,price,id} = trade(rows[0])
-      check(start <= receivedAt && receivedAt-start <= FRESH &&
-        t <= receivedAt && receivedAt-t <= FRESH, '最新成交已过期或时间异常')
-      return {venue,t,price,trade_id:id,receivedAt}
+      let latest = trade(rows[0])
+      let prior
+      const record = (tick,receivedAt) => ({venue,t:tick.t,price:tick.price,trade_id:tick.id,receivedAt})
+      check(start <= receivedAt && receivedAt-start <= FRESH && latest.t <= receivedAt,
+        '最新成交时间异常')
+      if (receivedAt-latest.t >= REFRESH_AT) {
+        const page = await get(route+RECENT)
+        const checked = Date.now()
+        check(checked >= receivedAt && checked-start <= FRESH, '逐笔核对超时')
+        check(Array.isArray(page) && page.length > 0 && page.length <= RECENT, '缺少近期逐笔成交')
+        const trades = page.map(trade).sort((a,b) => a.id-b.id)
+        check(trades.every((t,i) =>
+          (!i || (t.id > trades[i-1].id && t.t >= trades[i-1].t)) &&
+          (t.id === latest.id ? t.t === latest.t && t.price === latest.price :
+            t.id < latest.id ? t.t <= latest.t : t.t >= latest.t)), '近期逐笔成交不一致')
+        const newest = trades.at(-1)
+        check(newest.id >= latest.id, '最新成交编号倒退')
+        // A still-fresh touch followed by a rebound must not disappear when
+        // we replace the original quote. Keep the first receipt per trade ID.
+        prior = [record(latest,receivedAt),
+          ...trades.filter(t => t.id !== latest.id).map(t => record(t,checked))]
+          .filter(t => t.trade_id < newest.id && checked-t.t <= FRESH)
+          .sort((a,b) => a.trade_id-b.trade_id)
+        latest = newest
+        receivedAt = checked
+      }
+      check(latest.t <= receivedAt && receivedAt-latest.t <= FRESH, '最新成交已过期或时间异常')
+      const q = record(latest,receivedAt)
+      if (prior?.length) priorByQuote.set(q,Object.freeze(prior.map(t => Object.freeze(t))))
+      return q
     }
 
     async function pair(opened) {
@@ -243,9 +276,18 @@ export async function opening(venue, plan, fetcher=fetch) {
   return liveMarket.confirm(venue, plan, fetcher)
 }
 
+// Coincident ticker and entry requests share a flight, never a completed price.
+const inflight = new WeakMap()
 /** Latest real trade, no more than five seconds old at reception. */
 export async function quote(venue, fetcher=fetch) {
-  return liveMarket.client(venue, fetcher, 2500).last()
+  if (!inflight.has(fetcher)) inflight.set(fetcher,new Map())
+  const byVenue = inflight.get(fetcher)
+  if (!byVenue.has(venue)) {
+    const request = liveMarket.client(venue, fetcher, 2500).last()
+      .finally(() => byVenue.delete(venue))
+    byVenue.set(venue,request)
+  }
+  return byVenue.get(venue)
 }
 
 /** Same-venue first trade in [due,due+15s], or null if adjacency is unproven.

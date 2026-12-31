@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a111b">
 <title>V23 · BTC 永续方向与核验</title>
 <meta name="description" content="分开观察 BTC 永续的 30、45、60 分钟方向、同所成交和条件入场。">
-<link rel="stylesheet" href="./style.css?v=side1">
+<link rel="stylesheet" href="./style.css?v=g2r2-side1">
 </head>
 <body>
 <main>
@@ -32,11 +32,12 @@
   <section class="panel forecast" aria-labelledby="forecast-heading">
     <div class="row"><h2 id="forecast-heading">未来方向</h2><span class="tag">G2 · 观察版</span></div>
     <div id="directions" role="group" aria-label="各期限方向" aria-live="polite">
-      <div><h3>30 分钟</h3><strong id="dir-30">待核验</strong><span id="why-30" class="why">等待收盘</span><span class="limit" id="limit-30"></span></div>
-      <div><h3>45 分钟</h3><strong id="dir-45">待核验</strong><span id="why-45" class="why">等待收盘</span><span class="limit" id="limit-45"></span></div>
-      <div><h3>60 分钟</h3><strong id="dir-60">待核验</strong><span id="why-60" class="why">等待收盘</span><span class="limit" id="limit-60"></span></div>
+      <div><h3>30 分钟</h3><strong id="dir-30">连接中</strong><span id="why-30" class="why">读取行情</span><span class="limit" id="limit-30"></span></div>
+      <div><h3>45 分钟</h3><strong id="dir-45">连接中</strong><span id="why-45" class="why">读取行情</span><span class="limit" id="limit-45"></span></div>
+      <div><h3>60 分钟</h3><strong id="dir-60">连接中</strong><span id="why-60" class="why">读取行情</span><span class="limit" id="limit-60"></span></div>
     </div>
     <div class="row times"><span id="dir-time">等待首次可见记录</span><span id="dir-base"></span></div>
+    <p id="dir-next" class="dim"></p>
     <p id="dir-note" class="dim">局部方向须获 D1 或 D6 确认，否则观望。</p>
   </section>
 
@@ -100,7 +101,7 @@
       <p>新版撤回次数</p>
       <div class="revoked"><span>30 分钟 <b id="withdrawn-30">0</b></span><span>45 分钟 <b id="withdrawn-45">0</b></span><span>60 分钟 <b id="withdrawn-60">0</b></span></div>
       <p>累计漏发（含旧版）<span id="missed-30">0</span> 组。一个收盘位置对应三个期限，含切换市场、关页或后台错过的时间。</p>
-      <p>局部模型只看最近一小时。它和 D1 或 D6 至少一个同向，才给出方向。单根走势明显反向，或过去 15 和 60 分钟均明显反向时先观望。反向幅度界限为近 12 根平均振幅，限定在 0.15% 至 0.45%。登记前按收盘价检查，登记后按首显起价逐档撤回。撤回后本根不再翻向。</p>
+      <p>局部模型只看最近一小时。它和 D1 或 D6 至少一个同向，才给出方向。单根走势明显反向，或过去 15 和 60 分钟均明显反向时先观望。反向幅度界限为近 12 根平均振幅，限定在 0.15% 至 0.45%。登记前按收盘价检查，登记后按首显起价逐档撤回。撤回后本根不再翻向。成交超过五秒时仅暂停展示有效方向，新成交到达后先核对价格，触线立即撤回。盘中抽样可能漏掉断流期间的触线。</p>
       <p>方向在前台完整可见时登记。滚动离开方向卡后，由底部方向条显示。首次可见取浏览器绘制回执，以交易所校验过的设备 UTC 时钟为准。撤回后仍核验原判断。准确率为正确数除以已核验数，持平计错。</p>
       <p>用同所相邻成交核验到期后 15 秒内的首笔成交，缺少证据记缺测。自本机第一个来得及登记的位置起，每根收盘后 90 秒内未登记计一次漏发。</p>
       <p>记录只保存在本浏览器，清除站点数据会丢失。</p>
@@ -185,11 +186,11 @@
 </main>
 <aside id="direction-dock" class="direction-dock" aria-label="当前市场方向" aria-live="polite" hidden>
   <b id="dock-venue">OKX</b>
-  <div><span>30 分钟</span><strong id="dock-30">待核验</strong></div>
-  <div><span>45 分钟</span><strong id="dock-45">待核验</strong></div>
-  <div><span>60 分钟</span><strong id="dock-60">待核验</strong></div>
+  <div><span>30 分钟</span><strong id="dock-30">连接中</strong></div>
+  <div><span>45 分钟</span><strong id="dock-45">连接中</strong></div>
+  <div><span>60 分钟</span><strong id="dock-60">连接中</strong></div>
   <small id="dock-status"></small>
 </aside>
-<script type="module" src="./app.mjs?v=side1"></script>
+<script type="module" src="./app.mjs?v=g2r2-side1"></script>
 </body>
 </html>
