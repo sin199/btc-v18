@@ -1,3 +1,9 @@
+#field-examples{margin-top:9px;gap:7px}#field-examples button{font-size:.83rem;min-height:34px;background:white;border-color:#dcc8a7;color:#684017}
+#field-path{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+#field-path h3{font-size:1.03rem;color:var(--ink);margin:0}#field-path p{margin:9px 0 0}
+#field-path #path-summary{font-variant-numeric:tabular-nums}
+#field-candles{min-width:0;background:#f8fafc;border-radius:10px;overflow:hidden}
+#field-path .toggles button{white-space:nowrap}
 .field-key{margin:2px 0 12px}.field-key i.miss,.timegrid .miss{background:#f7d9d8;color:#882620}
 .field-key i:first-child{box-sizing:border-box}.field-key i.idle,.timegrid .idle{background:#e8edf0;color:#637689}
 .field-key i.unverified,.timegrid .unverified{background:var(--gold);color:#804501}

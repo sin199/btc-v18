@@ -26,7 +26,7 @@ function node(id){
 node('period').value='okx-year';
 node('evidence').textContent=doc.match(/id="evidence">([\s\S]*?)<\/script>/)[1];
 const script=doc.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
-const context=vm.createContext({document:{getElementById:node},window:{addEventListener(k,v){this[k]=v}}});
+const context=vm.createContext({document:{getElementById:node},window:{addEventListener(k,v){const prior=this[k];this[k]=(...args)=>{prior?.(...args);v(...args)}}}});
 vm.runInContext(script+'\nglobalThis.values=()=>({at,cases,h,fee,tab,dataset,monthIndex});',context);
 const title=()=>node('headline').innerHTML;
 assert.match(title(),/56\.91%/);

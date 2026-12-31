@@ -9,7 +9,12 @@
    </div>
    <div class="tiles" id="field-tiles"></div>
    <p class="small wide" id="field-scope"></p>
-   <aside class="callout"><strong>仅限这段行情</strong><p id="field-limit"></p></aside>
+   <aside class="callout"><strong>仅限这段行情</strong><p id="field-limit"></p>
+    <p id="field-screen"></p>
+    <div class="row" id="field-examples">
+     <button id="field-rejected" hidden></button><button id="field-selected" hidden></button>
+    </div>
+   </aside>
    <div class="split">
     <section class="panel">
      <h2>相同窗口，分别计分</h2>
@@ -44,6 +49,7 @@
       <label class="row between small">查找记录<select id="field-search">
        <option value="all">全部时点</option><option value="select">只看精选</option>
        <option value="long">只看多向</option><option value="short">只看空向</option>
+       <option value="rejected">前 2% 被 G2 拦下</option>
        <option value="plans">有模拟计划</option><option value="miss">有方向但未中</option>
        <option value="missing">未签发</option>
       </select></label>
@@ -55,6 +61,20 @@
       <div id="field-detail" aria-live="polite"></div>
      </div>
     </div>
+    <section id="field-path" aria-label="选中时点的价格和成本" hidden>
+     <div class="row between">
+      <h3 id="path-heading"></h3>
+      <div class="toggles" id="path-phase" role="group" aria-label="价格图看到何时">
+       <button data-phase="issue" aria-pressed="false">签发</button>
+       <button data-phase="open" aria-pressed="false">等候 5 分钟</button>
+       <button data-phase="end" aria-pressed="true">到期</button>
+      </div>
+     </div>
+     <p class="small" id="path-first"></p>
+     <svg class="chart" id="field-candles" role="img" aria-labelledby="path-heading" aria-describedby="path-first path-summary"></svg>
+     <p id="path-summary" class="wide"></p>
+     <p id="path-note" class="small"></p>
+    </section>
    </section>
    <section class="panel section">
     <h2>模拟入场与取消</h2>

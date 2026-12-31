@@ -148,12 +148,33 @@ def history():
     return output
 
 
+def field_tape(raw, rows):
+    """Draw only verified OHLC, never interpolate a missing observation or its price."""
+    bars = raw['bars']
+    check(bars and all(len(b)==6 and b[0]==bars[0][0]+i*STEP and
+                       all(math.isfinite(x) and x>0 for x in b) and
+                       b[3]<=min(b[1],b[4])<=max(b[1],b[4])<=b[2]
+                       for i,b in enumerate(bars)), 'invalid field candles')
+    valid = [r for r in rows if not r.get('missing')]
+    check(valid and bars[0][0]<=valid[0]['t']-11*STEP and bars[-1][0]>=valid[-1]['t']+13*STEP,
+          'uncovered field tape')
+    prices = {b[0]:b for b in bars}
+    for r in valid:
+        check(prices[r['t']][4] == r['ref'], 'field close differs')
+        for when,price in [(r['quoted'],r['price'])]+[(c['end'],c['end_price']) for c in r['calls']]:
+            if when is not None:
+                b=prices[(when//STEP+1)*STEP]
+                check(b[3]<=price<=b[2], 'field print outside candle')
+    return [b[:5] for b in bars if valid[0]['t']-11*STEP<=b[0]<=valid[-1]['t']+12*STEP]
+
+
 def field_data(folder):
     """Only embed a closed, fully checked ledger. Never display provisional rows as final."""
     if not folder.exists():
         return None
-    audit=load(folder/'field.json')
-    proof=load(folder/'summary.json')
+    from verify_window import verify_files
+    audit,proof=verify_files(folder)
+    tape=field_tape(json.loads(gzip.decompress((folder/'candles.json.gz').read_bytes())),audit['observations'])
     cal=load(folder/'calibration.json')
     closure=load(folder/'closed.json')
     price=load(folder/'prices.json') if (folder/'prices.json').is_file() else None
@@ -187,7 +208,7 @@ def field_data(folder):
         price={k:v for k,v in price.items() if k!='observations'}
     return dict(first=proof['first'],last=proof['last'],observed=proof['observed'],
                 timely=proof['timely'],before=proof['before_open'],stats=proof['directions'],
-                closed=closure['closed'],calibration=cal['scores'],prices=price,**audit)
+                closed=closure['closed'],calibration=cal['scores'],prices=price,tape=tape,**audit)
 
 
 def clusters(history):

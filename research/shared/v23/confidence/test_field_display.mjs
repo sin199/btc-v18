@@ -15,10 +15,10 @@ function fixture(){
     const calls=terms.map(h=>{
       const due=issued+h*60000,truth=i===239?null:i%3-1;
       return {h,truth,group,reason:side?'agree':'trend',level:i%5,g2:side,due,
-        end:truth==null?null:due+11,end_id:2040123456,end_price:100+truth};
+        end:truth==null?null:due+11,end_id:truth==null?null:2040123456,end_price:truth==null?null:100+truth};
     });
     return {t,batch,trade:2000080017+i,quoted:t+6030,issued,ref:100,price,limit,
-      timely:i!==239,calls,tag:i===16?'admitted':'strength'};
+      timely:i!==239,calls,tag:i===16?'admitted':i===20?'guard':'strength'};
   });
   const pair={n:3,hits:1,up:1,down:2,up_hits:1,down_hits:0,calls:4,same_d1:2,reverse_hits:1};
   const row={observations:224,settled:223,...Object.fromEntries(['g2','select','aligned','weak','split','d1','quiet'].map(k=>[k,pair]))};
@@ -33,11 +33,12 @@ function fixture(){
   const plans=[{...plan,model:'c1',target:100.45,exit:100.45,status:'filled',reason:'target',net:30.97},
                {...plan,t:observations[17].t,model:'original',status:'wait_stop'}];
   const batches=Array.from({length:48},(_,i)=>({batch:i+1,event:10023+i,commit:"e".repeat(40),push:first+(5*i+4)*300000+15000}));
-  return {observations,first,last:observations.at(-1).t,batches,entries,directions,stats,
+  const tape=Array.from({length:263},(_,i)=>[first+(i-11)*300000,100,102,98,100]);
+  return {observations,first,last:observations.at(-1).t,batches,entries,directions,stats,tape,
     gate_counts:{missing:16,plans_before_open:1,passed:{observed:224,strong:9,aligned:8,spaced:6,quota:5,admitted:1}},
     tip:"a".repeat(40),observed:224,timely:223,plans,prices:null,calibration:byTerm(()=>({brier_flat:.25,brier_band:.249}))};
 }
-let doc=read('results/study.html');
+let doc=process.argv[2]?readFileSync(process.argv[2],'utf8'):read('results/study.html');
 const data=JSON.parse(doc.match(/id="evidence">([\s\S]*?)<\/script>/)[1]);
 const simulated=!data.proof;
 if(simulated){
@@ -49,7 +50,7 @@ const source=doc.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 const ids=[...doc.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size);
 const toggles={tabs:['tab','history','proof'],horizons:['h',...terms],costs:['cost',0,7,15],
-  'field-terms':['term',...terms]};
+  'field-terms':['term',...terms],'path-phase':['phase','issue','open','end']};
 const nodes=new Map();
 for(const id of [...ids,...Array.from({length:240},(_,i)=>'field-tick-'+i)]) {
   const [prop,...values]=toggles[id]||[];
@@ -61,9 +62,11 @@ const get=id=>{assert.ok(nodes.has(id),id);return nodes.get(id)};
 get('evidence').textContent=JSON.stringify(data);
 get('period').value='okx-year';
 get('tabs').hidden=true;
-const context=vm.createContext({document:{getElementById:get},window:{addEventListener(){}}});
+const context=vm.createContext({document:{getElementById:get},window:{location:{hash:'#forward'},addEventListener(){}}});
 vm.runInContext(source,context);
 assert.equal(get('tabs').hidden,false);
+assert.equal(get('history').hidden,true);
+assert.equal(get('proof').hidden,false);
 get('tabs').buttons[1].onclick();
 const f=data.proof;
 const gates=f.gate_counts;
@@ -82,9 +85,15 @@ function change(k,v){
 }
 const names=['field-tiles','field-groups','field-side','field-score','field-limit','field-baseline','field-scope',
   'field-second','field-cover','field-timing','field-files','field-detail','field-counts','field-plans',
-  'field-order-list','field-map','field-choice'];
+  'field-order-list','field-map','field-choice','field-candles','path-heading','path-first','path-summary','path-note'];
 assert.equal(get('proof').hidden,false);
 assert.equal(get('history').hidden,true);
+for(const [key,pred] of [['field-rejected',r=>r.tag==='guard'],['field-selected',r=>r.calls?.[0].group==='select']]){
+  const expected=f.observations.findIndex(pred);
+  if(expected<0)continue;
+  get(key).onclick();
+  assert.equal(get('field-choice').value,String(expected));
+}
 assert.match(get('field-files').innerHTML,/closed\.json/);
 assert.ok(get('field-files').innerHTML.includes(f.tip));
 for(const [j,button] of get('field-terms').buttons.entries()){
@@ -92,6 +101,7 @@ for(const [j,button] of get('field-terms').buttons.entries()){
   for(const group of ['grid','nonoverlap','all']){
     change('sample-method',group);
     const q=f.stats[terms[j]][group];
+    assert.equal(get('field-examples').hidden, group!=="all"||j>0);
     assert.ok(get('field-tiles').innerHTML.includes(q.select.hits+' / '+q.select.n));
     assert.ok(get('field-scope').textContent.includes('取到 '+q.observations+' 格'));
     assert.equal(get('field-second').hidden,group!=='all');
@@ -101,7 +111,7 @@ for(const [j,button] of get('field-terms').buttons.entries()){
     ['select',r=>r.calls?.[j].group==='select'],['long',r=>r.calls?.[j].g2===1],
     ['short',r=>r.calls?.[j].g2===-1],['plans',r=>f.plans.some(p=>p.t===r.t)],
     ['miss',r=>r.calls?.[j].g2&&r.calls[j].truth!=null&&r.calls[j].g2!==r.calls[j].truth],
-    ['missing',r=>r.missing],['all',()=>true]]){
+    ['missing',r=>r.missing],['rejected',r=>r.tag==='guard'],['all',()=>true]]){
     change('field-search',op);
     const n=f.observations.filter(take).length;
     assert.equal(get('field-choice').disabled,n===0);
@@ -124,6 +134,30 @@ for(const [j,button] of get('field-terms').buttons.entries()){
       if(r.calls[j].end_id)assert.ok(t.includes(String(r.calls[j].end_id)));
       if(r.calls[j].truth==null)assert.ok(t.includes('未核'));
     }
+    assert.equal(get('field-path').hidden,Boolean(r.missing));
+    const canvas=get('field-candles');
+    if(r.missing)assert.equal(canvas.innerHTML,'');
+    else{
+      if(r.calls[j].end_id)assert.ok(t.includes("/results/"+r.t+"-"+terms[j]+".json"));
+      assert.ok(t.includes('开盘前回执'));
+      assert.ok(get('path-first').textContent.includes(r.calls[j].g2?'扣费打平价':'无方向打平价'));
+      for(const view of get('path-phase').buttons){
+        canvas.clientWidth=i%2?268:746;
+        view.onclick();
+        const stage=view.dataset.phase, rows=stage==='issue'?12:stage==='open'?13:12+terms[j]/5;
+        const actual=Array.from(canvas.innerHTML.matchAll(/data-close="(\d+)"/g),m=>+m[1]);
+        assert.deepEqual(actual,Array.from({length:rows},(_,n)=>r.t+(n-11)*300000));
+        assert.equal((canvas.innerHTML.match(/<circle /g)||[]).length,
+          stage==='end'&&r.calls[j].end_id?2:1);
+        const box=canvas.viewBox.split(' ').map(Number);
+        assert.equal(box[2],canvas.clientWidth);
+        for(const m of canvas.innerHTML.matchAll(/<circle cx="([^"]+)" cy="([^"]+)"/g))
+          assert.ok(+m[1]>=0&&+m[1]<=box[2]&&+m[2]>=0&&+m[2]<=box[3],m[0]);
+        if(stage!=='end')assert.ok(!get('path-summary').textContent.includes("黑点"));
+        if(stage==='issue')assert.ok(!get('path-summary').textContent.includes("整柱"));
+        check("field-candles","path-first","path-summary","path-note","path-heading");
+      }
+    }
     check('field-detail');
   }
   get('field-map').onclick({target:{dataset:{idx:'0'}}});
@@ -142,4 +176,4 @@ get('tabs').buttons[0].onclick();
 assert.equal(get('proof').hidden,true);
 assert.equal(get('history').hidden,false);
 assert.match(get('headline').innerHTML,/56\.91%/);
-console.log("PASS",simulated?"in-memory fixture":"closed study","240 slots, 3 horizons, 3 sampling clocks, filtering, links and plan outcomes");
+console.log("PASS",simulated?"in-memory fixture":"closed study","240 slots, 3 horizons, 3 sampling clocks, phase-limited tape, filtering, links and plan outcomes");
