@@ -1,4 +1,4 @@
-import {grace, horizons, emptyGuard, countGuard} from './ledger.mjs?v=g2r1';
+import {grace, horizons, emptyGuard, countGuard} from './ledger.mjs?v=timing1';
 
 function empty() {
   return {...emptyGuard(), total:0, sameD1:0, upCalls:0, downCalls:0};

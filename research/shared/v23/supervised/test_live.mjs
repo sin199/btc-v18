@@ -58,7 +58,7 @@ async function flushFrames() {
 async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, clockOffset=0, quoteFails=false, firstQuote=sameVenue, tab=memory(),
   cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false,
   cannotReadD6=false, independent=[.1,-.1,.1], local=[.1,-.1,.1], slope=1,
-  initialEntry=entry, lastClose=49010, barWidth=2}={}) {
+  initialEntry=entry, lastClose=49010, barWidth=2, customSettlement}={}) {
   let now=tapNow, view=visible, servedQuote=firstQuote, failure=quoteFails, stopTouched=startStop;
   let shortFailure=fastFails, directionFetches=0, extra=[];
   const pageDepths=[];
@@ -69,7 +69,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     static createObjectURL(blob){downloaded=blob;return 'blob:offline';}
     static revokeObjectURL(){}
   }
-  const elements = new Map(ids.map(id=>[id,{textContent:'',value:'',hidden:false,style:{},classList:{toggle(){}},
+  const elements = new Map(ids.map(id=>[id,{textContent:'',value:'',hidden:false,open:true,style:{},classList:{toggle(){}},
     replaceChildren(){},setAttribute(k,v){this[k]=String(v);},
     getBoundingClientRect:()=>id==='directions' && view ?
       {left:12,right:310,top:80,bottom:160,width:298,height:80} :
@@ -106,8 +106,8 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
       },
       planPath:async()=>({...servedQuote,stopTouched}),
       opening:async()=>({status:'entry_confirmed',open_trade:{price:49000,trade_id:900}}),
-      settlement:async(venue,due)=>({venue,t:due+1,price:49100,trade_id:2000,
-        previous_trade_id:1999,previous_t:due-1,receivedAt:now+clockOffset}),
+      settlement:customSettlement??(async(venue,due)=>({venue,t:due+1,price:49100,trade_id:2000,
+        previous_trade_id:1999,previous_t:due-1,receivedAt:now+clockOffset})),
     },
     './model.mjs':{latest:()=>currentEntry},
     './direction.mjs':{loadDirection:async()=>{if (cannotReadDirection) throw Error('测试方向权重缺失'); return {};},
@@ -117,10 +117,11 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
       predictLocal:(venue,bars)=>({version:'V23-L1',venue,t:bars.at(-1).t,scores:local})},
     './d6.mjs':{loadD6:async()=>{if(cannotReadD6)throw Error('D6 权重缺失');return {};},
       predictD6:(venue,bars)=>({version:'V23-D6',venue,t:bars.at(-1).t,scores:independent,cuts:[.04,.04,.04]})},
+    './timing-desk.mjs?v=timing1':await import('./live/timing-desk.mjs'),
     './answers.mjs':await import('./live/answers.mjs'),
     './storage.mjs':await import('./live/storage.mjs'),
-    './review.mjs?v=side1':await import('./live/review.mjs'),
-    './ledger.mjs?v=g2r1':await import('./live/ledger.mjs'),
+    './review.mjs?v=timing1':await import('./live/review.mjs'),
+    './ledger.mjs?v=timing1':await import('./live/ledger.mjs'),
   };
   const src = new vm.SourceTextModule(app+'\nexport {tick,refresh,pollDirection,pollQuote,pollPlans,pollAnswers};',
     {context,initializeImportMeta(meta){meta.url='https://test.invalid/app.mjs';}});
@@ -281,6 +282,19 @@ assert.equal(change.db.find('okx',bar).guard.context.close,49010);
 const exported=await change.exportData();
 assert.equal(exported.schema,2);
 const logged=exported.markets[0].issues[0];
+assert.equal(logged.timingVersion,1);
+assert.equal(exported.markets[0].timing.enrolled,1);
+assert.equal(exported.markets[1].timing.enrolled,0);
+assert.equal(exported.markets[0].timing.all[1].clocks[0].correct,1);
+assert.equal(exported.markets[0].timing.all[1].clocks[1].missing,1);
+assert.equal(exported.markets[0].timing.all[1].matched,0);
+assert.equal(exported.markets[0].timing.all[2].issued,0);
+assert.equal(exported.markets[0].timing.records[0].firstVisibleAt,before);
+assert.equal(change.text('timing-0-verified'),'1');
+change.click('timing-45');
+assert.match(change.text('timing-count'),/45 分钟 · 同批 0 组/);
+assert.equal(change.text('timing-1-missing'),'1');
+assert.equal(change.text('timing-1-rate'),'—');
 assert.equal(logged.calls[1].direction,-1);
 assert.equal(logged.calls[1].shown,1);
 assert.equal(logged.outcomes[1].d1Correct,false);
@@ -741,3 +755,46 @@ assert.equal(monitored.text('dir-45'),'已撤回');
 assert.equal(monitored.db.issues('okx').length,1);
 assert.equal(monitored.db.find('okx',bar).firstVisibleAt,before);
 console.log('PASS active quote depth, stale price separation, coverage gap, API access, market switch and unchanged receipt');
+
+// One original issue, no subsequent direction poll. Prove all three clocks
+// through the real foreground quote path and the primary answer ledger.
+const syntheticEnd=async(venue,due)=>{
+  const h=(due-before)/60000;
+  assert.ok(horizons.includes(h));
+  return {venue,t:due+10,previous_t:due-5,trade_id:3000+10*h,previous_trade_id:2999+10*h,
+    price:h===45?48991:49003,receivedAt:due+50};
+};
+const timed=await simulate({customSettlement:syntheticEnd});
+assert.match(timed.text('timing-due'),/最后一档到期/);
+for(const h of [2,5,10,15,20,25,30,32,35,40,45,47,50,55,60,62,65]) {
+  const target=before+h*60000, id=3000+10*h;
+  timed.now(target+2000);
+  timed.price(h===2 || h===5 ? 49000 : [45,47,50].includes(h) ? 48991 : 49003);
+  timed.id(id);
+  timed.prior([{venue:'okx',t:target-5,trade_id:id-1,receivedAt:target+1995,price:49000}]);
+  await timed.api.pollQuote();
+  if(horizons.includes(h)) await timed.api.pollAnswers();
+}
+const timedData=(await timed.exportData()).markets[0];
+assert.equal(timedData.issues.length,1);
+assert.equal(timedData.issues[0].firstVisibleAt,before);
+assert.equal(timedData.timing.enrolled,1);
+assert.equal(timedData.timing.records[0].proofs.length,14);
+for(const p of timedData.timing.records[0].proofs) {
+  assert.equal(p.source,'recent');
+  assert.equal(p.trade.previous_trade_id,p.trade.trade_id-1);
+  assert.equal(p.due,before+p.offset*60000);
+}
+for(const h of timedData.timing.all) {
+  assert.equal(h.paths,1);
+  assert.equal(h.matched,1);
+  assert.deepEqual(h.clocks.map(c=>c.matchedCorrect),[1,1,1]);
+}
+timed.click('sample-separate');
+timed.click('timing-60');
+assert.equal(timed.text('timing-2-hits'),'1/1');
+assert.equal(timed.text('timing-2-rate'),'100.0%');
+assert.match(timed.text('timing-path'),/完整路径 1 组/);
+assert.match(timed.text('timing-fixed'),/固定退出 1 组/);
+assert.equal(timed.hidden('timing-due'),true);
+console.log('PASS original visible frame, all 17 raw boundaries, unchanged receipt, matched clocks, path and export');

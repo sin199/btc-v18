@@ -7,7 +7,8 @@ import shutil
 HERE = Path(__file__).resolve().parent
 STATIC = ("index.html", "contribute.html", "style.css", "app.mjs", "market.mjs", "model.mjs",
           "direction.mjs", "d6.mjs", "local.mjs", "guard.mjs", "ledger.mjs",
-          "review.mjs", "answers.mjs", "storage.mjs", "paper.mjs", "paper-desk.mjs")
+          "review.mjs", "answers.mjs", "storage.mjs", "paper.mjs", "paper-desk.mjs",
+          "timing.mjs", "timing-store.mjs", "timing-queue.mjs", "timing-desk.mjs")
 
 
 def direction_page(html):

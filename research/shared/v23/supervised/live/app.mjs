@@ -5,10 +5,11 @@ import {loadDirection, direction} from "./direction.mjs";
 import {loadD6, predictD6} from "./d6.mjs";
 import {loadLocal, predictLocal} from "./local.mjs";
 import {contextFor, guardLocal, invalidated} from "./guard.mjs";
-import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=g2r1";
-import {review} from "./review.mjs?v=side1";
+import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=timing1";
+import {review} from "./review.mjs?v=timing1";
 import {createStorage} from "./storage.mjs";
 import {createPaperDesk} from "./paper-desk.mjs?v=g2plan1";
+import {createTimingDesk} from "./timing-desk.mjs?v=timing1";
 
 const $ = id => document.getElementById(id);
 const hashes = {
@@ -130,6 +131,10 @@ function quoteHold(selected=venue) {
 const quoteDepth = () => shownDirection?.calls?.some(c=>c.shown) ||
   plansForVenue().some(r=>openingStates.includes(r.status)) ? 100 : 20;
 let quoteFault = "", forecastFault = "", entryFault = "", ledgerFault = "", ledger, store;
+
+let pendingAnswers = 0;
+const timingDesk = createTimingDesk({byId:$, settlement, clock:exchangeTime, active,
+  find:(key,bar)=>ledger?.find(key,bar)});
 
 function accountForVenue() {
   if (!active() || lastVenueStart === venue) return;
@@ -488,7 +493,8 @@ function auditSnapshot(now) {
       return ends.get(key);
     }};
   const history = summarize(source,venue,now);
-  audit = {venue,at:now,expires,history,...review(source,venue,now,{bySide:true})};
+  audit = {venue,at:now,expires,history,timingSource:{issues:groups,answer:source.answer},
+    ...review(source,venue,now,{bySide:true})};
   return audit;
 }
 
@@ -607,6 +613,7 @@ function drawAudit() {
   $("export").disabled = !ledger;
   drawSides(data);
   drawReceipt(data?.recent ?? []);
+  timingDesk.bind(venue,data?.timingSource,sample,exchangeTime(venue));
 }
 
 for (const mode of ["all","separate"]) {
@@ -657,6 +664,9 @@ function acceptQuote(update) {
   for (const q of changes) acceptTrade(q);
   acceptTrade(update);
   if (quoteNow!==update) return false;
+  const ticks=[...prior,update];
+  if (fresh(before,venue,now) && before.trade_id+1===ticks[0].trade_id) ticks.unshift(before);
+  timingDesk.receive(venue,ticks,now);
   quotePage = {count:1+prior.length,gap:before ?
     Math.max(0,update.trade_id-before.trade_id-changes.length-1) : null};
   return true;
@@ -743,7 +753,7 @@ async function admit(prediction,at) {
         if (provisional.crossed || (quoteNow.trade_id !== startQuote.trade_id && guard.shown.some(side=>
             side && side*(quoteNow.price/startQuote.price-1)*10000 <= -guard.limitBp+1e-8)))
           throw Error("首显前价格已反向触线，重新核对起点。");
-        shownDirection = ledger.issue({...prediction,guard},startQuote,seenAt);
+        shownDirection = ledger.issue({...prediction,guard,timingVersion:1},startQuote,seenAt);
         invalidateQueue(shownDirection);
         invalidateAudit();
         inspectLive(shownDirection);
@@ -1053,6 +1063,7 @@ async function pollAnswers() {
   const {jobs,next} = answerQueue.take(checkedLedger,clock());
   nextAudit = next;
   let changed = false;
+  pendingAnswers += jobs.length;
   await Promise.all(jobs.map(async job => {
     const {issue,call,key} = job;
     let done = false;
@@ -1076,6 +1087,7 @@ async function pollAnswers() {
     } catch {
       // Retry when adjacent trades or the write lock are unavailable.
     } finally {
+      pendingAnswers--;
       answerQueue.finish(job,clock(),done,!active());
       // Release capacity without waiting for other jobs or delaying an earlier deadline.
       nextAudit = Math.min(nextAudit,clock()+1000);
@@ -1133,6 +1145,7 @@ $("export").onclick = () => {
     const issues = ledger.issues(key);
     return {venue:key,trackingFrom:ledger.start(key),stats:summarize(ledger,key,exportedAt),
       g2:review(ledger,key,exportedAt).horizons,
+      timing:timingDesk.exportTiming(key,issues,ledger.answer,exchangeTime(key)??exportedAt),
       plans:ledger.plans(key),paper:paperDesk.exportRows(key),issues:issues.map(issue => ({...issue,
         withdrawal:withdrawn(issue),
         callWithdrawals:issue.calls.map(call=>withdrawn(issue,call)),
@@ -1229,6 +1242,12 @@ function tick() {
     drawAudit();
     tick.lastFault = ledgerFault;
   }
+  // Optional lookups yield to current prices, primary settlement and first paint.
+  const idle = !quoteBusy && !quoteHold() && !quoteFault && !requireQuote &&
+    admitJob!==generation && directionJob!==generation && !pendingDirection &&
+    !planBusy && !pendingAnswers && marketJob!==generation && now-slot>=3500 &&
+    slot+step-now>2500 && fresh(quoteNow,venue,now);
+  timingDesk.pulse(venue,exchangeTime(venue),idle);
 }
 setInterval(tick,650);
 tick();

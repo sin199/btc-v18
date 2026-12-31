@@ -19,6 +19,9 @@ class StaticSites(unittest.TestCase):
             for path in folders[0].iterdir():
                 if path.name != 'index.html':
                     self.assertEqual(path.read_bytes(), (folders[1]/path.name).read_bytes())
+            for path in folders[1].glob('*.mjs'):
+                for dependency in re.findall(r"""from ['"]\./([^'?"#]+)""", path.read_text(encoding='utf-8')):
+                    self.assertTrue((folders[1]/dependency).is_file(), dependency)
             a, b = [(folder/'index.html').read_text(encoding='utf-8') for folder in folders]
             self.assertEqual(direction_page(a), b)
             self.assertIn('<h1>V23 方向与核验</h1>', b)
@@ -29,7 +32,8 @@ class StaticSites(unittest.TestCase):
                 ids = re.findall(r' id="([^"]+)"', html)
                 self.assertEqual(len(ids), len(set(ids)))
                 for key in ['trade-price','trade-status','trade-age','trade-last','trade-id',
-                            'trade-help','trade-received','trade-page','trade-checked','trade-time-row']:
+                            'trade-help','trade-received','trade-page','trade-checked','trade-time-row',
+                            'timing-30','timing-45','timing-60','timing-count','timing-2-rate']:
                     self.assertIn(key, ids)
                 for item in re.findall(r'(?:href|src)="\./([^?#"]+)', html):
                     self.assertTrue((folders[1]/item).is_file(), item)

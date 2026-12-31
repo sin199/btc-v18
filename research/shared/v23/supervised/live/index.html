@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a111b">
 <title>V23 · BTC 永续信号与交易计划</title>
 <meta name="description" content="查看 BTC 永续实时方向、条件入场、交易计划与模拟费后账本。">
-<link rel="stylesheet" href="./style.css?v=watch1">
+<link rel="stylesheet" href="./style.css?v=timing1">
 </head>
 <body>
 <main>
@@ -115,6 +115,32 @@
       <span>同批比 D1</span><span id="delta-30">30 分 —</span><span id="delta-45">45 分 —</span><span id="delta-60">60 分 —</span>
     </div>
     <p id="audit-note" class="dim" role="status">仅记录本浏览器中实际可见的判断。</p>
+    <details class="sides timing" id="timing-panel">
+      <summary>晚几分钟看到还准吗？<span id="timing-count"></span></summary>
+      <div class="choices" role="group" aria-label="延迟核验期限">
+        <button id="timing-30" aria-pressed="true">30 分钟</button>
+        <button id="timing-45" aria-pressed="false">45 分钟</button>
+        <button id="timing-60" aria-pressed="false">60 分钟</button>
+      </div>
+      <p id="timing-scope" role="status"></p>
+      <p id="timing-storage" class="caution" hidden></p>
+      <table class="timing-table" aria-label="首显和延迟两档的同批方向核验">
+        <thead><tr><th scope="col">起点</th><th scope="col">准确率</th><th scope="col">正确/同批</th><th scope="col">已核</th><th scope="col">待核</th><th scope="col">缺测</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">首显</th><td id="timing-0-rate">—</td><td id="timing-0-hits">—</td><td id="timing-0-verified">0</td><td id="timing-0-pending">0</td><td id="timing-0-missing">0</td></tr>
+          <tr><th scope="row">晚 2 分</th><td id="timing-1-rate">—</td><td id="timing-1-hits">—</td><td id="timing-1-verified">0</td><td id="timing-1-pending">0</td><td id="timing-1-missing">0</td></tr>
+          <tr><th scope="row">晚 5 分</th><td id="timing-2-rate">—</td><td id="timing-2-hits">—</td><td id="timing-2-verified">0</td><td id="timing-2-pending">0</td><td id="timing-2-missing">0</td></tr>
+        </tbody>
+      </table>
+      <p id="timing-due" hidden></p>
+      <p id="timing-compare" class="dim"></p>
+      <p class="dim">仅比较三档齐全的同一批方向，每档各持满所选期限。已核、待核、缺测按各档单独统计。持平算错。<span id="timing-note"></span></p>
+      <h3>首显后的途中空间</h3>
+      <p id="timing-path"></p>
+      <p id="timing-fixed"></p>
+      <p class="dim">每 5 分钟取样，事后最大价差不代表可以成交。1 bp 为 0.01%。固定退出仅扣假设的双边成本，未计资金费、盘口及成交量。</p>
+      <p class="dim">只跟踪新版在本机前台首显的 G2。撤回保留原判。请保持所选交易所页面在前台，离线或切换交易所可能缺测。附加逐笔随 JSON 导出。</p>
+    </details>
     <details class="sides">
       <summary>多空分开看 <span id="side-glance"></span></summary>
       <div class="choices" role="group" aria-label="多空核验期限">
@@ -255,6 +281,6 @@
   <div><span>60 分钟</span><strong id="dock-60">连接中</strong></div>
   <small id="dock-status"></small>
 </aside>
-<script type="module" src="./app.mjs?v=watch1"></script>
+<script type="module" src="./app.mjs?v=timing1"></script>
 </body>
 </html>

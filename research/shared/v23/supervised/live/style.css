@@ -234,3 +234,18 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(114px + env(s
 @media(min-width:800px) {
   .direction-site .workspace { grid-template-areas:"quote forecast" "audit audit" "paper chart" }
 }
+
+#timing-count { display:inline-block; margin-left:5px; color:var(--dim); font-size:.8rem }
+.timing h3 { margin:16px 0 4px; font-size:.94rem; font-weight:600 }
+.timing p { font-size:.83rem; line-height:1.6 }
+#timing-due { color:#a1d9e8 }
+#timing-storage { color:var(--gold) }
+.timing-table { text-align:center; font-size:.82rem }
+.timing-table th:first-child { width:18% }
+.timing-table :is(th,td):nth-child(3) { width:22% }
+.timing-table :is(th,td):nth-child(2) { width:23% }
+.timing-table :is(th,td) { font-variant-numeric:tabular-nums }
+@media(max-width:360px) {
+  .timing-table { font-size:.74rem }
+  .timing-table td:nth-child(2) { font-size:.8rem }
+}

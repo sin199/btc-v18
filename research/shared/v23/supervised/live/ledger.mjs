@@ -61,6 +61,7 @@ export function directionGroup(prediction, quote, seenAt) {
     version:prediction.version, firstVisibleAt:seenAt, quote:{...quote},
     hourSide:[-1,0,1].includes(prediction.hourSide) ? prediction.hourSide : null,
     ...(guard && {guard}),
+    ...(guard?.version === 'V23-G2' && prediction.timingVersion === 1 && {timingVersion:1}),
     calls:horizons.map((h,i) => ({
       minutes:h, direction:prediction.directions[i], agreement:prediction.agreement[i],
       ...(guard && {shown:guard.shown[i]}),
@@ -123,7 +124,7 @@ export function createLedger(storage, onInvalid = () => {}) {
       check(record.venue === venue && record.bar === bar && record.id === groupId(venue,bar),
         '原件索引不符');
       const saved = directionGroup({
-        venue, t:bar, version:record.version, hourSide:record.hourSide, guard:record.guard,
+        venue, t:bar, version:record.version, hourSide:record.hourSide, guard:record.guard, timingVersion:record.timingVersion,
         horizons:record.calls.map(c=>c.minutes),
         directions:record.calls.map(c=>c.direction), agreement:record.calls.map(c=>c.agreement),
       },record.quote,record.firstVisibleAt);
