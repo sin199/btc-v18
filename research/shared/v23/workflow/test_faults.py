@@ -32,6 +32,11 @@ class EvidenceFaultTests(unittest.TestCase):
             writer = csv.DictWriter(stream, fieldnames=fields)
             writer.writeheader()
             writer.writerows(rows)
+        # Same mutated bytes, first through the minimal CSV readability control.
+        with path.open(newline="", encoding="utf-8") as stream:
+            parsed = list(csv.DictReader(stream, strict=True))
+        self.assertTrue(parsed)
+        self.assertEqual(rows, parsed)
         with self.assertRaisesRegex(ValueError, rf"\b{code}\b"):
             validate_evidence(self.case)
 

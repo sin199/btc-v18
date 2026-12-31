@@ -11,6 +11,8 @@ from pathlib import Path
 from reference import recount
 
 CASES = Path(__file__).resolve().parent / "cases"
+# Independent anchor for the bundled historical oracle, even without Git.
+LC03_REVIEW = "f81f2598c951e3122d7a70111af97edd9cfc5b337620dc991bad655c4209a52d"
 MINUTE = 60_000
 EMBARGO = 7 * 1440 * MINUTE
 LOCK = ("t train_cut train_last baseline_train_last feature_end baseline_feature_end "
@@ -91,6 +93,7 @@ def check_locks(plan, locked, start, end):
         t, cut = item["t"], item["train_cut"]
         require(t not in index, "DUPLICATE", t)
         require(start <= cut <= t < end, "RANGE", t)
+        require(t % (5 * MINUTE) == 0, "GRID", t)
         for arm, prefix in ARMS.items():
             require(0 < item[prefix + "train_last"] < cut - EMBARGO, "EMBARGO", t)
             decision = item[prefix + "decision"]
@@ -177,6 +180,12 @@ def validate_evidence(case):
 
 
 def validate_archive(case):
+    require(not case.is_symlink() and all(
+        (case / f).is_file() and not (case / f).is_symlink()
+        for f in (*FILES, "review.json")), "ARCHIVE", case.name)
+    if case.name == "LC03":
+        require(hashlib.sha256((case / "review.json").read_bytes()).hexdigest() == LC03_REVIEW,
+                "ANCHOR", case.name)
     result = validate_evidence(case)
     require(read_json(case / "plan.json")["id"] == case.name, "CASE", case.name)
     review = read_json(case / "review.json")
@@ -198,8 +207,8 @@ def main():
     if args.draft:
         print(json.dumps(validate_evidence(args.draft), indent=2, allow_nan=False))
         return
-    cases = sorted(p for p in CASES.iterdir() if p.is_dir())
-    require(cases, "EMPTY", CASES)
+    cases = sorted(p for p in CASES.iterdir())
+    require(CASES / "LC03" in cases, "ANCHOR", "LC03 missing")
     for case in cases:
         result = validate_archive(case)
         print(case.name, "evidence OK (research only)", json.dumps(result["diagnostics"]))
