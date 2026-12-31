@@ -94,7 +94,8 @@ def fit(perp, spot, prices, calls):
         train = grid[keep]
         sel = calls.block == b
         t = calls.t[sel]
-        require(train[-1]+35*M+10000 < CUTS[b]-7*DAY < t.min(), 'embargo')
+        require(train[-1] < CUTS[b]-7*DAY and
+                train[-1]+35*M+10000 < CUTS[b] <= t.min(), 'embargo')
         for model, dim in [('X', 42), ('P', 15)]:
             pred, scale, w = regress(x[keep, :dim], y[keep], test[sel, :dim])
             for j, lag in enumerate(LAGS):
