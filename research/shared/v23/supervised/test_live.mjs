@@ -85,6 +85,9 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     t:Math.floor((now+clockOffset)/step)*step-(12-i)*step,close:49010+(i-12)*slope,high:49011+(i-12)*slope,low:49009+(i-12)*slope,
   })),asOf:now+clockOffset});
   const moduleExports = {
+    './paper-desk.mjs':{createPaperDesk:()=>({
+      add(){},observe(){},tick(){},render(){},sync(){},exportRows(){return {};},
+    })},
     './market.mjs?v=g2r3':{
       exchangeTime:()=>now+clockOffset,
       priorQuotes:()=>extra,

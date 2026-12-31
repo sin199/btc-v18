@@ -8,6 +8,7 @@ import {contextFor, guardLocal, invalidated} from "./guard.mjs";
 import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=g2r1";
 import {review} from "./review.mjs?v=side1";
 import {createStorage} from "./storage.mjs";
+import {createPaperDesk} from "./paper-desk.mjs";
 
 const $ = id => document.getElementById(id);
 const hashes = {
@@ -36,6 +37,7 @@ const outcomes = {pending_open:"等候开盘核验", awaiting_open_evidence:"暂
   path_unverified:"已到期 · 中途路径未完整核验", end_unverified:"已到期 · 暂缺到期成交",
 };
 const openingStates = ["pending_open","awaiting_open_evidence"];
+const paperDesk = createPaperDesk({storage:()=>localStorage,byId:$,settlement,stamp});
 const active = () => document.visibilityState === "visible";
 function viewportBounds() {
   const view = window.visualViewport;
@@ -220,12 +222,16 @@ function plansForVenue() {
 }
 
 function updatePlan(record,expected,next) {
-  if (!ledger) return;
+  if (!ledger) return false;
   try {
-    if (ledger.updatePlan(record,expected,next)) planRows.delete(record.signal.venue);
+    if (ledger.updatePlan(record,expected,next)) {
+      planRows.delete(record.signal.venue);
+      return true;
+    }
   } catch {
     ledgerFault = "条件计划状态写入失败。";
   }
+  return false;
 }
 
 function drawPlans() {
@@ -267,6 +273,10 @@ function drawPlans() {
     $("expiry").textContent = stamp(p.deadline_ms);
     $("opening").textContent = outcomes[current.status];
   }
+  const awaitingOpen = recent && openingStates.includes(recent.status) &&
+    now >= recent.signal.plan.entry_open_ms && now <= recent.signal.plan.entry_open_ms+grace;
+  paperDesk.render({venue,now,signal:conditionFresh ? signal : null,ready:canShowPlan,
+    locked:awaitingOpen,note:awaitingOpen ? "正在核验下一根开盘首笔成交。" : $("reason").textContent});
   $("previous").hidden = !recent || !!canShowPlan;
   if (recent) {
     $("previous-time").textContent = stamp(recent.signal.t);
@@ -802,6 +812,7 @@ async function refresh() {
     if (at !== generation || !active()) return;
     const close = read.bars.at(-1);
     chartSnapshot(read.bars);
+    paperDesk.observe(selected,read.bars);
     status("闭合行情已核验 · "+stamp(close.t), "ready");
     nextMarket = close.t+step+2800;
     entryFault = "";
@@ -865,8 +876,12 @@ async function trackPlan(record) {
     } else if (now >= p.entry_open_ms) {
       try {
         const result = await opening(selected,record.signal);
-        if (active() && clock() <= p.entry_open_ms+grace && result.status !== "pending_open") {
-          updatePlan(record,openingStates,{status:result.status,openTrade:result.open_trade});
+        if (result.status !== "pending_open") {
+          await serialize("plan/"+selected+"/"+record.signal.t,()=>{
+            if (!active() || selected !== venue || clock(selected)>p.entry_open_ms+grace) return;
+            const saved = updatePlan(record,openingStates,{status:result.status,openTrade:result.open_trade});
+            if (saved && result.status==="entry_confirmed") paperDesk.add(record.signal,result.open_trade);
+          });
         }
       } catch {
         updatePlan(record,openingStates,{status:"awaiting_open_evidence"});
@@ -1013,7 +1028,7 @@ $("export").onclick = () => {
     const issues = ledger.issues(key);
     return {venue:key,trackingFrom:ledger.start(key),stats:summarize(ledger,key,exportedAt),
       g2:review(ledger,key,exportedAt).horizons,
-      plans:ledger.plans(key),issues:issues.map(issue => ({...issue,
+      plans:ledger.plans(key),paper:paperDesk.exportRows(key),issues:issues.map(issue => ({...issue,
         withdrawal:withdrawn(issue),
         callWithdrawals:issue.calls.map(call=>withdrawn(issue,call)),
         outcomes:issue.calls.map((call,i)=>{
@@ -1056,6 +1071,7 @@ window.addEventListener("online",()=>{
 });
 function syncLedger() {
   store?.invalidate();
+  paperDesk.sync();
   planRows.clear();
   invalidateAudit();
   invalidateQueue();
@@ -1099,6 +1115,7 @@ function tick() {
   if (now >= nextDirection) void pollDirection();
   if (now >= nextMarket) void refresh();
   if (now >= nextPlan) void pollPlans();
+  paperDesk.tick(venue,exchangeTime(venue));
   if (now >= nextAudit) void pollAnswers();
   if (now >= nextAdmit) void tryAdmit();
   draw();

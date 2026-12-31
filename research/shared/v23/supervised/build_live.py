@@ -7,7 +7,7 @@ import shutil
 HERE = Path(__file__).resolve().parent
 STATIC = ("index.html", "contribute.html", "style.css", "app.mjs", "market.mjs", "model.mjs",
           "direction.mjs", "d6.mjs", "local.mjs", "guard.mjs", "ledger.mjs",
-          "review.mjs", "answers.mjs", "storage.mjs")
+          "review.mjs", "answers.mjs", "storage.mjs", "paper.mjs", "paper-desk.mjs")
 
 
 def build(destination):

@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a111b">
-<title>V23 · BTC 永续方向与核验</title>
-<meta name="description" content="分开观察 BTC 永续的 30、45、60 分钟方向、同所成交和条件入场。">
-<link rel="stylesheet" href="./style.css?v=g2r3-side1">
+<title>V23 · BTC 永续信号与交易计划</title>
+<meta name="description" content="查看 BTC 永续实时方向、条件入场、交易计划与模拟费后账本。">
+<link rel="stylesheet" href="./style.css?v=paper1">
 </head>
 <body>
 <main>
 <header>
   <div class="identity"><span class="symbol" aria-hidden="true">₿</span>
-    <div><h1>V23 方向与核验</h1><p id="instrument">BTC-USDT-SWAP · OKX 永续</p></div>
+    <div><h1>V23 信号与交易计划</h1><p id="instrument">BTC-USDT-SWAP · OKX 永续</p></div>
   </div>
   <div class="choices" role="group" aria-label="交易所">
     <button data-venue="okx" aria-pressed="true">OKX</button><button data-venue="bn" aria-pressed="false">币安</button>
@@ -39,6 +39,38 @@
     <div class="row times"><span id="dir-time">等待首次可见记录</span><span id="dir-base"></span></div>
     <p id="dir-next" class="dim"></p>
     <p id="dir-note" class="dim">局部方向须获 D1 或 D6 确认，否则观望。</p>
+  </section>
+
+  <section class="panel paper-plan" aria-labelledby="paper-heading">
+    <div class="row"><h2 id="paper-heading">交易计划</h2><span class="tag" id="paper-venue">OKX</span></div>
+    <p class="action watch" id="paper-action" role="status">等候收盘</p>
+    <p class="dim" id="paper-note">等候同所条件数据。</p>
+    <div id="paper-levels" hidden>
+      <dl>
+        <div><dt id="paper-reference">入场价带</dt><dd id="paper-entry">—</dd></div>
+        <div><dt>初始持仓止损</dt><dd id="paper-stop">—</dd></div>
+        <div><dt>第一目标（1R）</dt><dd id="paper-tp1">—</dd></div>
+        <div><dt>第二目标（2R）</dt><dd id="paper-tp2">—</dd></div>
+        <div><dt>移动方案当前止损</dt><dd id="paper-trail-price">—</dd></div>
+        <div><dt>最晚退出</dt><dd id="paper-expiry">—</dd></div>
+        <div><dt>模拟仓位</dt><dd id="paper-size">—</dd></div>
+        <div><dt>预计止损含成本</dt><dd id="paper-loss">—</dd></div>
+        <div><dt>固定方案费后盈亏比</dt><dd id="paper-rr">—</dd></div>
+      </dl>
+      <p id="paper-model-note" class="dim explanation"></p>
+    </div>
+    <details>
+      <summary>设置模拟风险与成本</summary>
+      <form id="paper-form" class="paper-form">
+        <label>单笔风险预算（USDT）<input id="paper-risk" type="number" inputmode="decimal" step="any" min="0.01" max="10000000" placeholder="填写预算"></label>
+        <label>手续费（bp／边）<input id="paper-fee" type="number" inputmode="decimal" step="any" min="0" max="200" value="5" required></label>
+        <label>价差（bp／边）<input id="paper-spread" type="number" inputmode="decimal" step="any" min="0" max="200" value="1" required></label>
+        <label>滑点（bp／边）<input id="paper-slip" type="number" inputmode="decimal" step="any" min="0" max="200" value="1" required></label>
+        <button type="submit" class="paper-button">保存设置</button>
+        <span class="dim" id="paper-save" role="status"></span>
+      </form>
+      <p>参数仅存本机，开盘确认时锁定。纸面止损按手续费、价差与滑点估算，跳空成交可能超过预算。</p>
+    </details>
   </section>
 
   <section class="panel audit" aria-labelledby="audit-heading">
@@ -182,6 +214,20 @@
   <div class="row"><h2>上次条件计划</h2><span class="dim" id="previous-time"></span></div>
   <p id="previous-result" class="open-note" role="status"></p>
 </section>
+<section class="panel paper-ledger" aria-labelledby="paper-ledger-heading">
+  <div class="row">
+    <h2 id="paper-ledger-heading">模拟盈亏账本</h2>
+    <label class="paper-filter">方向 <select id="paper-side"><option value="0">全部</option><option value="1">多</option><option value="-1">空</option></select></label>
+  </div>
+  <p class="dim" id="paper-ledger-count">等候开盘验证</p>
+  <dl class="paper-stats">
+    <div><dt>固定 2R</dt><dd id="paper-stat-fixed">暂无已结算</dd></div>
+    <div><dt>分批止盈</dt><dd id="paper-stat-split">暂无已结算</dd></div>
+    <div><dt>分批＋移动止损</dt><dd id="paper-stat-trail">暂无已结算</dd></div>
+  </dl>
+  <div id="paper-rows"></div>
+  <p class="dim explanation">同一批模拟入场并列比较。每组依次列固定、分批、移动方案的费后结果。闭合五分钟柱内同时碰止损和目标时先计止损，移动止损下一根生效。缺测单列，导出 JSON 可查证据。</p>
+</section>
 <footer><span>模拟观察 · 请保持页面在前台</span><nav><a href="./V23-D4.html">D4 独立核验</a><a href="./V23-training.html">条件入场回放</a><a href="https://github.com/sin199/btc-v18/tree/research/shared/research/shared/v23/supervised/live">公开源码</a><a href="./contribute.html">提交升级</a></nav></footer>
 </main>
 <aside id="direction-dock" class="direction-dock" aria-label="当前市场方向" aria-live="polite" hidden>
@@ -191,6 +237,6 @@
   <div><span>60 分钟</span><strong id="dock-60">连接中</strong></div>
   <small id="dock-status"></small>
 </aside>
-<script type="module" src="./app.mjs?v=g2r3-side1"></script>
+<script type="module" src="./app.mjs?v=paper1"></script>
 </body>
 </html>

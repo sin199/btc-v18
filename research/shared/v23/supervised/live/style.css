@@ -196,3 +196,19 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(114px + env(s
 .side-table thead th:first-child { font-weight:650; color:var(--accent) }
 .side-table tbody tr:first-child td { color:#b1dfef; font-size:1rem; font-weight:650 }
 .side-table tbody tr:last-child td { color:var(--gold); font-size:.78rem }
+
+.workspace { grid-template-areas:"quote" "forecast" "paper" "audit" "chart" }
+.paper-plan { grid-area:paper; border-color:#3b5265; background:linear-gradient(150deg,#182c3c,#131f2d 65%) }
+.paper-form { margin-top:10px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+.paper-form label, .paper-filter { color:var(--dim); font-size:.85rem }
+.paper-form input,.paper-filter select { color:#eff4fb; background:#0d1a29; border:1px solid #496178; padding:7px; min-height:36px; border-radius:7px; font:inherit }
+.paper-form input { display:block; width:100%; margin-top:3px }
+.paper-button { background:#29445d; align-self:start }
+#paper-save { align-self:center }
+.paper-stats dd { font-size:.87rem; min-height:1.25em }
+#paper-rows summary { padding:8px 0; border-bottom:1px solid var(--line) }
+.paper-form input:focus-visible,.paper-filter select:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+@media(min-width:800px) {
+  .workspace { grid-template-areas:"quote forecast" "chart paper" "audit audit" }
+  #paper-levels dl,.paper-stats { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}

@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import {defaults,settings,planAt,newPaper,simulate,metrics} from "./live/paper.mjs";
+import {createPaperDesk} from "./live/paper-desk.mjs";
+
+const t=1798685700000, step=300000, opened=t+step, due=t+12*step;
+const signal=(side=1)=>({venue:"okx",t,side,plan:{
+  side,wait_start:t,entry_open_ms:opened,deadline_ms:due,reference:100,
+  stop:100-side,lower:99,upper:101,
+}});
+const proof=(at,price,id)=>({venue:"okx",t:at+10,price,trade_id:id,previous_trade_id:id-1,previous_t:at-1});
+const origin=proof(opened,100,1001), end=proof(due,100.35,5001);
+const plan=planAt(signal(),100,{...defaults,risk:10});
+assert.equal(plan.tp1,101);
+assert.equal(plan.tp2,102);
+assert.equal(plan.costs.risk,10);
+assert.ok(Math.abs(plan.stopLoss*plan.size-10)<1e-10);
+assert.ok(plan.stopLoss>1 && plan.targetNet<2);
+assert.throws(()=>planAt(signal(),99,defaults));
+assert.throws(()=>newPaper(signal(),{...origin,venue:"bn"},defaults));
+assert.throws(()=>newPaper(signal(),{...origin,previous_trade_id:994},defaults));
+assert.throws(()=>settings({...defaults,fee:NaN}));
+const bars=Array.from({length:11},(_,i)=>({venue:"okx",t:opened+(i+1)*step,open:100,low:99.6,high:100.5,close:100.1}));
+const r=newPaper(signal(),origin,{...defaults,risk:10});
+const normal=simulate(r,bars,end);
+assert.equal(normal.status,"done");
+assert.equal(normal.paths.fixed.fills[0].kind,"expiry");
+assert.ok(Math.abs(normal.paths.fixed.net-(.35-(100*1.0002+100.35*.9998)*.0005-(100+100.35)*.0002)*plan.size)<1e-10);
+assert.equal(simulate(r,bars,{...end,venue:"bn"}).status,"pending");
+assert.equal(simulate(r,bars.filter((_,i)=>i!==3),end).status,"gap");
+assert.equal(simulate(r,bars.map((b,i)=>i===0?{...b,open:100.2}:b),end).status,"gap");
+
+const activeBars=bars.map(b=>({...b}));
+Object.assign(activeBars[0],{high:101.8,close:101.7});
+Object.assign(activeBars[1],{open:101,low:100.4,high:102.1,close:101.4});
+const staged=simulate(r,activeBars,end);
+assert.equal(staged.status,"done");
+assert.deepEqual(staged.paths.fixed.fills.map(x=>x.kind),["tp2"]);
+assert.deepEqual(staged.paths.split.fills.map(x=>x.kind),["tp1","tp2"]);
+assert.deepEqual(staged.paths.trail.fills.map(x=>x.kind),["tp1","trail"]);
+assert.equal(staged.paths.trail.fills[1].price,100.7);
+assert.equal(staged.paths.trail.fills[1].ambiguous,true);
+assert.ok(staged.paths.fixed.net>staged.paths.split.net);
+const gapBars=bars.map(b=>({...b}));
+Object.assign(gapBars[0],{high:102.3,low:98.5});
+assert.equal(simulate(r,gapBars,end).paths.split.fills[0].ambiguous,true);
+assert.deepEqual(simulate(r,gapBars,end).paths.split.fills.map(x=>x.kind),["stop"]);
+Object.assign(gapBars[1],{open:98.5,low:98.3,high:99.3,close:98.9});
+assert.equal(simulate(r,[bars[0],...gapBars.slice(1)],end).paths.fixed.fills[0].price,98.5);
+const short=newPaper(signal(-1),origin,defaults);
+const reverse=activeBars.map(b=>({...b,open:200-b.open,close:200-b.close,high:200-b.low,low:200-b.high}));
+const mirrored=simulate(short,reverse,proof(due,99.65,5001));
+assert.deepEqual(mirrored.paths.trail.fills.map(x=>x.kind),["tp1","trail"]);
+assert.equal(mirrored.paths.trail.fills[1].price,99.3);
+assert.ok(metrics([{result:staged},{result:simulate(r,gapBars,end)}],"fixed").drawdown>0);
+
+const nodes=new Map(), payload=new Map();
+const node=()=>({value:"0",children:[],append(child){this.children.push(child)},replaceChildren(){this.children=[]}});
+const $=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)};
+const store={get length(){return payload.size},key:i=>[...payload.keys()][i],
+  getItem:k=>payload.get(k)??null,setItem:(k,v)=>payload.set(k,v)};
+globalThis.document={createElement:node};
+const desk=createPaperDesk({storage:()=>store,byId:$,settlement:async(v,at)=>{
+  assert.equal(v,"okx");assert.equal(at,due);return end;
+},stamp:String});
+const draw=(now,patch={})=>desk.render({venue:"okx",now,signal:null,note:"等待",...patch});
+draw(t,{signal:{side:0}});
+assert.equal($("paper-action").textContent,"继续观望");
+$("paper-risk").value="10";
+$("paper-form").onsubmit({preventDefault(){}});
+draw(t,{signal:signal(),ready:true});
+assert.equal($("paper-action").textContent,"条件多 · 等待开盘");
+assert.match($("paper-size").textContent,/BTC/);
+desk.add(signal(),origin);
+$("paper-risk").value="20";
+$("paper-form").onsubmit({preventDefault(){}});
+desk.add(signal(),origin);
+assert.equal(desk.exportRows("okx").records[0].plan.costs.risk,10);
+desk.observe("okx",bars);
+draw(opened+1000);
+assert.equal($("paper-action").textContent,"模拟已入场");
+desk.tick("okx",due+1000);
+await new Promise(resolve=>setImmediate(resolve));
+desk.tick("okx",due+1200);
+draw(due+1200);
+assert.match($("paper-ledger-count").textContent,/已结 1/);
+assert.equal(desk.exportRows("okx").records[0].bars.length,11);
+$("paper-side").value="-1";
+$("paper-side").onchange();
+assert.match($("paper-ledger-count").textContent,/已结 0/);
+desk.sync();
+assert.equal(desk.exportRows("okx").records[0].result.status,"done");
+console.log("PASS same-entry exits, conservative candle ordering, gap handling, risk and costs, local ledger, dedup, filters and evidence");
