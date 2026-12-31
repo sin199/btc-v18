@@ -103,6 +103,28 @@ def inputs(folder, asof):
     return rows, defects
 
 
+def extra_mark(folder, asof):
+    path = folder/'final-funding-mark.json'
+    if not path.exists():
+        return None
+    p = read(path)
+    event = 1798790400000
+    if p['received'] > asof:
+        return None
+    url = ('https://www.okx.com/api/v5/market/mark-price-candles?'
+           f'instId=BTC-USDT-SWAP&bar=5m&after={event}&limit=1')
+    require(p['url']==url and p['status']==200 and p['purpose']=='fees only' and p['event']==event and
+            event+90000<=p['requested']<=p['received']<=CUTOFF and
+            hashlib.sha256(p['body'].encode()).hexdigest()==p['sha256'], 'invalid mark evidence')
+    data=json.loads(p['body'])
+    require(data['code']=='0' and len(data['data'])==1,'invalid mark data')
+    row=data['data'][0]
+    require(len(row)==6 and int(row[0])+STEP==event and row[5]=='1','mark not confirmed at funding')
+    o,h,l,c=map(float, row[1:5])
+    require(math.isfinite(h) and 0<l<=min(o,c)<=max(o,c)<=h,'invalid mark values')
+    return event,c
+
+
 def funding(folder, observations, asof):
     file = folder/'funding.json'
     if not file.exists():
@@ -133,6 +155,11 @@ def funding(folder, observations, asof):
                 require(row[-1]=='1' and math.isfinite(mark) and mark>0, 'invalid funding mark')
                 require(t not in result or result[t]['mark']==mark,'conflicting mark at funding time')
                 result.setdefault(t,dict(rate=rates[t], mark=mark, sourceBar=item.bar))
+    extra = extra_mark(folder,asof)
+    if extra and extra[0] in rates:
+        t,mark=extra
+        require(t not in result, 'final mark already covered')
+        result[t]=dict(rate=rates[t], mark=mark, sourceFile='final-funding-mark.json')
     return result
 
 
