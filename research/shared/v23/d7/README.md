@@ -62,3 +62,17 @@ python -B audit_diagnostics.py "$bundle" "$result" "$diagnostics"
 ```
 
 diagnostics.py 先检查四组文件摘要，再核对全部原件、主报告和逐笔证明。directions.csv 含方向、时刻、原价编号和每组分段数据，diagnostics.json 分项汇总。audit_diagnostics.py 另从已审计的主表、原件内的闭合价格和签发方向交叉重算，不调用模型或主计分函数。仍由同一研究窗口编写，不能称为第三方审计。
+
+## 可移交的证据包
+
+[交付范围](DELIVERY.md)。签发窗口已经关闭后，先在签发文件的稳定副本运行第一条整理命令。该索引只固定预定位置、时间、状态和摘要，不包含方向。实际原件不改写，最终结算后的导出须与第一次的完整索引逐字一致。
+
+```sh
+python -B test_evidence.py
+python -B evidence.py lock-index "$bundle" "$index"
+python -B evidence.py export "$bundle" "$result" "$diagnostics" "$archive" --index "$index"
+```
+
+完整导出需要干净、已发布的研究版本和 `score.py --final`、`diagnostics.py` 的对应结果。输出文件要求原先不存在。包内校验程序在解压后可用 Python 3 和 NumPy 离线复核，不依赖 Node、Git 或实时网络。它独立检查原始逐笔、票面逻辑、评分与补充统计，但不会独立重训或重跑区块重抽。原模型重放需保留研究代码完整 Git 历史。中途只能用 `--preview` 对快照测试导出，内部草稿不公开。
+
+取价索引保留每组十八个取价点和失败次数，未到期和缺失不合并。仅打包指定目录和文件名的公开交易所响应。异常响应若包含无法确认适合公开的数据，仅在 omitted.json 保留失败文件名、摘要与排除说明；不能排除成功原件或修改其字节。压缩后即时解压复核。交付前还要核对压缩包外部摘要。
