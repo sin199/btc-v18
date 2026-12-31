@@ -8,7 +8,7 @@ import {contextFor, guardLocal, invalidated} from "./guard.mjs";
 import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=g2r1";
 import {review} from "./review.mjs?v=side1";
 import {createStorage} from "./storage.mjs";
-import {createPaperDesk} from "./paper-desk.mjs?v=price1";
+import {createPaperDesk} from "./paper-desk.mjs?v=g2plan1";
 
 const $ = id => document.getElementById(id);
 const hashes = {
@@ -234,10 +234,38 @@ function updatePlan(record,expected,next) {
   return false;
 }
 
+// Both cards must show the same first tick that crosses the G2 guard.
+function directionStop(issue,side) {
+  const threshold = issue.quote.price*(1-side*issue.guard.limitBp/10000);
+  return side>0 ? Math.floor(threshold*10+1e-7)/10 : Math.ceil(threshold*10-1e-7)/10;
+}
+
+function directionPreview(now) {
+  const issue = shownDirection;
+  if (!ledger || !issue?.id || issue.guard?.version!=="V23-G2" || issue.venue!==venue ||
+      !issue.firstVisibleAt || issue.firstVisibleAt>now || now>=issue.bar+step) return null;
+  const given = issue.calls.filter(c=>c.shown);
+  if (!given.length) return null;
+  const live = withdrawn(issue) ? [] : given.filter(c=>!withdrawn(issue,c));
+  if (!live.length) return {status:"withdrawn"};
+  if (!usableQuote(issue,now)) return {status:"paused"};
+  const side = live[0].shown;
+  if (live.some(c=>c.shown!==side)) return {status:"split"};
+  const stop = directionStop(issue,side);
+  if (side*(quoteNow.price-stop)<=0) return {status:"paused"};
+  // A read-only scenario has no opening time or fill. Its anchor is never
+  // replaced by a later trade, even after a pause or page reload.
+  const entry = issue.quote.price, startTicks = Math.round(entry*10);
+  const move = startTicks-Math.round(stop*10);
+  return {status:"preview",side,entry,stop,tp1:(startTicks+move)/10,tp2:(startTicks+2*move)/10,
+    minutes:live.map(c=>c.minutes),reviewAt:shortClock(issue.bar+step)};
+}
+
 function drawPlans() {
   const now = clock(), recent = plansForVenue().at(-1);
-  const conditionFresh = active() && signal && now < signal.valid_before;
-  const current = conditionFresh && recent?.signal.t === signal.t ? recent : null;
+  const conditionFresh = active() && signal?.venue===venue && signal.t<=now && now < signal.valid_before;
+  const tracked = active() && recent?.signal.t===Math.floor(now/step)*step ? recent : null;
+  const current = conditionFresh && tracked?.signal.t === signal.t ? tracked : null;
   const canShowPlan = current && openingStates.includes(current.status) &&
     now < current.signal.plan.entry_open_ms && fresh(quoteNow,venue,now) && !pathPending && !quoteFault && !requireQuote;
   const tag = $("action");
@@ -278,8 +306,11 @@ function drawPlans() {
   const close = candles.at(-1);
   const reference = usableQuote(null,now) ? {price:quoteNow.price,t:quoteNow.t,label:"最新成交"} :
     close ? {price:close.close,t:close.t,label:"最近已确认收盘"} : null;
-  paperDesk.render({venue,now,signal:conditionFresh ? signal : null,ready:canShowPlan,reference,
-    locked:awaitingOpen,note:awaitingOpen ? "正在核验下一根开盘首笔成交。" : $("reason").textContent});
+  // A failed refresh must not replace a pending or cancelled same-bar entry with a G2 preview.
+  const cancelled = tracked && !openingStates.includes(tracked.status);
+  paperDesk.render({venue,now,signal:conditionFresh ? signal : tracked?.signal,ready:canShowPlan,reference,
+    outlook:directionPreview(now),cancelled,locked:awaitingOpen,
+    note:awaitingOpen ? "正在核验下一根开盘首笔成交。" : cancelled ? outcomes[tracked.status] : $("reason").textContent});
   $("previous").hidden = !recent || !!canShowPlan;
   if (recent) {
     $("previous-time").textContent = stamp(recent.signal.t);
@@ -368,9 +399,7 @@ function drawDirections(group = shownDirection) {
             side === call.direction ? "局部 + D1" : "局部 + D6") : "两版同向";
       }
     }
-    const threshold = side && group.quote.price*(1-side*group.guard.limitBp/10000);
-    const trigger = side>0 ? Math.floor(threshold*10+1e-7)/10 : Math.ceil(threshold*10-1e-7)/10;
-    const limit = side ? (side>0?"≤ ":"≥ ")+amount(trigger) :
+    const limit = side ? (side>0?"≤ ":"≥ ")+amount(directionStop(group,side)) :
       revoked?.trade ? amount(revoked.trade.price)+" 撤" : "";
     for (const [prefix,value] of [["why-",detail],["limit-",limit],["dir-",caption],["dock-",caption]]) {
       const node = $(prefix+h);
@@ -627,6 +656,7 @@ async function admit(prediction,at) {
       forecastFault = "";
       inspectLive(old);
       drawDirections();
+      drawPlans();
       return;
     }
     syncDirectionDock();
@@ -666,7 +696,7 @@ async function admit(prediction,at) {
     } else if (shownDirection === provisional) {
       shownDirection = null;
     }
-    if (at === generation) { drawDirections(); drawAudit(); }
+    if (at === generation) { drawDirections(); drawPlans(); drawAudit(); }
   });
 }
 
@@ -736,7 +766,7 @@ async function pollDirection() {
     }
   } finally {
     if (directionJob === at) directionJob = null;
-    if (at === generation) drawDirections();
+    if (at === generation) { drawDirections(); drawPlans(); }
   }
 }
 

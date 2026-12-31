@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a111b">
 <title>V23 · BTC 永续信号与交易计划</title>
 <meta name="description" content="查看 BTC 永续实时方向、条件入场、交易计划与模拟费后账本。">
-<link rel="stylesheet" href="./style.css?v=paper2">
+<link rel="stylesheet" href="./style.css?v=g2plan1">
 </head>
 <body>
 <main>
@@ -43,7 +43,10 @@
 
   <section class="panel paper-plan" aria-labelledby="paper-heading">
     <div class="row"><h2 id="paper-heading">交易计划</h2><span class="tag" id="paper-venue">OKX</span></div>
-    <p class="action watch" id="paper-action" role="status">等候收盘</p>
+    <div class="row paper-state">
+      <p class="action watch" id="paper-action" role="status">等候收盘</p>
+      <span class="watch" id="paper-gate" hidden></span>
+    </div>
     <p class="dim" id="paper-note">等候同所条件数据。</p>
     <div class="paper-market-ref">
       <span class="dim">市场参考价</span>
@@ -52,11 +55,11 @@
     </div>
     <dl id="paper-prices" aria-label="系统计算的入场与退出价格">
       <div><dt id="paper-reference">计算入场价带</dt><dd id="paper-entry">—</dd></div>
-      <div><dt>初始止损价</dt><dd id="paper-stop">—</dd></div>
+      <div><dt id="paper-stop-label">初始止损价</dt><dd id="paper-stop">—</dd></div>
       <div><dt>第一止盈价（1R）</dt><dd id="paper-tp1">—</dd></div>
       <div><dt>第二止盈价（2R）</dt><dd id="paper-tp2">—</dd></div>
     </dl>
-    <p id="paper-model-note" class="dim explanation">入场条件满足时自动计算价位。</p>
+    <p id="paper-model-note" class="dim explanation">有明确方向时显示预案，条件入场通过核验后才计入模拟账本。</p>
     <dl id="paper-levels" hidden>
       <div><dt>移动方案当前止损</dt><dd id="paper-trail-price">—</dd></div>
       <div><dt>最晚退出</dt><dd id="paper-expiry">—</dd></div>
@@ -242,6 +245,6 @@
   <div><span>60 分钟</span><strong id="dock-60">连接中</strong></div>
   <small id="dock-status"></small>
 </aside>
-<script type="module" src="./app.mjs?v=paper2"></script>
+<script type="module" src="./app.mjs?v=g2plan1"></script>
 </body>
 </html>

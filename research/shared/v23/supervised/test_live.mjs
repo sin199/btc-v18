@@ -57,17 +57,19 @@ async function flushFrames() {
 }
 async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, clockOffset=0, quoteFails=false, firstQuote=sameVenue, tab=memory(),
   cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false,
-  cannotReadD6=false, independent=[.1,-.1,.1], local=[.1,-.1,.1], slope=1}={}) {
+  cannotReadD6=false, independent=[.1,-.1,.1], local=[.1,-.1,.1], slope=1,
+  initialEntry=entry, lastClose=49010, barWidth=2}={}) {
   let now=tapNow, view=visible, servedQuote=firstQuote, failure=quoteFails, stopTouched=startStop;
   let shortFailure=fastFails, directionFetches=0, extra=[];
-  let currentEntry=entry, currentDirection=original;
+  let currentEntry=initialEntry, currentDirection=original;
   const handlers = new Map();
   let downloaded;
   class TempURL extends URL {
     static createObjectURL(blob){downloaded=blob;return 'blob:offline';}
     static revokeObjectURL(){}
   }
-  const elements = new Map(ids.map(id=>[id,{textContent:'',hidden:false,style:{},setAttribute(k,v){this[k]=String(v);},
+  const elements = new Map(ids.map(id=>[id,{textContent:'',value:'',hidden:false,style:{},classList:{toggle(){}},
+    replaceChildren(){},setAttribute(k,v){this[k]=String(v);},
     getBoundingClientRect:()=>id==='directions' && view ?
       {left:12,right:310,top:80,bottom:160,width:298,height:80} :
       id==='direction-dock' && dockFits ?
@@ -82,12 +84,11 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     fetch:async()=>({ok:true,arrayBuffer:async()=>new TextEncoder().encode('{}').buffer}),
     requestAnimationFrame:callback=>setImmediate(callback),setInterval(){},setTimeout,clearTimeout});
   const snapshot = venue=>({venue,bars:Array.from({length:13},(_,i)=>({
-    t:Math.floor((now+clockOffset)/step)*step-(12-i)*step,close:49010+(i-12)*slope,high:49011+(i-12)*slope,low:49009+(i-12)*slope,
+    t:Math.floor((now+clockOffset)/step)*step-(12-i)*step,close:lastClose+(i-12)*slope,
+    high:lastClose+barWidth/2+(i-12)*slope,low:lastClose-barWidth/2+(i-12)*slope,
   })),asOf:now+clockOffset});
   const moduleExports = {
-    './paper-desk.mjs?v=price1':{createPaperDesk:()=>({
-      add(){},observe(){},tick(){},render(){},sync(){},exportRows(){return {};},
-    })},
+    './paper-desk.mjs?v=g2plan1':await import('./live/paper-desk.mjs'),
     './market.mjs?v=g2r3':{
       exchangeTime:()=>now+clockOffset,
       priorQuotes:()=>extra,
@@ -129,7 +130,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
   await flushFrames();
   return {api:src.namespace,db:createLedger(storage),text:id=>elements.get(id).textContent,
     exportData:async()=>{elements.get("export").onclick();return JSON.parse(await downloaded.text());},
-    hidden:id=>elements.get(id).hidden,fail:()=>{failure=true;},recover:()=>{failure=false;},
+    hidden:id=>elements.get(id).hidden,fail:()=>{failure=true;},recover:()=>{failure=false;},failFull:()=>{fullFails=true;},
     recoverDirection:()=>{shortFailure=false;},directionFetches:()=>directionFetches,stop:()=>{stopTouched=true;},
     now:t=>{now=t;servedQuote={...servedQuote,t:t+clockOffset-10,receivedAt:t+clockOffset-5,trade_id:servedQuote.trade_id+1};},
     id:trade_id=>{servedQuote={...servedQuote,trade_id};},
@@ -586,3 +587,90 @@ await skewed.api.pollAnswers();
 assert.equal(skewed.db.answer(bn,bn.calls[0]).checkedAt,bn.calls[0].due+1500);
 assert.equal(skewed.text('verified-30'),1);
 console.log('PASS Binance quote, first paint and expiry with device clock behind the exchange');
+
+// Reproduce the observed prices with a synthetic G2 receipt, independent of
+// the entry model. Use the actual paper card, including its export path.
+const idleEntry={...entry,side:0,plan:null,reason:'below_or_tie',
+  scores:{long:{joint:.14,cut:.17},short:{joint:.12,cut:.19}}};
+const priceCase={initialEntry:idleEntry,independent:[1,1,1],local:[1,1,1],slope:0,
+  firstQuote:{...sameVenue,price:51095.9},lastClose:51095.9,barWidth:106.3};
+const savedWatch=memory();
+const bullish=await simulate({...priceCase,storage:savedWatch});
+for (const h of horizons) assert.equal(bullish.text('dir-'+h),'看涨');
+assert.equal(bullish.text('action'),'观望');
+assert.equal(bullish.text('paper-action'),'看涨预案');
+assert.equal(bullish.text('paper-gate'),'入场未触发');
+assert.equal(bullish.hidden('paper-levels'),true);
+assert.match(bullish.text('paper-note'),/30 \/ 45 \/ 60 分钟看涨.*做多评分 0.1400 .*0.1700/);
+bullish.now(before+12000);
+bullish.price(51120);
+await bullish.api.pollQuote();
+assert.equal(bullish.text('paper-market-price'),'51,120.0 USDT');
+assert.equal(bullish.text('paper-entry'),'51,095.9 USDT');
+assert.equal(bullish.text('limit-30'),'≤ 50,989.6');
+assert.equal(bullish.text('paper-stop'),'50,989.6 USDT');
+assert.equal(bullish.text('paper-tp1'),'51,202.2 USDT');
+assert.equal(bullish.text('paper-tp2'),'51,308.5 USDT');
+assert.match(bullish.text('paper-model-note'),/\+24.1 USDT.*收盘重评.*不计入模拟账本/);
+const watchExport=(await bullish.exportData()).markets[0];
+assert.equal(watchExport.plans.length,0);
+assert.equal(watchExport.paper.records.length,0);
+assert.equal(watchExport.issues.length,1);
+const reloadedWatch=await simulate({...priceCase,storage:savedWatch,tapNow:before+13000,
+  firstQuote:{...sameVenue,t:before+12900,receivedAt:before+12950,price:51120,trade_id:130}});
+assert.equal(reloadedWatch.text('paper-entry'),'51,095.9 USDT');
+for (const [r,price] of [[1,51202.2],[2,51308.5]]) {
+  reloadedWatch.now(before+13000+r*1000);
+  reloadedWatch.price(price);
+  await reloadedWatch.api.pollQuote();
+  assert.ok(reloadedWatch.text('paper-model-note').includes('现价已达 '+r+'R'));
+}
+reloadedWatch.switchVenue();
+await flushFrames();
+assert.equal(reloadedWatch.text('paper-entry'),'—');
+bullish.fail();
+bullish.now(before+18000);
+await bullish.api.pollQuote();
+assert.equal(bullish.text('paper-action'),'预案暂停');
+assert.equal(bullish.text('paper-stop'),'—');
+bullish.recover();
+bullish.now(before+21000);
+await bullish.api.pollQuote();
+assert.equal(bullish.text('paper-entry'),'51,095.9 USDT');
+bullish.price(50989.6);
+bullish.now(before+24000);
+await bullish.api.pollQuote();
+assert.equal(bullish.text('paper-action'),'方向已撤回');
+bullish.price(51120);
+bullish.now(before+27000);
+await bullish.api.pollQuote();
+assert.equal(bullish.text('paper-entry'),'—');
+assert.equal(bullish.text('paper-tp2'),'—');
+const bearish=await simulate({...priceCase,independent:[-1,-1,-1],local:[-1,-1,-1]});
+assert.equal(bearish.text('paper-action'),'看跌预案');
+assert.equal(bearish.text('paper-stop'),'51,202.2 USDT');
+assert.equal(bearish.text('paper-tp1'),'50,989.6 USDT');
+assert.equal(bearish.text('paper-tp2'),'50,883.3 USDT');
+assert.match(bearish.text('paper-note'),/做空评分/);
+bearish.now(bar+step);
+bearish.api.tick();
+assert.equal(bearish.text('paper-stop'),'—');
+const mixed=await simulate({initialEntry:idleEntry});
+assert.equal(mixed.text('paper-action'),'多空分歧');
+assert.equal(mixed.text('paper-tp1'),'—');
+const one=await simulate({...priceCase,local:[0,1,0],fullFails:true});
+assert.equal(one.text('paper-action'),'看涨预案');
+assert.equal(one.text('paper-gate'),'入场待核验');
+assert.match(one.text('paper-note'),/45 分钟看涨/);
+assert.equal(top.text('paper-action'),'条件已撤回');
+assert.equal(absentModel.text('paper-action'),'条件多 · 等待开盘');
+const priority=await simulate({local:[1,1,1],independent:[1,1,1]});
+assert.equal(priority.text('paper-action'),'条件多 · 等待开盘');
+priority.failFull();
+await priority.api.refresh();
+assert.equal(priority.text('paper-action'),'等待条件核验');
+priority.stop();
+await priority.api.pollPlans();
+assert.equal(priority.text('paper-action'),'条件已撤回');
+assert.equal(priority.text('paper-entry'),'—');
+console.log('PASS G2 watch prices, fixed origin, no fill, reload, same venue, pause, withdrawal, short, expiry, split, entry priority');

@@ -199,6 +199,13 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(114px + env(s
 
 .workspace { grid-template-areas:"quote" "forecast" "paper" "audit" "chart" }
 .paper-plan { grid-area:paper; border-color:#3b5265; background:linear-gradient(150deg,#182c3c,#131f2d 65%) }
+.paper-state { justify-content:flex-start; margin:7px 0 3px; gap:4px 12px }
+.paper-state .action { margin:0 }
+#paper-gate { font-size:.875rem; font-weight:550; background:#382f23; border:1px solid #685034; border-radius:7px; padding:2px 7px }
+#paper-note { line-height:1.6 }
+#paper-prices dt { font-size:.875rem }
+#paper-prices:not(.paper-pending) #paper-stop { color:#ffb0b5 }
+#paper-prices:not(.paper-pending) :is(#paper-tp1,#paper-tp2) { color:#9ce7db }
 .paper-market-ref { display:flex; gap:4px 10px; align-items:baseline; flex-wrap:wrap; margin-top:12px; padding:8px 10px; background:#0d1a29; border-radius:9px }
 .paper-market-ref strong { color:#9ce7db; font-size:1.04rem }
 #paper-prices dd { font-size:clamp(.92rem,2.5vw,1.12rem); font-weight:650 }
