@@ -330,6 +330,72 @@ try {
   assert.deepEqual(sharedRequests,[['okx','time'],['bn','time'],['okx','trades'],['bn','trades']])
   assert.deepEqual(joint.map(q=>q.venue),['okx','bn','okx'])
   await assert.rejects(quote('bn',async()=>new Response('',{status:451})),/451/)
+  for (const venue of ['okx','bn']) {
+    const okx=venue==='okx'
+    now=bar+20000
+    let page, delay=0, err, latest, requests=[]
+    const tick=(id,t=now-100,px=50000)=>okx?
+      {instId:'BTC-USDT-SWAP',tradeId:String(id),px:String(px),ts:String(t),sz:'1'}:
+      {id,price:String(px),time:t,qty:'1'}
+    const get=async (url,opts)=>{
+      const u=new URL(url)
+      assert.equal(u.hostname,okx?'www.okx.com':'fapi.binance.com')
+      assert.equal(opts.cache,'no-store')
+      const reply=rows=>Response.json(okx?{code:'0',data:rows}:rows)
+      if (u.pathname.endsWith('/time')) {
+        requests.push('sync')
+        return reply(okx?[{ts:String(now)}]:{serverTime:now})
+      }
+      assert.equal(u.searchParams.get(okx?'instId':'symbol'),okx?'BTC-USDT-SWAP':'BTCUSDT')
+      const n=+u.searchParams.get('limit')
+      requests.push(n)
+      if (n===1 || n===5) return reply(latest)
+      if (err==='timeout') throw new DOMException('timeout','AbortError')
+      if (err) return new Response('',{status:err})
+      now+=delay
+      return reply(page)
+    }
+    page=[tick(103),tick(100,now-5200),tick(102,now-150,50200),tick(101,now-160)]
+    const depth=await quote(venue,get,100)
+    assert.equal(depth.trade_id,103)
+    assert.deepEqual(priorQuotes(depth).map(q=>[q.trade_id,q.price]),[[101,50000],[102,50200]])
+    assert.deepEqual(requests.splice(0),['sync',100])
+    // Renew before expiry, not after dropping a valid in-flight price.
+    now+=89500
+    delay=800
+    page=[tick(104)]
+    assert.equal((await quote(venue,get,20)).trade_id,104)
+    assert.deepEqual(requests.splice(0),['sync',20])
+    delay=0
+    latest=[tick(105)]
+    for(err of [502,503,504,'timeout']) {
+      assert.equal((await quote(venue,get,100)).trade_id,105)
+      assert.deepEqual(requests.splice(0),[100,1])
+    }
+    for(err of [403,429,451]) {
+      await assert.rejects(quote(venue,get,20),new RegExp(String(err)))
+      assert.deepEqual(requests.splice(0),[20])
+    }
+    err=null
+    for(page of [[tick(104),tick(104)],[],[tick(104,now-100),tick(105,now-200)],
+      [{...tick(104),...(okx?{instId:'ETH-USDT-SWAP'}:{symbol:'BTCUSDC'})}]]) {
+      await assert.rejects(quote(venue,get,100))
+      assert.deepEqual(requests.splice(0),[100])
+    }
+    page=[tick(1,now-4800),tick(2,now-3000)]
+    latest=[tick(3),tick(1,now-4800,50001)]
+    await assert.rejects(quote(venue,get,20),/不一致/)
+    assert.deepEqual(requests.splice(0),[20,5])
+    latest=[tick(3),tick(2,now-3000),tick(1,now-4800)]
+    const recovered=await quote(venue,get,20)
+    assert.deepEqual(priorQuotes(recovered).map(q=>q.trade_id),[1,2])
+    assert.deepEqual(requests.splice(0),[20,5])
+    page=latest=[tick(4,now-5001)]
+    await assert.rejects(quote(venue,get,100),/五秒/)
+    assert.deepEqual(requests.splice(0),[100,5])
+    await assert.rejects(quote(venue,get,2000),/深度/)
+  }
+  console.log('PASS bounded foreground pages, fresh intermediate stops, pre-expiry resync, transient fallback and denial isolation')
   console.log('PASS both venue clocks, 289/1152 closed snapshots, single-flight and rechecked fresh trades, wait path, opening precedence, adjacent-trade settlement')
 } finally {
   Date.now=original

@@ -1,4 +1,4 @@
-import {exchangeTime, market, directionMarket, opening, quote, priorQuotes, settlement, planPath} from "./market.mjs?v=g2r3";
+import {exchangeTime, market, directionMarket, opening, quote, priorQuotes, settlement, planPath} from "./market.mjs?v=watch1";
 import {createAnswerQueue} from "./answers.mjs";
 import {latest} from "./model.mjs";
 import {loadDirection, direction} from "./direction.mjs";
@@ -120,6 +120,15 @@ let nextMarket = 0, nextDirection = 0, nextQuote = 0, nextAudit = 0, nextPlan = 
 let pendingDirection, pausedIssue, lastRecheck;
 let marketJob, directionJob, admitJob, quoteJob, planBusy = false, pathPending = false;
 let requireQuote = false;
+let quotePage = null, quoteCheckedAt = null, feedKind = "";
+let quoteBusy = false;
+const quoteHolds = new Map();
+function quoteHold(selected=venue) {
+  const hold = quoteHolds.get(selected);
+  return hold && hold.until>Date.now() ? hold : null;
+}
+const quoteDepth = () => shownDirection?.calls?.some(c=>c.shown) ||
+  plansForVenue().some(r=>openingStates.includes(r.status)) ? 100 : 20;
 let quoteFault = "", forecastFault = "", entryFault = "", ledgerFault = "", ledger, store;
 
 function accountForVenue() {
@@ -213,7 +222,8 @@ function renderChart() {
 
 function status(msg,kind="") {
   $("feed").textContent = msg;
-  $("dot").className = kind;
+  feedKind = kind;
+  $("dot").className = kind==="ready" && !usableQuote(null,clock()) ? "error" : kind;
 }
 
 function plansForVenue() {
@@ -267,7 +277,7 @@ function drawPlans() {
   const tracked = active() && recent?.signal.t===Math.floor(now/step)*step ? recent : null;
   const current = conditionFresh && tracked?.signal.t === signal.t ? tracked : null;
   const canShowPlan = current && openingStates.includes(current.status) &&
-    now < current.signal.plan.entry_open_ms && fresh(quoteNow,venue,now) && !pathPending && !quoteFault && !requireQuote;
+    now < current.signal.plan.entry_open_ms && usableQuote(null,now) && !pathPending;
   const tag = $("action");
   tag.className = "action watch";
   if (!conditionFresh) {
@@ -325,13 +335,39 @@ function drawPlans() {
 
 function drawQuote() {
   const now = exchangeTime(venue);
-  const ok = now !== null && !quoteFault && !requireQuote && fresh(quoteNow,venue,now);
+  const ok = active() && now !== null && !quoteFault && !requireQuote && fresh(quoteNow,venue,now);
+  const label = venue==="bn" ? "币安" : "OKX";
+  const limited = /HTTP (403|429|451)/.test(quoteFault);
+  const left = Math.max(0,Math.ceil(((quoteHold()?.until||0)-Date.now())/1000));
+  $("dot").className = !ok && (quoteFault || quoteNow || feedKind==="ready") ? "error" : feedKind;
   $("trade").textContent = ok ? amount(quoteNow.price) : "—";
-  $("trade-time").textContent = quoteNow ? preciseDate.format(quoteNow.t) : "—";
+  $("trade-price").hidden = !ok;
+  $("trade-status").hidden = ok;
+  $("trade-status").textContent = ok ? "" : !active() ? "已暂停" :
+    limited ? (quoteFault.includes("429") ? "请求限流" : "访问受限") :
+    navigator.onLine===false ? "网络已断开" :
+    quoteNow ? "正在恢复逐笔" : quoteFault ? "尚未取得成交" : "正在连接"+label;
+  $("trade-time").textContent = ok ? preciseDate.format(quoteNow.t) : "—";
+  $("trade-time-row").hidden = !ok;
   $("trade-age").className = ok ? "ready" : "stale";
   $("trade-age").textContent = ok ? "价龄 "+((now-quoteNow.t)/1000).toFixed(1)+" 秒" :
     quoteFault || (now === null ? "正在校对交易所时间" :
       requireQuote ? "正在重新核验成交" : quoteNow ? "成交已过期" : "等待同所成交");
+  $("trade-last").hidden = ok || !quoteNow;
+  $("trade-last").textContent = !ok && quoteNow ?
+    "上次核验 "+amount(quoteNow.price)+" USDT · "+preciseDate.format(quoteNow.t)+"（已停用）" : "";
+  $("trade-help").hidden = ok || (!quoteNow && !quoteFault);
+  $("trade-help").textContent = ok ? "" : limited ?
+    (left ? left+" 秒后重试。":"正在重试。")+"只使用"+label+"永续逐笔。" :
+    "逐笔恢复前暂停方向，不用收盘价代替。";
+  $("trade-id").textContent = label+"永续 · "+(quoteNow ? "成交 #"+quoteNow.trade_id : "暂无已核成交");
+  $("trade-received").textContent = quoteNow ? "接收 "+preciseDate.format(quoteNow.receivedAt)+
+    (quoteNow.clock ? " · 校时往返 "+quoteNow.clock.roundTripMs+" 毫秒" : "") : "";
+  $("trade-checked").textContent = quoteCheckedAt===null ? "等待同所校时" :
+    "最近请求完成 "+preciseDate.format(quoteCheckedAt);
+  $("trade-page").textContent = quotePage ? "本轮核对 "+quotePage.count+" 笔新鲜成交"+
+    (quotePage.gap>0 ? " · 相邻刷新间有 "+quotePage.gap+" 个编号未覆盖" : "") : "";
+  $("refresh").disabled = quoteBusy || left>0;
   return ok;
 }
 
@@ -602,10 +638,28 @@ function draw() {
 }
 
 function acceptQuote(update) {
-  for (const q of priorQuotes(update)) {
-    if (fresh(q,venue,clock())) acceptTrade(q);
+  const now = exchangeTime(venue);
+  if (now===null || !fresh(update,venue,now)) return false;
+  const prior = priorQuotes(update).filter(t=>fresh(t,venue,now));
+  const before = quoteNow;
+  if (before) {
+    if (update.trade_id<before.trade_id || update.t<before.t) return false;
+    const conflict = t => t.trade_id===before.trade_id ? t.t!==before.t || t.price!==before.price :
+      t.trade_id<before.trade_id ? t.t>before.t : t.t<before.t;
+    if (conflict(update) || prior.some(conflict)) {
+      requireQuote = true;
+      throw Error("逐笔记录冲突，等待重新核验");
+    }
   }
+  const changes = prior.filter(t=>!before || t.trade_id>before.trade_id);
+  // Process actual ticks chronologically. A final rebound cannot cancel a
+  // previously observed touch, including a touch during the first paint.
+  for (const q of changes) acceptTrade(q);
   acceptTrade(update);
+  if (quoteNow!==update) return false;
+  quotePage = {count:1+prior.length,gap:before ?
+    Math.max(0,update.trade_id-before.trade_id-changes.length-1) : null};
+  return true;
 }
 
 function acceptTrade(update) {
@@ -613,6 +667,11 @@ function acceptTrade(update) {
   if (now === null || !fresh(update,venue,now)) return;
   if (!quoteNow || (update.trade_id >= quoteNow.trade_id && update.t >= quoteNow.t)) {
     if (update.trade_id === quoteNow?.trade_id && (update.t !== quoteNow.t || update.price !== quoteNow.price)) return;
+    if (shownDirection?.painted && !shownDirection.id &&
+        update.trade_id>shownDirection.quote.trade_id &&
+        shownDirection.guard.shown.some(side=>side &&
+          side*(update.price/shownDirection.quote.price-1)*10000 <= -shownDirection.guard.limitBp+1e-8))
+      shownDirection.crossed = true;
     quoteNow = update;
     quoteFault = "";
     requireQuote = false;
@@ -681,8 +740,8 @@ async function admit(prediction,at) {
         const seenAt = exchangeTime(prediction.venue);
         if (seenAt === null || shownDirection !== provisional || quoteFault || requireQuote)
           throw Error("显示前成交证据失效。");
-        if (quoteNow.trade_id !== startQuote.trade_id && guard.shown.some(side=>
-            side && side*(quoteNow.price/startQuote.price-1)*10000 <= -guard.limitBp+1e-8))
+        if (provisional.crossed || (quoteNow.trade_id !== startQuote.trade_id && guard.shown.some(side=>
+            side && side*(quoteNow.price/startQuote.price-1)*10000 <= -guard.limitBp+1e-8)))
           throw Error("首显前价格已反向触线，重新核对起点。");
         shownDirection = ledger.issue({...prediction,guard},startQuote,seenAt);
         invalidateQueue(shownDirection);
@@ -816,9 +875,10 @@ async function updateEntry(selected,read,at) {
     if (!next.side || !ledger) return;
     pathPending = true;
     drawPlans();
-    const q = await quote(selected);
-    if (at !== generation || !active() || clock() >= next.valid_before) return;
-    acceptQuote(q);
+    if (quoteHold(selected)) return;
+    const q = await quote(selected,fetch,100);
+    if (at !== generation || !active() || clock() >= next.valid_before || quoteHold(selected)) return;
+    if (!acceptQuote(q)) throw Error("入场逐笔已过期或倒退");
     const path = await planPath(selected,next,fetch,q);
     await serialize("plan/"+selected+"/"+next.t,()=>{
       if (at !== generation || !active() || clock() >= next.valid_before) return;
@@ -837,7 +897,6 @@ async function refresh() {
   const at = generation, selected = venue;
   if (marketJob === at || !active()) return;
   marketJob = at;
-  $("refresh").disabled = true;
   accountForVenue();
   status("核验 "+(selected==="okx"?"OKX":"币安")+" 闭合行情");
   try {
@@ -865,34 +924,43 @@ async function refresh() {
     draw();
   } finally {
     if (marketJob === at) marketJob = null;
-    if (at === generation) $("refresh").disabled = false;
   }
 }
 
 async function pollQuote() {
   const at = generation, started = Date.now();
-  if (quoteJob === at || !active()) return;
+  if (quoteJob === at || !active() || quoteHold()) return;
   quoteJob = at;
+  quoteBusy = true;
   try {
-    const q = await quote(venue);
-    if (at === generation && active()) acceptQuote(q);
+    const q = await quote(venue,fetch,quoteDepth());
+    if (at === generation && active() && !acceptQuote(q) && !usableQuote(null,clock()))
+      throw Error("成交已失效或编号倒退，正在重试");
   } catch (error) {
     const message = error.message || "行情连接中断";
     if (at === generation && (/HTTP (403|429|451)/.test(message) || !usableQuote(null,clock()))) {
       quoteFault = message.includes("HTTP 451") ? "当前网络无法访问该交易所（HTTP 451）" :
-        error.name === "AbortError" ? "逐笔请求超时，正在重试" : message;
+        message.includes("HTTP 403") ? "交易所拒绝了访问（HTTP 403）" :
+        message.includes("HTTP 429") ? "交易所正在限流（HTTP 429）" :
+        error.name === "AbortError" ? "逐笔请求超时，正在重试" :
+        error.name === "TypeError" ? "逐笔连接失败，正在重试" : message;
+      if (/HTTP (403|429|451)/.test(quoteFault))
+        quoteHolds.set(venue,{until:Date.now()+(message.includes("429") ? 60000 : 120000),reason:quoteFault});
       requireQuote = false;
     }
   } finally {
     if (quoteJob === at) quoteJob = null;
     if (at === generation) {
+      quoteBusy = false;
+      quoteCheckedAt = exchangeTime(venue);
       // Leave time for another round trip before the 5 s cutoff. A slow
       // response alone must not consume the remaining quote lifetime.
       const now = clock();
       const earliest = now+Math.max(100,800-(Date.now()-started));
       const paced = now+Math.max(100,1600-(Date.now()-started));
       const retryAt = quoteNow && usableQuote(null,now) ? quoteNow.t+3000 : now+700;
-      nextQuote = /HTTP (403|429|451)/.test(quoteFault) ? now+15000 :
+      const hold = quoteHold();
+      nextQuote = hold ? now+Math.max(100,hold.until-Date.now()) :
         Math.max(earliest,Math.min(paced,retryAt));
       draw();
       if (pendingDirection && !quoteFault && !requireQuote &&
@@ -1020,6 +1088,9 @@ function switchVenue(selected) {
   if (venue === selected) return;
   venue = selected;
   selectedReceipt = pausedIssue = lastRecheck = null;
+  quotePage = quoteCheckedAt = null;
+  quoteBusy = false;
+  feedKind = "";
   generation++;
   for (const button of document.querySelectorAll("[data-venue]")) {
     button.setAttribute("aria-pressed",button.dataset.venue === selected);
@@ -1030,6 +1101,7 @@ function switchVenue(selected) {
   pendingDirection = null;
   requireQuote = false;
   forecastFault = ""; quoteFault = ""; entryFault = "";
+  if (quoteHold()) quoteFault = quoteHolds.get(venue).reason;
   nextMarket = nextDirection = nextQuote = nextAudit = nextPlan = nextAdmit = 0;
   $("price").textContent = $("close-time").textContent = "—";
   $("next").textContent = "等待交易所时钟";
@@ -1126,6 +1198,7 @@ document.addEventListener("visibilitychange",()=>{
     pendingDirection = null;
     if (shownDirection && !shownDirection.firstVisibleAt) shownDirection = null;
     requireQuote = true;
+    quoteBusy = false;
     syncDirectionDock();
     drawQuote();
     drawDirections();
@@ -1144,7 +1217,7 @@ function tick() {
     nextDirection = 0;
   }
   accountForVenue();
-  if (now >= nextQuote) void pollQuote();
+  if (now >= nextQuote && !quoteHold()) void pollQuote();
   if (now >= nextDirection) void pollDirection();
   if (now >= nextMarket) void refresh();
   if (now >= nextPlan) void pollPlans();

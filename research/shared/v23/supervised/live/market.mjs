@@ -59,7 +59,11 @@ const liveMarket = (() => {
       try {
         const res = await fetcher(base + path, {signal: controller.signal, cache: 'no-store',
           credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'})
-        check(res.ok && !res.redirected, '行情接口 HTTP ' + res.status)
+        if (!res.ok || res.redirected) {
+          const err = new Error('行情接口 HTTP ' + res.status)
+          err.status = res.status
+          throw err
+        }
         const data = await res.json()
         if (!okx) {
           check(data && data.code == null, '币安行情接口异常')
@@ -93,8 +97,11 @@ const liveMarket = (() => {
       return {...sample,receivedAt:projectedTime(sample,read)}
     }
 
-    async function syncClock() {
-      if (projectedTime(timing.sample,mark()) !== null) return
+    async function syncClock(reserve=0) {
+      const at = mark()
+      // A valid sample can expire while the trade page is in flight.
+      if (projectedTime(timing.sample,at) !== null &&
+          at.monotonic-timing.sample.read.monotonic <= CLOCK_LIFETIME-reserve) return
       timing.sync ??= clock().finally(() => { timing.sync = null })
       await timing.sync
     }
@@ -151,37 +158,51 @@ const liveMarket = (() => {
         price: positive(okx ? row.px : row.price)}
     }
 
-    async function last() {
-      // Both routes return individual trades. If the one-row response is ageing,
-      // verify against one small page from the very same route and contract.
+    function tradePage(rows,depth) {
+      check(Array.isArray(rows) && rows.length>0 && rows.length<=depth, '缺少近期逐笔成交')
+      const page = rows.map(trade).sort((a,b) => a.id-b.id)
+      check(page.every((t,i) => !i || (t.id>page[i-1].id && t.t>=page[i-1].t)),
+        '近期逐笔成交不一致')
+      return page
+    }
+
+    async function last(depth=1) {
+      // Existing consumers can still request one tick. The foreground view
+      // asks for a short, bounded raw trade page so a rebound cannot hide a
+      // touch we actually received. Unseen IDs never imply a price or fill.
+      check([1,20,100].includes(depth), '逐笔页深度不符')
       const route = okx ? 'market/trades?instId=BTC-USDT-SWAP&limit=' :
         'v1/trades?symbol=BTCUSDT&limit='
-      await syncClock()
+      await syncClock(FRESH+1000)
       const start = mark()
-      const rows = await get(route+1)
+      let rows
+      try {
+        rows = await get(route+depth)
+      } catch (error) {
+        // A temporary server error or an aborted page may leave no evidence.
+        // Retry a single raw trade once. Never retry access denial, rate limits,
+        // malformed responses, symbol conflicts or inconsistent timestamps here.
+        if (depth===1 || !([502,503,504].includes(error.status) || error.name==='AbortError') ||
+            mark().monotonic-start.monotonic>FRESH-1000) throw error
+        depth = 1
+        rows = await get(route+depth)
+      }
       const firstRead = mark()
-      let stamp = stamped(firstRead)
-      check(Array.isArray(rows) && rows.length === 1, '无最新逐笔成交')
-      let latest = trade(rows[0])
-      let prior
-      const record = (tick,evidence) => ({venue,t:tick.t,price:tick.price,trade_id:tick.id,...evidence})
       check(firstRead.monotonic-start.monotonic <= FRESH, '最新逐笔响应超时')
+      const firstPage = tradePage(rows,depth)
+      let stamp = stamped(firstRead)
+      let latest = firstPage.at(-1)
+      const record = (tick,evidence) => ({venue,t:tick.t,price:tick.price,trade_id:tick.id,...evidence})
+      const seen = new Map(firstPage.map(x=>[x.id,record(x,stamp)]))
       if (latest.t > stamp.receivedAt || stamp.receivedAt-latest.t >= REFRESH_AT) {
-        const page = await get(route+RECENT)
+        const more = await get(route+RECENT)
         const checked = mark()
         check(checked.monotonic-start.monotonic <= FRESH, '逐笔核对超时')
         let verified = stamped(checked)
-        check(Array.isArray(page) && page.length > 0 && page.length <= RECENT, '缺少近期逐笔成交')
-        const trades = page.map(trade).sort((a,b) => a.id-b.id)
-        check(trades.every((t,i) =>
-          (!i || (t.id > trades[i-1].id && t.t >= trades[i-1].t)) &&
-          (t.id === latest.id ? t.t === latest.t && t.price === latest.price :
-            t.id < latest.id ? t.t <= latest.t : t.t >= latest.t)), '近期逐笔成交不一致')
+        const trades = tradePage(more,RECENT)
         const newest = trades.at(-1)
         check(newest.id >= latest.id, '最新成交编号倒退')
         if (newest.t > verified.receivedAt) {
-          // The time reply follows receipt of the trade page. Confirm the
-          // trade has actually occurred on the exchange's clock.
           const proof = await clock()
           const validated = mark()
           check(validated.monotonic-start.monotonic <= FRESH, '逐笔核对超时')
@@ -189,19 +210,21 @@ const liveMarket = (() => {
           verified = stamped(validated)
           verified.clock.tradePageDeviceReceivedAt = checked.device
         }
-        // A still-fresh touch followed by a rebound must not disappear when
-        // we replace the original quote. Keep the first receipt per trade ID.
-        prior = [record(latest,stamp),
-          ...trades.filter(t => t.id !== latest.id).map(t => record(t,verified))]
-          .filter(t => t.trade_id < newest.id && t.t <= t.receivedAt && verified.receivedAt-t.t <= FRESH)
-          .sort((a,b) => a.trade_id-b.trade_id)
+        for (const tick of trades) {
+          const old = seen.get(tick.id)
+          check(!old || (tick.t===old.t && tick.price===old.price), '近期逐笔成交不一致')
+          if (!old || old.t>old.receivedAt) seen.set(tick.id,record(tick,verified))
+        }
         latest = newest
         stamp = verified
       }
       check(latest.t <= stamp.receivedAt, '逐笔时间超前，正在核对交易所时间')
       check(stamp.receivedAt-latest.t <= FRESH, '最新逐笔已超过五秒')
+      const ordered = [...seen.values()].sort((a,b)=>a.trade_id-b.trade_id)
+      check(ordered.every((t,i)=>!i || t.t>=ordered[i-1].t), '近期逐笔成交不一致')
+      const prior = ordered.filter(t=>t.trade_id<latest.id && t.t<=t.receivedAt && stamp.receivedAt-t.t<=FRESH)
       const q = record(latest,stamp)
-      if (prior?.length) priorByQuote.set(q,Object.freeze(prior.map(t => Object.freeze(t))))
+      if (prior.length) priorByQuote.set(q,Object.freeze(prior.map(t=>Object.freeze(t))))
       return q
     }
 
@@ -345,11 +368,11 @@ export async function opening(venue, plan, fetcher=fetch) {
 // Coincident ticker and entry requests share a flight, never a completed price.
 const inflight = new WeakMap()
 /** Latest real trade, no more than five seconds old at reception. */
-export async function quote(venue, fetcher=fetch) {
+export async function quote(venue, fetcher=fetch, depth=1) {
   if (!inflight.has(fetcher)) inflight.set(fetcher,new Map())
   const byVenue = inflight.get(fetcher)
   if (!byVenue.has(venue)) {
-    const request = liveMarket.client(venue, fetcher, 2500).last()
+    const request = liveMarket.client(venue, fetcher, 2500).last(depth)
       .finally(() => byVenue.delete(venue))
     byVenue.set(venue,request)
   }

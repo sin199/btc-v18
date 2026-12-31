@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a111b">
 <title>V23 · BTC 永续信号与交易计划</title>
 <meta name="description" content="查看 BTC 永续实时方向、条件入场、交易计划与模拟费后账本。">
-<link rel="stylesheet" href="./style.css?v=g2plan1">
+<link rel="stylesheet" href="./style.css?v=watch1">
 </head>
 <body>
 <main>
@@ -25,8 +25,18 @@
     <div class="row"><h2>最新成交</h2>
       <button id="refresh"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M21 4v6h-6M3 20v-6h6M20 10A8 8 0 0 0 5 7M4 14a8 8 0 0 0 15 3"/></svg>重新核验</button>
     </div>
-    <div class="trade-amount"><strong id="trade">—</strong> <small>USDT</small></div>
-    <div class="row times"><span>成交时间 <span id="trade-time">—</span></span><span id="trade-age">等待报价</span></div>
+    <div class="trade-amount">
+      <span id="trade-price" hidden><strong id="trade">—</strong> <small>USDT</small></span>
+      <span id="trade-status" role="status">正在连接</span>
+    </div>
+    <div class="row times"><span id="trade-time-row" hidden>成交时间 <span id="trade-time">—</span></span><span id="trade-age">等待报价</span></div>
+    <p class="dim" id="trade-last" hidden></p>
+    <p class="dim" id="trade-help" hidden></p>
+    <details class="trade-proof">
+      <summary>逐笔明细</summary>
+      <p id="trade-id"></p><p id="trade-received"></p><p id="trade-checked"></p><p id="trade-page"></p>
+      <p>只使用本所五秒内的逐笔成交。轮询可能漏掉两次刷新之间的触线。</p>
+    </details>
   </section>
 
   <section class="panel forecast" aria-labelledby="forecast-heading">
@@ -245,6 +255,6 @@
   <div><span>60 分钟</span><strong id="dock-60">连接中</strong></div>
   <small id="dock-status"></small>
 </aside>
-<script type="module" src="./app.mjs?v=g2plan1"></script>
+<script type="module" src="./app.mjs?v=watch1"></script>
 </body>
 </html>

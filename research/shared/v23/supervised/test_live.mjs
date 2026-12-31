@@ -61,6 +61,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
   initialEntry=entry, lastClose=49010, barWidth=2}={}) {
   let now=tapNow, view=visible, servedQuote=firstQuote, failure=quoteFails, stopTouched=startStop;
   let shortFailure=fastFails, directionFetches=0, extra=[];
+  const pageDepths=[];
   let currentEntry=initialEntry, currentDirection=original;
   const handlers = new Map();
   let downloaded;
@@ -89,7 +90,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
   })),asOf:now+clockOffset});
   const moduleExports = {
     './paper-desk.mjs?v=g2plan1':await import('./live/paper-desk.mjs'),
-    './market.mjs?v=g2r3':{
+    './market.mjs?v=watch1':{
       exchangeTime:()=>now+clockOffset,
       priorQuotes:()=>extra,
       market:async venue=>{if (fullFails) throw Error("历史分页 HTTP 503"); return snapshot(venue);},
@@ -98,7 +99,11 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
         if (shortFailure) throw Error("最新收盘暂缺");
         return snapshot(venue);
       },
-      quote:async venue=>{if (failure) throw Error("测试报价中断"); return {...servedQuote,venue};},
+      quote:async (venue,fetcher,depth)=>{
+        pageDepths.push(depth);
+        if (failure) throw Error(typeof failure==='string'?failure:"测试报价中断");
+        return {...servedQuote,venue};
+      },
       planPath:async()=>({...servedQuote,stopTouched}),
       opening:async()=>({status:'entry_confirmed',open_trade:{price:49000,trade_id:900}}),
       settlement:async(venue,due)=>({venue,t:due+1,price:49100,trade_id:2000,
@@ -130,7 +135,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
   await flushFrames();
   return {api:src.namespace,db:createLedger(storage),text:id=>elements.get(id).textContent,
     exportData:async()=>{elements.get("export").onclick();return JSON.parse(await downloaded.text());},
-    hidden:id=>elements.get(id).hidden,fail:()=>{failure=true;},recover:()=>{failure=false;},failFull:()=>{fullFails=true;},
+    pageDepths,css:id=>elements.get(id).className,hidden:id=>elements.get(id).hidden,fail:(why=true)=>{failure=why;},recover:()=>{failure=false;},failFull:()=>{fullFails=true;},
     recoverDirection:()=>{shortFailure=false;},directionFetches:()=>directionFetches,stop:()=>{stopTouched=true;},
     now:t=>{now=t;servedQuote={...servedQuote,t:t+clockOffset-10,receivedAt:t+clockOffset-5,trade_id:servedQuote.trade_id+1};},
     id:trade_id=>{servedQuote={...servedQuote,trade_id};},
@@ -674,3 +679,65 @@ await priority.api.pollPlans();
 assert.equal(priority.text('paper-action'),'条件已撤回');
 assert.equal(priority.text('paper-entry'),'—');
 console.log('PASS G2 watch prices, fixed origin, no fill, reload, same venue, pause, withdrawal, short, expiry, split, entry priority');
+
+
+// A green candle check is not a successful trade. No invented ticker price
+// or cross-venue stale record is allowed in the unavailable state.
+const dormant=await simulate({quoteFails:'行情接口 HTTP 451',initialEntry:{...entry,side:0}});
+assert.equal(dormant.text('trade-status'),'访问受限');
+assert.equal(dormant.hidden('trade-price'),true);
+assert.equal(dormant.hidden('trade-last'),true);
+assert.equal(dormant.css('dot'),'error');
+assert.match(dormant.text('trade-age'),/451/);
+assert.equal(dormant.disabled('refresh'),true);
+assert.deepEqual(dormant.pageDepths,[20]);
+const p0=dormant.pageDepths.length;
+await dormant.api.pollQuote();
+assert.equal(dormant.pageDepths.length,p0);
+dormant.recover();
+dormant.switchVenue();
+await flushFrames();
+assert.equal(dormant.hidden('trade-price'),false);
+assert.match(dormant.text('trade-id'),/币安永续/);
+assert.doesNotMatch(dormant.text('trade-age'),/451/);
+dormant.switchVenue(0);
+await flushFrames();
+assert.match(dormant.text('trade-age'),/451/);
+assert.equal(dormant.hidden('trade-last'),true);
+assert.doesNotMatch(dormant.text('trade-id'),/币安|#120/);
+dormant.now(before+120100);
+await dormant.api.pollQuote();
+assert.equal(dormant.hidden('trade-price'),false);
+assert.equal(dormant.text('dir-30'),'本根未发');
+assert.equal(dormant.db.issues('okx').length,0);
+
+const monitored=await simulate({initialEntry:{...entry,side:0}});
+assert.equal(monitored.pageDepths[0],20);
+assert.match(monitored.text('trade-id'),/OKX永续 · 成交 #120/);
+assert.match(monitored.text('trade-received'),/接收/);
+assert.equal(monitored.hidden('trade-price'),false);
+monitored.now(before+2900);
+monitored.id(141);
+monitored.prior([{...sameVenue,trade_id:140,price:49100,t:before+2500,receivedAt:before+2899}]);
+await monitored.api.pollQuote();
+assert.equal(monitored.pageDepths.at(-1),100);
+assert.equal(monitored.text('dir-45'),'已撤回');
+assert.match(monitored.text('trade-page'),/核对 2 笔.*19 个编号未覆盖/);
+monitored.fail('行情接口 HTTP 503');
+monitored.now(before+9000);
+await monitored.api.pollQuote();
+assert.equal(monitored.text('trade'),'—');
+assert.equal(monitored.hidden('trade-price'),true);
+assert.equal(monitored.hidden('trade-last'),false);
+assert.match(monitored.text('trade-last'),/上次核验 49,000.0 USDT.*已停用/);
+assert.equal(monitored.text('dir-30'),'已暂停');
+assert.equal(monitored.css('dot'),'error');
+monitored.recover();
+monitored.now(before+9400);
+await monitored.api.pollQuote();
+assert.equal(monitored.hidden('trade-last'),true);
+assert.equal(monitored.text('dir-30'),'看涨');
+assert.equal(monitored.text('dir-45'),'已撤回');
+assert.equal(monitored.db.issues('okx').length,1);
+assert.equal(monitored.db.find('okx',bar).firstVisibleAt,before);
+console.log('PASS active quote depth, stale price separation, coverage gap, API access, market switch and unchanged receipt');

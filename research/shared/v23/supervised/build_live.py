@@ -10,7 +10,28 @@ STATIC = ("index.html", "contribute.html", "style.css", "app.mjs", "market.mjs",
           "review.mjs", "answers.mjs", "storage.mjs", "paper.mjs", "paper-desk.mjs")
 
 
-def build(destination):
+def direction_page(html):
+    """Keep the verification site identity, DOM order and mobile-first focus."""
+    for old, new in [
+        ("<body>", '<body class="direction-site">'),
+        ("<title>V23 · BTC 永续信号与交易计划</title>", "<title>V23 · BTC 永续方向与核验</title>"),
+        ("<h1>V23 信号与交易计划</h1>", "<h1>V23 方向与核验</h1>"),
+        ('id="paper-heading">交易计划', 'id="paper-heading">模拟计划'),
+        ("查看 BTC 永续实时方向、条件入场、交易计划与模拟费后账本。",
+         "查看 BTC 永续逐笔成交、30、45、60 分钟方向与本机核验。条件入场仅作模拟。"),
+    ]:
+        if html.count(old) != 1:
+            raise ValueError(f"Unexpected direction template: {old}")
+        html = html.replace(old, new)
+    plan = html.index('  <section class="panel paper-plan"')
+    audit = html.index('  <section class="panel audit"')
+    chart = html.index('  <section class="panel chart-panel"')
+    if not plan < audit < chart:
+        raise ValueError("Unexpected panel order")
+    return html[:plan]+html[audit:chart]+html[plan:audit]+html[chart:]
+
+
+def build(destination, *, direction=False):
     assets = [(HERE / "live" / name, name) for name in STATIC]
     assets += [
         (HERE / "frozen" / "bn.json", "bn.json"),
@@ -30,7 +51,10 @@ def build(destination):
     destination.mkdir(parents=True, exist_ok=False)
     for source, name in assets:
         path = destination / name
-        shutil.copyfile(source, path)
+        if direction and name == "index.html":
+            path.write_bytes(direction_page(source.read_text(encoding="utf-8")).encode("utf-8"))
+        else:
+            shutil.copyfile(source, path)
         checksum = hashlib.sha256(path.read_bytes()).hexdigest()
         print(checksum, name)
 
@@ -38,4 +62,6 @@ def build(destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    build(parser.parse_args().destination)
+    parser.add_argument("--direction", action="store_true", help="Build the direction and verification site")
+    options = parser.parse_args()
+    build(options.destination, direction=options.direction)

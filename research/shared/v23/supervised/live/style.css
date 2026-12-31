@@ -223,3 +223,14 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(114px + env(s
   .workspace { grid-template-areas:"quote forecast" "chart paper" "audit audit" }
   #paper-levels,.paper-stats { grid-template-columns:repeat(3,minmax(0,1fr)) }
 }
+
+#trade-status { font-size:clamp(1.15rem,5vw,1.45rem); color:var(--gold); font-weight:600 }
+#trade-last,#trade-help { margin-top:5px; font-size:.82rem }
+#trade-last { font-variant-numeric:tabular-nums }
+.trade-proof { margin-top:9px; padding-top:7px; border-top:1px solid var(--line) }
+.trade-proof summary { color:#9fc3d8; font-size:.82rem }
+.trade-proof p { font-size:.8rem; margin:5px 0 }
+.direction-site .workspace { grid-template-areas:"quote" "forecast" "audit" "paper" "chart" }
+@media(min-width:800px) {
+  .direction-site .workspace { grid-template-areas:"quote forecast" "audit audit" "paper chart" }
+}
