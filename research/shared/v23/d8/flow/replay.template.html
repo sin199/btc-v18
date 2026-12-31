@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BTC 永续 · 方向复盘</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#09111b;--panel:#111e2d;--line:#26374b;--dim:#9cb0c7;--fg:#f1f6ff;--mint:#55e2c4;--pink:#ff8f95;--blue:#92baff;--gold:#ffce80}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:880px;margin:auto;padding:18px 16px 42px}
+header,.line,.switch,.key,.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin:5px 0 17px}
+.brand{background:#ffb441;color:#152335;border-radius:50%;width:36px;height:36px;font-size:25px;font-weight:800;display:grid;place-items:center;transform:rotate(12deg)}
+h1,h2,p{margin:0} h1{font-size:21px;letter-spacing:.01em}h2{font-size:17px}
+small,.caption,footer{color:var(--dim);font-size:13px}
+.caption{margin-top:6px}
+section{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:17px;margin:12px 0}
+label,button{font:inherit}button,select{font-size:14px;min-height:38px;border:1px solid var(--line);background:#142336;color:var(--fg);border-radius:9px;padding:6px 12px;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue)}
+button:disabled{opacity:.4;cursor:auto}
+.switch{background:#0a1421;padding:3px;gap:3px;border-radius:11px}
+.switch button{font-weight:550;background:none;color:var(--dim);border:1px solid transparent;min-height:34px;padding:5px 12px}
+button[aria-pressed=true]{color:#eef5ff;background:#273e5b;border-color:#385777}
+.switch,.key{justify-content:flex-start}
+.tag{color:var(--gold);font-size:12px;padding:3px 9px;border:1px solid #725532;border-radius:7px}
+.big{font-size:32px;font-weight:680;letter-spacing:-1px}
+svg{display:block;width:100%;height:auto;overflow:visible;margin:4px 0 6px}
+.key{gap:16px;color:var(--dim);font-size:12px;margin:12px 0 0}
+.key span:before{display:inline-block;vertical-align:middle;content:"";width:18px;margin-right:6px;border-top:2px solid var(--blue)}
+.key .future:before{border-top:2px dashed var(--gold)}
+input{margin:9px 0 12px;width:100%;accent-color:var(--blue);cursor:pointer}
+.nav>*{flex:1;white-space:nowrap;text-align:center}
+select{width:100%;min-width:0}
+.nav select{flex:1.4}
+.positive{color:var(--mint)}.negative{color:var(--pink)}.quiet{color:var(--dim)}.amber{color:var(--gold)}
+table{width:100%;border-spacing:0;text-align:right;white-space:nowrap;font-size:14px}
+th,td{padding:11px 0 11px 4px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+th{color:var(--dim);font-weight:450;font-size:13px}
+td{font-weight:560}
+.note{background:#0b1725;border-radius:11px;margin-top:13px;padding:12px;color:#bbcee4;font-size:14px}
+.note strong{display:block;margin-bottom:4px;color:var(--gold)}
+h2+.caption{margin-bottom:4px}
+#position{font-size:13px;color:var(--dim);text-align:right}
+footer{padding:2px 3px}
+@media(max-width:520px){main{padding:10px 10px 32px}section{padding:13px}button,select{padding:5px 7px;font-size:13px}h1{font-size:19px}.switch button{padding:5px 9px}.big{font-size:29px}.nav{gap:5px}.nav select{flex:1.55}}
+@media(max-width:370px){main{padding-inline:6px}section{padding:10px}th,small,.caption,footer{font-size:12px}td{font-size:13px}.nav button{padding-inline:3px}.switch button{padding-inline:6px}.big{font-size:26px}h1{font-size:17px}.brand{width:30px;height:30px;font-size:21px}}
+</style>
+<main>
+<header><div class="line"><div class="brand">₿</div><div><h1>BTC 永续 · 方向复盘</h1><small>V23 &nbsp; G2 原版 / F8 研究版</small></div></div><span class="tag">历史回放</span></header>
+<div class="line"><div class="switch" id="venue"><button data-v="okx">OKX</button><button data-v="bn">币安</button></div>
+<div class="switch" id="delay"><button data-v="0">收盘起算</button><button data-v="5">延后 5 分</button></div></div>
+<section><div class="line"><b id="stamp"></b><button id="reset">回到连错段</button></div>
+<div class="line"><div><span id="price" class="big"></span> <small>USDT</small></div><div id="change"></div></div>
+<div class="caption" id="basis"></div>
+<div class="key"><span>信号前一小时</span><span class="future">信号后走势</span></div>
+<svg id="chart" role="img" aria-label="信号前后一小时的五分钟价格曲线" viewBox="0 0 600 216"></svg>
+<div class="line"><small>移动时间轴查看其他判断</small><span id="position"></span></div>
+<input aria-label="回放时间轴" type="range" min="0" max="4168" id="scrub">
+<div class="nav"><button id="prev">‹ 上一条</button>
+<select id="filter" aria-label="筛选记录"><option value="all">全部时点</option><option value="fixed">有改对</option><option value="broken">有改错</option><option value="miss">原版三期全错</option></select>
+<button id="next">下一条 ›</button></div>
+</section>
+<section><div class="line"><h2>方向与到期结果</h2><small id="count"></small></div>
+<table><thead><tr><th>期限</th><th>原版</th><th>研究版</th><th>到期价</th><th>实际</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="note" id="reason" aria-live="polite"></div>
+<p class="caption">红色与绿色分别代表跌与涨。方向从起算价到到期价核对，持平算错。预测起点相隔五分钟，相邻判断会共享行情。</p>
+</section>
+<section><h2>同批发信，方向有改善吗</h2>
+<p class="caption" id="sample"></p>
+<table><thead><tr><th>期限</th><th>方向数</th><th>原版</th><th>研究版</th><th>净增</th></tr></thead><tbody id="stats"></tbody></table>
+<div class="caption" id="cost"></div>
+</section>
+<footer>仅供历史研究 · 2026 年 12 月 17 日至 31 日（UTC）。起价使用同所收盘代理，无法还原个人设备首显。未达升级标准，未接入实盘。</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const origin=1798707000000, step=300000, spans=[6,9,12];
+let venue='okx',delay=0,index=0,eligible=[];
+const number=x=>x.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const signed=x=>(x>0?'+':'')+x;
+const word=x=>x===0?'观望':x>0?'看涨':'看跌';
+const cl=x=>x===0?'quiet':x>0?'positive':'negative';
+const span=(text,s)=>'<span class="'+cl(s)+'">'+text+'</span>';
+const date=t=>new Date(t+8*3600000).toISOString().slice(5,16).replace('T',' ');
+const point=i=>data[venue].prices[i+288];
+const actual=(i,j)=>Math.sign(point(i+delay+spans[j])-point(i+delay));
+function changeFilter(reset=false){
+ const mode=$('filter').value;
+ eligible=[];
+ data[venue].cases.forEach((rows,i)=>{
+  let ok=mode==='all'||(mode==='miss'?rows.every(([g],j)=>g&&g*actual(i,j)<=0):
+   rows.some(([g,f],j)=>g!==f&&(mode==='fixed'?f:g)*actual(i,j)>0));
+  if(ok)eligible.push(i);
+ });
+ if(!eligible.length){$('filter').value='all';return changeFilter();}
+ $('scrub').max=eligible.length-1;
+ const target=reset?((origin-data[venue].t)/step-288):index;
+ index=eligible.reduce((a,b)=>Math.abs(target-a)<=Math.abs(target-b)?a:b);
+ show();
+}
+function chart(t){
+ const seq=Array.from({length:25+delay},(_,k)=>point(index+k-12));
+ const lo=Math.min(...seq),hi=Math.max(...seq);
+ const X=k=>10+463*k/(seq.length-1),Y=p=>155-117*(p-lo)/Math.max(.1,hi-lo);
+ let str='';
+ const label=(x,y,text,color='#9cb0c7',align='start')=>'<text fill="'+color+'" font-size="20" x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+text+'</text>';
+ for(const v of [lo,(lo+hi)/2,hi]){
+  str+='<path stroke="#2f4156" d="M10 '+Y(v)+'H478"/>'+label(595,Y(v)+6,number(v),'#9cb0c7','end');
+ }
+ str+='<path d="M'+X(12)+' 29V175" stroke="#7292b5" stroke-dasharray="4 5"/>'+label(X(12),20,'信号','#b8d3fa','middle');
+ for(const [a,b,color,dash] of [[0,12,'#92baff',''],[12,seq.length-1,'#ffce80','8 6']]){
+  const points=seq.slice(a,b+1).map((p,j)=>X(a+j)+','+Y(p)).join(' ');
+  str+='<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+dash+'"/>';
+ }
+ for(const k of [12,...spans.map(n=>12+delay+n)]){
+  str+='<circle fill="'+(k===12?'#92baff':'#ffce80')+'" stroke="#111e2d" stroke-width="2" r="6.5" cx="'+X(k)+'" cy="'+Y(seq[k])+'"/>';
+ }
+ for(const [k,align] of [[0,'start'],[12,'middle'],[seq.length-1,'end']])str+=label(X(k),204,date(t+(k-12)*step).slice(-5),'#9cb0c7',align);
+ $('chart').innerHTML=str;
+}
+function show(){
+ const a=data[venue],p=point(index),t=a.t+(index+288)*step,idx=eligible.indexOf(index);
+ const drift=p/point(index-12)-1;
+ const rows=a.cases[index],votes=rows.filter(row=>row[1]),strong=votes.filter(row=>row[2]).length;
+ const same=votes.length===3&&votes.every(r=>r[1]===votes[0][1]);
+ const hits=rows.filter((r,j)=>r[1]*actual(index,j)>0).length;
+ for(const [name,val] of [['venue',venue],['delay',String(delay*5)]])
+  for(const b of $(name).children)b.setAttribute('aria-pressed',b.dataset.v===val);
+ $('stamp').textContent=date(t)+' 北京时间';
+ $('price').textContent=number(p);
+ $('change').innerHTML='<small>过去一小时</small><br>'+span(signed(Number((100*drift).toFixed(3)))+'%',drift);
+ $('basis').textContent='信号收盘价 · '+date(t+step*delay).slice(-5)+' 起算价 '+number(point(index+delay));
+ $('position').textContent=(idx+1)+' / '+eligible.length;
+ $('scrub').value=idx;$('prev').disabled=idx===0;$('next').disabled=idx===eligible.length-1;
+ $('count').textContent=votes.length?'研究版判对 '+hits+' / '+votes.length:'本根未发方向';
+ $('rows').innerHTML=rows.map(([g,f],j)=>{
+  const y=actual(index,j),last=point(index+delay+spans[j]);
+  return '<tr><td>'+spans[j]*5+' 分</td><td>'+span(word(g),g)+'</td><td>'+span(word(f),f)+'</td><td>'+number(last)+'</td><td>'+span(y>0?'涨':y<0?'跌':'平',y)+'</td></tr>';
+ }).join('');
+ const opposite=same&&votes[0][1]*drift<0;
+ const state=opposite?(drift<0?'逆势看反弹':'逆势看回落'):same?'三期同向':votes.length?'分期限观察':'观望';
+ $('reason').innerHTML='<strong>'+state+(same?' · 三个期限共享行情':'')+'</strong>'+
+  (votes.length?'达到重判强度的有 '+strong+' / '+votes.length+' 期。'+(rows[0][3]?'已核对滞后主动量。':'主动量不完整，使用价格模型。')+
+  (same?'同向不能算三次独立确认。':''):'没有可复核的原始方向。');
+ const sum=a.stats.filter(r=>r[0]==='recent'&&r[2]===delay*5);
+ $('sample').textContent=(venue==='okx'?'OKX':'币安')+' · 近期全段 · '+(delay?'延后 5 分钟':'收盘')+'起算 · 独立于上方筛选';
+ $('stats').innerHTML=sum.map(([,h,,n,k,delta])=>'<tr><td>'+h+' 分</td><td>'+n+'</td><td>'+((k-delta)*100/n).toFixed(1)+'%</td><td>'+(k*100/n).toFixed(1)+'%</td><td>'+span(signed(delta),delta)+'</td></tr>').join('');
+ $('cost').textContent='研究版 30 分钟每笔模拟均值 '+sum[0][6].toFixed(2)+' bp。含约 14 bp 双边手续费、价差和滑点，未计近期资金费。';
+ chart(t);
+}
+for(const b of $('venue').children)b.onclick=()=>{venue=b.dataset.v;changeFilter()};
+for(const b of $('delay').children)b.onclick=()=>{delay=Number(b.dataset.v)/5;changeFilter()};
+$('filter').onchange=()=>changeFilter();
+$('reset').onclick=()=>{$('filter').value='all';delay=0;changeFilter(true)};
+$('scrub').oninput=()=>{index=eligible[Number($('scrub').value)];show()};
+for(const [id,stepBy] of [['prev',-1],['next',1]])$(id).onclick=()=>{index=eligible[eligible.indexOf(index)+stepBy];show()};
+changeFilter(true);
+</script></html>

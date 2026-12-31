@@ -4,6 +4,12 @@
 
 [预案 a708233](PLAN.md) · [预测 875377c](votes.csv.gz) · [按所与期限汇总](results/summary.csv) · [连续三期错误](results/triple.csv) · [近期逐笔](results/recent.csv.gz) · [原错判段](results/episode.csv) · [第一轮 D8](../README.md)
 
+## 看板与逐条复盘
+
+[下载自包含回放](V23-F8.html?raw=true) · [手机长图](replay-phone.png) · [前一轮研究](../README.md)
+
+下载 HTML 后用浏览器打开。默认显示北京 12 月 31 日 16:50 的 OKX 判断，可切换交易所和起算方法，或只查改对、改错及原版三期全错的时点。蓝色为信号前，虚线为事后走势。筛选只影响回放翻页，不改全段统计。页面不联网，不记录操作，不用于当前信号。它保留当时能由收盘资料重建的方向，不能证明看板在该次打开。
+
 ## 主比较
 
 | 市场 | 延后 | 同批方向数 | 原判 → F8 | 改对 / 改错 | 净增 | 日块 95% 差值区间，百分点 | 非重叠净增 | 模拟净 bp，原判 → F8 |
@@ -45,4 +51,15 @@ for x in bn.json okx.json votes.csv.gz; do cmp "$x" "$w/$x"; done
 python3 -B assess.py "$w/results"
 diff -rq results "$w/results"
 python3 -B verify.py
+```
+
+## 看板核对
+
+从价格及投票构建离线页面时，逐行比对近期定价档。利用本机 Chromium 和 Python Playwright 在离线环境载入页面内容，检查 320、390、980 像素宽度、两所、两种计时、四种筛选和时轴边界。另以分钟、近期原始五分钟价格、资金费率和买卖现金流独算 F8 的 30 分钟 10 组汇总，含 172,052 个时点与延迟组合，230 个数值字段在保留精度内一致。核验没有重新实现模型训练或置信区间。
+
+```sh
+w=$(mktemp -d)
+python3 -B build_replay.py "$w/panel.html"
+cmp "$w/panel.html" V23-F8.html
+python3 -B test_replay.py
 ```

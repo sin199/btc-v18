@@ -4,6 +4,8 @@
 
 [预案 bc61292](PLAN.md) · [锁定预测 69a3f85](locked.csv.gz) · [汇总](results/summary.csv) · [逐笔与取价](results/paired.csv.gz) · [按日拆分](results/daily.csv) · [连续错误](results/triple.csv) · [12 月 31 日故障复现](results/episode.csv)
 
+[第二轮 F8 的价格、指数与主动成交研究](flow/README.md) · [信号回放](flow/V23-F8.html?raw=true) · [手机长图](flow/replay-phone.png)
+
 ## 同样多的信号，30 分钟主比较
 
 | 交易所 | 延迟 | 方向数 | G2 | D8 | 改对 / 改错 | 净增 | 非重叠净增 | 差值日块 95% 区间，百分点 | 每笔净 bp，G2 → D8 |
