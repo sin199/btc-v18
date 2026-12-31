@@ -1,0 +1,11 @@
+{
+  "clean": "pass",
+  "rejected": {
+    "future_feature": "LOOKAHEAD",
+    "train_boundary": "EMBARGO",
+    "missing_slow": "MISSING",
+    "mistimed_fill": "QUOTE_CLOCK",
+    "omit_cost": "COST",
+    "fake_hit": "HIT"
+  }
+}
