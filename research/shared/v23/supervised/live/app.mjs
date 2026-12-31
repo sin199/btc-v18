@@ -1,4 +1,4 @@
-import {market, directionMarket, opening, quote, settlement, planPath} from "./market.mjs";
+import {market, directionMarket, opening, quote, priorQuotes, settlement, planPath} from "./market.mjs?v=g2r2";
 import {createAnswerQueue} from "./answers.mjs";
 import {latest} from "./model.mjs";
 import {loadDirection, direction} from "./direction.mjs";
@@ -22,6 +22,9 @@ const preciseDate = new Intl.DateTimeFormat("sv-SE", {
   second:"2-digit", fractionalSecondDigits:3,
 });
 const stamp = ms => date.format(ms);
+const shortClock = new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Asia/Shanghai",hourCycle:"h23",hour:"2-digit",minute:"2-digit",
+}).format;
 const amount = new Intl.NumberFormat("en-US", {minimumFractionDigits:1, maximumFractionDigits:2}).format;
 const reasons = {below_or_tie:"未达到门槛或多空评分并列", cooldown:"同所预警仍在冷却期",
   quota:"已用完当日提醒额度", sent:"提前方向与入场路径达到冻结门槛"};
@@ -112,7 +115,7 @@ const answerQueue = createAnswerQueue(grace);
 const planRows = new Map();
 let venue = "okx", generation = 0, hours = 4, candles = [], signal, shownDirection, quoteNow;
 let nextMarket = 0, nextDirection = 0, nextQuote = 0, nextAudit = 0, nextPlan = 0, nextAdmit = 0, lastVenueStart;
-let pendingDirection;
+let pendingDirection, pausedIssue, lastRecheck;
 let marketJob, directionJob, admitJob, quoteJob, planBusy = false, pathPending = false;
 let requireQuote = false;
 let quoteFault = "", forecastFault = "", entryFault = "", ledgerFault = "", ledger, store;
@@ -283,55 +286,98 @@ function drawQuote() {
 const rationale = {quote:"起价反向",trend:"走势冲突",split:"模型分歧",agree:"两版同向"};
 const percent = (a,b) => b ? (100*a/b).toFixed(1)+"%" : "—";
 
+function usableQuote(issue,now) {
+  if (!active() || requireQuote || quoteFault || !fresh(quoteNow,venue,now,issue?.bar || 0)) return false;
+  if (!issue?.quote) return true;
+  // After a reload the ticker may briefly lag the original. Never approve a
+  // direction using a trade older than its evidence or an inconsistent replay.
+  const a = issue.quote, q = quoteNow;
+  return q.trade_id===a.trade_id ? q.t===a.t && q.price===a.price :
+    q.trade_id>a.trade_id && q.t>=a.t && (q.t>=issue.firstVisibleAt || !issue.firstVisibleAt);
+}
+
 function drawDirections(group = shownDirection) {
-  const now = clock();
-  const ok = active() && group && now < group.bar+step && fresh(quoteNow,venue,now) && !quoteFault && !requireQuote;
-  const stopped = ok && withdrawn(group);
+  const now = clock(), slot = Math.floor(now/step)*step;
+  if (group?.bar !== slot) group = null;
+  const current = usableQuote(group,now);
+  const stopped = group && withdrawn(group);
+  const registered = Boolean(group?.firstVisibleAt);
+  const late = !group && now>=slot+issueWindow;
+  const seconds = Math.ceil((slot+step-now)/1000);
+  const next = "下一根 "+shortClock(slot+step)+" · "+Math.floor(seconds/60)+
+    ":"+String(seconds%60).padStart(2,"0");
+  const quoteReason = quoteFault || (requireQuote ? "重连中" : quoteNow && !fresh(quoteNow,venue,now) ?
+    "成交超过五秒" : "等待新成交");
+  let idle, reason, note;
+  if (!ledger) {
+    idle = "未登记"; reason = "存储异常"; note = ledgerFault;
+  } else if (late) {
+    idle = "本根未发"; reason = "已过窗口"; note = "已过收盘后 90 秒登记窗口，下一根自动判断。";
+  } else if (forecastFault) {
+    idle = forecastFault.includes("损坏") ? "未登记" : "重试中";
+    reason = idle==="未登记" ? "原件损坏" : "自动重试"; note = forecastFault;
+  } else if (!current) {
+    idle = quoteFault ? "重连中" : "取价中"; reason = "同所逐笔"; note = quoteReason+"，自动刷新。";
+  } else {
+    idle = "计算中"; reason = "确认收盘"; note = "正在核对本根已收盘行情与三个期限的模型。";
+  }
   const cleared = [];
+  let paused = false;
   for (let i=0;i<horizons.length;i++) {
     const h = horizons[i], call = group?.calls[i];
-    const revoked = ok && call.shown && withdrawn(group,call);
-    if (revoked) cleared.push(h);
-    const side = ok && !stopped && !revoked && group.guard ? call.shown : 0;
-    const caption = !ok || !group.guard ? "待核验" : stopped || revoked ? "已撤回" :
-      side===1 ? "看涨" : side===-1 ? "看跌" : "观望";
-    const support = side && group.guard.local ?
-      (side === call.direction && side === Math.sign(group.guard.d6.scores[i]) ? "三方同向" :
-        side === call.direction ? "局部 + D1" : "局部 + D6") : "";
-    const reason = !ok ? "等待行情" : stopped ? "行情中断" : revoked ? "逆向触线" :
-      !group.guard ? "旧版原件" : support || rationale[group.guard.reasons[i]] || "等候确认";
-    $("why-"+h).textContent = reason;
+    const revoked = call?.shown && withdrawn(group,call);
+    const stoppedHere = call?.shown && (revoked || stopped);
+    const side = current && !stoppedHere && group?.guard ? call.shown : 0;
+    let caption = idle, detail = reason;
+    if (group && !group.guard) {
+      caption = "旧版记录"; detail = "下根更新";
+    } else if (group?.guard) {
+      if (!call.shown) {
+        caption = "观望"; detail = rationale[group.guard.reasons[i]] || "未确认";
+      } else if (stoppedHere) {
+        caption = "已撤回"; detail = revoked ? "逆向触线" : "原件已撤";
+        cleared.push(h);
+      } else if (!current) {
+        caption = "已暂停"; detail = "刷新成交"; paused = true;
+      } else {
+        caption = directionName(side);
+        detail = group.guard.local ?
+          (side === call.direction && side === Math.sign(group.guard.d6.scores[i]) ? "三方同向" :
+            side === call.direction ? "局部 + D1" : "局部 + D6") : "两版同向";
+      }
+    }
     const threshold = side && group.quote.price*(1-side*group.guard.limitBp/10000);
-    // Round outwards to the first actionable 0.1 USDT tick, never round toward the origin.
     const trigger = side>0 ? Math.floor(threshold*10+1e-7)/10 : Math.ceil(threshold*10-1e-7)/10;
-    $("limit-"+h).textContent = side ? (side>0?"≤ ":"≥ ")+amount(trigger) :
-      revoked ? amount(revoked.trade.price)+" 撤" : "";
-    for (const prefix of ["dir-","dock-"]) {
+    const limit = side ? (side>0?"≤ ":"≥ ")+amount(trigger) :
+      revoked?.trade ? amount(revoked.trade.price)+" 撤" : "";
+    for (const [prefix,value] of [["why-",detail],["limit-",limit],["dir-",caption],["dock-",caption]]) {
       const node = $(prefix+h);
-      if (caption !== node.textContent) node.textContent = caption;
-      node.className = side === 1 ? "up" : side === -1 ? "down" : "watch";
+      if (node.textContent !== value) node.textContent = value;
+      if (prefix==="dir-" || prefix==="dock-") node.className = side===1 ? "up" : side===-1 ? "down" : "watch";
     }
   }
-  $("dir-time").textContent = ok && group.firstVisibleAt ?
-    "首次可见 "+preciseDate.format(group.firstVisibleAt) : "首次可见 —";
-  $("dir-base").textContent = ok && group.quote ?
-    "起价 "+amount(group.quote.price)+" · #"+group.quote.trade_id : "核验起点 —";
-  let note = "等待新确认收盘和五秒内的同所成交。";
-  if (ok && !group.guard) note = "本根已按旧版登记，下一根启用双重确认。";
-  else if (stopped) note = "本根已撤回，等待下一根重新判断。";
-  else if (ok) {
+  $("dir-time").textContent = registered ? "首次可见 "+preciseDate.format(group.firstVisibleAt) :
+    group ? "正在记录首显" : late ? "本根无首显记录" : "尚未登记";
+  $("dir-base").textContent = group?.quote ? "起价 "+amount(group.quote.price)+" · #"+group.quote.trade_id : "";
+  if (group && !group.guard) note = "本根按旧版登记，下一根启用新版。";
+  else if (group?.guard) {
+    const activeCount = group.guard.shown.filter(Boolean).length;
     const names = cleared.length ? cleared.join("、")+" 分钟已撤回。" : "";
-    const threshold = (group.guard.limitBp/100).toFixed(3)+"%";
-    note = names+(group.guard.shown.some(Boolean) ?
-      "成交触及上方界限即撤回对应方向（逆向 "+threshold+"）。下一根重新判断。" :
-      "本组全部观望，各模型仍独立核验。下一根重新评估。");
+    if (!activeCount) note = "三期均观望，已记录模型判断。"+(!current ? "报价刷新中。" : "下一根重新评估。");
+    else if (stopped) note = names+stopped.reason+"。保留原始记录，下一根重新判断。";
+    else if (cleared.length === activeCount) note = names+"触线后本根不恢复。";
+    else if (paused) note = names+quoteReason+"，暂时隐藏方向。新成交到达后自动检查撤回价。";
+    else note = names+(lastRecheck===group.id && registered ? "已用新成交复核。" : "")+
+      "触及上方界限即撤回（逆向 "+(group.guard.limitBp/100).toFixed(3)+"%）。";
   }
-  $("dir-note").textContent = ledgerFault || forecastFault || note;
-  const dockText = ledgerFault || (ok && group.firstVisibleAt ?
+  $("dir-note").textContent = ledgerFault || note;
+  $("dir-next").textContent = next;
+  const dockText = ledgerFault || (paused ? "成交暂缺 · 自动重连" : registered ?
     timeOfDay(group.firstVisibleAt)+" 首显 · 起价 "+amount(group.quote.price) :
-    forecastFault || (ok ? "正在登记" : "等待同所新成交"));
+    late ? "本根未登记 · "+shortClock(slot+step)+" 自动更新" :
+    forecastFault || (group ? "正在登记" : note));
   if ($("dock-status").textContent !== dockText) $("dock-status").textContent = dockText;
-  $("dock-status").className = ledgerFault ? "warning" : "dim";
+  $("dock-status").className = ledgerFault || paused ? "warning" : "dim";
 }
 
 // Only refresh a completed snapshot when the ledger or a deadline changes.
@@ -360,7 +406,9 @@ function auditSnapshot(now) {
 }
 
 const directionName = side => side>0 ? "看涨" : side<0 ? "看跌" : "观望";
-const timeOfDay = t => preciseDate.format(t).split(" ").at(-1);
+const timeOfDay = new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Asia/Shanghai",hourCycle:"h23",hour:"2-digit",minute:"2-digit",second:"2-digit",fractionalSecondDigits:3,
+}).format;
 function drawReceipt(rows) {
   const index = Math.max(0,rows.findIndex(r=>r.issue.id === selectedReceipt));
   if (!index) selectedReceipt = null;
@@ -458,18 +506,23 @@ function draw() {
   syncDirectionDock();
   drawQuote();
   if (shownDirection && clock() >= shownDirection.bar+step) shownDirection = null;
-  if (active() && shownDirection?.firstVisibleAt && !requireQuote &&
-      (quoteFault || !fresh(quoteNow,venue,clock()))) {
-    withdraw(shownDirection,null,quoteFault || "成交超过五秒",quoteNow ?? null);
-    forecastFault = "本根已撤回 · "+(quoteFault || "成交超过五秒")+"。等待下一根重新判断。";
-    shownDirection = null;
-  }
+  // Quote freshness controls temporary visibility only. A price stop is
+  // permanent for the remainder of the bar. Never change an issued origin.
+  if (shownDirection?.id && active() && !usableQuote(shownDirection,clock())) pausedIssue = shownDirection.id;
   inspectLive(shownDirection);
   drawDirections();
   drawPlans();
 }
 
 function acceptQuote(update) {
+  for (const q of priorQuotes(update)) {
+    if (fresh(q,venue,clock())) acceptTrade(q);
+  }
+  acceptTrade(update);
+}
+
+function acceptTrade(update) {
+  if (!fresh(update,venue,clock())) return;
   if (!quoteNow || (update.trade_id >= quoteNow.trade_id && update.t >= quoteNow.t)) {
     quoteNow = update;
     quoteFault = "";
@@ -478,12 +531,16 @@ function acceptQuote(update) {
     const slot = Math.floor(clock()/step)*step;
     if (ledger && shownDirection?.bar !== slot) {
       const item = ledger.find(venue,slot);
-      if (item && !withdrawn(item)) {
+      if (item) {
         shownDirection = item;
         forecastFault = "";
       }
     }
     inspectLive(shownDirection);
+    if (pausedIssue && pausedIssue===shownDirection?.id && usableQuote(shownDirection,clock())) {
+      lastRecheck = pausedIssue;
+      pausedIssue = null;
+    }
     for (const record of plansForVenue()) {
       const p = record.signal.plan;
       if (openingStates.includes(record.status) && clock() < p.entry_open_ms &&
@@ -505,8 +562,9 @@ async function admit(prediction,at) {
       return;
     }
     if (old) {
-      if (!withdrawn(old)) { shownDirection = old; inspectLive(old); }
-      else forecastFault = "本根方向已撤回，等待下一根新判断。";
+      shownDirection = old;
+      forecastFault = "";
+      inspectLive(old);
       drawDirections();
       return;
     }
@@ -572,14 +630,12 @@ async function pollDirection() {
     return;
   }
   if (existing || pendingDirection?.t === slot) {
-    const hasStopped = existing && withdrawn(existing);
-    if (hasStopped) forecastFault = "本根已撤回 · "+hasStopped.reason+"。等待下一根重新判断。";
-    const needsRestore = existing && !shownDirection && !hasStopped;
-    if (needsRestore && !quoteFault && !requireQuote && fresh(quoteNow,selected,now,slot)) {
+    if (existing) {
       shownDirection = existing;
+      forecastFault = "";
       inspectLive(existing);
     }
-    nextDirection = needsRestore && !shownDirection ? now+500 : slot+step+1000;
+    nextDirection = slot+step+1000;
     return;
   }
   if (now >= slot+issueWindow) {
@@ -639,7 +695,7 @@ async function tryAdmit() {
   }
   if (!fresh(quoteNow,venue,clock(),prediction.t) || requireQuote || quoteFault) {
     nextAdmit = clock()+500;
-    void pollQuote();
+    if (clock() >= nextQuote) void pollQuote();
     return;
   }
   admitJob = at;
@@ -734,7 +790,12 @@ async function pollQuote() {
   } finally {
     if (quoteJob === at) quoteJob = null;
     if (at === generation) {
-      nextQuote = Math.max(clock()+100,started+1700);
+      // Leave time for another round trip before the 5 s cutoff. A slow
+      // response alone must not consume the remaining quote lifetime.
+      const now = clock();
+      const retryAt = quoteNow && fresh(quoteNow,venue,now) ? quoteNow.t+3000 : now+700;
+      nextQuote = /HTTP (403|429|451)/.test(quoteFault) ? now+15000 :
+        Math.max(now+100,started+800,Math.min(started+1600,retryAt));
       draw();
       if (pendingDirection && !quoteFault && !requireQuote &&
           fresh(quoteNow,venue,clock(),pendingDirection.t)) void tryAdmit();
@@ -856,7 +917,7 @@ async function pollAnswers() {
 function switchVenue(selected) {
   if (venue === selected) return;
   venue = selected;
-  selectedReceipt = null;
+  selectedReceipt = pausedIssue = lastRecheck = null;
   generation++;
   for (const button of document.querySelectorAll("[data-venue]")) {
     button.setAttribute("aria-pressed",button.dataset.venue === selected);
@@ -912,7 +973,7 @@ $("export").onclick = () => {
         }),
       }))};
   });
-  const payload = {schema:2,displayPolicy:"V23-G2",exportedAt,storage:store.status(),clock:"Browser UTC with exchange clock check; first visible frame receipt",
+  const payload = {schema:2,displayPolicy:"V23-G2",quotePolicy:"pause-until-fresh-v1",exportedAt,storage:store.status(),clock:"Browser UTC with exchange clock check; first visible frame receipt",
     markets:items};
   const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const href = URL.createObjectURL(blob), a = document.createElement("a");
@@ -945,11 +1006,7 @@ function syncLedger() {
   invalidateAudit();
   invalidateQueue();
   nextDirection = 0;
-  if (!active()) return;
-  if (shownDirection?.id && ledger?.withdrawal(shownDirection)) {
-    shownDirection = null;
-    forecastFault = "本根已撤回，等待下一根重新判断。";
-  }
+  if (shownDirection?.id && !ledger?.find(venue,shownDirection.bar)) shownDirection = null;
 }
 window.addEventListener("storage",()=>{
   syncLedger();
@@ -975,6 +1032,14 @@ document.addEventListener("visibilitychange",()=>{
 function tick() {
   if (!active()) return;
   const now = clock();
+  const slot = Math.floor(now/step)*step;
+  if (tick.slot !== slot) {
+    tick.slot = slot;
+    forecastFault = "";
+    pausedIssue = lastRecheck = null;
+    if (pendingDirection?.t !== slot) pendingDirection = null;
+    nextDirection = 0;
+  }
   accountForVenue();
   if (now >= nextQuote) void pollQuote();
   if (now >= nextDirection) void pollDirection();

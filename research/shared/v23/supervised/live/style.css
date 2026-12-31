@@ -182,3 +182,5 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(114px + env(s
   #bias-size { grid-row:1/4 }
   #recent-bias span:not(:first-child) { text-align:right }
 }
+
+#dir-next { color:#a1d9e8; margin-top:5px; font-size:.85rem }
