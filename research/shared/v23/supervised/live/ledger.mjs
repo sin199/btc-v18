@@ -148,7 +148,7 @@ export function createLedger(storage, onInvalid = () => {}) {
   function rows(type,venue) {
     const query = prefix + type + '/' + venue + '/';
     const selected = [];
-    for (let i=0; i<storage.length; i++) {
+    for (let i=0, length=storage.length; i<length; i++) {
       const key = storage.key(i);
       if (key?.startsWith(query)) {
         const raw = parse(storage.getItem(key));
@@ -167,6 +167,7 @@ export function createLedger(storage, onInvalid = () => {}) {
       check(old,'浏览器已有损坏的同位置记录');
       return old;
     },
+    hasIssue:(venue,bar) => storage.getItem(prefix+"issue/"+groupId(venue,bar)) !== null,
     find:(venue,bar) => readIssue(get('issue/'+groupId(venue,bar)),venue,bar),
     issues:venue => rows('issue',venue).sort((a,b)=>a.bar-b.bar),
     answer:(issue,call) => {
@@ -204,7 +205,13 @@ export function createLedger(storage, onInvalid = () => {}) {
   };
 }
 
-function countGuard(stat, group, index, end, withdrawn, now) {
+export function emptyGuard() {
+  return {issued:0,skipped:0,verified:0,correct:0,pending:0,missing:0,withdrawn:0,
+    up:0,down:0,trend:0,fade:0,sample:0,d1:0,d6:0,fullFade:0,actualUp:0,caughtUp:0,actualDown:0,caughtDown:0,
+    local:0,localN:0,blockedWrong:0,blockedRight:0,changedRight:0,changedWrong:0};
+}
+
+export function countGuard(stat, group, index, end, withdrawn, now) {
   const call = group.calls[index];
   // Full comparisons include abstentions. D6 uses the raw sign, including below-cut scores.
   if (end) {
@@ -260,9 +267,7 @@ export function summarize(ledger,venue,now) {
   return horizons.map((minutes,index) => {
     const stat = {minutes,correct:0,verified:0,pending:0,missing:0,
       missed:Math.max(0,expired-issuedInClosedSlots),withdrawn:0,
-      guard:{issued:0,skipped:0,verified:0,correct:0,pending:0,missing:0,withdrawn:0,
-        up:0,down:0,trend:0,fade:0,sample:0,d1:0,d6:0,fullFade:0,actualUp:0,caughtUp:0,actualDown:0,caughtDown:0,
-        local:0,localN:0,blockedWrong:0,blockedRight:0,changedRight:0,changedWrong:0},
+      guard:emptyGuard(),
       baseline:{n:0,up:0,down:0,trend:0,fade:0,model:0}};
     for (const group of groups) {
       const call = group.calls[index];

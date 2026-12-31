@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a111b">
 <title>V23 · BTC 永续方向与核验</title>
 <meta name="description" content="分开观察 BTC 永续的 30、45、60 分钟方向、同所成交和条件入场。">
-<link rel="stylesheet" href="./style.css?v=g2">
+<link rel="stylesheet" href="./style.css?v=g2r1">
 </head>
 <body>
 <main>
@@ -32,9 +32,9 @@
   <section class="panel forecast" aria-labelledby="forecast-heading">
     <div class="row"><h2 id="forecast-heading">未来方向</h2><span class="tag">G2 · 观察版</span></div>
     <div id="directions" role="group" aria-label="各期限方向" aria-live="polite">
-      <div><h3>30 分钟</h3><strong id="dir-30">待核验</strong><span id="why-30" class="why">等待收盘</span></div>
-      <div><h3>45 分钟</h3><strong id="dir-45">待核验</strong><span id="why-45" class="why">等待收盘</span></div>
-      <div><h3>60 分钟</h3><strong id="dir-60">待核验</strong><span id="why-60" class="why">等待收盘</span></div>
+      <div><h3>30 分钟</h3><strong id="dir-30">待核验</strong><span id="why-30" class="why">等待收盘</span><span class="limit" id="limit-30"></span></div>
+      <div><h3>45 分钟</h3><strong id="dir-45">待核验</strong><span id="why-45" class="why">等待收盘</span><span class="limit" id="limit-45"></span></div>
+      <div><h3>60 分钟</h3><strong id="dir-60">待核验</strong><span id="why-60" class="why">等待收盘</span><span class="limit" id="limit-60"></span></div>
     </div>
     <div class="row times"><span id="dir-time">等待首次可见记录</span><span id="dir-base"></span></div>
     <p id="dir-note" class="dim">局部方向须获 D1 或 D6 确认，否则观望。</p>
@@ -42,7 +42,14 @@
 
   <section class="panel audit" aria-labelledby="audit-heading">
     <div class="row"><h2 id="audit-heading">已给方向 · 本机核验</h2><button id="export">导出 JSON</button></div>
-    <table aria-label="本浏览器各期限前瞻核验">
+    <div class="row audit-options">
+      <div class="choices" role="group" aria-label="统计样本">
+        <button id="sample-all" aria-pressed="true">全部</button>
+        <button id="sample-separate" aria-pressed="false">不重叠</button>
+      </div>
+      <span class="dim" id="sample-size"></span>
+    </div>
+    <table aria-label="本浏览器 G2 各期限前瞻核验">
       <thead><tr><th scope="col">分钟</th><th scope="col">准确率</th><th scope="col">正确</th><th scope="col">已核</th><th scope="col">待核</th><th scope="col">缺测</th><th scope="col">观望</th></tr></thead>
       <tbody>
         <tr id="audit-30"><th scope="row">30</th><td id="rate-30">待验证</td><td id="correct-30">0</td><td id="verified-30">0</td><td id="pending-30">0</td><td id="missing-30">0</td><td id="skipped-30">0</td></tr>
@@ -69,7 +76,7 @@
     </details>
     <details>
       <summary>同批基准与涨跌识别</summary>
-      <p>同批只看已给方向且已核验的时点，差值为新版比 D1 多判对的次数。全量对照包含观望，各模型按同一组实际成交独立计分。</p>
+      <p>同批只看已给方向且已核验的时点。涨跌识别也统计观望期间的实际涨跌。每档从首组开始选取不重叠样本，下组起价成交须在上组到期加 15 秒后，观望、待核和缺测均保留。</p>
       <p id="baseline-30">30 分钟 · 待核验</p><p class="shadow" id="all-30"></p>
       <p id="baseline-45">45 分钟 · 待核验</p><p class="shadow" id="all-45"></p>
       <p id="baseline-60">60 分钟 · 待核验</p><p class="shadow" id="all-60"></p>
@@ -92,6 +99,41 @@
   </section>
 </div>
 
+<section class="panel evidence" aria-labelledby="evidence-heading">
+  <div class="row">
+    <h2 id="evidence-heading">首显与到期记录</h2>
+    <div class="pager" role="group" aria-label="翻阅最近 20 组 G2 原件">
+      <button id="newer" disabled>较新</button><span class="dim" id="position"></span><button id="older" disabled>较早</button>
+    </div>
+  </div>
+  <div id="recent-bias" hidden>
+    <span id="bias-size"></span><span id="bias-30"></span><span id="bias-45"></span><span id="bias-60"></span>
+  </div>
+  <p class="dim" id="receipt" role="status">等待本浏览器首组记录</p>
+  <div id="receipt-body" hidden>
+    <div class="records">
+      <article>
+        <div class="row"><h3>30 分钟 · <b id="given-30"></b></h3><strong id="verdict-30"></strong></div>
+        <p id="ending-30"></p>
+        <p class="revocation" id="revocation-30"></p>
+        <details><summary>核对原件</summary><p id="votes-30"></p><p id="pair-30"></p></details>
+      </article>
+      <article>
+        <div class="row"><h3>45 分钟 · <b id="given-45"></b></h3><strong id="verdict-45"></strong></div>
+        <p id="ending-45"></p>
+        <p class="revocation" id="revocation-45"></p>
+        <details><summary>核对原件</summary><p id="votes-45"></p><p id="pair-45"></p></details>
+      </article>
+      <article>
+        <div class="row"><h3>60 分钟 · <b id="given-60"></b></h3><strong id="verdict-60"></strong></div>
+        <p id="ending-60"></p>
+        <p class="revocation" id="revocation-60"></p>
+        <details><summary>核对原件</summary><p id="votes-60"></p><p id="pair-60"></p></details>
+      </article>
+    </div>
+    <p class="dim" id="receipt-source"></p>
+  </div>
+</section>
 <section class="panel conditions" aria-labelledby="condition-heading">
   <div class="row"><h2 id="condition-heading">V23 条件入场</h2><span id="signal-time" class="dim">等候行情</span></div>
   <p id="action" class="action">等候核验</p><p id="reason" class="dim">读取同所已收盘行情后计算。</p>
@@ -115,7 +157,8 @@
   <div><span>30 分钟</span><strong id="dock-30">待核验</strong></div>
   <div><span>45 分钟</span><strong id="dock-45">待核验</strong></div>
   <div><span>60 分钟</span><strong id="dock-60">待核验</strong></div>
+  <small id="dock-status"></small>
 </aside>
-<script type="module" src="./app.mjs?v=g2"></script>
+<script type="module" src="./app.mjs?v=g2r1"></script>
 </body>
 </html>

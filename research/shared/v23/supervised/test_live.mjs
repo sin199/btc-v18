@@ -15,7 +15,7 @@ const entry = {venue:'okx',t:bar,valid_before:bar+step,observed_ms:before-100,si
 const memory = () => {
   const m = new Map();
   return {get length(){return m.size;},getItem:k=>m.get(k)??null,key:i=>[...m.keys()][i]??null,
-    setItem:(k,v)=>m.set(k,String(v))};
+    removeItem:k=>m.delete(k),setItem:(k,v)=>m.set(k,String(v))};
 };
 
 const storage = memory(), ledger = createLedger(storage);
@@ -55,10 +55,10 @@ assert.equal(new Set(ids).size,ids.length);
 async function flushFrames() {
   for (let i=0; i<6; i++) await new Promise(resolve=>setImmediate(resolve));
 }
-async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, quoteFails=false,
+async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, quoteFails=false, firstQuote=sameVenue, tab=memory(),
   cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false,
   cannotReadD6=false, independent=[.1,-.1,.1], local=[.1,-.1,.1], slope=1}={}) {
-  let now=tapNow, view=visible, servedQuote=sameVenue, failure=quoteFails, stopTouched=startStop;
+  let now=tapNow, view=visible, servedQuote=firstQuote, failure=quoteFails, stopTouched=startStop;
   let shortFailure=fastFails, directionFetches=0;
   let currentEntry=entry, currentDirection=original;
   const handlers = new Map();
@@ -67,7 +67,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     static createObjectURL(blob){downloaded=blob;return 'blob:offline';}
     static revokeObjectURL(){}
   }
-  const elements = new Map(ids.map(id=>[id,{textContent:'',hidden:false,style:{},
+  const elements = new Map(ids.map(id=>[id,{textContent:'',hidden:false,style:{},setAttribute(k,v){this[k]=String(v);},
     getBoundingClientRect:()=>id==='directions' && view ?
       {left:12,right:310,top:80,bottom:160,width:298,height:80} :
       id==='direction-dock' && dockFits ?
@@ -76,8 +76,8 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
   const doc = {visibilityState:'visible',getElementById:id=>elements.get(id),createElement:()=>({click(){}}),
     addEventListener:(k,v)=>handlers.set(k,v),querySelectorAll:q=>q==='[data-venue]'?venues:[]};
   class Time extends Date {static now(){return now;}}
-  const context = vm.createContext({document:doc,window:{innerWidth:320,innerHeight:680,addEventListener(){}},
-    localStorage:storage,navigator:{},Date:Time,Intl,Blob,URL:TempURL,AbortSignal,TextDecoder,Uint8Array,
+  const context = vm.createContext({document:doc,window:{innerWidth:320,innerHeight:680,addEventListener:(k,v)=>handlers.set(k,v)},
+    localStorage:storage,sessionStorage:tab,navigator:{},Date:Time,Intl,Blob,URL:TempURL,AbortSignal,TextDecoder,Uint8Array,
     crypto:{subtle:{digest:async()=>Buffer.from('e375a3756d5dd1f526a6482eacce448542790cd19d24233d51d460131c77cdb3','hex')}},
     fetch:async()=>({ok:true,arrayBuffer:async()=>new TextEncoder().encode('{}').buffer}),
     requestAnimationFrame:callback=>setImmediate(callback),setInterval(){},setTimeout,clearTimeout});
@@ -106,7 +106,10 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
       predictLocal:(venue,bars)=>({version:'V23-L1',venue,t:bars.at(-1).t,scores:local})},
     './d6.mjs':{loadD6:async()=>{if(cannotReadD6)throw Error('D6 权重缺失');return {};},
       predictD6:(venue,bars)=>({version:'V23-D6',venue,t:bars.at(-1).t,scores:independent,cuts:[.04,.04,.04]})},
-    './ledger.mjs?v=g2':await import('./live/ledger.mjs'),
+    './answers.mjs':await import('./live/answers.mjs'),
+    './storage.mjs':await import('./live/storage.mjs'),
+    './review.mjs':await import('./live/review.mjs'),
+    './ledger.mjs?v=g2r1':await import('./live/ledger.mjs'),
   };
   const src = new vm.SourceTextModule(app+'\nexport {tick,refresh,pollDirection,pollQuote,pollPlans,pollAnswers};',
     {context,initializeImportMeta(meta){meta.url='https://test.invalid/app.mjs';}});
@@ -129,7 +132,8 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     view:v=>{view=v;},setDirection:d=>{currentDirection=d;},setEntry:s=>{currentEntry=s;},
     hide:()=>{doc.visibilityState='hidden';handlers.get('visibilitychange')();},
     show:()=>{doc.visibilityState='visible';handlers.get('visibilitychange')();},
-    switchVenue:()=>venues[1].onclick()};
+    click:id=>elements.get(id).onclick(),disabled:id=>elements.get(id).disabled,
+    event:type=>handlers.get(type)(), switchVenue:(n=1)=>venues[n].onclick()};
 }
 
 const top = await simulate();
@@ -316,3 +320,103 @@ errorOnWrite.now(time+5000);
 await errorOnWrite.api.pollAnswers();
 assert.match(errorOnWrite.text('audit-note'),/本机保存失败/);
 console.log('PASS local confirmation, trend and disagreement, withdrawal survives rebound & reload, fresh reversal, withdrawal still scored, storage fault');
+
+// Same market data can arrive twice before the next UI tick (e.g. via the entry path).
+const reloadedDB = memory();
+const firstPage = await simulate({storage:reloadedDB});
+const high = {...sameVenue,t:before+79,receivedAt:before+80,price:49100,trade_id:121};
+const returnPage = await simulate({storage:reloadedDB,tapNow:before+120,firstQuote:high});
+assert.equal(returnPage.text('dir-45'),'已撤回','first post-reload trade must trigger independently');
+returnPage.price(49000);
+returnPage.now(before+300);
+await returnPage.api.pollQuote();
+assert.equal(returnPage.text('dir-45'),'已撤回');
+const reread=await returnPage.exportData();
+assert.equal(reread.markets[0].issues[0].callWithdrawals[1].trade.trade_id,121);
+firstPage.event('storage');
+assert.equal(firstPage.text('dir-45'),'已撤回');
+firstPage.api.tick();
+assert.match(firstPage.text('revocation-45'),/逆向触线.*49,100.*#121/);
+assert.match(firstPage.text('dock-status'),/首显.*49,000/);
+assert.match(firstPage.text('limit-30'),/≤ 48,926.5/);
+
+// When the page returns after a new close the foreground storage event can be late.
+firstPage.hide();
+const nextBar = bar+step, nextTime = nextBar+7000;
+const keep = firstPage.db.find('okx',bar);
+const g = keep.guard;
+const nextGuard = {...g,d6:{...g.d6,t:nextBar},local:{...g.local,t:nextBar},context:{...g.context,t:nextBar}};
+firstPage.db.issue({...original,guard:nextGuard,t:nextBar},
+  {...sameVenue,trade_id:126,t:nextTime-30,receivedAt:nextTime-20},nextTime);
+firstPage.now(nextTime+1000);
+firstPage.show();
+await flushFrames();
+assert.equal(firstPage.text('dir-45'),'看跌');
+assert.equal(firstPage.text('pending-30'),2,'resume syncs missing storage event');
+assert.match(firstPage.text('bias-45'),/跌 2/);
+assert.equal(firstPage.text('position'),'1 / 2');
+firstPage.click('sample-separate');
+assert.equal(firstPage.text('pending-30'),1);
+assert.equal(firstPage.text('withdrawn-45'),1);
+assert.match(firstPage.text('audit-note'),/不重叠/);
+firstPage.click('older');
+assert.equal(firstPage.text('position'),'2 / 2');
+assert.equal(firstPage.disabled('older'),true);
+assert.match(firstPage.text('receipt-source'),/#120/);
+firstPage.click('newer');
+assert.equal(firstPage.text('position'),'1 / 2');
+assert.match(firstPage.text('receipt-source'),/#126/);
+firstPage.click('sample-all');
+assert.equal(firstPage.text('pending-30'),2);
+firstPage.switchVenue();
+await flushFrames();
+assert.equal(firstPage.hidden('receipt-body'),true);
+assert.equal(firstPage.text('pending-30'),0);
+assert.equal(firstPage.disabled('older'),true);
+assert.equal(firstPage.disabled('newer'),true);
+assert.equal(change.text('verdict-45'),'正确');
+assert.match(change.text('pair-45'),/#1999 .*#2000/);
+assert.equal(change.text('given-45'),'看涨');
+assert.equal(change.text('given-60'),'观望');
+assert.equal(noVote.text('verdict-30'),'不计分');
+assert.equal(exported.markets[0].g2[1].separate.sameD1,0);
+assert.equal(exported.markets[0].g2[1].all.correct,1);
+assert.match(errorOnWrite.text('pair-30'),/#1999 .*#2000/);
+assert.equal((await errorOnWrite.exportData()).storage.degraded[0].location,'local-backup');
+
+// A write failure must not cause another flash, a different start, or a lost withdrawal.
+const veryFull=memory(), tab=memory(), put=veryFull.setItem;
+veryFull.setItem=(k,v)=>{
+  if (/\/(issue|withdraw|~b)\//.test(k)) throw Error('quota');
+  put(k,v);
+};
+const degraded = await simulate({storage:veryFull,tab});
+for (let i=1; i<9; i++) {
+  degraded.now(before+i*650);
+  degraded.api.tick();
+  await flushFrames();
+  assert.equal(degraded.text('dir-45'),'看跌');
+}
+assert.match(degraded.text('dock-status'),/本机保存失败.*标签页/);
+degraded.now(before+6000);
+degraded.price(49100);
+await degraded.api.pollQuote();
+const backup = await degraded.exportData();
+assert.equal(backup.markets[0].issues.length,1);
+assert.equal(backup.markets[0].issues[0].firstVisibleAt,before);
+assert.equal(backup.markets[0].issues[0].callWithdrawals[1].trade.price,49100);
+assert.equal(backup.markets[0].g2[1].all.withdrawn,1);
+assert.equal(backup.markets[0].stats[1].guard.withdrawn,1);
+assert.deepEqual(backup.storage.degraded.map(d=>d.location),['session','session']);
+const afterQuota = await simulate({storage:veryFull,tab});
+assert.equal(afterQuota.text('dir-45'),'已撤回');
+assert.match(afterQuota.text('dir-note'),/标签页/);
+console.log('PASS first returned trade, multi-tab reload, sample toggle, evidence paging, exact starts and backup export');
+
+const broken = memory();
+broken.setItem('v23-forward-v1/issue/okx/'+bar,'{');
+const stopped = await simulate({storage:broken});
+assert.equal(stopped.text('dir-30'),'待核验');
+assert.equal(stopped.directionFetches(),0);
+assert.equal(broken.getItem('v23-forward-v1/issue/okx/'+bar),'{');
+console.log('PASS unreadable issue cannot trigger a second display');

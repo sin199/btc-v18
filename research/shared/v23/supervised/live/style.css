@@ -136,7 +136,6 @@ footer nav { flex-wrap:wrap }
 .direction-dock span { display:block; color:var(--dim); font-size:.82rem }
 .direction-dock b { align-self:center; color:var(--dim); font-size:.82rem }
 .direction-dock strong { display:block; font-size:1rem; line-height:1.3 }
-body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(94px + env(safe-area-inset-bottom)) }
 .why { display:block; color:var(--dim); font-size:.82rem; min-height:1.5em; margin-top:4px }
 .coverage { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px;
   font-size:.875rem; color:#d1e6ef; margin-bottom:8px }
@@ -146,4 +145,40 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(94px + env(sa
 @media(max-width:380px) {
   .coverage { display:grid; grid-template-columns:repeat(3,1fr); text-align:center }
   .coverage span:first-child { grid-column:1/-1; text-align:left }
+}
+.limit { display:block; font-size:.79rem; color:#d8e6f3; min-height:1.5em }
+.audit-options { margin-top:10px; gap:5px }
+.audit-options button { min-height:32px }
+#sample-size { font-size:.82rem }
+.pager { display:flex; align-items:center; gap:8px }
+.pager button { background:#203347; min-width:56px }
+#receipt,#receipt-source { margin-top:8px }
+.records { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:12px }
+.records article { border:1px solid var(--line); border-radius:12px; padding:12px; background:#0e1a29 }
+.records strong,.records h3 { font-size:.95rem }
+.records p { font-size:.85rem; margin-top:6px }
+.records .revocation { color:var(--gold) }
+.revocation:empty { display:none }
+.records details { margin-top:0 }
+.records summary { padding:6px 0 2px; font-size:.82rem }
+#dock-status { grid-column:1 / -1; font-size:.78rem; overflow-wrap:anywhere }
+body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(114px + env(safe-area-inset-bottom)) }
+@media(max-width:799px) {
+  .records { grid-template-columns:minmax(0,1fr) }
+  .records article { padding:10px 12px }
+  .pager { gap:6px }
+  .pager button { min-height:40px }
+}
+@media(max-width:345px) {
+  .limit { font-size:.72rem }
+  .pager button { min-width:45px }
+}
+#recent-bias { display:flex; flex-wrap:wrap; gap:4px 15px; justify-content:space-between;
+  margin:10px 0 12px; padding:10px 0; border-block:1px solid var(--line);
+  font-size:.84rem; color:#c5d8e7 }
+#bias-size { color:var(--accent) }
+@media(max-width:799px) {
+  #recent-bias { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:3px 10px }
+  #bias-size { grid-row:1/4 }
+  #recent-bias span:not(:first-child) { text-align:right }
 }
