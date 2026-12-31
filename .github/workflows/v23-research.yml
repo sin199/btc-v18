@@ -29,8 +29,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-          # PR merge parents are at depth two. A push may span many commits.
-          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+          # AT01 follows the fixed PR #20 first-parent history on both triggers.
+          fetch-depth: 0
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.gitattributes
@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
-      - name: Test the exact checkout and guard previously accepted cases
+      - name: Test exact checkout, trusted archive history and staged evidence
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
