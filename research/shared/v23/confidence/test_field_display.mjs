@@ -102,7 +102,10 @@ for(const [j,button] of get('field-terms').buttons.entries()){
     change('sample-method',group);
     const q=f.stats[terms[j]][group];
     assert.equal(get('field-examples').hidden, group!=="all"||j>0);
-    assert.ok(get('field-tiles').innerHTML.includes(q.select.hits+' / '+q.select.n));
+    const actual=q.select.n?q.select.hits+' / '+q.select.n:'—';
+    assert.ok(get('field-tiles').innerHTML.includes('<b>'+actual+'</b>'));
+    for(const id of ['field-tiles','field-groups','field-plans'])assert.doesNotMatch(get(id).innerHTML,/\b0 \/ 0\b/);
+    if(q.select.n>0&&q.select.n<10)assert.match(get('field-groups').innerHTML,/样本少/);
     assert.ok(get('field-scope').textContent.includes('取到 '+q.observations+' 格'));
     assert.equal(get('field-second').hidden,group!=='all');
     check(...names);

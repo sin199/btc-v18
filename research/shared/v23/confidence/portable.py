@@ -12,6 +12,22 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/'supervised'))
 from build_live import build
 from start import assets
+from review_export import CSV_NAME, render
+from verify_window import FILES, verify_files
+
+
+def add_review(root):
+    data = HERE/'new-window'
+    if not data.exists():
+        return
+    field, _ = verify_files(data)
+    dest = root/'review'
+    (dest/'new-window').mkdir(parents=True)
+    for name in (*FILES, 'SHA256SUMS'):
+        (dest/'new-window'/name).write_bytes((data/name).read_bytes())
+    for name in ('field_audit.py', 'windows.py', 'verify_window.py', 'review_export.py'):
+        (dest/name).write_bytes((HERE/name).read_bytes())
+    (dest/CSV_NAME).write_bytes(render(field))
 
 
 def prepare(destination):
@@ -25,6 +41,7 @@ def prepare(destination):
         (root/'SHA256SUMS').write_bytes(manifest.encode('ascii'))
         (root/'使用说明.txt').write_bytes((HERE/'HOWTO.txt').read_bytes())
         (root/'start.py').write_bytes((HERE/'start.py').read_bytes())
+        add_review(root)
         if len(assets(root)) != len(files):
             raise RuntimeError('incomplete archive')
         destination.parent.mkdir(parents=True, exist_ok=True)

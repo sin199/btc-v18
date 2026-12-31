@@ -1,5 +1,7 @@
 """Test the packaged panel and static HTTP handler without starting a server."""
 from contextlib import redirect_stdout
+import csv
+import json
 from hashlib import sha256
 from html.parser import HTMLParser
 from io import BytesIO, StringIO
@@ -92,10 +94,41 @@ class Pack(unittest.TestCase):
 
     def test_isolation(self):
         for path in ['/.git/config', '/start.py', '/panel', '/../SHA256SUMS',
+                     '/review/verify_window.py', '/review/new-window/field.json',
                      '/%2e%2e/start.py', '/panel/../index.html', 'https://example.invalid/app.mjs']:
             self.assertEqual(handle(self.files, path)[0], 404)
         self.assertEqual(handle(self.files, '/', 'example.invalid')[0], 403)
         self.assertEqual(handle(self.files, '/', method='POST')[0], 501)
+
+    @unittest.skipUnless((portable.HERE/'new-window').exists(), 'waiting for sealed evidence')
+    def test_review(self):
+        base = self.root/'review'
+        for script in ('verify_window.py', 'review_export.py'):
+            run = subprocess.run([sys.executable, '-S', '-B', script], cwd=base,
+                                 capture_output=True, text=True, check=True)
+            self.assertIn('240', run.stdout)
+        with (base/portable.CSV_NAME).open(encoding='utf-8-sig', newline='') as fp:
+            rows = list(csv.DictReader(fp))
+        field = json.loads((base/'new-window'/'field.json').read_bytes())
+        summary = json.loads((base/'new-window'/'summary.json').read_bytes())
+        self.assertEqual([int(r['序号']) for r in rows], list(range(1,241)))
+        self.assertEqual(rows[0]['收盘时刻（北京时间）'], '2026-12-31 01:00:00.000')
+        self.assertEqual(rows[-1]['收盘时刻（北京时间）'], '2026-12-31 20:55:00.000')
+        self.assertEqual(sum(r['签发状态']=='已签发' for r in rows), summary['observed'])
+        for r, slot in zip(rows, field['observations'], strict=True):
+            self.assertEqual(r['批次提交'], field['batches'][slot['batch']-1]['commit'])
+            if slot.get('missing'):
+                self.assertTrue(all(not r[name] for name in list(r)[3:-2]))
+            else:
+                self.assertEqual(float(r['起价']), slot['price'])
+                self.assertEqual(r['早于下次开盘']=='是', slot['before'])
+        for h in ('30', '45', '60'):
+            for key, column in [('select','精选'),('g2','G2')]:
+                values = [r[h+'分'+column+'命中'] for r in rows if r[h+'分'+column+'命中']]
+                stat = summary['directions'][h]['all'][key]
+                self.assertEqual((len(values), values.count('1')), (stat['n'], stat['hits']))
+        self.assertEqual(sum(x['原版模拟计划'] not in ('', '无') for x in rows),
+                         field['entries']['original']['n'])
 
     def test_tamper(self):
         file = self.root/'panel'/'c1-okx.json'

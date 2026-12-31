@@ -4,6 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 from collections import Counter
 from tempfile import TemporaryDirectory
+import csv
 import json
 import os
 import re
@@ -11,7 +12,7 @@ import subprocess
 import sys
 
 from field_audit import (GRID, LOCK, ROOT, REF, T, TERMS, audit, check_chain, costs,
-                         fee, git, load, plan_report, require, sign)
+                         direction_report, eq, fee, git, load, plan_report, require, sign)
 from windows import field as stages
 
 HERE = Path(__file__).resolve().parent
@@ -126,6 +127,36 @@ def accounting(field, summary, closed):
                         == field['directions'][str(h)][mode][group], 'incorrect hits or net returns')
 
 
+def tables(base, field, summary):
+    """Tie each exported record to the slot, signed quote, batch and proven expiry."""
+    with (base/'directions.csv').open(encoding='utf8', newline='') as f:
+        rows = list(csv.DictReader(f))
+    index = {(int(row['t']), int(row['h'])): row for row in rows}
+    require(len(rows) == len(index) == summary['observed']*len(TERMS), 'invalid CSV coverage')
+    for r in field['observations']:
+        if r.get('missing'):
+            continue
+        batch = field['batches'][r['batch']-1]
+        shared = dict(t=r['t'], issued=r['issued'], price=r['price'], trade_id=r['trade'],
+                      batch=r['batch'], commit=batch['commit'], push=batch['push'],
+                      before_open=r['before'], in_time=r['timely'])
+        for c in r['calls']:
+            raw = index.pop((r['t'], c['h']), None)
+            require(raw is not None and set(raw) == set(shared) | set(c), 'invalid direction columns')
+            eq(dict(**shared, **c), raw, 'direction CSV')
+    require(not index, 'extra direction record')
+    with (base/'plans.csv').open(encoding='utf8', newline='') as f:
+        plans = list(csv.DictReader(f))
+    require(len(field['plans']) == len(plans) == len(summary['plans']), 'invalid plan count')
+    for plan, raw, expected in zip(field['plans'], plans, summary['plans'], strict=True):
+        eq(plan, expected, 'plan summary')
+        eq(plan, raw, 'plan CSV')
+    for j, h in enumerate(TERMS):
+        calls = [r['calls'][j] for r in field['observations'] if not r.get('missing')]
+        for group, counts in direction_report(calls).items():
+            eq(counts, summary['directions'][str(h)]['all'][group], 'direction summary '+group)
+
+
 def verify_files(base):
     manifest(base)
     field = load(base/'field.json')
@@ -133,6 +164,7 @@ def verify_files(base):
     summary = load(base/'summary.json')
     pushes(field, closed, load(base/'pushes.json'))
     accounting(field, summary, closed)
+    tables(base, field, summary)
     require(stages(field) == load(base/'windows.json'), 'different admission counts')
     for name in ('calibration.json','prices.json'):
         require(load(base/name)['tip'] == field['tip'], 'unrelated report '+name)

@@ -46,9 +46,9 @@ function renderField(f){
     const horizon=[30,45,60][j], s=f.stats[horizon][sample], sel=s.select, ref=s.g2;
     const costs=f.directions[horizon][sample], total=days.length;
     html("field-tiles",`<div class="hero"><div class="row between"><h3>${horizon} 分钟精选 · 命中 / 已结</h3>
-      <span class="badge">C1</span></div><b>${count(sel)}</b><p>${sel.n?sel.n<10?"样本过少，不能推断胜率":"方向命中率 "+rate(sel):"没有已结算的精选"}</p>
+      <span class="badge">C1</span></div><b>${ratio(sel.hits,sel.n)}</b><p>${sel.n?sel.n<10?"样本过少，不能推断胜率":"方向命中率 "+rate(sel):"没有已结算的精选"}</p>
       <p class="foot">共筛出 ${sel.calls} 格，${sel.calls-sel.n} 格未核</p></div>
-      <div><h3>全部 G2 方向命中率</h3><b>${rate(ref)}</b><p>${count(ref)} 次判断正确</p>
+      <div><h3>全部 G2 方向命中率</h3><b>${rate(ref)}</b><p>${ref.n?count(ref)+" 次判断正确":"没有已结算的方向"}</p>
       <p class="foot">观望 ${s.quiet.calls} 格，方向未核 ${ref.calls-ref.n} 格</p></div>
       <div><h3>整个窗口签发覆盖</h3><b>${pct(f.observed/total,1)}</b><p>${f.observed} / ${total} 格</p>
       <p class="foot">到期前留有回执 ${f.timely} 格，缺测 ${total-f.observed} 格</p></div>`);
@@ -63,8 +63,8 @@ function renderField(f){
       inTop.filter(r=>r.calls[j].group==="select").length+" 个获得同向确认。":"");
     $("field-examples").hidden=j!==0||sample!=="all";
     html("field-groups",["select","aligned","weak","split","g2","d1"].map(k=>
-      `<tr class="${k==="select"?"chosen":""}"><td>${groupTitle(k)}</td><td>${s[k].calls}</td><td>${count(s[k])}</td><td>${rate(s[k])}</td></tr>`).join(""));
-    text("field-side","已结算的精选中，多向命中 "+ratio(sel.up_hits,sel.up)+"，空向命中 "+ratio(sel.down_hits,sel.down)+"。");
+      `<tr class="${k==="select"?"chosen":""}"><td>${groupTitle(k)}</td><td>${s[k].calls}</td><td>${ratio(s[k].hits,s[k].n)}</td><td>${s[k].n&&s[k].n<10?"样本少":rate(s[k])}</td></tr>`).join(""));
+    text("field-side",sel.n?"已结算的精选中，多向命中 "+ratio(sel.up_hits,sel.up)+"，空向命中 "+ratio(sel.down_hits,sel.down)+"。":"");
     text("field-baseline",sel.n?"同一批精选时点，G2 命中 "+sel.hits+" 次，原始 D1 命中 "+sel.same_d1+
       " 次，按上小时反向命中 "+sel.reverse_hits+" 次。":"当前抽样没有已结算的精选。");
     const describe=(s,m)=>s.n?m+"中 "+ratio(s.wins,s.n)+" 次超过往返费用，平均净变动 "+bp(s.mean)+"。":m+"没有可计分样本。";
