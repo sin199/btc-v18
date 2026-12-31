@@ -269,6 +269,9 @@ class TrustTests(unittest.TestCase):
         # historical payload cannot be read; the checker must fail closed.
         obj = self.root / ".git" / "objects" / old_blob[:2] / old_blob[2:]
         self.assertTrue(obj.is_file())
+        # Git makes loose objects read-only. Windows disallows unlink until
+        # the disposable fixture object has its write bit restored.
+        obj.chmod(0o600)
         obj.unlink()
         self.commit("later push")
         with self.assertRaisesRegex(trust.NotVerified, "NOT_VERIFIED"):
@@ -314,6 +317,9 @@ class TrustTests(unittest.TestCase):
         oid = review["predictions"]
         obj = self.root / ".git" / "objects" / oid[:2] / oid[2:]
         self.assertTrue(obj.is_file())
+        # Git makes loose objects read-only. Windows disallows unlink until
+        # the disposable fixture object has its write bit restored.
+        obj.chmod(0o600)
         obj.unlink()
         with self.assertRaisesRegex(trust.NotVerified, "NOT_VERIFIED"):
             self.verify()
