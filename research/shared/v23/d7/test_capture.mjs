@@ -1,6 +1,7 @@
 // Never point the simulator at a real ledger. Use a fresh, isolated export and remove it on exit.
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs';
+import {writeFileSync,mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -46,6 +47,8 @@ if(process.argv[2]==='fixture') {
       assert.equal(readdirSync(join(run,'issues')).length,issued?1:0);
       assert.equal(readdirSync(join(run,'receipts')).length,issued?1:0);
       assert.equal(readdirSync(join(run,'missing')).length,mode==='late'?265:264);
+      const audit=()=>JSON.parse(execFileSync(process.execPath,[join(here,'verify.mjs'),run],{stdio:'pipe'}));
+      assert.equal(audit().verified,issued?1:0);
       if(issued) {
         const name='okx-'+last+'.json';
         const raw=readFileSync(join(run,'issues',name));
@@ -57,6 +60,22 @@ if(process.argv[2]==='fixture') {
         for(const call of issue.calls) assert.equal(call.due,issue.issued+call.minutes*60000);
         execute();
         assert.deepEqual(readFileSync(join(run,'issues',name)),raw);
+        if(mode==='ok') {
+          const corrupt=fn=>{
+            const copy=structuredClone(issue);
+            fn(copy);
+            const bytes=JSON.stringify(copy)+'\n';
+            const digest=createHash('sha256').update(bytes).digest('hex');
+            writeFileSync(join(run,'issues',name),bytes);
+            writeFileSync(join(run,'receipts',name),JSON.stringify({...receipt,hash:digest}));
+            assert.throws(audit);
+          };
+          corrupt(x=>x.quote.trade_id++);
+          corrupt(x=>x.quote.clock.serverAt+=20);
+          corrupt(x=>x.source[1].body+=' ');
+          corrupt(x=>x.calls[0].due++);
+          corrupt(x=>x.calls[1].g3=1);
+        }
       }
     } finally {
       rmSync(tmp,{recursive:true,force:true});
