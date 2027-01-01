@@ -37,8 +37,22 @@ function guardSnapshot({guard,venue,t,directions}) {
       const sameD1 = side === directions[i], sameD6 = side === Math.sign(d6.scores[i]);
       return g2 ? side === Math.sign(local.scores[i]) && (sameD1 || sameD6) : sameD1 && sameD6;
     }), '方向筛选原件不符');
+  const protection = guard.protection;
+  if (protection !== undefined) {
+    const {side,start,end,pivot,trigger,original} = protection;
+    check(g2 && protection.venue===venue && [1,-1].includes(side) && epoch(start) &&
+      start%step===0 && start<=t && end===start+12*step && t<end && price(pivot) && price(trigger) &&
+      side*(trigger-pivot)>0 && side*(context?.close-pivot)>0 &&
+      vector(original,(call,i)=>[0,Math.sign(local.scores[i])].includes(call) &&
+        (!call || call===directions[i] || call===Math.sign(d6.scores[i])) &&
+        guard.shown[i]===(call*side<0?0:call) && (call*side<0)===(guard.reasons[i]==="conflict")) &&
+      original.some(call=>call*side<0), '方向冲突证据不符');
+  }
   return {
     version:guard.version, limitBp:guard.limitBp,
+    ...(protection && {protection:{venue,side:protection.side,start:protection.start,
+      end:protection.end,pivot:protection.pivot,trigger:protection.trigger,
+      original:protection.original.slice()}}),
     ...(context && {context:{...context}}),
     d6:{version:d6.version,venue,t,scores:d6.scores.slice(),cuts:d6.cuts.slice()},
     ...(g2 && {local:{version:local.version,venue,t,scores:local.scores.slice()}}),

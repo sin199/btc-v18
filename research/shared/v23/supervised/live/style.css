@@ -249,3 +249,5 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(114px + env(s
   .timing-table { font-size:.74rem }
   .timing-table td:nth-child(2) { font-size:.8rem }
 }
+
+#dir-note.risk-note { color:#ffd08a; background:#302a20; border-radius:8px; padding:8px 10px; }

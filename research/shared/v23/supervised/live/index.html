@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a111b">
 <title>V23 · BTC 永续信号与交易计划</title>
 <meta name="description" content="查看 BTC 永续实时方向、条件入场、交易计划与模拟费后账本。">
-<link rel="stylesheet" href="./style.css?v=timing1">
+<link rel="stylesheet" href="./style.css?v=risk1">
 </head>
 <body>
 <main>
@@ -40,7 +40,7 @@
   </section>
 
   <section class="panel forecast" aria-labelledby="forecast-heading">
-    <div class="row"><h2 id="forecast-heading">未来方向</h2><span class="tag">G2 · 观察版</span></div>
+    <div class="row"><h2 id="forecast-heading">未来方向</h2><span class="tag">G2 · 冲突保护</span></div>
     <div id="directions" role="group" aria-label="各期限方向" aria-live="polite">
       <div><h3>30 分钟</h3><strong id="dir-30">连接中</strong><span id="why-30" class="why">读取行情</span><span class="limit" id="limit-30"></span></div>
       <div><h3>45 分钟</h3><strong id="dir-45">连接中</strong><span id="why-45" class="why">读取行情</span><span class="limit" id="limit-45"></span></div>
@@ -48,7 +48,7 @@
     </div>
     <div class="row times"><span id="dir-time">等待首次可见记录</span><span id="dir-base"></span></div>
     <p id="dir-next" class="dim"></p>
-    <p id="dir-note" class="dim">局部方向须获 D1 或 D6 确认，否则观望。</p>
+    <p id="dir-note" class="dim">方向与已确认价格结构相反时暂缓。</p>
   </section>
 
   <section class="panel paper-plan" aria-labelledby="paper-heading">
@@ -169,7 +169,7 @@
             <tr><th scope="row">缺测上下界</th><td id="side-short-all-range">—</td><td id="side-short-spaced-range">—</td></tr>
           </tbody>
         </table>
-      <p>折叠栏显示全部首显。两表只看本机 G2 实际给出的方向，不受上表开关影响。右列从首条起，每次间隔至少 60 分钟再取下一条，多空共用间隔。观望不占位，撤回仍核验。减少重叠不能保证样本独立。</p>
+      <p>折叠栏显示全部首显。两表统计本机实际显示的 G2 方向，暂缓不计入命中。上表开关不影响这两张表。右列从首条起，每次间隔至少 60 分钟再取下一条，多空共用间隔。观望不占位，撤回仍核验。减少重叠不能保证样本独立。</p>
       <p>准确率按已核计算，持平算错。D1 只比同一批。缺测上下界是假设已到期的缺测全部判错或全部判对时的准确率，排除待核。无缺测时不显示范围。撤回可与其他状态重合。</p>
     </details>
     <details>
@@ -281,6 +281,6 @@
   <div><span>60 分钟</span><strong id="dock-60">连接中</strong></div>
   <small id="dock-status"></small>
 </aside>
-<script type="module" src="./app.mjs?v=timing1"></script>
+<script type="module" src="./app.mjs?v=risk1"></script>
 </body>
 </html>

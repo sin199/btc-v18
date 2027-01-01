@@ -154,7 +154,7 @@ export function createPaperDesk({storage,byId,settlement,stamp}) {
     return {version:1,clock:"CT/venue; 5m close OHLC, stop first; adjacent expiry trade",venue,records:complete};
   }
 
-  function render({venue,now,signal,ready,locked,note,reference,outlook,cancelled}) {
+  function render({venue,now,signal,ready,locked,note,reference,outlook,cancelled,hold,holdNote}) {
     const recent=rows().filter(r=>r.plan.venue===venue);
     const open=recent.findLast(r=>r.plan.due>now && !ended(r));
     let plan=open?.plan, model=open?live(open):null;
@@ -165,14 +165,14 @@ export function createPaperDesk({storage,byId,settlement,stamp}) {
     // A G2 preview only fills the idle card. It cannot be passed to add(),
     // settle, size a position or replace an existing conditional plan.
     const idle=!open && !ready && !locked && !signal?.side && !cancelled;
-    const preview=idle && outlook?.status==="preview" ? outlook : null;
-    const hold=idle && previewHold[outlook?.status];
+    const preview=!hold && idle && outlook?.status==="preview" ? outlook : null;
+    const waiting=idle && previewHold[outlook?.status];
     const openStatus=model?.paths.trail.remains===0?"移动止损方案已退出 · 等待对照":
       "模拟已入场";
     byId("paper-venue").textContent=venueName[venue];
     byId("paper-action").textContent=open?openStatus:ready?(signal.side===1?"条件多 · 等待开盘":"条件空 · 等待开盘"):
-      locked?"等待开盘证据":cancelled?"条件已撤回":signal?.side?"等待条件核验":
-      preview?(preview.side===1?"看涨预案":"看跌预案"):hold || (signal?"继续观望":"等候收盘");
+      hold?"方向冲突 · 暂缓":locked?"等待开盘证据":cancelled?"条件已撤回":signal?.side?"等待条件核验":
+      preview?(preview.side===1?"看涨预案":"看跌预案"):waiting || (signal?"继续观望":"等候收盘");
     const side=plan?.side ?? preview?.side;
     byId("paper-action").className="action "+(side===1?"up":side===-1?"down":"watch");
     byId("paper-gate").hidden=!preview;
@@ -181,7 +181,8 @@ export function createPaperDesk({storage,byId,settlement,stamp}) {
     if (open) message=ready?"已有模拟仓位。原条件入场卡也会显示本根的新计划。":"使用已核验开盘成交。移动价随闭合柱更新。";
     else if (preview) message="G2 · "+preview.minutes.join(" / ")+" 分钟"+(side===1?"看涨":"看跌")+"。"+
       gateText(signal,side,note);
-    else if (hold) message=holdReason[outlook.status];
+    else if (hold) message=holdNote;
+    else if (waiting) message=holdReason[outlook.status];
     else if (ready && outlook?.side && outlook.side!==side) message="G2 方向与条件入场相反，请留意分歧。"+note;
     byId("paper-note").textContent=[accessError,message].filter(Boolean).join(" ");
     byId("paper-market-price").textContent=reference ? value(reference.price,1)+" USDT" : "—";
@@ -212,7 +213,7 @@ export function createPaperDesk({storage,byId,settlement,stamp}) {
       byId("paper-model-note").textContent=progress+" · "+preview.reviewAt+" 收盘重评。"+
         "触及撤回价即失效。仅作测算，未扣成本，不计入模拟账本。";
     } else {
-      byId("paper-model-note").textContent=locked?"开盘核验通过后自动计算止损与止盈。":
+      byId("paper-model-note").textContent=hold?"暂停生成本次入场、止损和止盈价。":locked?"开盘核验通过后自动计算止损与止盈。":
         "有明确方向时显示预案，条件入场通过核验后才计入模拟账本。";
     }
     const paint=()=>{

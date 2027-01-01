@@ -5,10 +5,11 @@ import {loadDirection, direction} from "./direction.mjs";
 import {loadD6, predictD6} from "./d6.mjs";
 import {loadLocal, predictLocal} from "./local.mjs";
 import {contextFor, guardLocal, invalidated} from "./guard.mjs";
-import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=timing1";
+import {createTracker} from "./trend.mjs?v=t9";
+import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=risk1";
 import {review} from "./review.mjs?v=timing1";
 import {createStorage} from "./storage.mjs";
-import {createPaperDesk} from "./paper-desk.mjs?v=g2plan1";
+import {createPaperDesk} from "./paper-desk.mjs?v=risk1";
 import {createTimingDesk} from "./timing-desk.mjs?v=timing1";
 
 const $ = id => document.getElementById(id);
@@ -116,6 +117,7 @@ function inspectLive(issue) {
 }
 const answerQueue = createAnswerQueue(grace);
 const planRows = new Map();
+let structure = null;
 let venue = "okx", generation = 0, hours = 4, candles = [], signal, shownDirection, quoteNow;
 let nextMarket = 0, nextDirection = 0, nextQuote = 0, nextAudit = 0, nextPlan = 0, nextAdmit = 0, lastVenueStart;
 let pendingDirection, pausedIssue, lastRecheck;
@@ -255,10 +257,48 @@ function directionStop(issue,side) {
   return side>0 ? Math.floor(threshold*10+1e-7)/10 : Math.ceil(threshold*10-1e-7)/10;
 }
 
+function assessStructure(selected, read) {
+  if (read.venue !== selected) throw Error("价格结构与交易所不符");
+  const bars = read.bars.slice(-289);
+  const track = createTracker(selected);
+  let event = null;
+  for (const bar of bars) event = track({...bar,venue:selected},read.asOf);
+  return {venue:selected,bar:bars.at(-1).t,event};
+}
+
+function structureFor(at) {
+  return structure?.venue===venue && structure.bar===Math.floor(at/step)*step ? structure : null;
+}
+
+function currentStructure(at) {
+  return structureFor(at)?.event;
+}
+
+function conflicts(side, event) {
+  return Boolean(event && side*event.side<0);
+}
+
+function protect(guard,event) {
+  if (!guard.shown.some(side=>conflicts(side,event))) return guard;
+  return {...guard, protection:{...event, original:guard.shown.slice()},
+    shown:guard.shown.map(side=>conflicts(side,event)?0:side),
+    reasons:guard.reasons.map((reason,i)=>conflicts(guard.shown[i],event)?"conflict":reason)};
+}
+
+function structureNote(event) {
+  const release = event.side<0?"达到或高于":"达到或低于";
+  return (event.side<0?"反弹已回吐至少一半":"回调已收复至少一半")+"。"+
+    shortClock(event.start)+" 确认 · 收盘"+release+" "+amount(event.pivot)+
+    " USDT 解除 · 最迟 "+shortClock(event.end)+" 重评。";
+}
+
 function directionPreview(now) {
   const issue = shownDirection;
   if (!ledger || !issue?.id || issue.guard?.version!=="V23-G2" || issue.venue!==venue ||
       !issue.firstVisibleAt || issue.firstVisibleAt>now || now>=issue.bar+step) return null;
+  if (!structureFor(now) && !issue.guard.protection) return {status:"paused"};
+  const event = currentStructure(now) || issue.guard.protection;
+  if (issue.calls.some(c=>conflicts(c.shown,event)) || issue.guard.protection) return {status:"conflict"};
   const given = issue.calls.filter(c=>c.shown);
   if (!given.length) return null;
   const live = withdrawn(issue) ? [] : given.filter(c=>!withdrawn(issue,c));
@@ -281,11 +321,18 @@ function drawPlans() {
   const conditionFresh = active() && signal?.venue===venue && signal.t<=now && now < signal.valid_before;
   const tracked = active() && recent?.signal.t===Math.floor(now/step)*step ? recent : null;
   const current = conditionFresh && tracked?.signal.t === signal.t ? tracked : null;
-  const canShowPlan = current && openingStates.includes(current.status) &&
+  const event = currentStructure(now);
+  const outlook = directionPreview(now);
+  const held = conditionFresh && conflicts(signal.side,event);
+  const holdNote = event ? structureNote(event) : "当前方向与价格结构冲突，等下一根复核。";
+  const canShowPlan = !held && current && openingStates.includes(current.status) &&
     now < current.signal.plan.entry_open_ms && usableQuote(null,now) && !pathPending;
   const tag = $("action");
   tag.className = "action watch";
-  if (!conditionFresh) {
+  if (held) {
+    tag.textContent = "方向冲突 · 暂缓";
+    $("reason").textContent = holdNote;
+  } else if (!conditionFresh) {
     tag.textContent = "等待条件评估";
     $("reason").textContent = entryFault || "每根新确认收盘后评估。";
   } else if (canShowPlan) {
@@ -324,7 +371,7 @@ function drawPlans() {
   // A failed refresh must not replace a pending or cancelled same-bar entry with a G2 preview.
   const cancelled = tracked && !openingStates.includes(tracked.status);
   paperDesk.render({venue,now,signal:conditionFresh ? signal : tracked?.signal,ready:canShowPlan,reference,
-    outlook:directionPreview(now),cancelled,locked:awaitingOpen,
+    outlook,cancelled,locked:awaitingOpen,hold:held || (!canShowPlan && outlook?.status==="conflict"),holdNote,
     note:awaitingOpen ? "正在核验下一根开盘首笔成交。" : cancelled ? outcomes[tracked.status] : $("reason").textContent});
   $("previous").hidden = !recent || !!canShowPlan;
   if (recent) {
@@ -376,7 +423,7 @@ function drawQuote() {
   return ok;
 }
 
-const rationale = {quote:"起价反向",trend:"走势冲突",split:"模型分歧",agree:"两版同向"};
+const rationale = {conflict:"方向冲突 · 暂缓",quote:"起价反向",trend:"走势冲突",split:"模型分歧",agree:"两版同向"};
 const percent = (a,b) => b ? (100*a/b).toFixed(1)+"%" : "—";
 
 function usableQuote(issue,now) {
@@ -393,7 +440,9 @@ function usableQuote(issue,now) {
 function drawDirections(group = shownDirection) {
   const now = clock(), slot = Math.floor(now/step)*step;
   if (group?.bar !== slot) group = null;
-  const current = usableQuote(group,now);
+  const event = currentStructure(now) || group?.guard?.protection;
+  const structurePending = group?.guard && !group.guard.protection && !structureFor(now);
+  const current = !structurePending && usableQuote(group,now);
   const stopped = group && withdrawn(group);
   const registered = Boolean(group?.firstVisibleAt);
   const late = !group && now>=slot+issueWindow;
@@ -416,27 +465,31 @@ function drawDirections(group = shownDirection) {
     idle = "计算中"; reason = "确认收盘"; note = "正在核对本根已收盘行情与三个期限的模型。";
   }
   const cleared = [];
-  let paused = false;
+  let paused = false, held = false;
   for (let i=0;i<horizons.length;i++) {
     const h = horizons[i], call = group?.calls[i];
     const revoked = call?.shown && withdrawn(group,call);
     const stoppedHere = call?.shown && (revoked || stopped);
-    const side = current && !stoppedHere && group?.guard ? call.shown : 0;
+    const original = group?.guard?.protection?.original[i] ?? call?.shown;
+    const conflict = conflicts(original,event) && !stoppedHere;
+    const side = current && !conflict && !stoppedHere && group?.guard ? call.shown : 0;
     let caption = idle, detail = reason;
     if (group && !group.guard) {
       caption = "旧版记录"; detail = "下根更新";
     } else if (group?.guard) {
-      if (!call.shown) {
+      if (conflict) {
+        caption = "暂缓"; detail = "原判"+directionName(original); held = true;
+      } else if (!call.shown) {
         caption = "观望"; detail = rationale[group.guard.reasons[i]] || "未确认";
       } else if (stoppedHere) {
         caption = "已撤回"; detail = revoked ? "逆向触线" : "原件已撤";
         cleared.push(h);
       } else if (!current) {
-        caption = "已暂停"; detail = "刷新成交"; paused = true;
+        caption = "已暂停"; detail = structurePending ? "核对价格结构" : "刷新成交"; paused = true;
       } else {
         caption = directionName(side);
         detail = group.guard.local ?
-          (side === call.direction && side === Math.sign(group.guard.d6.scores[i]) ? "三方同向" :
+          (side === call.direction && side === Math.sign(group.guard.d6.scores[i]) ? "模型同向" :
             side === call.direction ? "局部 + D1" : "局部 + D6") : "两版同向";
       }
     }
@@ -458,18 +511,23 @@ function drawDirections(group = shownDirection) {
     if (!activeCount) note = "三期均观望，已记录模型判断。"+(!current ? "报价刷新中。" : "下一根重新评估。");
     else if (stopped) note = names+stopped.reason+"。保留原始记录，下一根重新判断。";
     else if (cleared.length === activeCount) note = names+"触线后本根不恢复。";
+    else if (structurePending) note = "正在核对本根价格结构。";
     else if (paused) note = names+quoteReason+"，暂时隐藏方向。新成交到达后自动检查撤回价。";
     else note = names+(lastRecheck===group.id && registered ? "已用新成交复核。" : "")+
       "触及上方界限即撤回（逆向 "+(group.guard.limitBp/100).toFixed(3)+"%）。";
   }
+  if (event) note = (held ? "冲突方向已暂缓。同一次形态只计一组。 " : "")+structureNote(event);
+  else if (group?.calls.filter(c=>c.shown).length>1)
+    note += " 多个期限共享模型依据。";
   $("dir-note").textContent = ledgerFault || note;
+  $("dir-note").className = held ? "dim risk-note" : "dim";
   $("dir-next").textContent = next;
-  const dockText = ledgerFault || (paused ? "成交暂缺 · 自动重连" : registered ?
+  const dockText = ledgerFault || (held ? "方向冲突 · 暂缓 · "+shortClock(event.start)+" 形态" : structurePending ? "核对价格结构" : paused ? "成交暂缺 · 自动重连" : registered ?
     timeOfDay(group.firstVisibleAt)+" 首显 · 起价 "+amount(group.quote.price) :
     late ? "本根未登记 · "+shortClock(slot+step)+" 自动更新" :
     forecastFault || (group ? "正在登记" : note));
   if ($("dock-status").textContent !== dockText) $("dock-status").textContent = dockText;
-  $("dock-status").className = ledgerFault || paused ? "warning" : "dim";
+  $("dock-status").className = ledgerFault || paused || held ? "warning" : "dim";
 }
 
 // Only refresh a completed snapshot when the ledger or a deadline changes.
@@ -529,7 +587,8 @@ function drawReceipt(rows) {
     const h = c.minutes, t = c.end?.trade, actual = c.end?.actual;
     const hit = t && c.shown && c.shown === actual;
     const stop = c.shown && (c.withdrawal || withdrawal);
-    $("given-"+h).textContent = directionName(c.shown);
+    const prior = issue.guard?.protection?.original[i];
+    $("given-"+h).textContent = prior && !c.shown ? "暂缓 · 原判"+directionName(prior) : directionName(c.shown);
     $("given-"+h).className = c.shown>0 ? "up" : c.shown<0 ? "down" : "watch";
     $("verdict-"+h).textContent = !t ? c.state==="missing" ? "缺测" : "待核" :
       !c.shown ? "不计分" : hit ? "正确" : actual === 0 ? "持平计错" : "错误";
@@ -737,7 +796,8 @@ async function admit(prediction,at) {
       return;
     }
     // The second foreground animation frame records a browser paint receipt.
-    const guard = {...guardLocal(prediction,startQuote),context:prediction.context};
+    const guard = protect({...guardLocal(prediction,startQuote),context:prediction.context},
+      prediction.structure.event);
     const provisional = {bar:prediction.t,quote:startQuote,guard,
       calls:horizons.map((minutes,i)=>({minutes,direction:prediction.directions[i],shown:guard.shown[i],agreement:prediction.agreement[i]}))};
     shownDirection = provisional;
@@ -798,6 +858,20 @@ async function pollDirection() {
       inspectLive(existing);
     }
     nextDirection = slot+step+1000;
+    if (existing?.guard && !existing.guard.protection && !structureFor(now)) {
+      directionJob = at;
+      try {
+        const read = await directionMarket(selected);
+        if (at!==generation || !active()) return;
+        if (read.bars.at(-1).t!==slot) throw Error("等待本根收盘");
+        structure = assessStructure(selected,read);
+      } catch {
+        if (at===generation) nextDirection = Math.min(clock()+4500,slot+step+1000);
+      } finally {
+        if (directionJob===at) directionJob = null;
+        if (at===generation) { drawDirections(); drawPlans(); }
+      }
+    }
     return;
   }
   if (now >= slot+issueWindow) {
@@ -822,6 +896,8 @@ async function pollDirection() {
     prediction.d6 = predictD6(selected,read.bars,read.asOf,independent);
     prediction.local = predictLocal(selected,read.bars,read.asOf,local);
     prediction.context = contextFor(read.bars);
+    prediction.structure = assessStructure(selected,read);
+    structure = prediction.structure;
     prediction.hourSide = Math.sign(read.bars.at(-1).close-read.bars.at(-13).close);
     chartSnapshot(read.bars);
     forecastFault = "";
@@ -882,7 +958,10 @@ async function updateEntry(selected,read,at) {
     if (at !== generation || !active() || clock() >= next.valid_before) return;
     next = plansForVenue().find(r=>r.signal.t === next.t)?.signal || next;
     signal = next;
-    if (!next.side || !ledger) return;
+    if (!next.side || !ledger || conflicts(next.side,currentStructure(clock()))) {
+      pathPending = false;
+      return;
+    }
     pathPending = true;
     drawPlans();
     if (quoteHold(selected)) return;
@@ -892,6 +971,10 @@ async function updateEntry(selected,read,at) {
     const path = await planPath(selected,next,fetch,q);
     await serialize("plan/"+selected+"/"+next.t,()=>{
       if (at !== generation || !active() || clock() >= next.valid_before) return;
+      if (conflicts(next.side,currentStructure(clock()))) {
+        pathPending = false;
+        return;
+      }
       const record = ledger.plan(next,clock());
       planRows.delete(selected);
       signal = record.signal;
@@ -913,6 +996,7 @@ async function refresh() {
     const read = await market(selected);
     if (at !== generation || !active()) return;
     const close = read.bars.at(-1);
+    structure = assessStructure(selected,read);
     chartSnapshot(read.bars);
     paperDesk.observe(selected,read.bars);
     status("闭合行情已核验 · "+stamp(close.t), "ready");
@@ -1109,6 +1193,7 @@ function switchVenue(selected) {
   }
   $("instrument").textContent = selected==="okx"?"BTC-USDT-SWAP · OKX 永续":"BTCUSDT · 币安永续";
   $("dock-venue").textContent = selected==="okx"?"OKX":"币安";
+  structure = null;
   candles = []; signal = null; shownDirection = null; quoteNow = null; pathPending = false;
   pendingDirection = null;
   requireQuote = false;

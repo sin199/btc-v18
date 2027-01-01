@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
+import {gunzipSync} from 'node:zlib';
 import {createLedger, directionGroup, summarize, verifyEnd, horizons, step} from './live/ledger.mjs';
 
 const bar = 1798528200000;
@@ -58,7 +59,7 @@ async function flushFrames() {
 async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=before, clockOffset=0, quoteFails=false, firstQuote=sameVenue, tab=memory(),
   cannotReadDirection=false, fullFails=false, fastFails=false, startStop=false,
   cannotReadD6=false, independent=[.1,-.1,.1], local=[.1,-.1,.1], slope=1,
-  initialEntry=entry, lastClose=49010, barWidth=2, customSettlement}={}) {
+  initialEntry=entry, lastClose=49010, barWidth=2, customSettlement, tapeByVenue}={}) {
   let now=tapNow, view=visible, servedQuote=firstQuote, failure=quoteFails, stopTouched=startStop;
   let shortFailure=fastFails, directionFetches=0, extra=[];
   const pageDepths=[];
@@ -84,12 +85,12 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     crypto:{subtle:{digest:async()=>Buffer.from('e375a3756d5dd1f526a6482eacce448542790cd19d24233d51d460131c77cdb3','hex')}},
     fetch:async()=>({ok:true,arrayBuffer:async()=>new TextEncoder().encode('{}').buffer}),
     requestAnimationFrame:callback=>setImmediate(callback),setInterval(){},setTimeout,clearTimeout});
-  const snapshot = venue=>({venue,bars:Array.from({length:13},(_,i)=>({
+  const snapshot = venue=>({venue,bars:tapeByVenue?.[venue] ?? Array.from({length:13},(_,i)=>({
     t:Math.floor((now+clockOffset)/step)*step-(12-i)*step,close:lastClose+(i-12)*slope,
-    high:lastClose+barWidth/2+(i-12)*slope,low:lastClose-barWidth/2+(i-12)*slope,
+    high:lastClose+barWidth/2+(i-12)*slope,low:lastClose-barWidth/2+(i-12)*slope,volume:1,
   })),asOf:now+clockOffset});
   const moduleExports = {
-    './paper-desk.mjs?v=g2plan1':await import('./live/paper-desk.mjs'),
+    './paper-desk.mjs?v=risk1':await import('./live/paper-desk.mjs'),
     './market.mjs?v=watch1':{
       exchangeTime:()=>now+clockOffset,
       priorQuotes:()=>extra,
@@ -112,6 +113,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     './model.mjs':{latest:()=>currentEntry},
     './direction.mjs':{loadDirection:async()=>{if (cannotReadDirection) throw Error('测试方向权重缺失'); return {};},
       direction:()=>({...currentDirection})},
+    './trend.mjs?v=t9':await import('../t9/trend.mjs'),
     './guard.mjs':await import('./live/guard.mjs'),
     './local.mjs':{loadLocal:async()=>({}),
       predictLocal:(venue,bars)=>({version:'V23-L1',venue,t:bars.at(-1).t,scores:local})},
@@ -121,7 +123,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     './answers.mjs':await import('./live/answers.mjs'),
     './storage.mjs':await import('./live/storage.mjs'),
     './review.mjs?v=timing1':await import('./live/review.mjs'),
-    './ledger.mjs?v=timing1':await import('./live/ledger.mjs'),
+    './ledger.mjs?v=risk1':await import('./live/ledger.mjs'),
   };
   const src = new vm.SourceTextModule(app+'\nexport {tick,refresh,pollDirection,pollQuote,pollPlans,pollAnswers};',
     {context,initializeImportMeta(meta){meta.url='https://test.invalid/app.mjs';}});
@@ -798,3 +800,62 @@ assert.match(timed.text('timing-path'),/完整路径 1 组/);
 assert.match(timed.text('timing-fixed'),/固定退出 1 组/);
 assert.equal(timed.hidden('timing-due'),true);
 console.log('PASS original visible frame, all 17 raw boundaries, unchanged receipt, matched clocks, path and export');
+
+async function incidentTape(venue, signalTime=1798706100000) {
+  const text = gunzipSync(await readFile(new URL(
+    '../d8/flow/inputs/'+venue+'.csv.gz',import.meta.url))).toString();
+  return text.trimEnd().split('\n').slice(1).map(line=>{
+    const [t,open,high,low,close,volume]=line.split(',').slice(0,6).map(Number);
+    return {t,open,high,low,close,volume};
+  }).filter(b=>b.t<=signalTime).slice(-289).map(b=>({...b,t:b.t-signalTime+bar}));
+}
+
+const tapeByVenue={okx:await incidentTape('okx'),bn:await incidentTape('bn')};
+const savedRisk=memory();
+const riskOptions={...priceCase,storage:savedRisk,tapeByVenue,initialEntry:entry};
+const risk=await simulate(riskOptions);
+const receipt=risk.db.find('okx',bar);
+assert.deepEqual(receipt.guard.protection.original,[1,1,1]);
+assert.equal(receipt.guard.protection.pivot,51202.8);
+assert.deepEqual(receipt.guard.shown,[0,0,0]);
+assert.equal(receipt.firstVisibleAt,before);
+for (const h of horizons) {
+  assert.equal(risk.text('dir-'+h),'暂缓');
+  assert.equal(risk.text('dock-'+h),'暂缓');
+  assert.equal(risk.text('why-'+h),'原判看涨');
+}
+assert.match(risk.text('dir-note'),/51,202.8.*USDT/);
+assert.equal(risk.text('paper-action'),'方向冲突 · 暂缓');
+assert.equal(risk.text('paper-entry'),'—');
+assert.equal(risk.text('paper-stop'),'—');
+const riskExport=(await risk.exportData()).markets[0];
+assert.equal(riskExport.plans.length,0);
+assert.equal(riskExport.paper.records.length,0);
+assert.deepEqual(riskExport.issues[0].guard.protection.original,[1,1,1]);
+const restored=await simulate({...riskOptions,fullFails:true,fastFails:true});
+assert.equal(restored.text('dir-30'),'暂缓');
+assert.deepEqual(restored.db.find('okx',bar),receipt);
+
+// Older receipts keep their originally displayed direction in the ledger.
+const priorStorage=memory();
+await simulate({...priceCase,storage:priorStorage});
+const upgraded=await simulate({...riskOptions,storage:priorStorage});
+assert.equal(upgraded.text('dir-30'),'暂缓');
+assert.equal(upgraded.db.find('okx',bar).calls[0].shown,1);
+assert.equal(upgraded.text('paper-entry'),'—');
+assert.equal(upgraded.text('paper-tp2'),'—');
+
+// Reject evidence from the other exchange or an already expired structure.
+const issueInput={...original,guard:receipt.guard};
+assert.throws(()=>directionGroup({...issueInput,guard:{...receipt.guard,
+  protection:{...receipt.guard.protection,venue:'bn'}}},receipt.quote,before),/冲突证据/);
+assert.throws(()=>directionGroup({...issueInput,guard:{...receipt.guard,
+  protection:{...receipt.guard.protection,end:bar}}},receipt.quote,before),/冲突证据/);
+
+const afterExpiryTape={okx:await incidentTape('okx',1798706100000+12*step)};
+assert.ok(afterExpiryTape.okx.at(-1).close>0);
+const earlier=await simulate({...riskOptions,storage:memory(),tapeByVenue:afterExpiryTape,initialEntry:idleEntry,
+  firstQuote:{...sameVenue,price:afterExpiryTape.okx.at(-1).close}});
+assert.equal(earlier.db.find('okx',bar).guard.protection,undefined);
+assert.notEqual(earlier.text('paper-action'),'方向冲突 · 暂缓');
+console.log('PASS captured failed rebound, both cards, price hold, old receipts, reload and expiry');
