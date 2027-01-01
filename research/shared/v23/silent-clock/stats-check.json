@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "calls": 42390,
+  "retained": 12135,
+  "sends": {
+    "A": 670,
+    "E": 2111,
+    "C": 639,
+    "D": 639,
+    "F": 639,
+    "G": 639
+  },
+  "paths": 10674,
+  "wave_flags": 123768,
+  "unique_waves": 10314,
+  "summary": {
+    "rows": 36,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "ready_hits",
+      "missing",
+      "events"
+    ],
+    "max_abs_bp_error": 7.105427357601002e-15
+  },
+  "recent": {
+    "rows": 36,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "ready_hits",
+      "missing",
+      "events"
+    ],
+    "max_abs_bp_error": 7.105427357601002e-15
+  },
+  "month": {
+    "rows": 288,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "ready_hits",
+      "missing",
+      "events",
+      "longs"
+    ],
+    "max_abs_bp_error": 1.4210854715202004e-14
+  },
+  "intervals": {
+    "rows": 42,
+    "days": 730,
+    "replicates": 10000,
+    "max_abs_error": 0.0,
+    "empty_draws_by_contrast": {}
+  },
+  "waves": {
+    "rows": 36
+  },
+  "funnel": {
+    "rows": 36
+  },
+  "transitions": {
+    "rows": 18
+  }
+}
