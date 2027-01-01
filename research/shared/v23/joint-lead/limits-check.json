@@ -1,0 +1,15 @@
+{
+  "integer_programs": 35,
+  "limits_rows": 10,
+  "method": "integer programs over eight paired cells",
+  "required_per_delay": 336,
+  "scipy": "1.17.0",
+  "sha256": {
+    "limits.csv": "62aa02fd9c3282899520be25537ec5007aa9d485b670e83e1a35593b3d5cfe25",
+    "paths.csv": "3b3992d2a026d706b9be99952e3e2b91087a837543fd9d37cf4088dc46181eba",
+    "stale.csv": "b6d4eea9109f8f7fd507c1723278b5fdc90f69029b0d49dde076d86370eff8ad"
+  },
+  "stale_rows": 5,
+  "target": 480,
+  "verified": true
+}
