@@ -1,0 +1,14 @@
+{
+  "bounds_rows": 8,
+  "first_sha256": "c81bcad34e5e2f091786015a864c15d7b5ecdc1c4c798f00f804600fe103b520",
+  "integer_programs": 16,
+  "paired_rows": 5677,
+  "room_rows": 8,
+  "scipy": "1.17.0",
+  "sha256": {
+    "bounds.csv": "5d24f88541b3f18667d2b2ca16f95501d9456e85ea1f3bec8c674afd72febe41",
+    "paths.csv": "7b57956da6200fa5225730faa91f5836b723482c5f31dba7fb0e00e67f032f60",
+    "room.csv": "7039283da87cddd4ab7e94e6710819601f079cf6123437443e3bcb5ce2181e53"
+  },
+  "verified": true
+}
