@@ -1,0 +1,38 @@
+{
+  "calls_sha256": "102d85f47e72a5009f1e6a966d0c720f1403111a3bb1fa5128a2827a93cfe34d",
+  "count_minutes": 1578240,
+  "count_mismatches": 239,
+  "dual_rows": 24,
+  "dual_sha256": "72c7a3e9cf503fe686a0b1eaeb5b7d7950a67f84baa481935bb652aa6c8c4444",
+  "event_count": 738,
+  "inner_candidates": 12821,
+  "lc09_sha256": "5521053d73410c4d3b6ff8b38fe77b8a072ad3bb98e058f2be4bb7500519d516",
+  "max_absolute_error_bp": {
+    "funding": 2.220446049250313e-16,
+    "gross": 2.842170943040401e-14,
+    "net14": 2.842170943040401e-14,
+    "net30": 2.842170943040401e-14
+  },
+  "missing_pairs": 0,
+  "outer_candidates": 12135,
+  "path_rows": 11354,
+  "paths_sha256": "7b57956da6200fa5225730faa91f5836b723482c5f31dba7fb0e00e67f032f60",
+  "selections": {
+    "A": 670,
+    "B": 716,
+    "F": 716,
+    "G": 716,
+    "I": 716,
+    "J": 711,
+    "U": 716,
+    "X": 716
+  },
+  "shared_candidates": 0,
+  "sources": 4,
+  "test_count_mismatches": 144,
+  "test_waves": 10314,
+  "tolerance_bp": 1e-08,
+  "verified": true,
+  "wave_rows": 48,
+  "waves_sha256": "b7227feb2dab6e773a78a7a5533c53179b68e02ca698523935d5e76f7cd89c8c"
+}

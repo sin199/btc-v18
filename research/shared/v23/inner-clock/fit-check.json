@@ -1,0 +1,374 @@
+{
+  "passed": true,
+  "model": "LC10",
+  "calls_sha256": "102d85f47e72a5009f1e6a966d0c720f1403111a3bb1fa5128a2827a93cfe34d",
+  "source_sha256": {
+    "perp.npy": "4d377a1a0f8f8ae09cd4c144b419ad7413f9542fdbc63d942d1a5c46ff542d35",
+    "spot.npy": "a87f33dd432a12e550c2739701998c62538a8256a3bc747127d7338b83dd0608",
+    "index_gap/rank-market/first.npz": "c81bcad34e5e2f091786015a864c15d7b5ecdc1c4c798f00f804600fe103b520"
+  },
+  "grid": 315641,
+  "eligible": 110755,
+  "retained": 19565,
+  "blocks": [
+    {
+      "block": 4,
+      "fit_candidates": 4954,
+      "missing_fit_quotes": 0,
+      "calibration": 1537,
+      "test": 1645,
+      "calibration_first": 1725150300000,
+      "calibration_last": 1732403400000,
+      "fit_e-1": {
+        "n": 2354,
+        "first": 1701389400000,
+        "last": 1724538000000,
+        "missing": 0,
+        "sums": {
+          "jp": 283.0,
+          "jm": 259.0,
+          "bp": 1209.0,
+          "bm": 1143.5
+        }
+      },
+      "fit_e1": {
+        "n": 2600,
+        "first": 1701396300000,
+        "last": 1724541900000,
+        "missing": 0,
+        "sums": {
+          "jp": 348.0,
+          "jm": 305.0,
+          "bp": 1326.0,
+          "bm": 1273.5
+        }
+      },
+      "j_test_ties": 0,
+      "b_test_ties": 0,
+      "x_test_ties": 0,
+      "u_test_ties": 0,
+      "I": {
+        "cutoff": 0.1981544015,
+        "calibration_sent": 72,
+        "test_sent": 67
+      }
+    },
+    {
+      "block": 5,
+      "fit_candidates": 4893,
+      "missing_fit_quotes": 2,
+      "calibration": 1538,
+      "test": 1697,
+      "calibration_first": 1733014200000,
+      "calibration_last": 1740177300000,
+      "fit_e-1": {
+        "n": 2298,
+        "first": 1709261100000,
+        "last": 1732403400000,
+        "missing": 1,
+        "sums": {
+          "jp": 280.0,
+          "jm": 273.0,
+          "bp": 1157.5,
+          "bm": 1138.5
+        }
+      },
+      "fit_e1": {
+        "n": 2593,
+        "first": 1709254500000,
+        "last": 1732399800000,
+        "missing": 1,
+        "sums": {
+          "jp": 330.0,
+          "jm": 306.0,
+          "bp": 1314.0,
+          "bm": 1278.0
+        }
+      },
+      "j_test_ties": 0,
+      "b_test_ties": 0,
+      "x_test_ties": 0,
+      "u_test_ties": 0,
+      "I": {
+        "cutoff": 0.1937584834,
+        "calibration_sent": 72,
+        "test_sent": 104
+      }
+    },
+    {
+      "block": 6,
+      "fit_candidates": 4840,
+      "missing_fit_quotes": 2,
+      "calibration": 1564,
+      "test": 1534,
+      "calibration_first": 1740788700000,
+      "calibration_last": 1748129700000,
+      "fit_e-1": {
+        "n": 2287,
+        "first": 1717205400000,
+        "last": 1740173700000,
+        "missing": 1,
+        "sums": {
+          "jp": 278.0,
+          "jm": 276.0,
+          "bp": 1156.0,
+          "bm": 1129.5
+        }
+      },
+      "fit_e1": {
+        "n": 2551,
+        "first": 1717201200000,
+        "last": 1740177300000,
+        "missing": 1,
+        "sums": {
+          "jp": 329.0,
+          "jm": 299.0,
+          "bp": 1282.5,
+          "bm": 1268.0
+        }
+      },
+      "j_test_ties": 0,
+      "b_test_ties": 0,
+      "x_test_ties": 0,
+      "u_test_ties": 0,
+      "I": {
+        "cutoff": 0.1949795433,
+        "calibration_sent": 72,
+        "test_sent": 143
+      }
+    },
+    {
+      "block": 7,
+      "fit_candidates": 4874,
+      "missing_fit_quotes": 2,
+      "calibration": 1420,
+      "test": 1574,
+      "calibration_first": 1748738400000,
+      "calibration_last": 1756078800000,
+      "fit_e-1": {
+        "n": 2335,
+        "first": 1725150300000,
+        "last": 1748129700000,
+        "missing": 1,
+        "sums": {
+          "jp": 269.0,
+          "jm": 311.0,
+          "bp": 1167.0,
+          "bm": 1167.5
+        }
+      },
+      "fit_e1": {
+        "n": 2537,
+        "first": 1725162000000,
+        "last": 1748117400000,
+        "missing": 1,
+        "sums": {
+          "jp": 329.0,
+          "jm": 307.0,
+          "bp": 1298.0,
+          "bm": 1238.0
+        }
+      },
+      "j_test_ties": 0,
+      "b_test_ties": 0,
+      "x_test_ties": 0,
+      "u_test_ties": 0,
+      "I": {
+        "cutoff": 0.2091323449,
+        "calibration_sent": 72,
+        "test_sent": 52
+      }
+    },
+    {
+      "block": 8,
+      "fit_candidates": 4762,
+      "missing_fit_quotes": 0,
+      "calibration": 1441,
+      "test": 1555,
+      "calibration_first": 1756687500000,
+      "calibration_last": 1763935800000,
+      "fit_e-1": {
+        "n": 2297,
+        "first": 1733014200000,
+        "last": 1756059000000,
+        "missing": 0,
+        "sums": {
+          "jp": 252.0,
+          "jm": 306.0,
+          "bp": 1136.5,
+          "bm": 1160.0
+        }
+      },
+      "fit_e1": {
+        "n": 2465,
+        "first": 1733025900000,
+        "last": 1756078800000,
+        "missing": 0,
+        "sums": {
+          "jp": 326.0,
+          "jm": 312.0,
+          "bp": 1246.5,
+          "bm": 1218.0
+        }
+      },
+      "j_test_ties": 0,
+      "b_test_ties": 0,
+      "x_test_ties": 0,
+      "u_test_ties": 0,
+      "I": {
+        "cutoff": 0.1842879229,
+        "calibration_sent": 72,
+        "test_sent": 78
+      }
+    },
+    {
+      "block": 9,
+      "fit_candidates": 4672,
+      "missing_fit_quotes": 1,
+      "calibration": 1427,
+      "test": 1682,
+      "calibration_first": 1764552900000,
+      "calibration_last": 1771716300000,
+      "fit_e-1": {
+        "n": 2282,
+        "first": 1740792300000,
+        "last": 1763930100000,
+        "missing": 1,
+        "sums": {
+          "jp": 253.0,
+          "jm": 295.0,
+          "bp": 1113.5,
+          "bm": 1167.5
+        }
+      },
+      "fit_e1": {
+        "n": 2389,
+        "first": 1740788700000,
+        "last": 1763935800000,
+        "missing": 0,
+        "sums": {
+          "jp": 319.0,
+          "jm": 309.0,
+          "bp": 1218.5,
+          "bm": 1170.0
+        }
+      },
+      "j_test_ties": 0,
+      "b_test_ties": 0,
+      "x_test_ties": 0,
+      "u_test_ties": 0,
+      "I": {
+        "cutoff": 0.1691428439,
+        "calibration_sent": 72,
+        "test_sent": 106
+      }
+    },
+    {
+      "block": 10,
+      "fit_candidates": 4535,
+      "missing_fit_quotes": 1,
+      "calibration": 1560,
+      "test": 1576,
+      "calibration_first": 1772326500000,
+      "calibration_last": 1779666900000,
+      "fit_e-1": {
+        "n": 2219,
+        "first": 1748738400000,
+        "last": 1771716300000,
+        "missing": 1,
+        "sums": {
+          "jp": 262.0,
+          "jm": 275.0,
+          "bp": 1094.0,
+          "bm": 1124.0
+        }
+      },
+      "fit_e1": {
+        "n": 2315,
+        "first": 1748746800000,
+        "last": 1771705500000,
+        "missing": 0,
+        "sums": {
+          "jp": 284.0,
+          "jm": 292.0,
+          "bp": 1131.0,
+          "bm": 1183.5
+        }
+      },
+      "j_test_ties": 0,
+      "b_test_ties": 0,
+      "x_test_ties": 0,
+      "u_test_ties": 0,
+      "I": {
+        "cutoff": 0.1650973086,
+        "calibration_sent": 72,
+        "test_sent": 78
+      }
+    },
+    {
+      "block": 11,
+      "fit_candidates": 4689,
+      "missing_fit_quotes": 0,
+      "calibration": 1443,
+      "test": 1558,
+      "calibration_first": 1780272600000,
+      "calibration_last": 1787615700000,
+      "fit_e-1": {
+        "n": 2333,
+        "first": 1756692000000,
+        "last": 1779655500000,
+        "missing": 0,
+        "sums": {
+          "jp": 277.0,
+          "jm": 297.0,
+          "bp": 1166.0,
+          "bm": 1166.0
+        }
+      },
+      "fit_e1": {
+        "n": 2356,
+        "first": 1756687500000,
+        "last": 1779666900000,
+        "missing": 0,
+        "sums": {
+          "jp": 298.0,
+          "jm": 280.0,
+          "bp": 1173.5,
+          "bm": 1181.5
+        }
+      },
+      "j_test_ties": 0,
+      "b_test_ties": 0,
+      "x_test_ties": 0,
+      "u_test_ties": 0,
+      "I": {
+        "cutoff": 0.1745544385,
+        "calibration_sent": 72,
+        "test_sent": 88
+      }
+    }
+  ],
+  "test_sent": 716,
+  "expected_rows": 12821,
+  "calls_rows": 12821,
+  "mismatches": {
+    "t": 0,
+    "block": 0,
+    "H": 0,
+    "L": 0,
+    "e": 0,
+    "j": 0,
+    "b": 0,
+    "x": 0,
+    "u": 0,
+    "jp": 0,
+    "jm": 0,
+    "bp": 0,
+    "bm": 0,
+    "xp": 0,
+    "xm": 0,
+    "up": 0,
+    "um": 0,
+    "I": 0
+  }
+}
