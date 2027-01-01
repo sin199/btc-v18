@@ -40,3 +40,9 @@ diff -qr locked "$work/locked"
 python3 -B score11.py "$work/summary.csv"
 cmp summary.csv "$work/summary.csv"
 ```
+
+## 匿名交叉核验
+
+[复核记录](review/REVIEW.md) · [独立对分表](review/recount.csv) · [复现程序](review/verify.py)
+
+原表在冻结后只给复核者匿名方向和同一批 T9 价格。复核者独立用十进制现金流计分。解盲后 v、u 分别为 W、C，x、y 为原 L1、去重 A。执行 `python3 -B review/verify.py` 会从冻结表重建匿名输入，核对解压后的内容摘要和独立复算 CSV，再比对主表 16 组双方信号数、正确数、改对改错、延续及反向命中和普通成本后均值。原始 gzip 带时间戳，故按解压内容验同。全部一致。未独立验证盘口成交和真实首显。结果提交 7416e8dc4de9c7db4f52d8c6173beb3cb2e12a0f。

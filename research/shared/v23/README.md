@@ -1,5 +1,7 @@
 # V23 BTC 永续统一模型
 
+[免登录方向复核页](https://btc-v23-review.daring-stoat-1533.chatgpt.site) · [S10 现货与永续对照](s10/README.md) · [C11 延续与反转](s10/c11/README.md) · 只读走势、方向失效原因和同点计分，候选未通过。
+
 [V23 研究协作与自动检查](workflow/README.md) · [目标](workflow/project-goals.md) · [实测与复核](workflow/RESULTS.md)
 
 [GitHub 接续索引 · 38 条原研究分支与每轮提交](PROGRESS.md)
