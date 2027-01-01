@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>V23 · BTC 永续方向复核</title>
+<meta name="theme-color" content="#091422"><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div class="coin">₿</div><div class="name"><h1>BTCUSDT <small>V23</small></h1><p>永续合约 · 方向复核</p></div>
+<div class="switch"><button id="live" aria-pressed="true">实时</button><button id="replay" aria-pressed="false">复盘</button></div></header>
+<nav><div class="switch" id="venues"><button id="okx" aria-pressed="true">OKX</button><button id="bn" aria-pressed="false">币安</button></div>
+<div class="switch" id="times" hidden><button id="first" aria-pressed="true">16:35</button><button id="second" aria-pressed="false">16:45</button></div>
+<button id="refresh"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7l2 2M20 2v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> 刷新</button><span id="replayDate" hidden>12 月 31 日 · OKX</span></nav>
+<div id="status" role="status">正在校验交易所收盘记录…</div>
+<div class="cols">
+<section id="chartCard" class="card">
+<div class="split"><h2>已发生的走势</h2><span id="tag">最近 1 小时</span></div>
+<div class="split"><strong id="trend">等待行情</strong><span class="price"><b id="price">—</b> USDT</span></div>
+<svg id="chart" viewBox="0 0 352 137" role="img" aria-label="过去四小时五分钟收盘价格线"></svg>
+<div class="line"></div>
+<div class="stats"><div>15 分钟变化<b id="r15">—</b></div><div>1 小时变化<b id="r60">—</b></div><div>强走势门槛<b id="limit">—</b></div></div>
+<p id="facts">只使用已闭合的 5 分钟 K 线。等待当所数据。</p>
+</section>
+<section class="card" id="verdict">
+<div class="split"><h2>未来方向复核</h2><span class="label">仅观察</span></div>
+<p id="decision">尚无可靠多空结论</p>
+<p id="why">原版历史命中接近五成，扣费后亏损。</p>
+<div class="grid head"><span>期限</span><span id="column">旧版推算</span><span>含义</span></div>
+<div id="rows"></div>
+<p id="note">收盘复算没有手机首显与后续撤回信息。</p>
+</section>
+</div>
+<section class="card" id="receipt" hidden>
+<div class="split"><h2>首显后的实际结果</h2><span id="correct"></span></div>
+<p id="origin"></p><div class="grid head"><span>期限</span><span>到期成交价</span><span>相比起价</span></div><div id="settled"></div>
+<p>以首显后满期限的第一笔成交核对。两次都没有触发条件入场。</p>
+</section>
+<section class="card">
+<div class="split"><h2>同类判断历史表现</h2><span id="window">90 天回放</span></div>
+<p id="sample">正在读取按交易所分开的历史对照。</p>
+<div class="grid head"><span>期限</span><span>判对 / 可判</span><span>平均净变化</span></div>
+<div id="history"></div>
+<details><summary>如何读这些数字</summary>
+<p>2026 年 9 月 17 日至 12 月 15 日，按同所、同期限回放有方向的 W。若有当前判断，进一步匹配相同已发生走势类别及多空方向，含重叠样本。复盘中的首显早于保护版，上表只能对照类似走势，无法复原当时的胜率。延迟 5 分钟后取价，再计满期限。持平算错，缺价不计。净变化扣双边约 0.14% 费用与价差滑点，再计资金费，1 bp 等于 0.01%。历史表现不代表下一笔胜率。</p>
+<p>回放用此前 275 天训练的权重，当前复算使用原版 365 天权重。实时页以已闭合价重算方向，不复原设备当时首显。复盘页的原判断取自留存首显记录。</p>
+</details></section>
+<details class="card"><summary>为什么会连续看错</summary>
+<p>原版先用最近一小时选边，再用其他模型核对。两家交易所共 10,730 个强走势时点里，原版 L1 仅 6 次判断延续。三个期限共享选边机制，不能视为三次独立确认。</p>
+<p>强走势指一小时变化达到两倍保护距离，且 15 分钟同向。保护距离由最近 12 根的平均振幅计算，限制在 0.15% 至 0.45% 之间。这里只说明已经发生的价格变化。</p>
+<p>新模型引入现货和永续的主动成交差异。相同原版时点，延迟 5 分钟后判断未来 30 分钟，币安少对 100 次，OKX 少对 89 次。未启用新模型发信。</p></details>
+<footer>北京时间 · 只读公开行情 · 无账户和委托功能</footer>
+</main><script type="module" src="app.mjs"></script></body></html>

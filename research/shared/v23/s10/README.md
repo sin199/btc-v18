@@ -58,3 +58,23 @@ diff -qr results "$work/results"
 ```
 
 重新下载公开价格包可另跑 `python3 -B acquire.py "$work/raw"`，与 inputs 中的 spot、perp、latest 及 sources 比对。若有上游修订，保留并单列。
+
+## 独立复核和只读工具
+
+[逐级选边诊断](audit/selection.md) · [独立算术](review/REVIEW.md) · [X1 冷启动](x1/CHECK.md) · [方向复核页](https://btc-v23-review.daring-stoat-1533.chatgpt.site) · [前端源码](board/)
+
+T9 原始 90d 价表与 2024 年双所原始 1 分钟及资金费独立计分，16 组对照一致。已知双方身份，复核者先独算再与主表核对。另一实现从 289 根窗口重建特征，核验 579 个期限，方向全同，分值最大差小于 5×10⁻¹¹。独立范围不覆盖实时成交质量。专用检查如下。
+
+```sh
+python3 -B review/audit_s10.py
+python3 -B review/check.py
+python3 -B audit/selection.py | diff -u audit/selection.md -
+node now.test.mjs
+work=$(mktemp -d)
+python3 -B board/build.py "$work/dist"
+node board/check.mjs "$work/dist"
+```
+
+只读工具在单独站点发布。原交易页未改。当前走势按 13 根收盘与同所保护阈值分级。原 W 用 289 根行情和当根收盘价复算，不代替首显。匹配同所同期限、同走势类别与同方向显示历史结果，观望行另列全体。旧版首显保留原价与实际到期结果，冲突暂停只作另注。S10、X1 不随网页分发。实取两所公开接口 2027-01-01 08:25 UTC 收盘各 289 根完成计算。站点发布版本 1，源码 8d9de31ca71105dd32068e6ddaa3bbb1f58858d5。官方预览中继超时，未完成手机浏览器外观实测。使用 Node 模拟页面状态和接口失败。故障时不能借用另一市场或上一次行情。
+
+阶段提交为 7564f5f、31194d3、6bbfa07。研究结果保留并发 7914af8 的订单簿预案。预案登记和数据采集不计入方向实绩。
