@@ -58,7 +58,7 @@ def reconstruct_waves(perp, arc, out):
 def match(q, w, perp, market):
     # T+2 must clear touch-29 min, T+5 cannot exceed touch-5 min or the anchor.
     left = np.maximum(CUT[4], w.touch.to_numpy()-31*M)
-    right = np.minimum(CUT[-1]-36*M, np.minimum(w.touch-10*M, w.anchor-5*M))
+    right = np.minimum(CUT[-1]-36*M, np.minimum(w.touch.to_numpy()-10*M, w.anchor.to_numpy()-5*M))
     w["grid"] = (left+5*M-1)//(5*M) <= right//(5*M)
     t = q.t.to_numpy()
     wave = np.searchsorted(left, t, side="right")-1

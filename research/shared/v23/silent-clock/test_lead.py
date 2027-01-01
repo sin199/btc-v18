@@ -41,5 +41,10 @@ class Lead(unittest.TestCase):
             r = match(q, w, tape, data)
             self.assertTrue(r["first"].iloc[0])
             self.assertFalse(r["second"].iloc[0])
+            # Two candidates may map to one wave. Preserve candidate row order.
+            repeated = pd.concat([q, q.assign(t=t+5*M)], ignore_index=True)
+            later = w.assign(anchor=t+10*M, touch=t+19*M)
+            pair = match(repeated, later, tape, data)
+            self.assertEqual(pair.wave.tolist(), [0, 0])
             data[1][5] = 1
             self.assertFalse(match(q, w, tape, data)["first"].iloc[0])
