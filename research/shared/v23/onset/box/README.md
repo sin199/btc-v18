@@ -4,6 +4,10 @@
 
 [冻结预案](PLAN.md) · [训练记录](training.json) · [所有时点含不发信](locked.csv.gz) · [截图附近逐条明细](results/screen.csv) · [全部模拟交易](results/ledger.csv.gz) · [汇总](results/summary.csv) · [逐月](results/monthly.csv)
 
+[手机三例 PDF](BTC-15m.pdf) · [离线交互页](BTC-15m.html?raw=true)
+
+交互页下载后用浏览器打开，无需登录、没有网络请求。选择交易所后可沿截图附近逐根检查，也可按全部提醒、过期、止损等筛选。只看当时隐藏后续行情与到达价，分类仍按所选的事后样本，不作盲测。拐点与入场页单列 O12 的命中路径，不能用精选路径估算胜率。用 `python3 -B build.py` 重建，安装 Playwright 和 Chromium 后可用 `python3 -B check_replay.py` 离线加载 HTML 内容测试。PDF 是 OKX 三个示例的静态画面。
+
 ## 对照用户圈出的 15 分钟走势
 
 截图看不到具体合约和每个箭头的时刻。按北京时间重建两所 BTC 永续 2026-12-31 00:00 到 2027-01-02 00:20 的相近行情，以下为事后定位的实例。原图的买卖标记没有用作信号。首显延迟由 T+5 分钟模拟，无真实推送记录。

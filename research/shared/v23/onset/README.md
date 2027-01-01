@@ -4,6 +4,8 @@
 
 [预案](PLAN.md) · [模型](model.json) · [无标签决策](locked.csv.gz) · [逐段起点](results/events.csv) · [逐笔提醒](results/alerts.csv.gz) · [全表](results/summary.csv) · [逐月](results/monthly.csv) · [日分块区间](results/intervals.csv) · [与旧版逐段差异](results/changes.csv)
 
+[后续 B13 · 十五分钟区间内模拟入场](box/README.md) · [案例 PDF](box/BTC-15m.pdf) · [离线交互页](box/BTC-15m.html?raw=true)
+
 ## 为什么旧版本看起来提前
 
 * V15 网页主票判的是收盘到半小时后的正负。另有独立的 Radar 启动预警，在主方向仍观望时就能提示。它等的是未来六根之内首次出现同向一小时变幅达到 1% 的异动，同时相对发信价再走至少 0.20%，并检查前 12 根没有同向异动。按原规则，90 天币安命中 63/201、OKX 71/209，距异动达标中位都还有 10 分钟。**这 134 条命中在预警前半小时已经全部同向移动**，两所中位各 0.77%、0.79%。两所高度相关，不能把次数当作独立样本。

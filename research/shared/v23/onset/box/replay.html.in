@@ -1,0 +1,130 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTC · 起涨起跌前的入场复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09101a;color:#edf3ff;font:14px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:790px;margin:auto;padding:22px 14px 40px}header,.row,nav,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header b{font-size:21px;letter-spacing:.2px}header small{display:block}small,.muted,footer{color:#98adc8}small{font-size:12px}
+.coin{background:#f9b240;color:#111a26;display:grid;place-items:center;width:39px;height:39px;border-radius:50%;font:bold 26px system-ui;transform:rotate(12deg)}
+button,select{font:inherit;color:#dce6f6;background:#182537;border:1px solid #2c4259;min-height:39px;padding:6px 11px;border-radius:11px;cursor:pointer}
+button.on{color:#9fe9d7;border-color:#3d847f;background:#14332f}button:focus-visible,select:focus-visible{outline:2px solid #f2cc78}
+nav{margin:20px 0 12px;gap:6px}nav button{flex:1;padding:7px 3px;font-weight:600;font-size:13px}
+article{background:linear-gradient(130deg,#152334,#101c2c);border:1px solid #293a50;border-radius:20px;margin:12px 0;padding:16px}
+.tag{font-size:12px;color:#f3ce87;background:#3c3223;border-radius:7px;padding:4px 8px}
+h1{font-size:23px;margin:9px 0 4px}h2{font-size:16px;margin:0 0 6px}p{margin:8px 0 0;color:#c1d1e3}
+svg{width:100%;display:block;overflow:visible;margin:8px 0 4px}.up{color:#48dfb1}.down{color:#ff8792}.gold{color:#f9ce82}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid div{background:#0b1726;border-radius:9px;padding:9px 7px}.grid b{display:block;font-size:clamp(14px,4vw,18px)}
+#note{min-height:48px}.tabs{padding:5px 0}#status{color:#adbfda;font-size:13px}#position{font-size:13px}
+#go{min-width:100px}#reveal{padding:4px 9px;min-height:33px;font-size:12px}select{font-size:14px}#filter{max-width:53%}
+footer{font-size:12px;padding:2px 5px;line-height:1.8}[hidden]{display:none!important}
+</style>
+<main>
+<header><div class="row"><span class="coin">₿</span><div><b>BTC 永续 · 复盘</b><small>北京时间 · 离线历史</small></div></div><select aria-label="交易所" id="venue"><option value="okx">OKX</option><option value="bn">币安</option></select></header>
+<nav><button id="screen" class="on">截图附近</button><button id="all">全部提醒</button><button id="turn">拐点与入场</button></nav>
+<div class="row"><select id="filter" aria-label="筛选"></select><span id="position"></span><button id="reveal">只看当时</button></div>
+<article>
+<div class="row"><small id="stamp"></small><span class="tag" id="flag"></span></div>
+<h1 id="title"></h1><div id="status"></div>
+<svg id="chart" role="img" aria-label="提醒时点与行情图"></svg>
+<div class="grid" id="figures"></div><p id="note"></p>
+</article>
+<div class="tabs"><button id="prev">← 上一条</button><span class="muted" id="mid"></span><button id="next">下一条 →</button></div>
+<article id="stats"></article>
+<footer>研究回放 · 无实时行情或下单功能。B13 每 15 分钟收盘判断，5 分钟后仍未出区才模拟。目标 1%，止损 0.5%，最长 3 小时。图示价四舍五入，模拟按原价计算。O12 独立评估拐点。历史已用于开发。</footer>
+</main>
+<script>
+const db=__PAYLOAD__;
+const $=x=>document.getElementById(x),M=60000,green='#44dbb4',red='#f3788a',gold='#f6ca7a',blue='#8bbcff';
+const dt=(t)=>new Date(t+480*M).toISOString().slice(5,16).replace('T',' '),hm=t=>dt(t).slice(-5);
+const px=x=>x==null?'—':x.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const percent=x=>(x>0?'+':'')+(x/100).toFixed(2)+'%';
+let mode='screen', shown=true, items=[], pos=0;
+const date=()=>db[$('venue').value], ts=r=>date().start+r[0]*15*M;
+function configure(){
+ for(const id of ['screen','all','turn'])$(id).classList.toggle('on',mode===id);
+ const opts=mode==='screen'?['上冲前漏报','高位报反','后段下破','逐根查看']:mode==='all'?['全部提醒','严格成功','先止损','超时','过期未进']:['命中拐点的样本','达标仍未回本'];
+ $('filter').innerHTML=opts.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');reset();
+}
+function reset(){
+ const data=date(),i=+$('filter').value,ok=$('venue').value==='okx';
+ if(mode==='screen'){
+  items=data.calls.filter(r=>ts(r)>=1798646400000);
+  const which=['12-31 05:15',ok?'12-31 21:15':'12-31 21:00',ok?'01-01 19:30':'01-01 18:30','12-31 00:00'][i];
+  pos=Math.max(0,items.findIndex(r=>dt(ts(r))===which));
+ }else{
+  items=mode==='all'?data.calls.filter(r=>r[1]&&[true,r[14]===1,r[7]==='stop',r[7]==='timeout',r[7]==='expired'][i]):data.pivots.filter(r=>i===0||r[1]*(r[6]-r[2])<=0);
+  pos=0;
+ }
+ shown=true;draw()
+}
+function cell(name,x){return '<div><small>'+name+'</small><b>'+px(x)+'</b></div>'}
+function plot(values,points,band,labels,asLine){
+ const W=$('chart').clientWidth||340,H=222,L=3,R=W-53;
+ $('chart').setAttribute('viewBox','0 0 '+W+' '+H);
+ let mn=Math.min(...values.flat(),...band),mx=Math.max(...values.flat(),...band);
+ let dx=(R-L)/values.length, x=i=>L+(i+.5)*dx, y=p=>22+166*(mx-p)/Math.max(.01,mx-mn),svg='';
+ function line(a,b,c,d,color,dash=''){svg+='<path d="M'+a+' '+b+' L'+c+' '+d+'" stroke="'+color+'" stroke-dasharray="'+dash+'"/>'}
+ function text(a,b,s,color,anchor='start'){svg+='<text x="'+a+'" y="'+b+'" fill="'+color+'" font-size="11" text-anchor="'+anchor+'">'+s+'</text>'}
+ if(band.length){let a=x(points[0][0]-9)-dx/2,b=x(points[0][0])+dx/2;
+ svg+='<rect x="'+a+'" y="'+y(band[1])+'" width="'+(b-a)+'" height="'+(y(band[0])-y(band[1]))+'" fill="#61a2ff22" stroke="#84bbff"/>'}
+ for(let j=0;j<=4;j++){let p=mn+(mx-mn)*j/4;line(L,y(p),R,y(p),'#2b4055','3 4');text(R+5,y(p)+4,Math.round(p),'#9db0c8')}
+ if(asLine){for(let i=1;i<values.length;i++)line(x(i-1),y(values[i-1]),x(i),y(values[i]),'#b9d4ec')}
+ else values.forEach(([o,h,l,c],i)=>{let col=c>=o?green:red;line(x(i),y(h),x(i),y(l),col);svg+='<rect fill="'+col+'" x="'+(x(i)-dx*.33)+'" y="'+Math.min(y(o),y(c))+'" width="'+dx*.66+'" height="'+Math.max(1,Math.abs(y(o)-y(c)))+'"/>'});
+ let lastLabel=-100;
+ for(const [i,s,p,color] of points){
+ if(s){
+ const tx=Math.min(R-14,Math.max(L+14,x(i)));
+ const row=tx-lastLabel<29?26:12;
+ line(x(i),row+3,x(i),191,color,'2 3');text(tx,row,s,color,'middle');lastLabel=row===12?tx:-100
+ }svg+='<circle cx="'+x(i)+'" cy="'+y(p)+'" r="3.7" fill="'+color+'" stroke="#0b1420"/>'}
+ for(let j=0;j<4;j++){let i=Math.round((values.length-1)*j/3);text(x(i),210,hm(labels(i)),'#acbdd0',j===0?'start':j===3?'end':'middle')}
+ $('chart').innerHTML=svg
+}
+function draw(){
+ if(mode==='screen'){
+   const opt=$('filter').options;
+   const names=['上冲前漏报','高位报反','后段下破','逐根查看'];
+   for(let j=0;j<4;j++)opt[j].textContent=shown?names[j]:['上段盘整','高位盘整','后段盘整','逐根查看'][j]
+ }
+ const r=items[pos],ok=$('venue').value==='okx',D=date();
+ $('position').textContent=(pos+1)+' / '+items.length;
+ $('reveal').textContent=shown?'只看当时':'展开后续';
+ if(mode==='turn'){
+  const [a,s,p,lead,b,c,z,net,first,path]=r, ix=t=>(t-first)/M;
+  $('stamp').textContent=dt(a)+' 到达 · 1 分钟线';$('flag').textContent='O12 · 仅命中样本';
+  $('title').textContent=(s>0?'上涨':'下跌')+'启动预警';
+  $('status').textContent=shown?'领先拐点 '+lead+' 分钟，拐点后走出至少 0.50%':'只显示收到提醒前的行情';
+  let marks=[[ix(a),'收到',p,gold]];
+  if(shown)marks.push([ix(a)+lead,'拐点',b,blue],[ix(c),'达标',z,green]);
+  plot(path.slice(0,shown?path.length:ix(a)+1).map(p=>p/10),marks,[],i=>first+i*M,true);
+  $('figures').innerHTML=cell('提醒价',p)+cell('拐点价',shown?b:null)+cell('达标价',shown?z:null);
+  $('note').textContent=shown?'按预警方向，到拐点 '+percent((b/p-1)*s*1e4)+'，到达标 '+percent((z/p-1)*s*1e4)+'。如从提醒价持有 30 分钟，费后 '+percent(net)+'。':'拐点和达标时间只能事后确认。';
+  $('mid').textContent='仅已判对的拐点';
+  $('stats').innerHTML='<h2>注意样本选择</h2><p>这里仅复盘提前判对后仍可能先亏损的路径。90 天全部提醒的提前命中比例为 '+(ok?'25.7%':'23.7%')+'。不以拐点价模拟成交。</p>';
+  return
+ }
+ const [i,s,lo,hi,u,d,cut,state,entry,stop,target,exit,side,lead,strict,end,net]=r,t=ts(r);
+ const words={outside:'已越出区间',shape:'结构未通过',weak:'分数未达标',wait:'冷却或并列',expired:'过期未入场',stop:'先触止损',timeout:'到期退出',target:'先触止盈',open:'观察未结束',pending:'等待到达'};
+ $('stamp').textContent=dt(t)+' 收盘 · 15 分钟线';
+ $('flag').textContent='B13 · 历史模拟';
+ $('title').innerHTML=(s?'<span class="'+(s>0?'up':'down')+'">'+(s>0?'报多':'报空')+'</span>':'未提醒')+' · '+(shown||!s?words[state]:'仅看发信时');
+ $('status').textContent='区间 '+px(lo)+' – '+px(hi)+' USDT';
+ const a=i-13,k=D.bars.slice(a,shown?i+17:i+1).map(q=>q.map(n=>n/10)),marks=[[13,'判断',k[13][3],gold]];
+ if(shown&&entry)marks.push([13+5/15,'',entry,blue]);
+ if(shown&&end)marks.push([13+(end-t)/(15*M),'退出',exit,net>0?green:red]);
+ plot(k,marks,[lo,hi],j=>D.start+(a+j)*15*M,false);
+ $('figures').innerHTML=cell('模拟入场',shown?entry:null)+cell('止损价',shown?stop:null)+cell('目标价',shown?target:null);
+ let note='多分 '+u.toFixed(3)+'，空分 '+d.toFixed(3)+'，门槛 '+cut.toFixed(3)+'。';
+ if(shown&&entry){
+  note=hm(t+5*M)+' 入场。'+(side===0?'可见窗口内未破。':side===2?'同根双破。':'先'+(side===1?'上破':'下破')+'，提前下界 '+lead+' 分钟。');
+  if(end)note+=hm(end)+' 所在五分钟线退出，费后 '+percent(net)+'。';
+  note+=strict==null?'未满完整观察期。':strict?'符合严格提前条件。':'未满足严格提前条件。';
+ }else if(shown&&state==='weak'&&dt(t)==='12-31 05:15')note+='下一根已上破，这次漏报。';
+ $('note').textContent=note;
+ $('mid').textContent=mode==='screen'?'逐根 · 15 分钟':'逐条 · 模拟提醒';
+ $('stats').innerHTML='<h2>90 天检验 · 未通过</h2><p>'+(ok?'284 次提醒，265 次模拟入场，44 次严格成功，130 次止损。每次入场费后平均 −0.142%。':'291 次提醒，271 次模拟入场，50 次严格成功，122 次止损。每次入场费后平均 −0.109%。')+'</p><p>蓝框为判断时的盘整区间，金线为判断时刻，蓝点为模拟入场。分数不代表胜率。截图附近为两所同期行情，未核实截图的合约来源。</p>';
+}
+for(const id of ['screen','all','turn'])$(id).onclick=()=>{mode=id;configure()};
+$('prev').onclick=()=>{if(mode==='screen')$('filter').value='3';pos=(pos+items.length-1)%items.length;draw()};$('next').onclick=()=>{if(mode==='screen')$('filter').value='3';pos=(pos+1)%items.length;draw()};
+$('venue').onchange=reset;$('filter').onchange=reset;$('reveal').onclick=()=>{shown=!shown;draw()};window.onresize=draw;
+configure();
+</script></html>
