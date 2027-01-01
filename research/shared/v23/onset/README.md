@@ -68,3 +68,5 @@ python3 -B paths.py "$out"
 for f in results/*; do cmp "$f" "$out/$(basename "$f")" || exit 1; done
 python3 -B check_score.py
 ```
+
+[匿名重算与计价复核](audit/README.md)对照已推送的结果版 abc3753。预测、重训参数、逐笔与统计结果重跑均逐字节一致。独立重算范围及未运行项见复核说明。共享分支原基线 e2fc816，限制为研究回放，无网站或账户改动。
