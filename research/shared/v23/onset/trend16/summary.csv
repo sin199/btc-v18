@@ -1,0 +1,3 @@
+sample,first_pivot,last_pivot,zero_pivot_slots,all_signals,eligible,boundary,zero_volume,events,early_correct,early_wrong,missed,follow_correct,follow_wrong,unmatched,precision,recall,up_events,up_correct,down_events,down_correct
+history,2022-01-01T06:05Z,2025-12-14T23:00Z,2332,133,129,0,4,1912,18,37,1857,18,15,41,0.139535,0.009414,970,9,942,9
+reference,2026-01-18T14:05Z,2026-12-14T23:00Z,0,27,27,0,0,401,1,7,393,5,3,11,0.037037,0.002494,186,0,215,1
