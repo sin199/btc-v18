@@ -44,3 +44,7 @@ python3 -B evaluate.py "$out"
 for f in results/*; do cmp "$f" "$out/$(basename "$f")" || exit 1; done
 python3 -B check_results.py
 ```
+
+### 复核范围
+
+对照已推送的 0a48833。独立复核者只收到匿名五分钟主档方向、时点、区间和原始行情位置，用整数价格重算 [3,462 条记录](audit/audit.csv)。边界、盘整结构、冷却、过期、止损止盈或超时、首次破位方向、提前量、严格命中和 30 分钟判向全部一致。四个方法有共用时点，不能累加成样本。用 `python3 -B audit/verify.py "$(mktemp -d)"` 对照。主程序另已重训、重算，结果逐字节一致。匿名复核不覆盖模型训练、T+2、具体资金扣费、截图示例或前瞻推送。
