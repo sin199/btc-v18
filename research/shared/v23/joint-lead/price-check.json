@@ -1,0 +1,35 @@
+{
+  "calls_sha256": "5521053d73410c4d3b6ff8b38fe77b8a072ad3bb98e058f2be4bb7500519d516",
+  "count_minutes": 1578240,
+  "count_mismatches": 239,
+  "dual_rows": 27,
+  "dual_sha256": "dd3a617558e49ee3e52285ab67de7c8ed695c60a70301690b0be8b956acdc436",
+  "event_count": 990,
+  "max_absolute_error_bp": {
+    "funding": 2.220446049250313e-16,
+    "gross": 2.842170943040401e-14,
+    "net14": 2.842170943040401e-14,
+    "net30": 2.842170943040401e-14
+  },
+  "missing_pairs": 2,
+  "path_rows": 12502,
+  "paths_sha256": "3b3992d2a026d706b9be99952e3e2b91087a837543fd9d37cf4088dc46181eba",
+  "selections": {
+    "A": 670,
+    "D": 711,
+    "F": 711,
+    "G": 711,
+    "J": 711,
+    "M": 657,
+    "O": 711,
+    "P": 699,
+    "S": 670
+  },
+  "sources": 4,
+  "test_count_mismatches": 144,
+  "test_waves": 10314,
+  "tolerance_bp": 1e-08,
+  "verified": true,
+  "wave_rows": 54,
+  "waves_sha256": "3a25aa6f43b33ba0648b4498f6c1ec4630352d0716664139bba89bee7737f2ca"
+}
