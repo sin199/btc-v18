@@ -43,3 +43,7 @@ python3 -B report.py "$work/result"
 python3 -B ceiling.py "$work/result/ceiling.csv"
 diff -qr results "$work/result"
 ```
+
+## 独立复核
+
+结果提交 788ac1170c279aa31f6207208b3e7e3b2910856d。复核者只拿匿名票和两所一分钟原始收盘表，经十进制买卖现金流独立计算。解盲后 a、b、c、d 分别为 S、C、W、J。运行 `python3 -B review/check.py` 重建匿名票，逐字节比较[独立表](review/recount.csv)，再与汇总的 48 个同点组合比对。覆盖、新增、少发、命中、改对、改错和两档净值全部一致。重跑 306 个逐时点、逐所、逐期限判断及 612 行两档延迟定价，输出复现。复核没有替代特征来源、手机可达性或独立多日实测。
