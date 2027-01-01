@@ -1,0 +1,12 @@
+{
+  "bn-merged-5m.csv.gz": "cc10cfd28f7a0e027932d0acdb5c3bb30234d205f4eda11a6ae6cdb4782063cd",
+  "bn-new-1m.csv.gz": "4b5ecadbdda70542c1210e243cd520f505b4c32f1bbced0b224888930bc040ba",
+  "bn-new-5m.csv.gz": "626165f9b83e5f503de988e0d0673da3da63c14be75adb4191246481686136e5",
+  "bn-raw.json.gz": "9850eb002215da0ccabda000e8cd80f3d114bc03935b294f3ffe30927166a1b0",
+  "committed-warmup:bn": "5822add517039c415d77dbdec3d5145e0265de03634cdeb4be47041bc771a91a",
+  "committed-warmup:okx": "058f81e98b51631d1d5ee7a1b9dc49b8d0a93e05539d8fbd6e5111e6b4f9a989",
+  "okx-merged-5m.csv.gz": "d39c90190fd699e72ed08445989087a9fe8af0a26e32ae401c19947f0a979625",
+  "okx-new-1m.csv.gz": "df474f30f68edf224d89e38f0650e65a7ae986697268e8942015da1d2cf9ac03",
+  "okx-new-5m.csv.gz": "ec896beddb5c31e09f696634f384c428821acd1b4e7584eea1c77999cc300e5b",
+  "okx-raw.json.gz": "be06239a557605626464a137c2c7d1d9d55e5de66878eb971a607ed569468055"
+}
