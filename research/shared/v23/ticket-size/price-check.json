@@ -1,0 +1,37 @@
+{
+  "baseline_subset_sha256": "5462e090c504efe8e3593cee82210888e070d3a654241ab53b008e4111f5ba4f",
+  "calls_sha256": "dd5587bc80a05a06b3988b4c534f6140ce7cbd0f007aab2777e09589887141a4",
+  "count_minutes": 1578240,
+  "count_mismatches": 239,
+  "event_count": 869,
+  "lc06_sha256": "d21e11a848fe52204aeadbdf6dfe0a7b3075e0e3ab70a4398b0329afcd7c77c0",
+  "max_absolute_error_bp": {
+    "funding": 2.220446049250313e-16,
+    "gross": 1.4210854715202004e-14,
+    "net14": 2.842170943040401e-14,
+    "net30": 2.842170943040401e-14
+  },
+  "missing_pairs": 0,
+  "path_rows": 10934,
+  "paths_sha256": "d8a0616a7d7518d012882f31088de095e234101df49a988e2f6a22968f29fa2c",
+  "selections": {
+    "A": 497,
+    "D": 497,
+    "F": 497,
+    "G": 497,
+    "J": 497,
+    "N": 497,
+    "P": 497,
+    "R": 497,
+    "S": 497,
+    "U": 497,
+    "V": 497
+  },
+  "sources": 4,
+  "test_count_mismatches": 117,
+  "test_waves": 7527,
+  "tolerance_bp": 1e-08,
+  "verified": true,
+  "wave_rows": 66,
+  "waves_sha256": "1412552c58fc4a73379384749d867301adb7cf45af26ad627964b85191c5a5c4"
+}

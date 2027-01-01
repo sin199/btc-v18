@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "inputs_verified": 3,
+  "count_minutes_checked": 1578240,
+  "count_disagreements": 239,
+  "grid": 315641,
+  "eligible": 63542,
+  "retained": 18334,
+  "lc05_sha256": "68c295a6bdd7e64565ecd46d2540afc15f4f0da2b3a1934516e3e1fd09059cad",
+  "lc06_sha256": "d21e11a848fe52204aeadbdf6dfe0a7b3075e0e3ab70a4398b0329afcd7c77c0",
+  "clock_verified": 12135,
+  "lc06_clock_verified": 670,
+  "warmup": 173,
+  "train_by_direction": {
+    "6": {
+      "-1": 1304,
+      "1": 1669
+    },
+    "7": {
+      "-1": 1424,
+      "1": 1550
+    },
+    "8": {
+      "-1": 1489,
+      "1": 1448
+    },
+    "9": {
+      "-1": 1490,
+      "1": 1373
+    },
+    "10": {
+      "-1": 1440,
+      "1": 1467
+    },
+    "11": {
+      "-1": 1486,
+      "1": 1455
+    }
+  },
+  "fallback": 0,
+  "lc07_sha256": "dd5587bc80a05a06b3988b4c534f6140ce7cbd0f007aab2777e09589887141a4",
+  "rows": 497,
+  "max_abs_error": {
+    "p_score": 0.0,
+    "n_score": 0.0
+  },
+  "mismatches": {
+    "t": 0,
+    "block": 0,
+    "H": 0,
+    "L": 0,
+    "e": 0,
+    "A": 0,
+    "D": 0,
+    "F": 0,
+    "G": 0,
+    "U": 0,
+    "V": 0,
+    "S": 0,
+    "P": 0,
+    "N": 0,
+    "J": 0,
+    "R": 0,
+    "p_score": 0,
+    "n_score": 0,
+    "fallback": 0
+  }
+}

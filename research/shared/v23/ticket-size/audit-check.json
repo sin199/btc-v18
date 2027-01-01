@@ -1,0 +1,170 @@
+{
+  "passed": true,
+  "inputs_verified": 3,
+  "grid": 315641,
+  "eligible": 63542,
+  "retained": 18334,
+  "lc05_sha256": "68c295a6bdd7e64565ecd46d2540afc15f4f0da2b3a1934516e3e1fd09059cad",
+  "lc06_sha256": "d21e11a848fe52204aeadbdf6dfe0a7b3075e0e3ab70a4398b0329afcd7c77c0",
+  "clock_verified": 12135,
+  "lc06_clock_verified": 670,
+  "warmup": 173,
+  "affected_candidates": [
+    {
+      "t": 1733215500000,
+      "first_ms": 1733212920000,
+      "last_ms": 1733212920000,
+      "minutes": 1,
+      "bar_count_sum": 1318,
+      "archive_count_sum": 1409,
+      "training_blocks": [
+        6
+      ]
+    },
+    {
+      "t": 1735047900000,
+      "first_ms": 1735047720000,
+      "last_ms": 1735047720000,
+      "minutes": 1,
+      "bar_count_sum": 3119,
+      "archive_count_sum": 3318,
+      "training_blocks": [
+        6
+      ]
+    },
+    {
+      "t": 1760140500000,
+      "first_ms": 1760136600000,
+      "last_ms": 1760140440000,
+      "minutes": 65,
+      "bar_count_sum": 639304,
+      "archive_count_sum": 135050,
+      "training_blocks": []
+    }
+  ],
+  "unique_minutes": 67,
+  "affected_issued": 0,
+  "training": [
+    {
+      "block": 6,
+      "a": -1,
+      "before": 1304,
+      "after": 1303
+    },
+    {
+      "block": 6,
+      "a": 1,
+      "before": 1669,
+      "after": 1668
+    },
+    {
+      "block": 7,
+      "a": -1,
+      "before": 1424,
+      "after": 1424
+    },
+    {
+      "block": 7,
+      "a": 1,
+      "before": 1550,
+      "after": 1550
+    },
+    {
+      "block": 8,
+      "a": -1,
+      "before": 1489,
+      "after": 1489
+    },
+    {
+      "block": 8,
+      "a": 1,
+      "before": 1448,
+      "after": 1448
+    },
+    {
+      "block": 9,
+      "a": -1,
+      "before": 1490,
+      "after": 1490
+    },
+    {
+      "block": 9,
+      "a": 1,
+      "before": 1373,
+      "after": 1373
+    },
+    {
+      "block": 10,
+      "a": -1,
+      "before": 1440,
+      "after": 1440
+    },
+    {
+      "block": 10,
+      "a": 1,
+      "before": 1467,
+      "after": 1467
+    },
+    {
+      "block": 11,
+      "a": -1,
+      "before": 1486,
+      "after": 1486
+    },
+    {
+      "block": 11,
+      "a": 1,
+      "before": 1455,
+      "after": 1455
+    }
+  ],
+  "training_rows_excluded": 2,
+  "lc07_sha256": "dd5587bc80a05a06b3988b4c534f6140ce7cbd0f007aab2777e09589887141a4",
+  "rows": 497,
+  "max_abs_error": {
+    "p_score": 0.0,
+    "n_score": 0.0
+  },
+  "mismatches": {
+    "t": 0,
+    "block": 0,
+    "H": 0,
+    "L": 0,
+    "e": 0,
+    "A": 0,
+    "D": 0,
+    "F": 0,
+    "G": 0,
+    "U": 0,
+    "V": 0,
+    "S": 0,
+    "P": 0,
+    "N": 0,
+    "J": 0,
+    "R": 0,
+    "p_score": 0,
+    "n_score": 0,
+    "fallback": 0
+  },
+  "audit_sha256": "d8dbc8f48873b2ee283b273c9e8f9eb98d8e7d9768cf21b64e0090bebc424357",
+  "audit_rows": 497,
+  "audit_mismatches": {
+    "t": 0,
+    "p_score": 0,
+    "n_score": 0,
+    "P": 0,
+    "N": 0,
+    "J": 0,
+    "R": 0
+  },
+  "max_abs_score_change": {
+    "p_score": 0.0049592283,
+    "n_score": 0.00697733
+  },
+  "changed_sides": {
+    "P": 0,
+    "N": 0,
+    "J": 0,
+    "R": 0
+  }
+}

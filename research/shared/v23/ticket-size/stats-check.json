@@ -1,0 +1,125 @@
+{
+  "ok": true,
+  "calls": 497,
+  "fallback": 0,
+  "paths": 10934,
+  "summary": {
+    "rows": 66,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "ready_hits",
+      "missing",
+      "events"
+    ],
+    "max_abs_bp_error": 7.105427357601002e-15
+  },
+  "recent": {
+    "rows": 66,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "ready_hits",
+      "missing",
+      "events"
+    ],
+    "max_abs_bp_error": 7.105427357601002e-15
+  },
+  "month": {
+    "rows": 396,
+    "counts": [
+      "n",
+      "hits",
+      "strict",
+      "use",
+      "ready",
+      "both",
+      "joint",
+      "fresh",
+      "inside",
+      "ready_hits",
+      "missing",
+      "events",
+      "longs"
+    ],
+    "max_abs_bp_error": 1.4210854715202004e-14
+  },
+  "flips": {
+    "rows": 72
+  },
+  "intervals": {
+    "rows": 44,
+    "days": 548,
+    "replicates": 10000,
+    "max_abs_error": 0.0,
+    "empty_draws_by_contrast": {}
+  },
+  "conditional": {
+    "rows": 4,
+    "max_abs_error": 0.0,
+    "recomputed": [
+      {
+        "model": "N",
+        "lag": 2,
+        "n": 359,
+        "groups": 65,
+        "mixed_n": 165,
+        "mixed_flips": 28,
+        "flips": 35,
+        "corrected": 20,
+        "expected": 18.8721645021645,
+        "tail": 0.3952596491523219
+      },
+      {
+        "model": "P",
+        "lag": 2,
+        "n": 359,
+        "groups": 65,
+        "mixed_n": 73,
+        "mixed_flips": 17,
+        "flips": 28,
+        "corrected": 15,
+        "expected": 12.735064935064935,
+        "tail": 0.16214546680436268
+      },
+      {
+        "model": "N",
+        "lag": 5,
+        "n": 359,
+        "groups": 65,
+        "mixed_n": 165,
+        "mixed_flips": 28,
+        "flips": 35,
+        "corrected": 18,
+        "expected": 16.423982683982683,
+        "tail": 0.31406865769932696
+      },
+      {
+        "model": "P",
+        "lag": 5,
+        "n": 359,
+        "groups": 65,
+        "mixed_n": 73,
+        "mixed_flips": 17,
+        "flips": 28,
+        "corrected": 13,
+        "expected": 11.137662337662338,
+        "tail": 0.1924493314973864
+      }
+    ]
+  }
+}
