@@ -6,6 +6,7 @@ import {loadD6, predictD6} from "./d6.mjs";
 import {loadLocal, predictLocal} from "./local.mjs";
 import {contextFor, guardLocal, invalidated} from "./guard.mjs";
 import {createTracker} from "./trend.mjs?v=t9";
+import {confidenceReference} from "./confidence-data.mjs?v=c1";
 import {createLedger, fresh, summarize, horizons, step, issueWindow, grace} from "./ledger.mjs?v=risk1";
 import {review} from "./review.mjs?v=timing1";
 import {createStorage} from "./storage.mjs";
@@ -437,6 +438,44 @@ function usableQuote(issue,now) {
     q.trade_id>a.trade_id && q.t>=a.t && (q.t>=issue.firstVisibleAt || !issue.firstVisibleAt);
 }
 
+function confidenceRate(hits,count) {
+  return (100*hits/count).toFixed(1)+"%";
+}
+
+function drawConfidence(h, i, side) {
+  const rate = $("confidence-"+h), detail = $("confidence-evidence-"+h);
+  const format = row => confidenceRate(row.hits,row.n)+"（"+row.hits+" / "+row.n+"）";
+  const source = side ? confidenceReference[venue]?.[h]?.[side] : null;
+  const recent = source?.recent;
+  const enough = recent && recent.n>=100 && recent.days>=10 &&
+    Number.isFinite(recent.low) && Number.isFinite(recent.high);
+  rate.hidden = !side;
+  detail.hidden = !side;
+  if (!side) {
+    rate.textContent = "";
+    detail.textContent = "";
+    return;
+  }
+  if (!enough) {
+    rate.textContent = "历史样本不足";
+    detail.textContent = h+" 分钟"+directionName(side)+" · 样本不足";
+    return;
+  }
+  const label = "历史 "+confidenceRate(recent.hits,recent.n);
+  if (rate.textContent!==label) rate.textContent=label;
+  const local = audit?.venue===venue ?
+    audit.horizons[i].receipts.spaced[side>0?"long":"short"] : null;
+  const live = local?.verified ?
+    local.correct+" / "+local.verified+" 已判对"+(local.missing ? " · 缺测 "+local.missing : "") :
+    "暂无已核验结果";
+  const lower = confidenceRate(recent.low,1), upper = confidenceRate(recent.high,1);
+  const reference = source["90d"];
+  const text = h+" 分钟"+directionName(side)+" · 近期 "+format(recent)+
+    "，95% 区间 "+lower+"–"+upper+"。90 天 "+format(reference)+"。"+
+    "近期非重叠 "+recent.spacedHits+" / "+recent.spaced+"。本机 "+live+"。";
+  if (detail.textContent!==text) detail.textContent=text;
+}
+
 function drawDirections(group = shownDirection) {
   const now = clock(), slot = Math.floor(now/step)*step;
   if (group?.bar !== slot) group = null;
@@ -465,7 +504,7 @@ function drawDirections(group = shownDirection) {
     idle = "计算中"; reason = "确认收盘"; note = "正在核对本根已收盘行情与三个期限的模型。";
   }
   const cleared = [];
-  let paused = false, held = false;
+  let paused = false, held = false, hasConfidence = false;
   for (let i=0;i<horizons.length;i++) {
     const h = horizons[i], call = group?.calls[i];
     const revoked = call?.shown && withdrawn(group,call);
@@ -493,6 +532,8 @@ function drawDirections(group = shownDirection) {
             side === call.direction ? "局部 + D1" : "局部 + D6") : "两版同向";
       }
     }
+    drawConfidence(h,i,side);
+    hasConfidence ||= Boolean(side);
     const limit = side ? (side>0?"≤ ":"≥ ")+amount(directionStop(group,side)) :
       revoked?.trade ? amount(revoked.trade.price)+" 撤" : "";
     for (const [prefix,value] of [["why-",detail],["limit-",limit],["dir-",caption],["dock-",caption]]) {
@@ -501,6 +542,7 @@ function drawDirections(group = shownDirection) {
       if (prefix==="dir-" || prefix==="dock-") node.className = side===1 ? "up" : side===-1 ? "down" : "watch";
     }
   }
+  $("confidence-empty").hidden = hasConfidence;
   $("dir-time").textContent = registered ? "首次可见 "+preciseDate.format(group.firstVisibleAt) :
     group ? "正在记录首显" : late ? "本根无首显记录" : "尚未登记";
   $("dir-base").textContent = group?.quote ? "起价 "+amount(group.quote.price)+" · #"+group.quote.trade_id : "";

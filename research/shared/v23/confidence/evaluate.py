@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 from lock import KEY, HERE, np, pd, STEP
+sys.path.insert(0, str(HERE.parent))
 from engine import amount
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
@@ -15,7 +16,7 @@ X = ['side','d1','d6','l1','quarter','hour']
 
 def prices(features):
     old = pd.read_csv(HERE.parent/'t9'/'results'/'ledger.csv.gz',
-        usecols=[*KEY,'delay','g2','w','actual','entry','exit_px','reason','w_net14','w_net30'])
+        usecols=[*KEY,'delay','g2','w','actual','entry','exit_px','reason','w_net14','w_net30'],low_memory=False)
     old = old[old.delay.isin([2,5])]
     merged = features[features.period!='fresh'].merge(old,on=KEY+['g2','w'],validate='one_to_many')
     assert len(merged)==2*181176-4169*6

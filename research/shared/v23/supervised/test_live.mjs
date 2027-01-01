@@ -113,6 +113,7 @@ async function simulate({visible=true, dockFits=true, storage=memory(), tapNow=b
     './model.mjs':{latest:()=>currentEntry},
     './direction.mjs':{loadDirection:async()=>{if (cannotReadDirection) throw Error('测试方向权重缺失'); return {};},
       direction:()=>({...currentDirection})},
+    './confidence-data.mjs?v=c1':await import('../confidence/results/confidence-data.mjs'),
     './trend.mjs?v=t9':await import('../t9/trend.mjs'),
     './guard.mjs':await import('./live/guard.mjs'),
     './local.mjs':{loadLocal:async()=>({}),
@@ -859,3 +860,36 @@ const earlier=await simulate({...riskOptions,storage:memory(),tapeByVenue:afterE
 assert.equal(earlier.db.find('okx',bar).guard.protection,undefined);
 assert.notEqual(earlier.text('paper-action'),'方向冲突 · 暂缓');
 console.log('PASS captured failed rebound, both cards, price hold, old receipts, reload and expiry');
+
+const confidenceView=await simulate({...priceCase,storage:memory()});
+const confidenceIssue=confidenceView.db.find('okx',bar);
+assert.equal(confidenceView.text('confidence-30'),'历史 56.6%');
+assert.match(confidenceView.text('confidence-evidence-30'),
+  /673 \/ 1189.*55.0%–58.2%.*4216 \/ 8266.*164 \/ 290.*本机 暂无/);
+assert.equal(confidenceView.hidden('confidence-empty'),true);
+assert.equal(confidenceView.hidden('confidence-30'),false);
+assert.equal(restored.hidden('confidence-30'),true);
+assert.equal(restored.hidden('confidence-empty'),false);
+
+confidenceView.now(before+11_000);
+confidenceView.fail();
+await confidenceView.api.pollQuote();
+assert.equal(confidenceView.hidden('confidence-30'),true);
+confidenceView.recover();
+confidenceView.now(before+13_000);
+await confidenceView.api.pollQuote();
+assert.equal(confidenceView.text('confidence-30'),'历史 56.6%');
+assert.deepEqual(confidenceView.db.find('okx',bar),confidenceIssue);
+
+confidenceView.setDirection({...original,venue:'bn'});
+confidenceView.setEntry({...idleEntry,venue:'bn'});
+confidenceView.switchVenue();
+await flushFrames();
+assert.equal(confidenceView.text('confidence-30'),'历史 56.8%');
+assert.match(confidenceView.text('confidence-evidence-30'),/674 \/ 1186/);
+confidenceView.now(before+16_000);
+confidenceView.price(50880);
+await confidenceView.api.pollQuote();
+assert.equal(confidenceView.hidden('confidence-30'),true);
+assert.equal(confidenceView.hidden('confidence-evidence-30'),true);
+console.log('PASS historical confidence cohort, interval, withheld, expiry, rebinding and original first display');

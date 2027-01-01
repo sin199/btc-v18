@@ -36,6 +36,7 @@ def build(destination, *, direction=False):
     assets = [(HERE / "live" / name, name) for name in STATIC]
     assets += [
         (HERE.parent / "t9" / "trend.mjs", "trend.mjs"),
+        (HERE.parent / "confidence" / "results" / "confidence-data.mjs", "confidence-data.mjs"),
         (HERE / "frozen" / "bn.json", "bn.json"),
         (HERE / "frozen" / "okx.json", "okx.json"),
         (HERE.parent / "forward" / "weights" / "bn.json", "d1-bn.json"),

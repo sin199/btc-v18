@@ -251,3 +251,10 @@ body:has(.direction-dock:not([hidden])) main { padding-bottom:calc(114px + env(s
 }
 
 #dir-note.risk-note { color:#ffd08a; background:#302a20; border-radius:8px; padding:8px 10px; }
+
+.confidence-rate { display:block; font-size:.82rem; color:#b5c9e1; margin-top:5px; font-variant-numeric:tabular-nums }
+.confidence-detail { margin-top:10px; border-top:1px solid #36506a; padding-top:8px; color:#c3d3e6; font-size:.88rem }
+.confidence-detail summary { cursor:pointer; min-height:32px; color:#c4def7 }
+.confidence-detail p,.confidence-detail ul { margin:7px 0; line-height:1.55 }
+.confidence-detail ul { padding-inline-start:19px }
+.confidence-detail li+li { margin-top:8px }

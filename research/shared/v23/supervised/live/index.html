@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a111b">
 <title>V23 · BTC 永续信号与交易计划</title>
 <meta name="description" content="查看 BTC 永续实时方向、条件入场、交易计划与模拟费后账本。">
-<link rel="stylesheet" href="./style.css?v=risk1">
+<link rel="stylesheet" href="./style.css?v=conf1">
 </head>
 <body>
 <main>
@@ -42,13 +42,24 @@
   <section class="panel forecast" aria-labelledby="forecast-heading">
     <div class="row"><h2 id="forecast-heading">未来方向</h2><span class="tag">G2 · 冲突保护</span></div>
     <div id="directions" role="group" aria-label="各期限方向" aria-live="polite">
-      <div><h3>30 分钟</h3><strong id="dir-30">连接中</strong><span id="why-30" class="why">读取行情</span><span class="limit" id="limit-30"></span></div>
-      <div><h3>45 分钟</h3><strong id="dir-45">连接中</strong><span id="why-45" class="why">读取行情</span><span class="limit" id="limit-45"></span></div>
-      <div><h3>60 分钟</h3><strong id="dir-60">连接中</strong><span id="why-60" class="why">读取行情</span><span class="limit" id="limit-60"></span></div>
+      <div><h3>30 分钟</h3><strong id="dir-30">连接中</strong><span id="why-30" class="why">读取行情</span><span class="limit" id="limit-30"></span><span class="confidence-rate" id="confidence-30" hidden></span></div>
+      <div><h3>45 分钟</h3><strong id="dir-45">连接中</strong><span id="why-45" class="why">读取行情</span><span class="limit" id="limit-45"></span><span class="confidence-rate" id="confidence-45" hidden></span></div>
+      <div><h3>60 分钟</h3><strong id="dir-60">连接中</strong><span id="why-60" class="why">读取行情</span><span class="limit" id="limit-60"></span><span class="confidence-rate" id="confidence-60" hidden></span></div>
     </div>
     <div class="row times"><span id="dir-time">等待首次可见记录</span><span id="dir-base"></span></div>
     <p id="dir-next" class="dim"></p>
     <p id="dir-note" class="dim">方向与已确认价格结构相反时暂缓。</p>
+    <details class="confidence-detail">
+      <summary>置信度依据 · 样本与区间</summary>
+      <p id="confidence-empty">等待有效方向。本轮暂无可展示的历史命中率。</p>
+      <p>同所、同期限、同多空的回放。近期为 2026 年 12 月 17–31 日，90 天为 9 月 17 日至 12 月 15 日（UTC）。收盘后 5 分钟取价，再起算完整期限。</p>
+      <ul>
+        <li id="confidence-evidence-30" hidden></li>
+        <li id="confidence-evidence-45" hidden></li>
+        <li id="confidence-evidence-60" hidden></li>
+      </ul>
+      <p>区间按日期分块估计。历史命中率用于对照。本机按真实首显起算，使用间隔至少 60 分钟的记录。目前无通过验证的高置信档。</p>
+    </details>
   </section>
 
   <section class="panel paper-plan" aria-labelledby="paper-heading">
@@ -281,6 +292,6 @@
   <div><span>60 分钟</span><strong id="dock-60">连接中</strong></div>
   <small id="dock-status"></small>
 </aside>
-<script type="module" src="./app.mjs?v=risk1"></script>
+<script type="module" src="./app.mjs?v=conf1"></script>
 </body>
 </html>
