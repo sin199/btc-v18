@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "checked_rows": 8,
+  "rows": [
+    {
+      "score": "P",
+      "scope": "short",
+      "floor": 360,
+      "n": 495,
+      "hits": 259,
+      "rate": "259/495",
+      "upper": "101/192"
+    },
+    {
+      "score": "P",
+      "scope": "short",
+      "floor": 497,
+      "n": 497,
+      "hits": 260,
+      "rate": "260/497",
+      "upper": "261/497"
+    },
+    {
+      "score": "P",
+      "scope": "both",
+      "floor": 360,
+      "n": 406,
+      "hits": 217,
+      "rate": "31/58",
+      "upper": "433/810"
+    },
+    {
+      "score": "P",
+      "scope": "both",
+      "floor": 497,
+      "n": 497,
+      "hits": 262,
+      "rate": "262/497",
+      "upper": "263/497"
+    },
+    {
+      "score": "N",
+      "scope": "short",
+      "floor": 360,
+      "n": 450,
+      "hits": 239,
+      "rate": "239/450",
+      "upper": "509/954"
+    },
+    {
+      "score": "N",
+      "scope": "short",
+      "floor": 497,
+      "n": 497,
+      "hits": 263,
+      "rate": "263/497",
+      "upper": "265/497"
+    },
+    {
+      "score": "N",
+      "scope": "both",
+      "floor": 360,
+      "n": 390,
+      "hits": 213,
+      "rate": "71/130",
+      "upper": "433/792"
+    },
+    {
+      "score": "N",
+      "scope": "both",
+      "floor": 497,
+      "n": 497,
+      "hits": 270,
+      "rate": "270/497",
+      "upper": "271/497"
+    }
+  ]
+}
