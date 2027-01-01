@@ -1,0 +1,34 @@
+{
+  "utc": "2026-12-21T04:03:47Z",
+  "pilot_only": true,
+  "checks": {
+    "book": {
+      "status": 200,
+      "sha256": "b6fe9db4b1f22e2d9863cea5eb58b219185ac363179b1ae854979a1fb5ed76f5",
+      "start_ns": 1797825827657191181,
+      "end_ns": 1797825827928867749,
+      "valid": true
+    },
+    "flow": {
+      "status": 200,
+      "sha256": "b86f192b49ed0210b262029c04507d2e68f0e5dbc9c5eec68540fe85c04dfd15",
+      "start_ns": 1797825828179072842,
+      "end_ns": 1797825828439035390,
+      "valid": true
+    },
+    "oi": {
+      "status": 200,
+      "sha256": "280ac5fa11012c92371bfdc2b6604da05658b0aa15c727dee516e6feecc538a7",
+      "start_ns": 1797825828689304130,
+      "end_ns": 1797825828956369400,
+      "valid": true
+    },
+    "index": {
+      "status": 200,
+      "sha256": "9e3cbe30955bc630cc13b296292ba5c5d9297eb1baa7856024d2a5035d2ee33d",
+      "start_ns": 1797825829206557485,
+      "end_ns": 1797825829436044412,
+      "valid": true
+    }
+  }
+}
