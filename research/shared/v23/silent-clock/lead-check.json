@@ -1,0 +1,18 @@
+{
+  "calls_sha256": "35c2afe884c10f26e2f05442237082582dcd78c1dfb0e49af6a2a52890b49c43",
+  "cooldown_checks": 12,
+  "cooldown_method": "prefix dynamic programming",
+  "hidden_waves": 491,
+  "history_sha256": "1f07fcab75be048e239158d54891fa56e0f2a2e63af33b1d4c5ecd0d17c5178d",
+  "invalid_entries": 2,
+  "paths": 84780,
+  "raw_candidates": 42390,
+  "reach_rows": 6,
+  "reach_sha256": "6ca0a2d37136e8f5654803478a74d4da7551818f134a2693135014cae9d67748",
+  "realized_rows": 18,
+  "realized_sha256": "22ab3c045655e64c27d1985550984f02c9ea5ce3545d2202c6116d0236952868",
+  "separate_lag_false_positives_old_right": 0,
+  "test_waves": 10314,
+  "verified": true,
+  "wave_flags_sha256": "db59ba834d2353b9d7acb7b21c5d99ef20ecff86cd3fe477c82c8644afd8bf1e"
+}
