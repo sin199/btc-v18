@@ -37,6 +37,10 @@ jobs:
             /research/shared/v23/workflow/
             /research/shared/v23/supervised/live/
             /research/shared/v23/supervised/test_*.mjs
+            /research/shared/v23/t9/trend.mjs
+            /research/shared/v23/confidence/results/confidence-data.mjs
+            /research/shared/v23/d8/flow/inputs/bn.csv.gz
+            /research/shared/v23/d8/flow/inputs/okx.csv.gz
       - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
         with:
           python-version: "3.12"
