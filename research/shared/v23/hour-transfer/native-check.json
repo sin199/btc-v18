@@ -1,0 +1,24 @@
+{
+  "verified": true,
+  "fit": {
+    "models": 48,
+    "hours": 17520,
+    "total_train": 206105,
+    "excluded": 103,
+    "calls": 614,
+    "gradient_max": 1.0961526825115087e-12,
+    "max_rounded_score_error": 1.000000006412538e-09
+  },
+  "price_pairs": 52608,
+  "tables": {
+    "summary": 24,
+    "recent": 24,
+    "monthly": 192,
+    "waves": 24,
+    "switch": 4,
+    "intervals": {
+      "rows": 8,
+      "max_abs_error": 0.0
+    }
+  }
+}
