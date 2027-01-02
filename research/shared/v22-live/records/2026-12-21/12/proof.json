@@ -1,0 +1,11 @@
+{
+  "commit": "65ed3b0f409184515cba965716fd8080b280d7ca",
+  "event": {
+    "activity_type": "push",
+    "after": "65ed3b0f409184515cba965716fd8080b280d7ca",
+    "before": "9bd2690f206d53e91b5873f7dc93fb6a85c3cc2a",
+    "id": 55760101543,
+    "ref": "refs/heads/research/v22-live-25c8726",
+    "timestamp": "2026-12-21T12:00:17Z"
+  }
+}
