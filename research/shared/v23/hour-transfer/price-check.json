@@ -1,0 +1,35 @@
+{
+  "count_minutes": 1578240,
+  "count_mismatches": 239,
+  "max_abs_error_quotes": {
+    "funding_long": 2.220446049250313e-16,
+    "gross_long": 5.684341886080802e-14
+  },
+  "max_abs_error_summary": {
+    "accuracy": 0.0,
+    "funding": 6.938893903907228e-18,
+    "gross": 9.992007221626409e-16,
+    "net14": 3.552713678800501e-15,
+    "net30": 3.552713678800501e-15
+  },
+  "quote_rows": 37606,
+  "selections": {
+    "H": 17520,
+    "J": 711,
+    "K": 527,
+    "X": 716
+  },
+  "sha256": {
+    "locked.csv": "95be217a8cb9fe83d7aa8461f886ae64879d859e3b00f7df64c98a72c298c4f7",
+    "quotes.csv": "dfc01d30e671a2482a83a329ba326cca527ab4fcbb2b83838dc5136d8eb37066",
+    "summary.csv": "5369427347ce58bffec6314239a94a77528ea105d678f5d0b41762bca6f4eb91"
+  },
+  "sources": 3,
+  "summary_rows": 180,
+  "test_count_mismatches": 144,
+  "tolerance_bp": 1e-08,
+  "unique_missing_pairs": 10,
+  "unique_settlements": 204,
+  "unique_times": 18803,
+  "verified": true
+}

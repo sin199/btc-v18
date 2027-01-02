@@ -1,0 +1,37 @@
+{
+  "common_hours": 34386,
+  "max_error": 0.0,
+  "metric_rows": 16,
+  "pools": {
+    "H": 17520,
+    "J": 711,
+    "K": 527,
+    "X": 716
+  },
+  "sha256": {
+    "lc09_calls.csv": "5521053d73410c4d3b6ff8b38fe77b8a072ad3bb98e058f2be4bb7500519d516",
+    "lc10_calls.csv": "102d85f47e72a5009f1e6a966d0c720f1403111a3bb1fa5128a2827a93cfe34d",
+    "locked.csv": "95be217a8cb9fe83d7aa8461f886ae64879d859e3b00f7df64c98a72c298c4f7",
+    "oos_FX/Extra_trees_pred.parquet": "c128481671095f82a85133dfc5a284c6f4c87139b9ebdb44a9febaec61a7dbc3",
+    "oos_FX/Logit_L2_ridge_pred.parquet": "e4854b0039da072a75a44d04e2783bcada81149b83bb654b12564cfc6f42fc33",
+    "oos_expand/Extra_trees_pred.parquet": "8e4717e2fe67fb8932bf9b943479644278962a26145bf9cbc2484192f4027761",
+    "oos_expand/Logit_L2_ridge_pred.parquet": "50fc22c7628f8217488848f5f93ad2f277a507799e9e6b675ba99f971796e401",
+    "oos_h1/Extra_trees_pred.parquet": "ba8eea815fec99b02e59b73c68718b32e387fd81f8f943b870c586e5367d132f",
+    "oos_h1/Logit_L2_ridge_pred.parquet": "1b42ff733ee5d02b4bccf7ffba0d47259828def9727a43846a42762efd8e61d9",
+    "oos_h4/Extra_trees_pred.parquet": "8109bc1949913857d49b81751a5b94235a289169aac4feda7bd20a3d7c03eac3",
+    "oos_h4/Logit_L2_ridge_pred.parquet": "e087e628bbb36cdb831cd26c49e086414cf5535c625fdf34abaa39d491ac4d9e",
+    "paper.csv": "17a734981734224ed3871a3f25f11d68e14077edbc4ff2b0e8bdc64b137c1845",
+    "spot.npy": "a87f33dd432a12e550c2739701998c62538a8256a3bc747127d7338b83dd0608"
+  },
+  "spot_label_checks": {
+    "FX_ET": 17497,
+    "FX_L2": 17497,
+    "expand_ET": 17497,
+    "expand_L2": 17497,
+    "h1_ET": 17520,
+    "h1_L2": 17520,
+    "h4_ET": 17517,
+    "h4_L2": 17517
+  },
+  "verified": true
+}

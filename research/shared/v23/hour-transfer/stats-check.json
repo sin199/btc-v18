@@ -1,0 +1,27 @@
+{
+  "verified": true,
+  "paired_times": 18803,
+  "wave_count": 10314,
+  "locked_sha256": "95be217a8cb9fe83d7aa8461f886ae64879d859e3b00f7df64c98a72c298c4f7",
+  "quotes_sha256": "dfc01d30e671a2482a83a329ba326cca527ab4fcbb2b83838dc5136d8eb37066",
+  "pools": {
+    "H": 17520,
+    "J": 711,
+    "K": 527,
+    "X": 716
+  },
+  "days": 730,
+  "draws": 10000,
+  "switch": {
+    "rows": 48,
+    "max_abs_error": 0.0
+  },
+  "waves": {
+    "rows": 180,
+    "max_abs_error": 0.0
+  },
+  "intervals": {
+    "rows": 50,
+    "max_abs_error": 0.0
+  }
+}
