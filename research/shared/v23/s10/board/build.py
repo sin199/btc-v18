@@ -56,6 +56,7 @@ def samples():
 
 def build(dest):
     dest.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT/'onset/box/b14/dashboard/research.html',dest/'research.html')
     for file in ['style.css','app.mjs','index.html','view.mjs']:
         shutil.copyfile(HERE/file,dest/file)
     for name in ['direction','d6','local','model','guard','market']:

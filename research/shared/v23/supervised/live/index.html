@@ -20,6 +20,19 @@
   </div>
 </header>
 <div class="status"><span id="dot" aria-hidden="true"></span><span id="feed" role="status">正在读取已收盘行情</span><span class="zone">北京时间</span></div>
+<!-- research start -->
+<a id="research-b14" href="./research.html" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#122439;border:1px solid #36526e;border-radius:14px;padding:11px 14px;margin:10px 0 14px;color:#eff6ff;font:600 1rem/1.45 system-ui;text-decoration:none;gap:5px">
+<span>15 分钟突破研究 <span style="color:#9bc4ff">B14</span><span style="display:block;color:#ffcf89;font:normal .875rem/1.55 system-ui">未通过验证 · 实时信号沿用原版</span></span>
+<span style="color:#95c8ff;font-size:.94rem">查看复盘</span></a>
+<script>
+(()=>{const link=document.getElementById('research-b14');
+const sync=()=>{const bn=document.querySelector('[data-venue="bn"][aria-pressed="true"],#venues #bn[aria-pressed="true"]');link.href='./research.html?venue='+(bn?'bn':'okx')};
+link.addEventListener('click',sync);sync();
+const observer=new MutationObserver(sync);
+document.querySelectorAll('[data-venue],#venues button').forEach(n=>observer.observe(n,{attributes:true,attributeFilter:['aria-pressed']}))
+})();
+</script>
+<!-- research end -->
 <div class="workspace">
   <section class="panel ticker" aria-label="BTC 永续最新成交">
     <div class="row"><h2>最新成交</h2>

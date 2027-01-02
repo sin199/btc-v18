@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>V23 · BTC 盘整突破研究 B14</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091321">
+<style>
+:root{color-scheme:dark;--fg:#f2f6ff;--sub:#b4c4d8;--line:#2d4057;--up:#59e3be;--dn:#ff9297;--blue:#9ec9ff;--warm:#ffcf89;--bg:#091321}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#172b46,transparent 600px),var(--bg);color:var(--fg);font:1rem/1.52 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:20px clamp(12px,3.5vw,32px) 46px}h1,h2,h3,p{margin:0}h1{font-size:1.28rem}h2{font-size:1.125rem}h3{font-size:1rem}p{color:var(--sub);margin-top:8px}a{color:var(--blue);text-underline-offset:4px}small,.dim,summary{color:var(--sub);font-size:.89rem}.row,header,.switch,.brand{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{justify-content:flex-start}.row{flex-wrap:wrap}.coin{display:grid;place-items:center;color:#152130;background:#ffb246;border-radius:50%;width:42px;height:42px;font-size:1.8rem;font-weight:700;transform:rotate(12deg)}
+button{background:transparent;cursor:pointer;color:var(--sub);font:600 .92rem/1.35 system-ui;border:0;border-radius:10px;min-height:38px;padding:6px 12px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.switch{gap:2px;border:1px solid var(--line);background:#0a1524;padding:3px;border-radius:13px}button[aria-pressed=true]{background:#284366;color:#f2f8ff;box-shadow:inset 0 0 0 1px #456992}
+.banner{border:1px solid #5d513b;color:#ffda9f;background:#30281f;border-radius:13px;padding:10px 14px;margin:17px 0;font-size:.94rem}
+article{background:linear-gradient(150deg,#15263b,#101d2e);border-radius:20px;border:1px solid var(--line);padding:clamp(14px,2.6vw,22px);min-width:0}
+.layout{display:grid;gap:14px;grid-template-columns:1.13fr 1fr;align-items:start}
+.stack{display:grid;gap:14px;min-width:0}.label{padding:3px 9px;border:1px solid #415b7c;color:var(--blue);font-size:.875rem;border-radius:9px;background:#1b324d}
+.tabs{margin:14px 0 10px;display:grid;grid-template-columns:repeat(4,1fr)}.tabs button{padding:6px 1px;font-size:.875rem}
+#judgement{font-size:1.36rem;line-height:1.35;margin-top:8px}#chart{display:block;width:100%;overflow:visible;margin:10px 0 0;background:#0b1929;border-radius:13px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.nums div{min-width:0;border:1px solid #2a415c;background:#0d1a2b;border-radius:10px;padding:9px 7px}
+.nums b{display:block;font-size:clamp(.94rem,3.75vw,1.12rem);white-space:nowrap}.up{color:var(--up)}.dn{color:var(--dn)}.warm{color:var(--warm)}
+.line{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.settings{margin:14px 0}.settings .switch{flex:auto}.settings button{padding:5px 9px;flex:1}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:.94rem}td,th{padding:9px 2px;border-bottom:1px solid var(--line);text-align:right}th{font-weight:500;color:var(--sub);font-size:.875rem}td:first-child,th:first-child{text-align:left}td:last-child{font-weight:700;color:#d7ebff}tr:last-child td{border-bottom:0}
+details{margin-top:14px}summary{cursor:pointer;color:var(--blue);font-weight:600}footer{margin:20px 0 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}#peek,.border{border:1px solid #3d536c;background:#1a2b42;color:#cde4ff;min-height:35px;padding:5px 9px}
+#changes{max-height:330px;overflow:auto}#changes div{font-size:.92rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:790px){.layout{grid-template-columns:1fr}}@media(max-width:450px){h1{font-size:1.08rem}.coin{width:32px;height:32px;font-size:1.45rem}header .switch button{padding:6px 8px}.brand{gap:6px}main{padding-top:14px}.tabs{gap:0}.nums div{padding:8px 5px}}@media(max-width:365px){.coin{display:none}.tabs{grid-template-columns:repeat(2,1fr)}.nums b{font-size:.88rem}}
+</style></head><body>
+<main>
+<header><div class="brand"><span class="coin" aria-hidden="true">₿</span><div><h1>BTC 盘整突破研究</h1><small>V23 · B14 · 历史模拟</small></div></div>
+<div class="switch" id="venue" role="group" aria-label="交易所"><button data-v="okx">OKX</button><button data-v="bn">币安</button></div></header>
+<div class="banner"><b>验证未通过</b>　加入主动买卖量后，提前成功次数下降。实时方向与交易计划维持原版。</div>
+<div class="layout">
+<div class="stack">
+<article>
+<div class="row"><h2>突破前能进场吗</h2><span class="label">15 分钟 K 线</span></div>
+<div class="switch tabs" role="group" aria-label="历史实例" id="example"><button data-v="0">底部上冲</button><button data-v="1">高位下跌</button><button data-v="2">后段下破</button><button data-v="3">尾段补验</button></div>
+<div class="row"><span class="dim" id="when"></span><button id="peek">只看当时</button></div>
+<h3 id="judgement" aria-live="polite"></h3><p class="dim" id="band"></p>
+<svg id="chart" role="img" aria-label="区间、判断时点与后续行情"></svg>
+<div class="nums" id="figures"></div>
+<p id="why"></p><p class="dim line" id="context"></p>
+</article>
+<article><h2>能否更早发现机会</h2><p>另外让 B14 自己决定什么时候提醒，检查它能否发现原版错过的机会。</p><div class="nums" id="early"></div><p id="timing"></p></article>
+</div>
+<div class="stack">
+<article><div class="row"><h2>同一时点改判</h2><span class="dim">30 分钟方向</span></div>
+<div class="row settings"><div class="switch" id="period" role="group" aria-label="评估段"><button data-v="90d">90 天</button><button data-v="recent">补充段</button></div><div class="switch" id="delay" role="group" aria-label="模拟延迟"><button data-v="5">延迟 5 分</button><button data-v="2">延迟 2 分</button></div></div>
+<div class="dim" id="dates"></div>
+<div class="nums" id="compare"></div>
+<table aria-label="两版同刻比较"><thead><tr><th>指标</th><th>B13</th><th>B14</th></tr></thead><tbody id="summary"></tbody></table>
+<p id="delta"></p>
+<details><summary id="openChanges">查看改判明细</summary><p class="dim">北京时间 · B13 至 B14 · 30 分钟方向</p><div id="changes"></div></details>
+</article>
+<article><h2>怎样才算提前成功</h2>
+<p>收到时仍在盘整区间里，至少再等 5 分钟，两小时内先从预判的一侧突破，三小时内先触及 1% 目标。先碰 0.5% 止损算失败。同根双触先计止损。</p>
+<details><summary>统计口径与局限</summary>
+<p>上方四个实例固定模拟延迟 5 分钟。两版对照表可切换延迟，方向按可入场样本从到达价再过 30 分钟判断，平价算错。每笔平均净收益按实际触价或到期模拟退出，含资金费与双边约 0.14% 摩擦。压力档约 0.30%。</p>
+<p>区间由最新一根 15 分钟线之前的两小时确定。主动买卖差为买入吃单量减卖出吃单量，再除以总量，滞后 5 分钟。归档数据不能证明实时到达，买卖差也无法判定大户意图。</p>
+<p>新增 7 小时 40 分钟内，两所各有 18 个时点满足完整观察期，均无提醒。尾段补验在主表之外，不计入胜率。开发样本曾重复使用，两所高度相关。</p>
+</details>
+</article>
+</div></div>
+<footer><a href="./">返回 V23 看板</a><a href="https://github.com/sin199/btc-v18/tree/research/shared/research/shared/v23/onset/box/b14" target="_blank" rel="noopener">研究记录与逐笔数据</a></footer>
+</main>
+<script>
+const data=__RESEARCH__, $=id=>document.getElementById(id);
+const s={venue:new URLSearchParams(location.search).get('venue')==='bn'?'bn':'okx',period:'90d',delay:'5',example:'0',future:true};
+const time=ms=>new Date(ms+28800000).toISOString().slice(11,16), price=n=>n==null?'—':n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}),pct=x=>(x*100).toFixed(1)+'%',net=x=>(x>0?'+':'')+(x/100).toFixed(3)+'%',side=n=>n===1?'多':n===-1?'空':'观望';
+const cells=a=>a.map(([name,num,c])=>'<div><small>'+name+'</small><b class="'+(c||'')+'">'+num+'</b></div>').join('');
+const pressed=(k)=>{for(const b of $(k).children)b.setAttribute('aria-pressed',String(b.dataset.v===s[k]))};
+function chart(r,t){
+ const bars=r.bars.slice(0,s.future?r.bars.length:12);
+ const w=$('chart').clientWidth||355,right=w-55,dx=(right-9)/bars.length,xx=i=>8+(i+.5)*dx;
+ const hi=Math.max(r.hi,...bars.map(b=>b[1])),lo=Math.min(r.lo,...bars.map(b=>b[2])),y=p=>27+154*(hi-p)/(hi-lo);
+ let plot='';
+ const line=(a,b,c,d,col,dash='')=>{plot+='<path d="M'+a+' '+b+' L'+c+' '+d+'" fill="none" stroke="'+col+'" stroke-dasharray="'+dash+'"/>'};
+ const text=(a,b,str,col,align='start')=>{plot+='<text x="'+a+'" y="'+b+'" fill="'+col+'" text-anchor="'+align+'" font-size="12">'+str+'</text>'};
+ for(let i=0;i<4;i++){let p=lo+i*(hi-lo)/3;line(7,y(p),right,y(p),'#34495f','3 4');text(right+6,y(p)+4,Math.round(p),'#acbfd4')}
+ plot+='<rect x="'+xx(2.5)+'" y="'+y(r.hi)+'" width="'+(8*dx)+'" height="'+(y(r.lo)-y(r.hi))+'" stroke="#80aff0" fill="#4a93f02a"/>';
+ bars.forEach(([o,h,l,c],i)=>{let col=c>=o?'#52daba':'#ff818f';line(xx(i),y(h),xx(i),y(l),col);
+ plot+='<rect x="'+(xx(i)-dx*.31)+'" y="'+Math.min(y(o),y(c))+'" width="'+dx*.62+'" height="'+Math.max(1,Math.abs(y(o)-y(c)))+'" fill="'+col+'"/>'});
+ const mark=(i,p,col,lab)=>{line(xx(i),21,xx(i),184,col,'3 3');text(xx(i),15,lab,col,'middle');plot+='<circle cx="'+xx(i)+'" cy="'+y(p)+'" r="3.8" fill="'+col+'" stroke="#112032"/>'};
+ mark(11,r.price,'#ffd080','判断');
+ if(s.future&&r.entry){
+   const col=r.net>0?'#51e2bb':'#ff9299';
+   const i=11+r.offset;
+   line(xx(i),y(r.exit),xx(i),185,col,'2 2');
+   plot+='<circle cx="'+xx(i)+'" cy="'+y(r.exit)+'" r="4.2" fill="'+col+'" stroke="#0c1a2b"/>';
+   text(Math.min(right-12,Math.max(xx(11)+31,xx(i))),15,'退出',col,'middle')
+ }
+ for(let j=0;j<4;j++){const i=Math.round((bars.length-1)*j/3);text(xx(i),204,time(t+(i-11)*900000),'#b5c5d9',j===0?'start':j===3?'end':'middle')}
+ $('chart').setAttribute('viewBox','0 0 '+w+' 216');$('chart').innerHTML=plot;
+}
+function show(){
+ const r=data.cases[s.venue][+s.example], t=Date.parse((r.date.startsWith('12')?'2026-':'2027-')+r.date.replace(' ','T')+':00+08:00');
+ $('when').textContent=r.date+' 北京时间 · 延迟 5 分';
+ $('peek').textContent=s.future?'只看当时':'展开后续';
+ const call=r.flow?'两版都报'+side(r.flow):'两版均未提醒';
+ $('judgement').textContent=call+(!s.future?'':!r.flow?' · 漏报':r.state==='stop'?' · 先止损':r.state==='timeout'?' · 到期退出':' · 先止盈');
+ $('band').textContent='区间 '+price(r.lo)+' – '+price(r.hi)+' USDT';
+ chart(r,t);
+ const settled=s.future&&r.entry;
+ $('figures').innerHTML=cells(settled?[['模拟入场',price(r.entry)],['止损价',price(r.stop)],['目标价',price(r.target)]]:[['判断价',price(r.price)],['主动买卖差',pct(r.active)],['独立选时',side(r.scout)]]);
+ $('why').textContent=!s.future?'只显示判断时已闭合的行情。蓝框为盘整区间，金线为判断时刻。':!r.flow?'仍在区间内，B13 没有报多，B14 独立选时也没有发信。下一根已经上破。':
+  time(t+300000)+' 模拟入场，'+(r.strict?'至少提前 '+r.lead+' 分钟。':'未满足严格提前条件。')+time(r.closed)+' 所在五分钟线退出，费后 '+net(r.net)+'。';
+ $('context').textContent=!s.future?'主动成交统计取结束于判断前 5 分钟的 15 分钟窗口。':
+ s.example==='3'?'单独补验 · 两版方向相同，这一笔不计作 B14 的提升。':'截图同期历史复算 · 图中标记为模拟判断，无法核实当时手机是否收到。';
+}
+function stats(){
+ const same=x=>x.period===s.period&&x.venue===s.venue&&x.delay==s.delay;
+ const model=m=>data.summary.find(x=>same(x)&&x.method===m);
+ const a=model('B13'),b=model('Flow'),c=model('Scout'),z=data.changes.find(x=>same(x)&&x.baseline==='B13'),k=data.scout.find(same);
+ $('dates').textContent=(s.period==='90d'?'2026-09-17 至 12-15':'2026-12-17 至 12-31')+' UTC · '+b.alerts+' 次提醒';
+ $('compare').innerHTML=cells([['改对',z.corrected,'up'],['改错',z.damaged,'dn'],['净变化',(z.corrected>z.damaged?'+':'')+(z.corrected-z.damaged)]]);
+ $('summary').innerHTML=[['模拟入场',x=>x.entries],['方向正确',x=>x.correct30+'/'+x.entries],['方向准确率',x=>pct(x.acc30)],['严格成功',x=>x.strict+'/'+x.alerts],['先止损',x=>x.stop],['平均费后',x=>net(x.net)],['压力费后',x=>net(x.stress)]].map(([n,f])=>'<tr><td>'+n+'</td><td>'+f(a)+'</td><td>'+f(b)+'</td></tr>').join('');
+ $('delta').textContent='严格成功新增 '+z.gain+' 次，丢失 '+z.lost+' 次。每笔费后变化 '+net(z.net_diff)+'，按日抽样的 95% 区间为 '+net(z.net_lo)+' 至 '+net(z.net_hi)+'。';
+ $('openChanges').textContent='查看 '+z.flips+' 次改判及结果';
+ $('changes').innerHTML=data.revised.filter(same).map(x=>{const what=x.state==='expired'?'过期':x.correct30>x.correct30_old?'改对':x.correct30<x.correct30_old?'改错':'持平';return '<div><span>'+x.local.slice(5)+'</span><span>'+side(x.side_old)+' 改 '+side(x.side)+'</span><span class="'+(what==='改对'?'up':what==='改错'?'dn':'dim')+'">'+what+'</span></div>'}).join('');
+ $('early').innerHTML=cells([['新增提醒',k.added],['少发提醒',k.removed],['新增中成功',k.added_success]]);
+ $('timing').textContent='共 '+c.alerts+' 次提醒，严格成功 '+c.strict+' 次。新增提醒中，'+k.earlier+' 次早于随后两小时内的下一条 B13，其中 '+k.earlier_success+' 次严格成功。';
+}
+for(const id of ['venue','example','period','delay']){
+ pressed(id);$(id).onclick=e=>{if(!e.target.dataset.v)return;s[id]=e.target.dataset.v;pressed(id);if(id==='venue'||id==='example')show();if(id!=='example')stats()}
+}
+$('peek').onclick=()=>{s.future=!s.future;show()};
+window.addEventListener('resize',show);show();stats();
+</script>
+</body></html>

@@ -1,5 +1,7 @@
 # B14 · 提前看出盘整要往哪边破了吗
 
+[免登录看板](https://btc-v23-trade-desk.daring-stoat-1533.chatgpt.site/research.html) · [复核站入口](https://btc-v23-review.daring-stoat-1533.chatgpt.site/research.html) · [看板源码和版本](dashboard/README.md)
+
 **未通过。** 两所同一批时点重新选边，方向改善没有跨所重复，严格提前成功反而少了。主动成交差可以补充描述盘整，当前证据不支持单凭这个分数操作。研究结果展示在看板，不修改实时方向、计划或账户。原版保留。
 
 [预案 02aadf3](PLAN.md) · [锁定 d05c4ca](LOCK.sha256) · [逐笔](results/ledger.csv.gz) · [全表](results/summary.csv) · [同刻改判和日分块区间](results/changes.csv) · [逐月](results/monthly.csv) · [独立选时](results/scout.csv) · [截图附近](results/examples.csv)
