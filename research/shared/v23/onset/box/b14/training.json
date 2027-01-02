@@ -1,0 +1,22 @@
+{
+  "bn": {
+    "train": 10508,
+    "quarantined": 0,
+    "cal": 2373,
+    "last_train": 1784404800000,
+    "last_cal": 1789588800000,
+    "scout_cut": -0.05625856226126591,
+    "b13_cut": 0.13703976438228974,
+    "original_checked": 10241
+  },
+  "okx": {
+    "train": 10523,
+    "quarantined": 0,
+    "cal": 2411,
+    "last_train": 1784404800000,
+    "last_cal": 1789588800000,
+    "scout_cut": -0.06191862654970916,
+    "b13_cut": 0.13596025902918707,
+    "original_checked": 10241
+  }
+}

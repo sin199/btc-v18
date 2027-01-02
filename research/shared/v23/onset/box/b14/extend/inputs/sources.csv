@@ -1,0 +1,12 @@
+venue,kind,from_ms,to_ms,rows,sha256,url
+bn,1m,1798819500000,1798848000000,475,348f71b74fff8c1d94f481196d56c944b985bde283af9e2b090fc4cea62ebb49,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1798819500000&endTime=1798847999999&limit=475
+bn,5m,1798820400000,1798848000000,92,68de189a00453497b9d62e801d7fe5d9d1bb85164af87ef4f56994fff880178f,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1798820400000&endTime=1798847999999&limit=92
+bn,15m,1798821000000,1798848000000,30,9cf80efafa2d7dcefd45668c9b38ea94a1c27487b3cb505fa9de408944ca57be,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=15m&startTime=1798821000000&endTime=1798847999999&limit=30
+bn,rates,1798820400000,1798848000000,1,7bb690b9951c1a15f5c1193a3f83d1c5849d9d793e8904854001e7bdfec987f6,https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&startTime=1798820400001&endTime=1798848000999&limit=100
+okx,1m,1798819500000,1798837500000,300,ed3cc56a8481ef382492a9364e480f4cb7395708991fd9f893a9bfaaf03b5279,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1798837500000&limit=300
+okx,1m,1798837500000,1798848000000,175,7af744886504ddec34de80287dc8b52940405c3638aa4663525c1ee5947b13a5,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1m&after=1798848000000&limit=175
+okx,5m,1798820400000,1798848000000,92,64da18ff36dc71862d0831273e21eee8490114d43c52772d979649379d8a72d4,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=5m&after=1798848000000&limit=92
+okx,15m,1798821000000,1798848000000,30,135f2d09293ece6295c50790ffb30fa1451bf781b7ed970cd2f0eec20dcb7c8d,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=15m&after=1798848000000&limit=30
+okx,buy,1798820400000,1798848000000,92,eb5b4765badc922b97d694793911f90a4e97a5d41fd6d350b46236bfb40a7d79,https://www.okx.com/api/v5/rubik/stat/taker-volume-contract?instId=BTC-USDT-SWAP&period=5m&begin=1798820399999&end=1798847999999&limit=100
+okx,mark,1798820400000,1798848000000,92,6ef5a8dd1bec98592534c73a72bd36ea62c5b9c89bf1df30e20a00a21172ac16,https://www.okx.com/api/v5/market/history-mark-price-candles?instId=BTC-USDT-SWAP&bar=5m&after=1798848000000&limit=92
+okx,rates,1798820400000,1798848000000,1,846897a2c305acb91130ae77856ce60b0d46a522918ab86c07a661596e885d64,https://www.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&limit=1&after=1798848000001
