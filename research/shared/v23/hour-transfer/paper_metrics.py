@@ -20,7 +20,7 @@ def auc(y, p):
 
 def metrics(g):
     y = g.y.to_numpy()
-    p = g.p.clip(1e-12, 1-1e-12).to_numpy()
+    p = g.p.astype(np.float64).clip(1e-12, 1-1e-12).to_numpy()
     by = [auc(v.y, v.p) for _, v in g.groupby("fold")]
     check(len(by) == 16 and np.isfinite(by).all(), "missing fold")
     return dict(n=len(g), auc=auc(y, p), mean_auc=np.mean(by), above=sum(a > .5 for a in by),
