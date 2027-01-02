@@ -1,0 +1,6 @@
+name,sha256,url
+bn-candles,ca6f7e4a7ca500470459adf6795ab5c92f016dc2f7daa8d55729179f3a88221a,https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&startTime=1798839000000&endTime=1798858199999&limit=64
+okx-candles,78f87a4ea879a399ed8f45aa17761e0251060552720518232e922f43bbbb922d,https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=5m&after=1798858200000&limit=64
+bn-funding,7bb690b9951c1a15f5c1193a3f83d1c5849d9d793e8904854001e7bdfec987f6,https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&startTime=1798839000000&endTime=1798858200000&limit=5
+okx-funding,040840000b20fe93f623cc4f2d10d75ab28be021c8696f19e258a692fe4aafcd,https://www.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&after=1798858200000&limit=3
+okx-mark,dc07848d7b761c705b0036848d82246a71cf7c051402d03970d11763f23d34db,https://www.okx.com/api/v5/market/history-mark-price-candles?instId=BTC-USDT-SWAP&bar=5m&after=1798848000000&limit=1
